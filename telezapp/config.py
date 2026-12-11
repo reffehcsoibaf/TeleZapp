@@ -1396,6 +1396,13 @@ OPCOES = (
           "janela abre mesmo assim, senão não haveria como atender. Vale "
           "para as chamadas que chegarem depois de mudar.",
           grupo="Chamadas de voz e vídeo", servico="whatsapp,telegram"),
+    Opcao("fechar_chamada_ao_encerrar",
+          "Fechar a janela da chamada quando ela terminar", "Mídias", False,
+          "Quando a chamada termina, a janela da chamada mostra que "
+          "encerrou e fica aberta até você fechar. Marcada, a janela fecha "
+          "sozinha assim que a chamada termina. Você ainda ouve o aviso de "
+          "chamada encerrada.",
+          grupo="Chamadas de voz e vídeo", servico="whatsapp,telegram"),
     Opcao("chamada_eco", "Cancelar o eco nas chamadas de voz", "Mídias", True,
           "Quando você ouve a chamada pelo alto-falante, o microfone capta "
           "a voz da outra pessoa e ela se ouve de volta. Marcada, o TeleZapp "
