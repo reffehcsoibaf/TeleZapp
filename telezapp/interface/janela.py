@@ -15440,32 +15440,58 @@ class Janela(wx.Frame):
         espera = atualizador.pasta_de_espera(programa)
         self._atualizando = True
         cancelou = [False]
-        etapa_baixar = "Baixando a versão %s" % lanc.versao
+        # cada etapa e dita pela voz ao comecar: o NVDA so bipa quando a barra
+        # anda, e conferir os arquivos locais demora sem nada mudar na tela
+        ETAPAS = {
+            "conferir": "Etapa 1 de 4: verificando o que mudou",
+            "baixar": "Etapa 2 de 4: baixando as diferenças",
+            "zip": "Etapa 2 de 4: baixando a versão %s inteira" % lanc.versao,
+            "preparar": "Etapa 3 de 4: preparando a nova versão",
+        }
+        modo = ["diferencas"]
+        ultimo = [-1]
         barra = JanelaDeProgresso(
-            self, "Atualizando o %s" % NOME, etapa_baixar,
+            self, "Atualizando o %s" % NOME, ETAPAS["conferir"],
             ao_cancelar=lambda: cancelou.__setitem__(0, True),
             falar=lambda t: self.fala.falar(t, interromper=True))
         self._barra_atualizacao = barra
         barra.mostrar()
 
+        def andar(pct, texto):
+            # so quando a porcentagem muda: sao milhares de arquivos
+            if pct != ultimo[0] or texto:
+                ultimo[0] = pct
+                wx.CallAfter(barra.atualizar, pct, texto)
+
+        def conferindo(feito, total):
+            andar(feito * 35 // max(total, 1), ETAPAS["conferir"])
+
         def baixando(feito, total):
-            if total:
-                pct = feito * 90 // total        # baixar vai ate 90%
-                wx.CallAfter(barra.atualizar, pct, etapa_baixar)
+            if not total:
+                return
+            if modo[0] == "zip":
+                andar(feito * 90 // total, ETAPAS["zip"])
+            else:
+                andar(35 + feito * 10 // total, ETAPAS["baixar"])
 
         def extraindo(feito, total):
-            wx.CallAfter(barra.atualizar, 90 + feito * 10 // max(total, 1),
-                         "Preparando a atualização")
+            if modo[0] == "zip":
+                andar(90 + feito * 10 // max(total, 1), ETAPAS["preparar"])
+            else:
+                andar(45 + feito * 55 // max(total, 1), ETAPAS["preparar"])
 
         def trabalho():
+            inicio = time.monotonic()
             try:
                 try:
                     nova = atualizador.baixar_diferencas(
                         lanc, os.path.join(espera, "novo"), programa,
                         lambda f, t: baixando(f, t), extraindo,
-                        cancelado=lambda: cancelou[0])
+                        cancelado=lambda: cancelou[0], verificando=conferindo)
                 except atualizador.UsarZip as motivo:
                     log.info("atualização pelo zip inteiro: %s", motivo)
+                    modo[0] = "zip"
+                    wx.CallAfter(barra.atualizar, 0, ETAPAS["zip"])
                     arquivo = atualizador.baixar(
                         lanc, espera, baixando,
                         cancelado=lambda: cancelou[0])
@@ -15473,13 +15499,15 @@ class Janela(wx.Frame):
                         arquivo, os.path.join(espera, "novo"), extraindo,
                         programa)
                 erro = ""
+                log.info("atualização: pasta nova pronta em %.1f s",
+                         time.monotonic() - inicio)
             except atualizador.ErroAtualizacao as e:
                 nova, erro = None, str(e)
             except Exception as e:
                 log.error("erro ao atualizar:\n%s", traceback.format_exc())
                 nova, erro = None, "Não consegui atualizar: %s" % e
             wx.CallAfter(self._atualizacao_pronta, nova, erro, programa)
-        self.fala.falar("Baixando a atualização.", interromper=True)
+        self.fala.falar(ETAPAS["conferir"], interromper=True)
         threading.Thread(target=trabalho, daemon=True,
                          name="atualizar").start()
 
@@ -15497,7 +15525,8 @@ class Janela(wx.Frame):
                 return
             self._erro_de_atualizacao(erro)
             return
-        bipe("tarefa_pronta")
+        self.fala.falar("Etapa 4 de 4: fechando o TeleZapp e atualizando. Ele "
+                        "abre sozinho em instantes.", interromper=True)
         self._depois_dos_modais(lambda: self._fechar_e_trocar(nova, programa))
 
     @seguro
