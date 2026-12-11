@@ -7,6 +7,12 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
+## 2026.12.11.0
+
+- **Presença do WhatsApp voltou a funcionar** (relato de todos, 10/12 ~21h): o servidor da Meta passou a ignorar em silêncio (sem ack nem erro) as assinaturas de presença feitas pelo número; só responde às feitas pelo endereço LID. A DLL (`whatsmeow` `presence.go`, `SubscribePresence`) agora assina pelo LID quando o conhecido (`TELEZAPP_PRESENCA_LID=0` volta ao número), e leva `id` no nó e sessão unificada síncrona (PR whatsmeow#1325). `_ficar_disponivel` ficou simples. Confirmado ao vivo: 33 de 40 respostas (antes 0 de 200). Diagnóstico de pacotes (`TELEZAPP_PACOTES`) agora registra também o que se envia. Cópias em `docs/neonize`.
+- **Atualização por etapas faladas**: "Etapa 1 de 4: verificando o que mudou", 2 baixando, 3 preparando, 4 fechando e atualizando, ditas pela voz; o tamanho do download deixou de ser mostrado (era o do pacote inteiro, enganoso com a atualização por diferenças).
+- **Feedback pelo Telegram só com @usuário**: número de telefone não é mais aceito (`relatos.contato_de`), porque só se responde no Telegram a quem está nos contatos.
+
 ## 2026.12.9.0
 
 - **Trecho da lista de conversas do Telegram desatualizado** (relato de 09/12, dois exemplos): o Telegram manda, com cada conversa, a última mensagem dela, mas com o TeleZapp fechado (ou sem aviso ao vivo) o contador e a data mudavam sem a mensagem ser guardada, e a lista mostrava a anterior. `telegram._guardar_ultimas` grava só as que faltam (regravar apagaria o que só existe aqui, como a transcrição; fóruns ficam de fora). `Janela._conferir_previas_velhas` relê os trechos quando a conversa chega com data mais nova que o trecho (no máximo a cada 30 s).

@@ -5341,9 +5341,7 @@ class ProvedorWhatsApp(Provedor):
         self._observadas = {}       # so uma conversa aberta por vez
         self._presenca_cid = cid
         try:
-            if not self._disponivel:
-                self.cliente.send_presence(Presence.AVAILABLE)
-                self._disponivel = True
+            self._ficar_disponivel()
             if not cid.endswith("@g.us"):
                 jid = self._jid(cid)
                 for forma in self._formas_da_pessoa(jid):
@@ -5351,6 +5349,14 @@ class ProvedorWhatsApp(Provedor):
                 self.cliente.subscribe_presence(jid)
         except Exception as e:
             log.warning("não consegui observar a presença: %r", e)
+
+    def _ficar_disponivel(self):
+        """Marca a conta como disponivel (o servidor so manda a presenca dos
+        outros a quem esta disponivel)."""
+        from neonize.utils.enum import Presence
+        if not self._disponivel:
+            self.cliente.send_presence(Presence.AVAILABLE)
+            self._disponivel = True
 
     def _formas_da_pessoa(self, jid):
         """O endereco assinado e o outro da mesma pessoa (telefone <-> LID):
@@ -5460,11 +5466,10 @@ class ProvedorWhatsApp(Provedor):
         from neonize.utils.enum import Presence
         total, feitas = len(ids), 0
         self._presencas_recebidas = self._presencas_sem_par = 0
+        disponivel_antes = self._disponivel
         try:
             try:
-                if not self._disponivel:
-                    self.cliente.send_presence(Presence.AVAILABLE)
-                    self._disponivel = True
+                self._ficar_disponivel()
             except Exception as e:
                 log.warning("não consegui ficar disponível: %r", e)
             for cid in ids:
@@ -5487,9 +5492,11 @@ class ProvedorWhatsApp(Provedor):
             parar.wait(online.ESPERA_FINAL_S)
         finally:
             log.info("verificação de presença: %d pessoas assinadas, %d "
-                     "respostas recebidas (%d de endereço não reconhecido)",
+                     "respostas recebidas (%d de endereço não reconhecido); "
+                     "disponível antes=%s, conversa aberta=%s, janela em uso=%s",
                      feitas, self._presencas_recebidas,
-                     self._presencas_sem_par)
+                     self._presencas_sem_par, disponivel_antes,
+                     bool(self._presenca_cid), self._janela_usada)
             if self._cancelar_varredura is parar:
                 self._varrendo = False
             self.barramento.publicar(ev.ProgressoPresenca(
