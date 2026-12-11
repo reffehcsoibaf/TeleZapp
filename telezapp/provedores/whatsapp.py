@@ -4384,6 +4384,8 @@ class ProvedorWhatsApp(Provedor):
         nome dado aqui no TeleZapp (Contatos) continua valendo mais. Num
         download completo (varios de uma vez) a agenda e lida do armazem, nao
         daqui."""
+        log.info("mutação de contato do celular: completa=%s, apagado=%s",
+                 evento.FromFullSync, bool(evento.Remove))
         if evento.FromFullSync or len(indice) < 2:
             return
         acao = evento.Action.contactAction
@@ -5683,6 +5685,15 @@ class ProvedorWhatsApp(Provedor):
         except Exception:
             log.exception("erro ao guardar o aviso de entrada ou saída")
 
+    def _sou_admin_do_grupo(self, jid):
+        """Esta conta e administradora do grupo? Na duvida, sim (melhor um
+        aviso a mais do que perder um)."""
+        try:
+            eu = self._eu(self.cliente.get_group_info(jid))
+            return eu is None or bool(eu.IsAdmin or eu.IsSuperAdmin)
+        except Exception:
+            return True
+
     def _guardar_aviso_de_membros(self, evento):
         """Quem entrou, saiu, foi adicionado ou removido: vira um aviso na
         lista de mensagens do grupo, como no Telegram (sem som nem fala)."""
@@ -5733,9 +5744,11 @@ class ProvedorWhatsApp(Provedor):
                         "link" in razao else ""
                     frases.append(("%s entrou no grupo%s." % (
                         lista(jids), por), entrou, jids))
-                else:
+                elif any(j.User in meus for j in jids) or                         self._sou_admin_do_grupo(evento.JID):
                     frases.append(("%s saiu do grupo." % lista(jids),
                                    entrou, jids))
+                # quem sai por conta propria so e avisado aos admins (o
+                # WhatsApp faz o mesmo desde 2022): nos outros, nada
             else:
                 frases.append(("%s %s %s %s." % (
                     nome(quem), "adicionou" if entrou else "removeu",

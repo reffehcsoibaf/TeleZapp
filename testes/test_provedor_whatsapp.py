@@ -492,6 +492,23 @@ def test_entrada_e_saida_de_membros_viram_aviso_no_grupo(amb):
         "+5551922220000 saiu do grupo."]
 
 
+def test_saida_de_membro_so_avisa_quem_e_admin(amb):
+    amb.f["Message"](amb.c, evento(
+        "G9", E.Message(conversation="oi"), chat="12345", grupo=True,
+        remetente="5551988887777"))
+    esperar(amb.fila, ev.MensagemNova)
+    g, bia = jid("12345", "g.us"), jid("5551922220000")
+    amb.p._sou_admin_do_grupo = lambda jid: False
+    amb.f["GroupInfoEvent"](amb.c, N.GroupInfoEvent(
+        JID=g, Sender=bia, Timestamp=1700000200, Leave=[bia]))
+    assert [x for x in amb.banco.mensagens("w1", "12345@g.us")
+            if x.tipo == m.AVISO_MEMBROS] == []
+    amb.p._sou_admin_do_grupo = lambda jid: True
+    amb.f["GroupInfoEvent"](amb.c, N.GroupInfoEvent(
+        JID=g, Sender=bia, Timestamp=1700000300, Leave=[bia]))
+    esperar(amb.fila, ev.MensagemNova)
+
+
 def test_nomes_de_grupos_sao_conferidos_depois_de_ficar_fora(amb):
     amb.f["Connected"](amb.c, N.Connected())
     esperar(amb.fila, ev.ContaPronta)
