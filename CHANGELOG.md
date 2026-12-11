@@ -7,6 +7,13 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
+## 2026.12.11.1
+
+- **Abrir conversa grande mais rápido** (relato de 09/12, item 7): `formatar` (`nucleo/modelos.py`) chamava `extras_de` (json.loads e ~24 campos) umas 15 vezes por mensagem; agora `formatar` lê os extras uma vez e `extras_de` reaproveita enquanto a mesma mensagem e os mesmos `extras` estão em uso (`threading.local`, só dentro de `formatar`). 3000 mensagens: 0,302 s para 0,140 s. Não foi medido o caminho completo de abrir a conversa.
+- **Bot de descrição do Telegram sem resposta**: o erro agora diz que o bot pode estar fora do ar, quantos segundos se esperou e sugere outro provedor; o log registra o tempo (`_conversar_com_o_bot`). Relato do bot Amélie parado desde 06/12.
+- **Saída de membro só para admin** (relato de 09/12, item 6): o aviso "X saiu do grupo" (quem sai por conta própria) só é guardado se esta conta é administradora do grupo (`_sou_admin_do_grupo`; na dúvida, avisa), como o WhatsApp faz desde 2022. "Você saiu" e remoções por um admin seguem avisando.
+- **Diagnóstico do nome de contato**: `_ao_mutacao_de_contato` registra "mutação de contato do celular: completa=..., apagado=..." para saber se o aviso chega (relato de contato renomeado no celular que não mudou no TeleZapp, 11/12).
+
 ## 2026.12.11.0
 
 - **Presença do WhatsApp voltou a funcionar** (relato de todos, 10/12 ~21h): o servidor da Meta passou a ignorar em silêncio (sem ack nem erro) as assinaturas de presença feitas pelo número; só responde às feitas pelo endereço LID. A DLL (`whatsmeow` `presence.go`, `SubscribePresence`) agora assina pelo LID quando o conhecido (`TELEZAPP_PRESENCA_LID=0` volta ao número), e leva `id` no nó e sessão unificada síncrona (PR whatsmeow#1325). `_ficar_disponivel` ficou simples. Confirmado ao vivo: 33 de 40 respostas (antes 0 de 200). Diagnóstico de pacotes (`TELEZAPP_PACOTES`) agora registra também o que se envia. Cópias em `docs/neonize`.
