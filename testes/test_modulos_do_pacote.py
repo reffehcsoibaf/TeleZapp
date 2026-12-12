@@ -21,6 +21,8 @@ ARQUIVOS = [
     "_internal/telezapp/provedores/chamadas_whatsapp.pyc",
     "_internal/telezapp/provedores/chamadas_telegram.pyc",
     "_internal/telezapp/provedores/chat_de_voz_telegram.pyc",
+    "_internal/telezapp/provedores/signal.pyc",
+    "_internal/telezapp/provedores/bin/presage-bridge.exe",
     "_internal/neonize/lib.dll",
     "_internal/livekit/rtc.pyd",
     "_internal/telethon/client.pyc",

@@ -16,6 +16,9 @@ def _sem_som_e_sem_fala(monkeypatch):
     e a fala direta do NVDA sao reais neste computador)."""
     from telezapp.acessibilidade import fala
     monkeypatch.setattr(fala, "winsound", None)
+    # o caminho do sounddevice/soundcard tambem toca de verdade:
+    # sem isso a suite inteira bipa no alto-falante do computador
+    monkeypatch.setattr(fala, "_tocar_pelo_fluxo", lambda *a, **k: None)
     monkeypatch.setattr(fala.Fala, "ativa", lambda self: False)
     monkeypatch.setattr(fala.Fala, "falar", lambda self, *a, **k: False)
 

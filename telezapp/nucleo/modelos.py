@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from telezapp.nucleo import lista_mensagens
 
-SERVICOS = {"telegram": "Telegram", "whatsapp": "WhatsApp"}
+SERVICOS = {"telegram": "Telegram", "whatsapp": "WhatsApp", "signal": "Signal"}
 
 # Tipos de mensagem
 TEXTO, FOTO, VIDEO, VOZ, AUDIO, DOCUMENTO, FIGURINHA, OUTRO = (

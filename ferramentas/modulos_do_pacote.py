@@ -25,6 +25,13 @@ ARQUIVO = "modulos.json"
 
 # Nomes (sem extensao) que vem com o modulo e nao aparecem nas `pecas`.
 EXTRAS = {
+    # o bridge do Signal e as DLLs que ele carrega do lado dele, na pasta
+    # dele (caminho completo: um VCRUNTIME140 na raiz de _internal e do
+    # nucleo, nao do modulo)
+    "signal": ("telezapp/provedores/bin/presage-bridge",
+               "telezapp/provedores/bin/libcrypto-4-x64",
+               "telezapp/provedores/bin/libssl-4-x64",
+               "telezapp/provedores/bin/vcruntime140"),
     "chamadas_telegram": ("ntgcalls", "pytgcalls", "py_tgcalls"),
     "imagem_video": ("opencv_python", "opencv_python_headless",
                      "opencv_contrib_python", "opencv_python_headless"),
@@ -53,6 +60,8 @@ def _casa(relativo, base):
                 nome = topo[:-len(sufixo)]
                 bruto = nome.split("-")[0].replace("-", "_")
                 return bruto == b or nome.replace("-", "_") == b
+    # executavel que vem junto e mora em subpasta, com o caminho em EXTRAS
+    # (telezapp/provedores/bin/presage-bridge): a regra da cabeca ja cobre.
     return False
 
 

@@ -7,7 +7,18 @@ RAIZ = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
 
 datas = [(os.path.join(RAIZ, "telezapp", "ajuda"), "telezapp/ajuda"),
          (os.path.join(RAIZ, "telezapp", "sons"), "telezapp/sons"),
-         (os.path.join(RAIZ, "telezapp", "imagens"), "telezapp/imagens")]
+         (os.path.join(RAIZ, "telezapp", "imagens"), "telezapp/imagens"),
+         # o Signal fala com o Signal-Server pelo binario proprio (modulo
+         # signal), junto com as DLLs que ele carrega (OpenSSL e runtime)
+         (os.path.join(RAIZ, "telezapp", "provedores", "bin",
+                       "presage-bridge.exe"),
+          "telezapp/provedores/bin"),
+         (os.path.join(RAIZ, "telezapp", "provedores", "bin",
+                       "libcrypto-4-x64.dll"),
+          "telezapp/provedores/bin"),
+         (os.path.join(RAIZ, "telezapp", "provedores", "bin",
+                       "VCRUNTIME140.dll"),
+          "telezapp/provedores/bin")]
 ICONE = os.path.join(RAIZ, "telezapp", "imagens", "telezapp.ico")
 binaries = []
 hiddenimports = []
@@ -29,9 +40,13 @@ hiddenimports += collect_submodules(
 # os aplicativos de robo: o wx carrega estas DLLs sozinho, em tempo de execucao
 hiddenimports.append("wx.html2")
 import wx
-binaries += [(os.path.join(os.path.dirname(wx.__file__), nome), "wx")
-             for nome in ("WebView2Loader.dll",
-                          "wxmsw333u_webview_vc140_x64.dll")]
+# o wx carrega estas DLLs sozinho, em tempo de execucao; nem toda versao do
+# wxPython traz todas (o build nao pode morrer por uma que falta)
+_bin_wx = [os.path.join(os.path.dirname(wx.__file__), nome)
+           for nome in ("WebView2Loader.dll",
+                        "wxmsw333u_webview_vc140_x64.dll")]
+binaries += [(caminho, "wx") for caminho in _bin_wx
+             if os.path.exists(caminho)]
 
 a = Analysis(
     [os.path.join(SPECPATH, "iniciar.py")],

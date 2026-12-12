@@ -66,6 +66,11 @@ class Contas:
                 conta, self.barramento, self.banco,
                 pasta_sessoes=config.pasta_sessoes(conta.id),
                 historico=self._historico.get(conta.id, "recentes"))
+        if conta.servico == "signal":
+            from telezapp.provedores.signal import ProvedorSignal
+            return ProvedorSignal(
+                conta, self.barramento, self.banco,
+                pasta_sessoes=config.pasta_sessoes(conta.id))
         log.warning("serviço ainda sem suporte: %s", conta.servico)
         return None
 
@@ -325,7 +330,8 @@ def apagar_sessao(conta_id, pasta=None):
     for caminho in glob.glob(os.path.join(pasta, glob.escape(conta_id) + "*")):
         nome = os.path.basename(caminho)
         if nome == conta_id + ".db" or nome.startswith(conta_id + ".db-") \
-                or nome.startswith(conta_id + ".session"):
+                or nome.startswith(conta_id + ".session") \
+                or nome == "signal-%s.db3" % conta_id:
             for tentativa in range(3):
                 try:
                     os.remove(caminho)

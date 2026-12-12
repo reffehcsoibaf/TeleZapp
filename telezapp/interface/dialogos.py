@@ -1103,16 +1103,16 @@ class JanelaQrCheia(wx.Frame):
     """O QR em tela cheia, fundo branco, no maior tamanho inteiro que
     couber. Esc fecha."""
 
-    def __init__(self, pai, codigo, ao_fechar):
-        super().__init__(pai, title="QR Code do WhatsApp em tela cheia. "
-                         "Esc volta.")
+    def __init__(self, pai, codigo, ao_fechar, servico="WhatsApp"):
+        super().__init__(pai, title="QR Code do %s em tela cheia. "
+                         "Esc volta." % servico)
         self.ao_fechar = ao_fechar
         self.SetBackgroundColour(wx.WHITE)
         self.painel = wx.Panel(self)
         self.painel.SetBackgroundColour(wx.WHITE)
         self.imagem = wx.StaticBitmap(self.painel, name="QR Code")
         self.aguarde = wx.StaticText(self.painel, label="Aguardando o QR "
-                                     "Code do WhatsApp...")
+                                     "Code do %s..." % servico)
         self.codigo = ""
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla)
         self.Bind(wx.EVT_CLOSE, self._fechar)
@@ -1206,8 +1206,13 @@ class DialogoPareamento(wx.Dialog):
     `ao_cancelar()` e chamado se a pessoa fechar antes de concluir."""
 
     def __init__(self, pai, falar, gerar_codigo, ao_cancelar, telefone="",
-                 som=None, reiniciar=None):
-        super().__init__(pai, title="Conectar conta do WhatsApp",
+                 som=None, reiniciar=None, servico="WhatsApp"):
+        # servico pode vir como id ("whatsapp", "signal") ou nome; o titulo
+        # usa o nome bonito e o fluxo decide pelo id
+        from telezapp.nucleo import modelos as _modelos
+        self.servico_id = (servico or "whatsapp").lower()
+        self.servico = _modelos.SERVICOS.get(self.servico_id, servico or "WhatsApp")
+        super().__init__(pai, title="Conectar conta do %s" % self.servico,
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.falar = falar
         self.som = som or (lambda tipo: None)
@@ -1273,7 +1278,7 @@ class DialogoPareamento(wx.Dialog):
         t.Wrap(460)
         pq.Add(t, 0, wx.BOTTOM, 8)
         self.situacao_qr = wx.TextCtrl(
-            self.painel_qr, value="Aguardando o QR Code do WhatsApp...",
+            self.painel_qr, value="Aguardando o QR Code do %s..." % self.servico,
             style=wx.TE_READONLY, name="Situação do QR Code")
         pq.Add(self.situacao_qr, 0, wx.EXPAND)
         self.botao_cheia = wx.Button(self.painel_qr,
@@ -1302,12 +1307,18 @@ class DialogoPareamento(wx.Dialog):
         self.telefone.Bind(wx.EVT_TEXT_ENTER, lambda e: self._gerar())
         self.Bind(wx.EVT_BUTTON, lambda e: self.Close(), id=wx.ID_CANCEL)
         self.Bind(wx.EVT_CLOSE, self._ao_fechar)
-        self._ir_para("inicio")
+        # servico != WhatsApp comeca direto na pagina do QR
+        self._ir_para("inicio" if self.servico_id == "whatsapp" else "qr")
         self.Fit()
         self.CentreOnParent()
 
     def _ir_para(self, pagina):
-        """inicio (os dois botoes), codigo (por telefone) ou qr."""
+        """inicio (os dois botoes), codigo (por telefone) ou qr. No Signal
+        (servico != WhatsApp) a pagina inicio e o codigo por telefone nao
+        existem: o unico caminho e o QR, entao qualquer pedido de inicio
+        ou codigo cai na pagina do QR."""
+        if self.servico_id != "whatsapp" and pagina in ("inicio", "codigo"):
+            pagina = "qr"
         self.pagina = pagina
         self.painel_inicio.Show(pagina == "inicio")
         self.painel_codigo.Show(pagina == "codigo")
@@ -1342,7 +1353,7 @@ class DialogoPareamento(wx.Dialog):
         self.qr_atual = ""
         self.codigo.SetValue("")
         self.botao_gerar.Enable()
-        self.situacao_qr.SetValue("Aguardando o QR Code do WhatsApp...")
+        self.situacao_qr.SetValue("Aguardando o QR Code do %s..." % self.servico)
         self.imagem.Show(False)
         if self.tela_cheia:
             self.tela_cheia.limpar()
@@ -1402,6 +1413,10 @@ class DialogoPareamento(wx.Dialog):
                                   time.strftime("%H:%M:%S"))
         if self.tela_cheia:
             self.tela_cheia.mostrar(codigo)
+        if primeiro and self.pagina == "inicio" and self.servico_id != "whatsapp":
+            # o Signal publica o QR com a janela na pagina inicial; o
+            # WhatsApp fica no painel (tela cheia so quando a pessoa pede)
+            self._ir_para("qr")
         self.painel_qr.Layout()
         self.Fit()
         if self.pagina == "qr":
@@ -1419,7 +1434,7 @@ class DialogoPareamento(wx.Dialog):
 
         def ao_fechar():
             self.tela_cheia = None
-        self.tela_cheia = JanelaQrCheia(self, self.qr_atual, ao_fechar)
+        self.tela_cheia = JanelaQrCheia(self, self.qr_atual, ao_fechar, servico=self.servico)
 
     def _fechar_extras(self):
         for janela in (self.tela_cheia, self.janela_codigo):

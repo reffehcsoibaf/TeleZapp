@@ -242,6 +242,14 @@ class Bancos:
     def renomear_autor(self, conta_id, remetentes, nome):
         return self._de(conta_id).renomear_autor(conta_id, remetentes, nome)
 
+    def renomear_autor_por_id(self, conta_id, autor_id, nome):
+        return self._de(conta_id).renomear_autor_por_id(conta_id, autor_id,
+                                                        nome)
+
+    def renomear_conversa_por_id(self, conta_id, conversa_id, nome):
+        return self._de(conta_id).renomear_conversa_por_id(conta_id,
+                                                           conversa_id, nome)
+
     def renomear_autor_da_conversa(self, conta_id, conversa_id, nome):
         return self._de(conta_id).renomear_autor_da_conversa(
             conta_id, conversa_id, nome)

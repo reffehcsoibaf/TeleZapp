@@ -2616,7 +2616,7 @@ class Janela(wx.Frame):
 
     def _escolher_servico_e_adicionar(self, texto):
         """Janela para escolher o servico; depois, a tela de dados dele."""
-        servicos = [s for s in ("telegram", "whatsapp")
+        servicos = [s for s in ("telegram", "whatsapp", "signal")
                     if modulos.instalado(s)]
         if not servicos:
             wx.MessageBox("Nenhum serviço está instalado. Para adicionar "
@@ -2838,10 +2838,14 @@ class Janela(wx.Frame):
             p = self.contas.provedor(conta_id)
             if p is not None:
                 p.pedir_codigo_pareamento(telefone)
+        provedor = self.contas.provedor(conta_id) if self.contas else None
+        servico = getattr(getattr(provedor, "conta", None), "servico",
+                          "WhatsApp")
         dlg = dialogos.DialogoPareamento(
             self, self.fala.falar, gerar,
             lambda: self._pareamento_cancelado(conta_id), telefone, bipe,
-            lambda: self._reiniciar_pareamento(conta_id))
+            lambda: self._reiniciar_pareamento(conta_id),
+            servico=servico)
         self.pareamentos[conta_id] = dlg
         dlg.Show()
         dlg.Raise()
@@ -3136,8 +3140,12 @@ class Janela(wx.Frame):
         if dlg:
             dlg.concluir()
             bipe("conectado")
-            self.fala.falar("WhatsApp conectado. As conversas antigas "
-                            "chegam em alguns segundos.", interromper=True)
+            servico = next((d.get("servico", "whatsapp") for d in
+                            self.cfg.contas() if d["id"] == e.conta_id),
+                           "whatsapp")
+            nome_servico = m.SERVICOS.get(servico, servico)
+            self.fala.falar("%s conectado. As conversas chegam em alguns "
+                            "segundos." % nome_servico, interromper=True)
             self.lista_conv.SetFocus()
 
     # Intervalo minimo entre duas vezes de refazer a lista de conversas.
@@ -11475,10 +11483,13 @@ class Janela(wx.Frame):
         if x is None:
             x = self._mensagem_selecionada()
         if x is None:
+            log.info("reagir: nenhuma mensagem selecionada")
             self.fala.falar("Selecione uma mensagem.")
             return
         prov = self.contas.provedor(x.conta_id) if self.contas else None
         if prov is None or not getattr(prov, "PODE_REAGIR", False):
+            log.info("reagir: provedor sem reacao (%s)",
+                     type(prov).__name__ if prov else "sem provedor")
             self.fala.falar("Este serviço não aceita reações.")
             return
         if x.id.startswith("local-") or m.extras_de(x)["apagada"]:
@@ -11496,12 +11507,15 @@ class Janela(wx.Frame):
             escolha = ui_emojis.escolher_emoji(self, "Reagir com outro emoji",
                                             self.fala)
         if not escolha:
+            log.info("reagir: cancelado na escolha do emoji")
             return
         if escolha == ui_emojis.TIRAR:
             escolha = ""
         elif escolha == atual:
             self.fala.falar("Você já reagiu com este emoji.")
             return
+        log.info("reagir: mensagem=%s autor=%r emoji=%r", x.id,
+                 x.remetente or x.autor, escolha)
         prov.reagir(x, escolha)
         self.fala.falar("Reação removida." if not escolha else
                         "Reagindo com %s." % emoji_falado(escolha),

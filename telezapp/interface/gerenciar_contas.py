@@ -139,7 +139,9 @@ class DialogoContas(wx.Dialog):
 
     def _ativou(self, evt):
         evt.Skip()
-        if evt.GetActive() and not self.IsDestroyed():
+        # wx.Dialog em wxPython 4.3 não expõe IsDestroyed(); IsBeingDeleted()
+        # cobre o mesmo caso (janela em destruição durante o evento de ativação).
+        if evt.GetActive() and not self.IsBeingDeleted():
             self._preencher(self.lista.GetSelection())
 
     def _clicou_excluir(self, evt):

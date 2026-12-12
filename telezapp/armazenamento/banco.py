@@ -657,6 +657,26 @@ class Banco:
                 % ", ".join("?" * len(remetentes)),
                 (nome, conta_id, nome, *remetentes)).rowcount
 
+    def renomear_autor_por_id(self, conta_id, autor_id, nome):
+        """Troca o autor (id cru, ex.: ACI do Signal) pelo nome nas mensagens
+        já guardadas. Devolve quantas mudaram."""
+        if not autor_id or not nome or autor_id == nome:
+            return 0
+        with self._trava, self._con:
+            return self._con.execute(
+                "UPDATE mensagens SET autor=? WHERE conta_id=? AND minha=0 "
+                "AND autor=?", (nome, conta_id, autor_id)).rowcount
+
+    def renomear_conversa_por_id(self, conta_id, conversa_id, nome):
+        """Troca o título da conversa quando ele ainda é o id cru (Signal)."""
+        if not conversa_id or not nome or conversa_id == nome:
+            return 0
+        with self._trava, self._con:
+            return self._con.execute(
+                "UPDATE conversas SET nome=? WHERE conta_id=? AND id=? "
+                "AND (nome=? OR nome='')",
+                (nome, conta_id, conversa_id, conversa_id)).rowcount
+
     def renomear_autor_da_conversa(self, conta_id, conversa_id, nome):
         """Poe `nome` como autor de todas as mensagens recebidas numa
         conversa com uma pessoa. Devolve quantas mudaram."""

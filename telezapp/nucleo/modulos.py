@@ -17,12 +17,14 @@ Sem wx nem rede.
 """
 import importlib.util
 import logging
+import os
+import sys
 from collections import namedtuple
 
 log = logging.getLogger("telezapp.modulos")
 
-Modulo = namedtuple("Modulo", "codigo nome descricao depende pecas aviso",
-                    defaults=("",))
+Modulo = namedtuple("Modulo", "codigo nome descricao depende pecas aviso binarios",
+                    defaults=("", ()))
 
 # A ordem e a das caixas do instalador. As chamadas ficam em modulos a parte
 # porque ha quem nao as use. O motor das chamadas do WhatsApp vem dentro da
@@ -39,6 +41,10 @@ MODULOS = (
     Modulo("telegram", "Telegram",
            "Conversar pelo Telegram: mensagens, grupos, canais e robôs.",
            (), ("telethon", "telezapp.provedores.telegram")),
+    Modulo("signal", "Signal",
+           "Conversar pelo Signal: mensagens, grupos, anexos e reações.",
+           (), ("telezapp.provedores.signal",), "",
+           ("presage-bridge", "libcrypto-4-x64")),
     Modulo("chamadas_telegram", "Chamadas e chat de voz do Telegram",
            "Ligar e atender chamadas do Telegram e entrar nos chats de voz.",
            ("telegram",),
@@ -87,10 +93,43 @@ def _peca_existe(nome):
         return False
 
 
+def _raizes_do_programa():
+    """Onde procurar os executaveis que vem junto: a pasta do programa (a
+    que tem o `telezapp/`) e a pasta temporaria do PyInstaller."""
+    raizes = []
+    try:
+        import telezapp
+        raizes.append(os.path.dirname(os.path.dirname(
+            os.path.abspath(telezapp.__file__))))
+    except Exception:
+        pass
+    mp = getattr(sys, "_MEIPASS", "")
+    if mp:
+        raizes.append(mp)
+    return raizes
+
+
+def _binario_existe(nome):
+    """True se o executavel `nome` (com ou sem .exe) esta na pasta do
+    programa ou em telezapp/provedores/bin — os mesmos lugares em que o
+    provedor procura o presage-bridge."""
+    alvos = (nome, nome + ".exe", nome + ".dll") if os.name == "nt" else (nome,)
+    for raiz in _raizes_do_programa():
+        for sub in ("", os.path.join("telezapp", "provedores", "bin")):
+            for alvo in alvos:
+                if os.path.isfile(os.path.join(raiz, sub, alvo)):
+                    return True
+    return False
+
+
 def _proprio_presente(m):
     if _forcados is not None:
         return m.codigo in _forcados
-    return all(_peca_existe(p) for p in m.pecas)
+    if not all(_peca_existe(p) for p in m.pecas):
+        return False
+    # executaveis que vem junto (o presage-bridge do Signal): o modulo so
+    # conta como instalado se o binario tambem estiver na pasta.
+    return all(_binario_existe(b) for b in getattr(m, "binarios", ()))
 
 
 def instalado(codigo):
