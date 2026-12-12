@@ -1150,8 +1150,8 @@ OPCOES = (
           "Mídias", True,
           "Enquanto uma gravação de voz está em andamento (inclusive "
           "pausada), o TeleZapp não toca os sons nem fala os avisos de "
-          "mensagens novas, reações, votos de enquete e mensagens editadas "
-          "ou apagadas, para não entrarem na gravação. Os avisos que "
+          "mensagens novas, reações, votos de enquete, mensagens editadas "
+          "ou apagadas e \"ficou online\"/\"saiu do online\", para não entrarem na gravação. Os avisos que "
           "chegam nesse tempo não são repetidos depois; as mensagens "
           "continuam na lista. Chamadas e os sons da própria gravação "
           "seguem normais.",

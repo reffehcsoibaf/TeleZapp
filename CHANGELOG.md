@@ -7,6 +7,11 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
+## 2026.12.11.2
+
+- **Fechar a janela da chamada ao terminar** (PR #125, de Tadeu): opção `fechar_chamada_ao_encerrar` (Configurações, Mídias, Chamadas de voz e vídeo; desligada) e caixa na janela da chamada; `_atualizar_dialogo_chamada` fecha a janela quando a chamada acaba e `DialogoChamada.fechar` ignora segunda chamada. Teste: `test_fechar_a_janela_ao_encerrar_so_com_a_opcao`; a janela real foi conferida em área oculta (caixa depois de Ocultar e antes da lista).
+- **Avisos de online calados ao gravar** (relato de 11/12): "ficou online" e "saiu do online" (`_registrar_online`, `interface/janela.py`) não passavam por `_avisos_calados()`; agora ficam em silêncio com "Calar os avisos ao gravar voz" (e em chamada, se a opção estiver ligada). Sem teste ao vivo.
+
 ## 2026.12.11.1
 
 - **Abrir conversa grande mais rápido** (relato de 09/12, item 7): `formatar` (`nucleo/modelos.py`) chamava `extras_de` (json.loads e ~24 campos) umas 15 vezes por mensagem; agora `formatar` lê os extras uma vez e `extras_de` reaproveita enquanto a mesma mensagem e os mesmos `extras` estão em uso (`threading.local`, só dentro de `formatar`). 3000 mensagens: 0,302 s para 0,140 s. Não foi medido o caminho completo de abrir a conversa.
