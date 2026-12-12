@@ -6596,7 +6596,10 @@ class Janela(wx.Frame):
         if self.dlg_chamada is not None and self.dlg_chamada.chamada is c:
             self.dlg_chamada.mostrar()
             if not c.ativa:
-                self._reexibir(self.dlg_chamada)   # acabou: volta para fechar
+                if self.cfg.get("fechar_chamada_ao_encerrar"):
+                    self.dlg_chamada.fechar()
+                else:
+                    self._reexibir(self.dlg_chamada)   # acabou: volta para fechar
             return
         if self._toque_sem_janela(c):
             return
@@ -6640,7 +6643,8 @@ class Janela(wx.Frame):
             tela=self.cfg.get("chamada_tela") or "",
             saidas_pc=p.saidas_do_computador() if com_som_pc else (),
             saida_pc=self.cfg.get("chamada_saida_pc") or "",
-            tela_com_som=bool(self.cfg.get("chamada_tela_com_som")))
+            tela_com_som=bool(self.cfg.get("chamada_tela_com_som")),
+            cfg=self.cfg)
         self.dlg_chamada.ao_interagir = self._chamada_interagiu
         self.dlg_chamada.Show()
         if hasattr(self.dlg_chamada, "Raise"):
