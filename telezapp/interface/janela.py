@@ -2364,14 +2364,14 @@ class Janela(wx.Frame):
                 antes, bool(self._online_varrendo.get(e.conta_id)),
                 chave == self.atual):
             conv = self.indice.get(chave) or self._online_extras.get(chave)
-            if conv is not None and conv.nome:
+            if conv is not None and conv.nome and                     not self._avisos_calados():
                 self.fala.falar(online_nucleo.texto_aviso(conv.nome))
         elif e.estado == "offline" and self.cfg.get("online_avisar_saida") \
                 and online_nucleo.deve_avisar_saida(
                     online_nucleo.aviso_valido(self.cfg.get("online_avisar")),
                     antes, chave == self.atual):
             conv = self.indice.get(chave) or self._online_extras.get(chave)
-            if conv is not None and conv.nome:
+            if conv is not None and conv.nome and                     not self._avisos_calados():
                 self.fala.falar(online_nucleo.texto_aviso_saida(conv.nome))
         if antes != e.estado:
             self._online_set = frozenset(self.online.online())

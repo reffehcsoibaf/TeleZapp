@@ -2299,6 +2299,18 @@ def test_encerrada_mostra_motivo_e_libera_a_janela(chamadas):
     assert chamadas.falas[-1] == "Nenhuma chamada em andamento."
 
 
+def test_fechar_a_janela_ao_encerrar_so_com_a_opcao(chamadas):
+    j, ch = chamadas.j, chamadas.ch
+    estado(j, ch.CHAMANDO)
+    estado(j, ch.ENCERRADA, motivo=ch.CANCELADA)
+    assert DialogoFalso.abertos[0].vivo is True       # padrao: fica aberta
+    j.cfg.set("fechar_chamada_ao_encerrar", True)
+    estado(j, ch.CHAMANDO)
+    estado(j, ch.ENCERRADA, motivo=ch.CANCELADA)
+    assert DialogoFalso.abertos[-1].vivo is False     # com a opcao: fecha
+    assert j.dlg_chamada is None
+
+
 def test_nova_chamada_depois_de_encerrada_abre_outra_janela(chamadas):
     j, ch = chamadas.j, chamadas.ch
     estado(j, ch.CHAMANDO)
