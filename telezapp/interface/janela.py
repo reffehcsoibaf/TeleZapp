@@ -23,7 +23,8 @@ import wx
 
 from telezapp import (GRUPO_DE_SUPORTE, NOME, PAGINA_DO_PROJETO, VERSAO,
                       config)
-from telezapp.acessibilidade.fala import (Fala, intervalo_do_tom_de_chamada,
+from telezapp.acessibilidade.fala import (Fala, definir_destino_visual,
+                                          intervalo_do_tom_de_chamada,
                                           INTERVALO_TOQUE_MS,
                                           PAUSA_ENTRE_TOQUES_MS, bipe,
                                           definir_sem_cortar, definir_sons,
@@ -786,6 +787,7 @@ class Janela(wx.Frame):
         self._formas_cache = {}       # (conta, remetente) -> enderecos dele
         self._filtro_autor = None     # {"nome", "formas", "minha"}: so as dele
         self._thread = None           # id da raiz da thread aberta
+        self._thread_volta = (None, None)  # vizinhas da raiz ao abrir
         self._respostas_das_raizes = {}   # raiz -> respostas (so com threads)
         self.esperando_servidor = False
         self.selecao_automatica = True
@@ -932,6 +934,11 @@ class Janela(wx.Frame):
         self._rotular_controles()
         self._sincronizar_filtros_personalizados()
         self.CreateStatusBar()
+        # modo visual: os avisos falados aparecem tambem na barra de
+        # status (quem le na tela sem leitor nao os ouve). No modo para
+        # leitor de tela nada e registrado e a tela nao muda.
+        if self.modo_exibicao == aparencia.VISUAL:
+            definir_destino_visual(self._aviso_visual)
         self._aplicar_letra()
         self.Bind(wx.EVT_CLOSE, self._ao_fechar)
         if hasattr(wx, "EVT_CHILD_FOCUS"):
@@ -1319,6 +1326,9 @@ class Janela(wx.Frame):
         self.atalhos.registrar(
             "navegador_leitura", "Modo de leitura, só o artigo (dentro do "
             "navegador interno)", "Navegador interno", "")
+        self.atalhos.registrar(
+            "navegador_texto_pagina", "Texto da página, selecionar e copiar "
+            "(dentro do navegador interno)", "Navegador interno", "")
         self.atalhos.registrar(
             "navegador_endereco", "Ir para um endereço (dentro do navegador "
             "interno)", "Navegador interno", "")
@@ -8560,6 +8570,7 @@ class Janela(wx.Frame):
         self._busca_global_volta = None
         self._filtro_autor = None
         self._thread = None
+        self._thread_volta = (None, None)
         self.atual = conv.chave
         self.reacoes_novas.pop(conv.chave, None)
         self.quem_reagiu.pop(conv.chave, None)
@@ -9125,14 +9136,24 @@ class Janela(wx.Frame):
                 info.append(("minha" if x.minha else "outra",
                              aparencia.rotulo_do_dia(x.data),
                              (x.estado or "") if x.minha else ""))
-            texto = m.formatar(x, m.ESTILO_AUTOR_PRIMEIRO, anterior,
-                               quem=self._quem_enviou(x), itens=itens_linha,
-                               autor_so_quando_muda=so_quando_muda,
-                               respondida=self._original(x, porid)
-                               or self._resposta_de_grupo(x)
-                               or self._motivo_do_original_ausente(x)
-                               or None)
-            if self._thread is None and x.id in respostas:
+            eh_raiz = self._thread is None and x.id in respostas
+            item_thread = eh_raiz and "thread" in itens_linha
+            texto = m.formatar(
+                x, m.ESTILO_AUTOR_PRIMEIRO, anterior,
+                quem=self._quem_enviou(x), itens=itens_linha,
+                autor_so_quando_muda=so_quando_muda,
+                respondida=self._original(x, porid)
+                or self._resposta_de_grupo(x)
+                or self._motivo_do_original_ausente(x)
+                or None,
+                thread=threads_nucleo.rotulo_item(
+                    respostas[x.id], nao_lidas_thread.get(x.id, 0),
+                    setas=self._navegacao_por_setas())
+                if item_thread else None)
+            if eh_raiz and not item_thread:
+                # item desligado: o aviso de respostas continua no fim da
+                # linha, como sempre; ligado, ele ja entrou na posicao
+                # escolhida e nao se repete aqui
                 texto += " (%s)" % threads_nucleo.rotulo(
                     respostas[x.id], nao_lidas_thread.get(x.id, 0),
                     setas=self._navegacao_por_setas())
@@ -9227,6 +9248,16 @@ class Janela(wx.Frame):
 
     def _abrir_thread(self, x):
         n = self._respostas_das_raizes.get(x.id, 0)
+        # quem cercava a raiz na lista do grupo: se responder aqui dentro
+        # levar a raiz para o fim, ao fechar o foco volta para esse ponto
+        # da leitura, nao para o fim da lista (ver destino_ao_fechar)
+        ids = [i for i in self.mapa if i and i != MARCADOR]
+        if x.id in ids:
+            i = ids.index(x.id)
+            self._thread_volta = (ids[i - 1] if i else None,
+                                  ids[i + 1] if i + 1 < len(ids) else None)
+        else:
+            self._thread_volta = (None, None)
         self._thread = x.id
         self._preencher_mensagens(x.id)
         self.selecao_automatica = False
@@ -9238,14 +9269,18 @@ class Janela(wx.Frame):
             interromper=True)
 
     def _fechar_thread(self, falar=True):
-        """Seta esquerda (ou Esc) na thread: volta a lista do grupo, na
-        raiz. False se nao havia thread aberta."""
+        """Seta esquerda (ou Esc) na thread: volta a lista do grupo, no
+        ponto onde a pessoa estava lendo. False se nao havia thread."""
         if self._thread is None:
             return False
-        raiz = self._thread
+        raiz, vizinhas = self._thread, self._thread_volta
         self._thread = None
+        self._thread_volta = (None, None)
         if self.atual is not None:
-            self._preencher_mensagens(raiz)
+            raizes, _ = threads_nucleo.visiveis(self._mensagens_atuais())
+            destino = threads_nucleo.destino_ao_fechar(
+                raiz, vizinhas, [x.id for x in raizes])
+            self._preencher_mensagens(destino or raiz)
             self.selecao_automatica = False
             if falar:
                 self.fala.falar("Grupo.", interromper=True)
@@ -9267,7 +9302,10 @@ class Janela(wx.Frame):
                 self._thread = None
         elif self._thread != raiz:
             self._thread = raiz
-        return self._thread != antes
+        if self._thread != antes:
+            self._thread_volta = (None, None)
+            return True
+        return False
 
     def _marcador_visivel(self, msgs, todas):
         """A 1a nao lida pode ser de quem foi silenciado: vale a seguinte.
@@ -9351,6 +9389,7 @@ class Janela(wx.Frame):
         if raiz is None:
             return False
         self._thread = raiz if primeira != raiz else None
+        self._thread_volta = (None, None)
         self._preencher_mensagens(MARCADOR)
         self.selecao_automatica = False
         return True
@@ -10554,7 +10593,8 @@ class Janela(wx.Frame):
                     r, erro = servico_ia.executar_em_ordem(
                         genero, caminho, total, chaves.get, modelos,
                         perfil, ordem_audio=com_chave_audio,
-                        externos=externos), None
+                        externos=externos,
+                        idioma=self._idioma_ia()), None
             except ErroIA as e:
                 r, erro = None, e.texto
             except Exception:
@@ -10622,7 +10662,8 @@ class Janela(wx.Frame):
             try:
                 r, erro = servico_ia.executar_em_ordem(
                     genero, caminho, total, chaves.get, modelos,
-                    perfil, externos=externos), None
+                    perfil, externos=externos,
+                    idioma=self._idioma_ia()), None
             except ErroIA as e:
                 r, erro = None, e.texto
             except Exception:
@@ -10786,7 +10827,8 @@ class Janela(wx.Frame):
                 r, erro = servico_ia.executar_texto_em_ordem(
                     operacao, texto, total, chaves.get, modelos,
                     contexto, tom=tom, destino=destino,
-                    externos=externos_texto), None
+                    externos=externos_texto,
+                    idioma=self._idioma_ia()), None
             except ErroIA as e:
                 r, erro = None, e.texto
             except Exception:
@@ -10877,7 +10919,7 @@ class Janela(wx.Frame):
         """Pergunta o idioma de destino (lembra o ultimo) ou None."""
         escolhido = self._escolher_da_lista(
             "Traduzir para", "Traduzir para qual idioma?", cat_ia.IDIOMAS,
-            self.cfg.get("ia_idioma_traducao"))
+            self.cfg.get("ia_idioma_traducao") or self._idioma_ia())
         if escolhido is not None:
             self.cfg.set("ia_idioma_traducao", escolhido)
         return escolhido
@@ -11540,41 +11582,17 @@ class Janela(wx.Frame):
     META_AI = "867051314767696@bot"
     MUSE = "1807055946647697@bot"
 
-    # O que se pede a Meta AI (ela le portugues; pedidos curtos)
-    PEDIDOS_META_AI = {
-        "audio": "Transcreva este áudio palavra por palavra, sem "
-                 "comentários e sem resumir. Só a transcrição.",
-        "imagem": "Descreva esta imagem em detalhes para uma pessoa cega: "
-                  "o que aparece, as cores, as pessoas e todo texto escrito "
-                  "nela.",
-        "figurinha": "Descreva esta figurinha para uma pessoa cega, com o "
-                     "texto escrito nela, se houver.",
-        "quadros": "Estes são quadros de um vídeo, em ordem, da esquerda "
-                   "para a direita e de cima para baixo. Descreva o vídeo "
-                   "para uma pessoa cega.",
-    }
+    # Os pedidos a Meta AI e ao Muse ficam em nucleo/ia/prompts.py,
+    # por idioma do aplicativo (opcao "idioma")
+    def _idioma_ia(self):
+        """O nome em ingles do idioma do aplicativo, para os provedores."""
+        return prompts_ia.nome_do_idioma(self.cfg.get("idioma"))
 
-    # O que se pede ao Muse (pedidos curtos, so o resultado; o video vai
-    # inteiro, com o som, que e a vantagem dele)
-    PEDIDOS_MUSE = {
-        "audio": "Transcreva este áudio palavra por palavra, sem "
-                 "comentários e sem resumir. Responda só com a "
-                 "transcrição.",
-        "imagem": "Descreva esta imagem em detalhes para uma pessoa "
-                  "cega: o que aparece, as cores, as pessoas e todo "
-                  "texto escrito nela. Responda só com a descrição.",
-        "figurinha": "Descreva esta figurinha para uma pessoa cega, com "
-                     "o texto escrito nela, se houver. Responda só com "
-                     "a descrição.",
-        "video": "Descreva este vídeo para uma pessoa cega, com "
-                 "audiodescrição do que se vê e do que se ouve, na "
-                 "ordem em que acontece, incluindo as falas e todo "
-                 "texto na tela. Responda só com a descrição.",
-        "pdf": "Converta este PDF em texto acessível para uma pessoa "
-               "cega, na ordem de leitura, com todo o texto, os "
-               "valores e a descrição das imagens e tabelas que "
-               "houver. Responda só com o texto do documento.",
-    }
+    def _pedidos_meta_ai(self):
+        return prompts_ia.pedidos_meta_ai(self.cfg.get("idioma"))
+
+    def _pedidos_muse(self):
+        return prompts_ia.pedidos_muse(self.cfg.get("idioma"))
 
     @seguro
     def _ia_tem(self, provedor):
@@ -11663,9 +11681,9 @@ class Janela(wx.Frame):
             with open(caminho, "wb") as f:
                 f.write(midia.dados)
             try:
+                pedidos = self._pedidos_meta_ai()
                 return prov.perguntar_meta_ai(
-                    caminho, voz, self.PEDIDOS_META_AI.get(
-                        tipo, self.PEDIDOS_META_AI["imagem"]))
+                    caminho, voz, pedidos.get(tipo, pedidos["imagem"]))
             except RuntimeError as e:
                 raise ErroIA("tempo" if "tempo" in str(e) else "provedor",
                              "Meta AI: %s." % e)
@@ -11753,8 +11771,8 @@ class Janela(wx.Frame):
                                    "muse-%d%s" % (time.time() * 1000, ext))
             with open(caminho, "wb") as f:
                 f.write(midia.dados)
-            pedido = self.PEDIDOS_MUSE.get(midia.genero,
-                                           self.PEDIDOS_MUSE["imagem"])
+            pedidos = self._pedidos_muse()
+            pedido = pedidos.get(midia.genero, pedidos["imagem"])
             try:
                 if midia.genero == "video":
                     pedido = self._pedido_video_muse(prov, endereco,
@@ -11796,7 +11814,7 @@ class Janela(wx.Frame):
                 "demorar um pouco.")
             try:
                 fala = prov.perguntar_meta_ai(
-                    caminho_audio, True, self.PEDIDOS_MUSE["audio"],
+                    caminho_audio, True, self._pedidos_muse()["audio"],
                     tempo=300, calma=10.0, destino=endereco,
                     quem="o Muse")
             except RuntimeError:
@@ -11804,7 +11822,7 @@ class Janela(wx.Frame):
             fala = (fala or "").strip()
             if not fala:
                 return pedido
-            return (pedido + " A fala do video, ja transcrita, e esta: "
+            return (pedido + " A fala do vídeo, já transcrita, é esta: "
                     + fala)
         finally:
             try:
@@ -13018,9 +13036,9 @@ class Janela(wx.Frame):
                     if motivo else
                     "A mensagem original não está guardada no TeleZapp.")
                 return
-            self._mesclar(self.atual, [o])
+            self._trazer_ate(o, teto=None, preencher=False)
             self._expor_na_lista(o.id)
-            self._preencher_mensagens(x.id)
+            self._preencher_mensagens(o.id)
         self.selecao_automatica = False
         self.volta_para.append(x.id)
         if x.resposta_a in self.mapa:
@@ -13042,7 +13060,7 @@ class Janela(wx.Frame):
             achadas = [y for y in achadas
                        if (_ordem(y) > _ordem(x)) == depois and y.id != x.id]
         for alvo in achadas if depois else reversed(achadas):
-            if alvo.id not in self.mapa and not self._trazer_ate(alvo):
+            if alvo.id not in self.mapa and self._trazer_ate(alvo) is False:
                 return
             if alvo.id not in self.mapa and self._expor_na_lista(alvo.id):
                 self._preencher_mensagens()
@@ -13058,20 +13076,58 @@ class Janela(wx.Frame):
         self.fala.falar("Nenhuma menção ou resposta a você %s desta." % (
             "depois" if depois else "antes"), interromper=True)
 
-    def _trazer_ate(self, alvo):
-        """Poe na lista as mensagens desde `alvo`, sem deixar buraco. False se
-        forem demais para uma lista."""
+    def _trazer_ate(self, alvo, teto=True, preencher=True):
+        """Poe na lista as mensagens desde `alvo`, sem deixar buraco: amplia
+        a janela carregada, no mesmo espirito do Home que traz as anteriores,
+        ate incluir o alvo. Se o alvo e resposta, amplia desde a raiz da
+        thread dele, senao a lista em threads nao o expoe. True se o alvo
+        entrou no cache; None se nao esta guardado (apagado ou limpo deste
+        computador); False, com aviso, se passar de `teto` mensagens (a
+        citacao tem teto; o "Ver na conversa" chama sem teto e traz mesmo
+        que a mensagem esteja longe, fora das mensagens por vez)."""
         chave = self.atual
-        quantas = self.banco.contar_desde(chave[0], chave[1], alvo.data)
-        if quantas > config.MENSAGENS_POR_VEZ[1]:
+        if chave is None:
+            return None
+        guardada = self.banco.mensagem(alvo.conta_id, alvo.conversa_id,
+                                       alvo.id)
+        if guardada is None or self.banco.foi_limpa(
+                alvo.conta_id, alvo.conversa_id, alvo.id) == "mensagem" or \
+                guardada.data <= (self.banco.apagada_ate(
+                    alvo.conta_id, alvo.conversa_id) or -1):
+            return None
+        desde, vista, atual = guardada.data, set(), guardada
+        while atual.resposta_a and atual.id not in vista:
+            vista.add(atual.id)
+            mae = self.banco.mensagem(atual.conta_id, atual.conversa_id,
+                                      atual.resposta_a)
+            if mae is None or self.banco.foi_limpa(
+                    mae.conta_id, mae.conversa_id, mae.id) == "mensagem":
+                break
+            desde = min(desde, mae.data)
+            atual = mae
+        quantas = sum(self.banco.contar_desde(c[0], c[1], desde)
+                      for c in self._chaves_juntas(chave))
+        if teto is True:      # o teto da citacao, lido na hora
+            teto = config.MENSAGENS_POR_VEZ[1]
+        if teto is not None and quantas > teto:
             self.fala.falar(
                 "A menção ou resposta está longe demais na conversa. Use a "
                 "Busca por critérios.", interromper=True)
             return False
-        self._janelas[chave] = max(self._limite_memoria(chave), quantas)
-        self._mesclar(chave, self.banco.mensagens(chave[0], chave[1], quantas))
-        self._preencher_mensagens()
-        return True
+        if self._filtro_autor is not None and \
+                not self._do_autor_filtrado(guardada):
+            self._filtro_autor = None     # senao o alvo nao aparece
+        janela = max(self._limite_memoria(chave), quantas)
+        while True:
+            self._janelas[chave] = janela
+            lidas = self._do_banco(chave, janela)
+            cache = self._mesclar(chave, lidas)
+            if alvo.id in {x.id for x in cache} or len(lidas) < janela:
+                break
+            janela += self._mensagens_por_vez()
+        if preencher:
+            self._preencher_mensagens()
+        return alvo.id in {x.id for x in self.cache.get(chave, [])}
 
     def _ir_para_mensagem_do_grupo(self, x):
         """Resposta em particular a uma mensagem de grupo: abre a conversa do
@@ -13090,7 +13146,7 @@ class Janela(wx.Frame):
         """Poe a selecao da conversa aberta na mensagem `o`, trazendo-a do
         banco se estiver fora da lista, e deixa o foco nas mensagens."""
         if o.id not in self.mapa:
-            self._mesclar(self.atual, [o])
+            self._trazer_ate(o, teto=None, preencher=False)
         self._expor_na_lista(o.id)
         self.alvo_inicial = o.id
         self.marcador_id = None
@@ -13376,20 +13432,42 @@ class Janela(wx.Frame):
         wx.CallLater(900, lambda: self._selecionar_mensagem(x))
 
     def _selecionar_mensagem(self, x):
-        if self.atual != (x.conta_id, x.conversa_id):
+        """Leva a selecao e o foco ate a mensagem (Ver na conversa, busca).
+        Fora do trecho carregado (mensagens por vez), traz do banco de
+        dados ampliando a janela ate ela, sem teto; dentro de uma thread,
+        abre a thread ja nela. Apagada ou limpa: avisa, em vez de silencio."""
+        if self.atual != self._canon((x.conta_id, x.conversa_id)):
             return
         if x.id not in self.mapa:
-            o = self.banco.mensagem(x.conta_id, x.conversa_id, x.id)
-            if o is None:
-                self.fala.falar("Esta mensagem não está mais guardada.")
+            if not self._trazer_ate(x, teto=None, preencher=False):
+                self.fala.falar("Esta mensagem não está mais guardada "
+                                "neste computador.", interromper=True)
                 return
-            self._mesclar(self.atual, [o])
-        if self._expor_na_lista(x.id) or x.id not in self.mapa:
+            self._expor_na_lista(x.id)
             self._preencher_mensagens(x.id)
         if x.id in self.mapa:
             self.selecao_automatica = False
-            self.lista_msgs.SetSelection(self.mapa.index(x.id))
+            i = self.mapa.index(x.id)
+            self.lista_msgs.SetSelection(i)
             self.lista_msgs.SetFocus()
+            # no modo visual a lista desenhada nao e lida pelo leitor de
+            # tela e SetSelection nao dispara o evento de selecao: fala a
+            # mensagem, como ao navegar com as setas. No modo leitor, quem
+            # fala e o leitor, ao receber o foco.
+            texto = aparencia.fala_da_selecao(
+                self.modo_exibicao, self.lista_msgs.GetString(i))
+            if texto:
+                self.fala.falar(texto, interromper=True, aviso=False)
+            return
+        guardada = next((y for y in self.cache.get(self.atual, [])
+                         if y.id == x.id), x)
+        if self._escondida(guardada):
+            self.fala.falar("Esta mensagem é de um participante silenciado "
+                            "e não aparece na lista de mensagens.",
+                            interromper=True)
+        else:
+            self.fala.falar("Não consegui mostrar esta mensagem na "
+                            "conversa.", interromper=True)
 
     def _abrir_endereco(self, url):
         aberto = dialogos.abrir_link(url)
@@ -14816,9 +14894,39 @@ class Janela(wx.Frame):
             self._preencher_mensagens(
                 adiar=x.id if x.id == self._chave_selecionada() else None)
 
+    def _aviso_visual(self, texto):
+        """Mostra o aviso falado na barra de status (so modo visual).
+
+        Pode vir de outra thread (eventos dos provedores): nesse caso
+        agenda na thread da janela. O aviso mais recente vence, como ja
+        era com quem escrevia na barra (mensagem nova, estado da conta,
+        erros, IA, download/upload)."""
+        texto = aparencia.aviso_na_barra(self.modo_exibicao, texto)
+        if not texto:
+            return
+        if wx.IsMainThread():
+            self.SetStatusText(texto)
+        else:
+            wx.CallAfter(self.SetStatusText, texto)
+
     def _ao_selecionar(self, evt):
         self._atualizar_botoes()
         self._aplicar_texto_adiado()
+        # modo visual: a lista desenhada nao e lida pelo leitor de tela,
+        # entao o TeleZapp fala a mensagem selecionada, interrompendo a
+        # fala anterior ao navegar rapido. O EVT_LISTBOX so vem da pessoa
+        # (setas, Home/End, PageUp/PageDown, clique): preencher a lista e
+        # abrir conversa usam SetSelection, que nao dispara o evento, e
+        # por isso nao falam em massa. No modo leitor, quem fala e o
+        # leitor de tela, como sempre.
+        i = self.lista_msgs.GetSelection()
+        if 0 <= i < self.lista_msgs.GetCount():
+            texto = aparencia.fala_da_selecao(
+                self.modo_exibicao, self.lista_msgs.GetString(i))
+            if texto:
+                # aviso=False: leitura de navegacao nao vai para a
+                # barra de status do modo visual
+                self.fala.falar(texto, interromper=True, aviso=False)
 
     def _aplicar_texto_adiado(self, forcar=False):
         """O item antigo (que deixou de estar selecionado) recebe o texto
@@ -16532,6 +16640,7 @@ class Janela(wx.Frame):
                  "pedido do Windows" if windows
                  else "pedido da pessoa ou do programa")
         self._saindo = True
+        definir_destino_visual(None)
         self._tirar_bandeja()
         if hasattr(self, "UnregisterHotKey"):
             for id_ in self._ids_globais.values():

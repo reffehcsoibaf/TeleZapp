@@ -1155,6 +1155,62 @@ def test_ir_para_respondida_fora_da_lista_busca_no_banco(j):
     assert j._chave_selecionada() == "40"
 
 
+def test_ver_na_conversa_traz_mensagem_fora_da_janela_carregada(j):
+    # 150 guardadas, 100 por vez: a midia antiga (id 1) fica fora da lista
+    j.banco.salvar_mensagens(
+        [msg(str(i), "m%d" % i, conversa="10") for i in range(1, 151)])
+    j._abrir_conversa(j.indice[("t1", "10")])
+    assert "1" not in j.mapa and len(j.cache[("t1", "10")]) == 100
+    j._selecionar_mensagem(msg("1", "m1", conversa="10"))
+    assert j._chave_selecionada() == "1"
+    assert j.FindFocus() is j.lista_msgs
+    assert j._janelas[("t1", "10")] >= 150
+    # a janela ampliada fica: mensagem nova nao empurra a antiga para fora
+    j.b.publicar(ev.MensagemNova(msg("151", "nova", conversa="10"),
+                                 j.indice[("t1", "10")]))
+    assert "1" in {x.id for x in j.cache[("t1", "10")]}
+
+
+def test_ver_na_conversa_resposta_antiga_abre_a_thread_nela(j):
+    j.indice[("t1", "10")].tipo = "grupo"
+    j._aplicar_opcao("conversas_em_threads", True)
+    raiz = msg("1", "raiz", conversa="10")
+    resposta = msg("2", "midia da resposta", conversa="10")
+    resposta.resposta_a = "1"
+    j.banco.salvar_mensagens(
+        [raiz, resposta]
+        + [msg(str(i), "m%d" % i, conversa="10") for i in range(3, 153)])
+    j._abrir_conversa(j.indice[("t1", "10")])
+    assert "1" not in j.mapa and "2" not in j.mapa
+    j._selecionar_mensagem(resposta)
+    assert j._thread == "1"
+    assert j._chave_selecionada() == "2"
+    # fechar a thread volta para a raiz, sem vizinhas herdadas de outra
+    assert j._fechar_thread(falar=False)
+    assert j._chave_selecionada() == "1"
+
+
+def test_ver_na_conversa_mensagem_apagada_avisa(j):
+    j._abrir_conversa(j.indice[("t1", "10")])
+    faladas = []
+    j.fala.falar = lambda texto, **k: faladas.append(texto)
+    j._selecionar_mensagem(msg("999", "sumiu", conversa="10"))
+    assert any("não está mais guardada" in texto for texto in faladas)
+
+
+def test_ver_na_conversa_no_visual_fala_a_mensagem(j):
+    j.banco.salvar_mensagens(
+        [msg(str(i), "m%d" % i, conversa="10") for i in range(1, 151)])
+    j._abrir_conversa(j.indice[("t1", "10")])
+    j.modo_exibicao = jm.aparencia.VISUAL
+    j.lista_msgs.definir_info = lambda info: None  # wx falso: sem baloes
+    faladas = []
+    j.fala.falar = lambda texto, **k: faladas.append(texto)
+    j._selecionar_mensagem(msg("1", "m1", conversa="10"))
+    assert j._chave_selecionada() == "1"
+    assert any("m1" in texto for texto in faladas)
+
+
 def test_esc_volta_da_mensagem_respondida(j):
     j.lista_conv.SetSelection(0)
     j._char_hook(Tecla(wx_falso.WXK_RETURN))
@@ -6745,7 +6801,8 @@ def ia_texto(j, monkeypatch):
     j.ia_extras = []
 
     def falso(operacao, texto, ordem, chave_de, modelos, contexto="",
-              enviar=None, tom="natural", destino="Brazilian Portuguese"):
+              enviar=None, tom="natural", destino="Brazilian Portuguese",
+              externos=None, idioma=None):
         chamadas.append((operacao, texto, contexto))
         j.ia_extras.append((tom, destino))
         return servico_ia.Resultado("RESPOSTA", "Google Gemini", "m")
@@ -12203,7 +12260,8 @@ def test_threads_escondem_as_respostas_e_o_enter_abre(j):
     assert j._respostas_das_raizes == {"p1": 2}
     assert any("2 respostas" in t for t in j.lista_msgs.itens)
     j.lista_msgs.SetSelection(j.mapa.index("p1"))
-    j._detalhes_ou_marcador()
+    j.lista_msgs.SetFocus()
+    j._char_hook(Tecla(wx_falso.WXK_RETURN))   # sem setas, Enter abre
     assert j._thread == "p1"
     assert "r1" in j.mapa and "r2" in j.mapa and "p2" not in j.mapa
     assert j._fechar_thread()

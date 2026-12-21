@@ -1046,20 +1046,20 @@ def trecho_da_ia(msg):
 
 
 def formatar(m, estilo, anterior=None, agora=None, respondida=None,
-             quem=None, itens=None, autor_so_quando_muda=None):
+             quem=None, itens=None, autor_so_quando_muda=None, thread=None):
     """Uma linha da lista de mensagens (ver _formatar). Os extras da mensagem
     sao lidos uma vez so para a linha toda."""
     antes = getattr(_extras_em_uso, "valor", None)
     _extras_em_uso.valor = (m, m.extras, _ler_extras(m))
     try:
         return _formatar(m, estilo, anterior, agora, respondida, quem, itens,
-                         autor_so_quando_muda)
+                         autor_so_quando_muda, thread)
     finally:
         _extras_em_uso.valor = antes
 
 
 def _formatar(m, estilo, anterior=None, agora=None, respondida=None,
-              quem=None, itens=None, autor_so_quando_muda=None):
+              quem=None, itens=None, autor_so_quando_muda=None, thread=None):
     """Uma linha da lista de mensagens.
 
     respondida: a mensagem respondida (Mensagem), se conhecida; ou só o nome
@@ -1157,6 +1157,9 @@ def _formatar(m, estilo, anterior=None, agora=None, respondida=None,
             m.autor or quem or "Desconhecido")
 
     blocos.update({
+        # o texto vem pronto de quem sabe das threads (nucleo/threads.py);
+        # sem thread, ou com as threads desligadas, vem vazio e some da linha
+        "thread": lambda: thread or "",
         "autor": bloco_autor,
         "hora": lambda: hora_legivel(m.data, agora),
         "estado": lambda: m.estado if (m.minha and m.estado) else ""})
@@ -1505,6 +1508,25 @@ def classificar_arquivo(caminho):
     if ext in EXT_AUDIO:
         return AUDIO
     return DOCUMENTO
+
+
+def tipo_de_documento(mimetype="", nome=""):
+    """Tipo de uma mensagem que chegou como documento: se o arquivo for
+    midia compativel (pelo mimetype, preferencial, ou pela extensao do
+    nome), ela e tratada como a midia que e - video, foto ou audio.
+    Documento de verdade (pdf, zip, docx...) continua DOCUMENTO. Audio
+    comum e AUDIO; VOZ so quando o provedor marca mensagem de voz.
+    Imagem webp vira FOTO (figurinha so com sinal claro do provedor)."""
+    mime = (mimetype or "").split(";")[0].strip().lower()
+    if mime.startswith("video/"):
+        return VIDEO
+    if mime.startswith("image/"):
+        return FOTO
+    if mime.startswith("audio/"):
+        return AUDIO
+    if mime:
+        return DOCUMENTO
+    return classificar_arquivo(nome or "")
 
 
 def normalizar_telefone(texto, ddi_padrao="55"):

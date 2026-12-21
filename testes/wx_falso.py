@@ -263,6 +263,10 @@ class Dialog(Frame):
     def EndModal(self, codigo):
         self.encerrado = codigo
 
+    def ShowModal(self):
+        self.mostrado = True
+        return ID_OK
+
     def SetEscapeId(self, i):
         pass
 
@@ -700,6 +704,10 @@ class Menu:
     def Remove(self, item):
         self.itens.remove(item)
         return item
+
+    def Delete(self, item):
+        if item in self.itens:
+            self.itens.remove(item)
 
     def Insert(self, pos, item):
         self.itens.insert(pos, item)

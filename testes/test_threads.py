@@ -62,3 +62,44 @@ def test_nao_lidas_e_a_thread_que_as_tem():
 def test_rotulo_com_nao_lidas():
     assert t.rotulo(3, 2) == "3 respostas, 2 não lidas, seta direita abre a thread"
     assert t.rotulo(1, 1) == "1 resposta, 1 não lida, seta direita abre a thread"
+
+
+def test_fechar_thread_sem_responder_volta_para_a_raiz():
+    # a raiz continua entre as vizinhas de quando a thread abriu
+    assert t.destino_ao_fechar("a1", ("a0", "a4"),
+                               ["a0", "a1", "a4", "a5"]) == "a1"
+    # mensagens novas depois dela nao mudam o destino
+    assert t.destino_ao_fechar("a1", ("a0", "a4"),
+                               ["a0", "a1", "a4", "a5", "a6"]) == "a1"
+
+
+def test_fechar_thread_apos_responder_volta_ao_ponto_da_leitura():
+    # responder levou a raiz (a1) para o fim: o foco cai na seguinte de
+    # onde a pessoa estava lendo, nao no fim da lista
+    assert t.destino_ao_fechar("a1", ("a0", "a4"),
+                               ["a0", "a4", "a5", "a1"]) == "a4"
+    # sem seguinte (a raiz era a ultima da lista), volta para ela:
+    # o ponto da leitura era o fim mesmo
+    assert t.destino_ao_fechar("a1", ("a0", None),
+                               ["a0", "a5", "a1"]) == "a1"
+
+
+def test_fechar_thread_com_raiz_ou_vizinha_sumida():
+    # raiz apagada: vizinha mais proxima
+    assert t.destino_ao_fechar("a1", ("a0", "a4"), ["a0", "a4"]) == "a4"
+    assert t.destino_ao_fechar("a1", ("a0", "a4"), ["a0"]) == "a0"
+    # seguinte sumiu: sem ancora, volta para a raiz
+    assert t.destino_ao_fechar("a1", ("a0", "a4"),
+                               ["a0", "a5", "a1"]) == "a1"
+    # sem vizinhas guardadas (thread aberta por outro caminho): a raiz
+    assert t.destino_ao_fechar("a1", (None, None), ["a4", "a1"]) == "a1"
+    assert t.destino_ao_fechar("a1", (None, None), []) is None
+
+
+def test_rotulo_item_da_thread():
+    assert t.rotulo_item(1) == \
+        "thread com 1 resposta, seta direita abre a thread"
+    assert t.rotulo_item(3, 2) == \
+        "thread com 3 respostas, 2 não lidas, seta direita abre a thread"
+    assert t.rotulo_item(2, 1, setas=False) == \
+        "thread com 2 respostas, 1 não lida, Enter abre a thread"

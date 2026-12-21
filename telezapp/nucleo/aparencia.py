@@ -32,10 +32,7 @@ def leitor_de_tela_ligado():
         return False
 
 
-# O modo visual esta pronto, mas fica escondido ate quem enxerga dar
-# retorno (decisao do responsavel, 03/11/2026): com False, vale sempre o
-# modo para leitor de tela e a opcao nao aparece nas Configuracoes.
-MODO_VISUAL_DISPONIVEL = False
+MODO_VISUAL_DISPONIVEL = True
 
 
 def modo(escolha, leitor_ligado=None):
@@ -48,6 +45,38 @@ def modo(escolha, leitor_ligado=None):
     if leitor_ligado is None:
         leitor_ligado = leitor_de_tela_ligado()
     return LEITOR if leitor_ligado else VISUAL
+
+
+def fala_da_selecao(modo_exibicao, texto):
+    """O que o TeleZapp fala ao selecionar uma mensagem, ou "" para nao
+    falar. So no modo visual: a lista desenhada nao expoe itens ao leitor
+    de tela, entao quem fala a mensagem selecionada e o TeleZapp. No modo
+    para leitor de tela quem fala e o leitor, lendo o item nativo."""
+    if modo_exibicao != VISUAL:
+        return ""
+    return (texto or "").strip()
+
+
+def aviso_na_barra(modo_exibicao, texto, aviso=True, agora=None):
+    """O texto do aviso para a barra de status, ou "" para nao mostrar.
+
+    So no modo visual: quem le na tela sem leitor de tela nao ouve os
+    avisos falados, entao eles aparecem na barra de status da janela
+    principal, com a hora. No modo para leitor de tela nada muda na tela.
+    `aviso=False` marca fala que nao e aviso (a leitura da mensagem
+    selecionada ao navegar): nao vai para a barra, para ela nao virar
+    espelho da lista nem apagar avisos importantes. Texto longo e
+    cortado: a barra e uma linha so."""
+    if modo_exibicao != VISUAL or not aviso:
+        return ""
+    texto = " ".join((texto or "").split())
+    if not texto:
+        return ""
+    if len(texto) > 200:
+        texto = texto[:199].rstrip() + "\u2026"
+    import time
+    hora = time.strftime("%H:%M", time.localtime(agora))
+    return "%s %s" % (hora, texto)
 
 
 def rotulo_do_dia(ts, agora=None):

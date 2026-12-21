@@ -26,6 +26,21 @@ except ImportError:  # fora do Windows (testes)
 log = logging.getLogger("telezapp.fala")
 
 
+# Destino visual dos avisos: a janela principal registra aqui uma funcao
+# que mostra o aviso na barra de status, mas so no modo visual (quem le
+# na tela sem leitor de tela nao ouve a fala). E do modulo, nao da
+# instancia, para valer tambem para quem cria um Fala() avulso (o
+# navegador interno). No modo para leitor de tela ninguem registra e
+# nada muda na tela.
+_destino_visual = None
+
+
+def definir_destino_visual(funcao):
+    """Registra (ou limpa, com None) quem mostra os avisos na tela."""
+    global _destino_visual
+    _destino_visual = funcao
+
+
 class Fala:
     def __init__(self):
         self.lib = None          # DLL do NVDA
@@ -111,9 +126,18 @@ class Fala:
     def ativa(self):
         return self._leitor_ativo()[0] is not None
 
-    def falar(self, texto, interromper=False):
+    def falar(self, texto, interromper=False, aviso=True):
         if not texto:
             return False
+        # o aviso aparece na tela mesmo sem leitor de tela rodando:
+        # e justamente para quem le na tela que ele existe. Fala que
+        # nao e aviso (aviso=False, ex.: a mensagem selecionada ao
+        # navegar no modo visual) nao vai para a barra de status.
+        if aviso and _destino_visual is not None:
+            try:
+                _destino_visual(texto)
+            except Exception as e:
+                log.warning("erro ao mostrar o aviso na tela: %r", e)
         leitor, obj = self._leitor_ativo()
         if leitor is None:
             return False

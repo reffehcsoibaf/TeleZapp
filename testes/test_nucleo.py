@@ -64,6 +64,25 @@ def test_conteudo_de_midias():
     assert m.conteudo(msg(tipo=m.FIGURINHA, segundos=3)) == \
         "figurinha, 3 segundos"
 
+def test_documento_que_e_midia_vira_midia():
+    # pelo mimetype (preferencial)
+    assert m.tipo_de_documento("video/mp4", "video-audiodescrito.mp4") == m.VIDEO
+    assert m.tipo_de_documento("image/jpeg", "foto.jpg") == m.FOTO
+    assert m.tipo_de_documento("image/webp", "imagem.webp") == m.FOTO
+    assert m.tipo_de_documento("audio/mpeg", "musica.mp3") == m.AUDIO
+    assert m.tipo_de_documento("audio/ogg; codecs=opus", "audio.ogg") == m.AUDIO
+    # mimetype manda sobre a extensao
+    assert m.tipo_de_documento("application/pdf", "video.mp4") == m.DOCUMENTO
+    # sem mimetype, pela extensao do nome
+    assert m.tipo_de_documento("", "clipe.MP4") == m.VIDEO
+    assert m.tipo_de_documento("", "foto.png") == m.FOTO
+    assert m.tipo_de_documento("", "gravacao.m4a") == m.AUDIO
+    # documento de verdade continua documento
+    assert m.tipo_de_documento("application/pdf", "comprovante.pdf") == m.DOCUMENTO
+    assert m.tipo_de_documento("application/zip", "pacote.zip") == m.DOCUMENTO
+    assert m.tipo_de_documento("", "planilha.xlsx") == m.DOCUMENTO
+    assert m.tipo_de_documento("", "") == m.DOCUMENTO
+
 
 def test_resposta():
     r = msg(id="5", texto="sim", resposta_a="1")

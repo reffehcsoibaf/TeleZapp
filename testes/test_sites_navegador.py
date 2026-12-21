@@ -174,3 +174,49 @@ def test_pasta_de_downloads_grava_e_desfaz_no_perfil(tmp_path):
 def test_pasta_de_downloads_sem_perfil_cria_o_arquivo(tmp_path):
     assert s.definir_pasta_de_downloads(str(tmp_path), "")
     assert (tmp_path / "EBWebView" / "Default" / "Preferences").exists()
+
+
+def test_copiar_no_navegador_intercepta_ctrl_c():
+    """Ctrl+C/Ctrl+Insert na página: o script pega a seleção de verdade
+    (campo ou DOM) e manda ao TeleZapp, em vez da cópia nativa silenciosa
+    do Edge, que com o NVDA nem sempre copia o que a pessoa selecionou."""
+    from telezapp.interface.navegador import script_das_teclas
+    js = script_das_teclas({})
+    assert "getSelection" in js
+    assert "selectionStart" in js
+    assert "'copiar'" in js or '"copiar"' in js or "t: 'copiar'" in js
+    assert "Insert" in js
+    # sem selecao do DOM, nao intercepta: avisa e deixa o NVDA copiar a
+    # selecao virtual dele (Shift+setas no modo de navegacao)
+    assert "copiar_virtual" in js
+
+
+def test_copia_virtual_confirmada_pela_sequencia():
+    from telezapp.interface.navegador import copia_virtual_confirmada
+    assert copia_virtual_confirmada(10, 11, False)
+    assert not copia_virtual_confirmada(10, 10, False)
+    # copia aconteceu antes de o aviso chegar: mudanca recente confirma
+    assert copia_virtual_confirmada(10, 10, True)
+    assert not copia_virtual_confirmada(None, None, False)
+
+
+def test_texto_da_pagina_script_e_formatacao():
+    """Item "Texto da página (selecionar e copiar)": o script extrai o
+    texto visível (artigo claro, senão o corpo) e a formatação preserva
+    parágrafos sem excesso de linhas vazias."""
+    from telezapp.interface import modo_leitura
+    from telezapp.interface.navegador import (ATALHOS_DO_NAVEGADOR,
+                                              formatar_texto_da_pagina)
+    js = modo_leitura.script_do_texto("manipuladorTeste")
+    assert "texto_pagina" in js and "innerText" in js
+    assert "document.body" in js and "tz-leitura" in js
+    assert ("texto_pagina", "navegador_texto_pagina") in ATALHOS_DO_NAVEGADOR
+    assert formatar_texto_da_pagina(
+        "Título", "Um parágrafo.  \r\n\r\n\r\n\r\nOutro.\n") == \
+        "Título\n\nUm parágrafo.\n\nOutro."
+    # título já no começo do texto não duplica
+    assert formatar_texto_da_pagina("Título", "Título\n\nCorpo.") == \
+        "Título\n\nCorpo."
+    assert formatar_texto_da_pagina("", "  Só corpo. ") == "Só corpo."
+    assert formatar_texto_da_pagina("Título", "") == "Título"
+    assert formatar_texto_da_pagina("", "") == ""

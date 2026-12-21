@@ -701,7 +701,7 @@ def test_externos_ficam_no_meio_da_ordem_dos_provedores(tmp_path,
         return "texto do outro"
     outro.nome = "Bot do Telegram"
 
-    def exec_(genero, caminho, provedor, chave, modelo, perfil, enviar, mime):
+    def exec_(genero, caminho, provedor, chave, modelo, perfil, enviar, mime, idioma=None):
         chamados.append(provedor)
         raise ErroIA("limite", "acabou")
     monkeypatch.setattr(servico, "executar", exec_)
@@ -798,7 +798,7 @@ def test_texto_com_externo_respeita_a_ordem_e_o_proximo(monkeypatch):
     muse.nome = "Muse"
 
     def exec_(operacao, texto, provedor, chave, modelo, contexto, enviar,
-              tom, destino):
+              tom, destino, idioma=None):
         chamados.append((provedor, texto))
         return servico.Resultado("resumo pronto", "Gemini", "m")
     monkeypatch.setattr(servico, "executar_texto", exec_)
@@ -985,3 +985,70 @@ def test_gemini_pdf_acima_de_50_mb_continua_barrado(tmp_path):
     with pytest.raises(ErroIA) as e:
         servico.carregar_midia(str(arq), "pdf", provedor="gemini")
     assert e.value.codigo == "grande"
+
+
+def test_idioma_das_respostas_da_ia():
+    from telezapp import config
+    opcao = {o.chave: o for o in config.OPCOES}["idioma"]
+    assert opcao.categoria == "Inteligência artificial"
+    assert opcao.padrao == "pt-BR"
+    assert [v for v, _ in opcao.escolhas] == ["pt-BR", "pt-PT"]
+    assert prompts.nome_do_idioma("pt-BR") == "Brazilian Portuguese"
+    assert prompts.nome_do_idioma("pt-PT") == \
+        "European Portuguese (Portugal)"
+    assert prompts.nome_do_idioma("xx") == "Brazilian Portuguese"
+    pt = prompts.nome_do_idioma("pt-PT")
+    # descricao, resumo e redacao saem na variante de Portugal
+    for genero in ("imagem", "figurinha", "video", "pdf"):
+        texto = prompts.instrucoes(genero, idioma=pt)
+        assert "European Portuguese (Portugal)" in texto
+        assert "not Brazilian Portuguese" in texto
+        assert "avoid gerund" in texto
+    assert "European Portuguese" in prompts.instrucoes(
+        "video", idioma=pt, quadros=4)
+    for op in (prompts.RESUMIR_MENSAGEM, prompts.RESUMIR_CONVERSA,
+               prompts.REDIGIR):
+        assert "European Portuguese (Portugal)" in \
+            prompts.instrucoes_de_texto(op, idioma=pt)
+    # pt-BR continua como era
+    assert "Brazilian Portuguese" in prompts.instrucoes("imagem")
+    assert "not Brazilian" not in prompts.instrucoes("imagem")
+    # transcricao nao traduz, em nenhum idioma
+    assert "without translating" in prompts.instrucoes("audio", idioma=pt)
+    # traducao para portugues oferece as duas variantes
+    assert ("European Portuguese (Portugal)",
+            "Português de Portugal") in cat.IDIOMAS
+    assert "into European Portuguese (Portugal)" in \
+        prompts.instrucoes_de_texto(prompts.TRADUZIR, destino=pt)
+
+
+def test_pedidos_ao_claude_e_a_meta_ai_no_idioma_do_aplicativo():
+    br = prompts.pedidos_muse("pt-BR")
+    pt = prompts.pedidos_muse("pt-PT")
+    assert prompts.pedidos_muse("xx") == br
+    # nas duas variantes, a audiodescricao falada nao sobrepoe as falas
+    assert "evitando ao máximo se sobrepor às falas originais" in \
+        br["video"]
+    assert "só nas pausas entre as falas" in br["video"]
+    assert "nunca por cima das falas originais" in pt["video"]
+    assert "só nas pausas entre as falas" in pt["video"]
+    # pt-PT: redacao europeia, sem gerundio, ecrã em vez de tela
+    assert "português de Portugal" in pt["imagem"]
+    assert "sem gerúndio" in pt["video"]
+    assert "ecrã" in pt["video"] and "tela" not in pt["video"]
+    assert pt["imagem"].startswith("Descreve")
+    assert br["imagem"].startswith("Descreva")
+    # audio transcreve na lingua falada, sem traduzir
+    assert "sem traduzir" in pt["audio"]
+    meta_pt = prompts.pedidos_meta_ai("pt-PT")
+    assert "português de Portugal" in meta_pt["imagem"]
+    assert prompts.pedidos_meta_ai("pt-BR")["imagem"].startswith("Descreva")
+
+
+def test_botao_do_idioma_de_portugal_nao_pega_o_do_brasil():
+    pt = "European Portuguese (Portugal)"
+    assert cat.botao_do_idioma(
+        [["Português (Brasil)", "Português (Portugal)"]], pt) == (0, 1)
+    assert cat.botao_do_idioma([["Português"]], pt) is None
+    assert cat.botao_do_idioma(
+        [["Português"]], "Brazilian Portuguese") == (0, 0)

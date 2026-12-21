@@ -9,7 +9,13 @@ conteúdo (títulos, parágrafos, listas, citações, tabelas, imagens com
 descrição, links) e o põe numa <div> própria, escondendo o resto com uma
 regra de estilo. Rodar de novo desfaz: a página volta como estava, sem
 recarregar. Avisa o TeleZapp pelo manipulador: leitura:ligada,
-leitura:desligada ou leitura:nada (não achou um artigo)."""
+leitura:desligada ou leitura:nada (não achou um artigo).
+
+Também mora aqui a extração do texto da página (script_do_texto), para
+a janela "Texto da página (selecionar e copiar)" do navegador interno:
+título e texto visível (o artigo, se houver um claro; senão o corpo da
+página), com as quebras de parágrafo que o innerText já traz, avisados
+ao TeleZapp em JSON {t: "texto_pagina", titulo, texto}."""
 
 MINIMO_DE_TEXTO = 300
 
@@ -114,3 +120,40 @@ SCRIPT_DA_LEITURA = r"""
 
 def script_da_leitura(manipulador):
     return SCRIPT_DA_LEITURA % {"m": manipulador, "minimo": MINIMO_DE_TEXTO}
+
+
+LIMITE_DO_TEXTO = 500000
+
+SCRIPT_DO_TEXTO = r"""
+(function () {
+  var M = window.%(m)s;
+  function texto(el) { return (el && el.innerText || '').trim(); }
+  function avisar(titulo, corpo) {
+    if (M) {
+      M.postMessage(JSON.stringify(
+        {t: 'texto_pagina', titulo: titulo, texto: corpo}));
+    }
+  }
+  // modo de leitura ligado: o texto é o do artigo já isolado
+  var fonte = document.getElementById('tz-leitura');
+  if (!fonte) {
+    var melhor = null, mt = 0, lista = document.querySelectorAll(
+      'article,[role="article"],main,[role="main"],[itemprop="articleBody"]');
+    for (var i = 0; i < lista.length; i++) {
+      var n = texto(lista[i]).length;
+      if (n > mt) { mt = n; melhor = lista[i]; }
+    }
+    // artigo claro manda; sem ele, o corpo inteiro da página
+    fonte = (melhor && mt >= %(minimo)d) ? melhor : document.body;
+  }
+  var corpo = texto(fonte).slice(0, %(limite)d);
+  var h1 = fonte && fonte.querySelector ? fonte.querySelector('h1') : null;
+  var titulo = (h1 && texto(h1).split('\n')[0]) || document.title || '';
+  avisar(titulo, corpo);
+})();
+"""
+
+
+def script_do_texto(manipulador):
+    return SCRIPT_DO_TEXTO % {"m": manipulador, "minimo": MINIMO_DE_TEXTO,
+                              "limite": LIMITE_DO_TEXTO}

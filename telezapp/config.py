@@ -340,7 +340,10 @@ OPCAO_MODO_EXIBICAO = Opcao(
           "destacadas. Os atalhos e os menus são os mesmos nos dois. "
           "Automático: ao abrir, o TeleZapp usa o modo para leitor de tela "
           "se houver um leitor de tela ligado, e o visual se não houver. "
-          "Vale na próxima vez que o TeleZapp abrir.",
+          "Atenção: no Visual, a lista de mensagens não é lida por "
+          "leitor de tela; o TeleZapp fala a mensagem selecionada ao "
+          "navegar com as setas, mas sem a navegação do leitor sobre "
+          "a lista. Vale na próxima vez que o TeleZapp abrir.",
           escolhas=(("automatico", "Automático, conforme haja leitor de "
                      "tela ligado"),
                     ("leitor", "Para leitor de tela"),
@@ -1548,7 +1551,8 @@ OPCOES = (
 
 from telezapp.nucleo import aparencia as _aparencia  # noqa: E402
 if _aparencia.MODO_VISUAL_DISPONIVEL:
-    OPCOES = (OPCAO_MODO_EXIBICAO,) + OPCOES
+    _pos = next(i for i, o in enumerate(OPCOES) if o.chave == "tamanho_letra")
+    OPCOES = OPCOES[:_pos] + (OPCAO_MODO_EXIBICAO,) + OPCOES[_pos:]
 
 
 # Sons dos eventos: (nome em acessibilidade.fala.bipe, rotulo, descricao).
@@ -1655,6 +1659,18 @@ EVENTOS_SOM = (
 def _opcoes_de_ia():
     from telezapp.nucleo.ia import catalogo
     return (
+        Opcao("idioma", "Idioma das respostas da inteligência "
+              "artificial", "Inteligência artificial", "pt-BR",
+              "O idioma em que a inteligência artificial responde: "
+              "descrições de imagem, vídeo e PDF, audiodescrição, "
+              "resumos e textos redigidos saem na variante escolhida, "
+              "em todos os provedores, incluindo o Muse e a Meta AI. "
+              "A transcrição de áudio segue a língua falada, sem "
+              "traduzir. Traduzir para português passa a oferecer "
+              "também a variante de Portugal. A interface do TeleZapp "
+              "continua em português do Brasil por enquanto.",
+              escolhas=(("pt-BR", "Português (Brasil)"),
+                        ("pt-PT", "Português (Portugal)"))),
         Opcao("ia_perfil", "Tamanho das descrições", "Inteligência "
               "artificial", "medio", "Quanto o provedor escreve ao descrever "
               "imagens, figurinhas e vídeos. Transcrições e PDFs sempre "
@@ -1981,8 +1997,8 @@ PADROES.update({
                                     "quem_reagiu"]},  # o que cada linha mostra
     "lista_mensagens": {"ordem": ["autor", "hora", "conteudo", "marcas",
                                   "links", "previa", "ia", "reacoes",
-                                  "resposta", "estado"],
-                        "ocultos": [],
+                                  "resposta", "thread", "estado"],
+                        "ocultos": ["thread"],
                         "autor_so_quando_muda": False},  # a linha da mensagem
     "ia_automatica_conversas": [],  # [conta, conversa] com a IA automatica
     "ia_idioma_traducao": "English",  # ultimo idioma de destino da traducao

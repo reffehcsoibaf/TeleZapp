@@ -60,3 +60,35 @@ def test_erro_no_jaws_nao_derruba_o_app(monkeypatch):
 
     f = _fala(monkeypatch, False, Quebrado())
     assert f.falar("oi") is False
+
+
+def test_aviso_vai_para_o_destino_visual_mesmo_sem_leitor(monkeypatch):
+    # modo visual sem leitor de tela: a fala nao sai, mas o aviso
+    # aparece na tela pelo destino registrado
+    f = _fala(monkeypatch, False, None)
+    vistos = []
+    modulo.definir_destino_visual(vistos.append)
+    try:
+        assert f.falar("Fulano ficou online.") is False   # sem leitor
+        assert vistos == ["Fulano ficou online."]
+        # leitura de navegacao nao e aviso: nao vai para a tela
+        f.falar("mensagem selecionada", interromper=True, aviso=False)
+        assert vistos == ["Fulano ficou online."]
+    finally:
+        modulo.definir_destino_visual(None)
+    # sem destino registrado (modo leitor), nada e mostrado
+    f.falar("outro aviso")
+    assert vistos == ["Fulano ficou online."]
+
+
+def test_destino_visual_quebrado_nao_derruba_a_fala(monkeypatch):
+    f = _fala(monkeypatch, False, None)
+
+    def quebrado(texto):
+        raise RuntimeError("janela fechada")
+
+    modulo.definir_destino_visual(quebrado)
+    try:
+        assert f.falar("oi") is False
+    finally:
+        modulo.definir_destino_visual(None)

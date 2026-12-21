@@ -5,6 +5,131 @@ o idioma da resposta e uma instrucao explicita, entao um texto serve a todos."""
 
 IDIOMA = "Brazilian Portuguese"
 
+# Idiomas do aplicativo (opcao "idioma" em config.py): codigo -> nome em
+# ingles, que e o que vai ao provedor. O idioma definido rege as respostas
+# da IA (descricao, resumo, redacao); a transcricao segue a lingua falada.
+IDIOMAS_DO_APLICATIVO = {"pt-BR": "Brazilian Portuguese",
+                         "pt-PT": "European Portuguese (Portugal)"}
+
+
+def nome_do_idioma(codigo):
+    """O nome em ingles do idioma do aplicativo; desconhecido cai no
+    padrao (portugues do Brasil)."""
+    return IDIOMAS_DO_APLICATIVO.get(codigo, IDIOMA)
+
+
+def _nota_da_variante(idioma):
+    """Reforco para a variante europeia nao virar portugues do Brasil."""
+    if idioma == IDIOMAS_DO_APLICATIVO["pt-PT"]:
+        return ("Use European Portuguese from Portugal (vocabulary, "
+                "grammar and spelling), not Brazilian Portuguese, and "
+                "avoid gerund constructions. ")
+    return ""
+
+
+# O que se pede ao Muse (pedidos curtos, so o resultado; o video vai
+# inteiro, com o som, que e a vantagem dele), por idioma do aplicativo.
+# Em pt-PT a redacao e europeia, sem gerundio, e a audiodescricao falada
+# entra so nas pausas, nunca sobre as falas; em pt-BR vale a mesma regra
+# de nao se sobrepor as falas originais.
+PEDIDOS_MUSE = {
+    "pt-BR": {
+        "audio": "Transcreva este áudio palavra por palavra, sem "
+                 "comentários e sem resumir. Responda só com a "
+                 "transcrição.",
+        "imagem": "Descreva esta imagem em detalhes para uma pessoa "
+                  "cega: o que aparece, as cores, as pessoas e todo "
+                  "texto escrito nela. Responda só com a descrição.",
+        "figurinha": "Descreva esta figurinha para uma pessoa cega, com "
+                     "o texto escrito nela, se houver. Responda só com "
+                     "a descrição.",
+        "video": "Descreva este vídeo para uma pessoa cega, com "
+                 "audiodescrição do que se vê e do que se ouve, na "
+                 "ordem em que acontece, incluindo as falas e todo "
+                 "texto na tela. Responda com a descrição em texto e, "
+                 "além dela, devolva também o vídeo como mensagem de "
+                 "vídeo MP4, não como documento, com a audiodescrição "
+                 "falada só nas pausas entre as falas, evitando ao "
+                 "máximo se sobrepor às falas originais, sem falar por "
+                 "cima delas.",
+        "pdf": "Converta este PDF em texto acessível para uma pessoa "
+               "cega, na ordem de leitura, com todo o texto, os "
+               "valores e a descrição das imagens e tabelas que "
+               "houver. Responda só com o texto do documento.",
+    },
+    "pt-PT": {
+        "audio": "Transcreve este áudio palavra por palavra, na língua "
+                 "falada e sem traduzir, sem comentários e sem resumir. "
+                 "Responde só com a transcrição.",
+        "imagem": "Descreve esta imagem em pormenor para uma pessoa "
+                  "cega, em português de Portugal, sem gerúndio e sem "
+                  "inventar: o que está presente, as cores, as pessoas "
+                  "e todo o texto escrito. Responde só com a descrição.",
+        "figurinha": "Descreve esta figurinha para uma pessoa cega, em "
+                     "português de Portugal, sem gerúndio e sem "
+                     "inventar, com o texto escrito nela, se houver. "
+                     "Responde só com a descrição.",
+        "video": "Descreve este vídeo para uma pessoa cega, com "
+                 "audiodescrição em português de Portugal, sem "
+                 "gerúndio e sem inventar, do que se vê e do que se "
+                 "ouve, pela ordem dos acontecimentos, com as falas e "
+                 "todo o texto no ecrã. Responde com a descrição em "
+                 "texto e, além dela, devolve também o vídeo como "
+                 "mensagem de vídeo MP4, não como documento, com a "
+                 "audiodescrição falada só nas pausas entre as falas, "
+                 "nunca por cima das falas originais; com música, a "
+                 "descrição pode acompanhar a música.",
+        "pdf": "Converte este PDF em texto acessível para uma pessoa "
+               "cega, pela ordem de leitura, com todo o texto, os "
+               "valores e a descrição das imagens e tabelas que "
+               "houver; as descrições que acrescentares vão em "
+               "português de Portugal, sem gerúndio. Responde só com o "
+               "texto do documento.",
+    },
+}
+
+# O que se pede a Meta AI (ela le portugues; pedidos curtos), por idioma
+PEDIDOS_META_AI = {
+    "pt-BR": {
+        "audio": "Transcreva este áudio palavra por palavra, sem "
+                 "comentários e sem resumir. Só a transcrição.",
+        "imagem": "Descreva esta imagem em detalhes para uma pessoa "
+                  "cega: o que aparece, as cores, as pessoas e todo "
+                  "texto escrito nela.",
+        "figurinha": "Descreva esta figurinha para uma pessoa cega, "
+                     "com o texto escrito nela, se houver.",
+        "quadros": "Estes são quadros de um vídeo, em ordem, da "
+                   "esquerda para a direita e de cima para baixo. "
+                   "Descreva o vídeo para uma pessoa cega.",
+    },
+    "pt-PT": {
+        "audio": "Transcreve este áudio palavra por palavra, na língua "
+                 "falada e sem traduzir, sem comentários e sem "
+                 "resumir. Só a transcrição.",
+        "imagem": "Descreve esta imagem em pormenor para uma pessoa "
+                  "cega, em português de Portugal, sem gerúndio e sem "
+                  "inventar: o que está presente, as cores, as pessoas "
+                  "e todo o texto escrito.",
+        "figurinha": "Descreve esta figurinha para uma pessoa cega, em "
+                     "português de Portugal, sem gerúndio e sem "
+                     "inventar, com o texto escrito nela, se houver.",
+        "quadros": "Estes são quadros de um vídeo, por ordem, da "
+                   "esquerda para a direita e de cima para baixo. "
+                   "Descreve o vídeo para uma pessoa cega, em "
+                   "português de Portugal, sem gerúndio.",
+    },
+}
+
+
+def pedidos_muse(codigo):
+    """Os pedidos ao Muse no idioma do aplicativo."""
+    return PEDIDOS_MUSE.get(codigo, PEDIDOS_MUSE["pt-BR"])
+
+
+def pedidos_meta_ai(codigo):
+    """Os pedidos a Meta AI no idioma do aplicativo."""
+    return PEDIDOS_META_AI.get(codigo, PEDIDOS_META_AI["pt-BR"])
+
 _TAMANHO = {"curto": "A short paragraph",
             "medio": "Two or three concise paragraphs",
             "detalhado": "A detailed but organized description"}
@@ -35,7 +160,7 @@ def instrucoes(genero, perfil="medio", idioma=IDIOMA, quadros=0):
             "identities, ethnicity, medical conditions or other sensitive "
             "attributes. " % (quadros, idioma,
                               _TAMANHO.get(perfil, "A concise description"))
-            + _NAO_CONFIE)
+            + _nota_da_variante(idioma) + _NAO_CONFIE)
     if genero == "audio":
         return (
             "You transcribe a voice message for a deaf or hard-of-hearing "
@@ -54,10 +179,14 @@ def instrucoes(genero, perfil="medio", idioma=IDIOMA, quadros=0):
             "at that place a description in the form [Image: what it shows], "
             "reading out any numbers or labels it contains. Mark page "
             "changes with a line 'Page N'. Do not skip pages, summarize or "
-            "invent content. " % idioma + _NAO_CONFIE)
+            "invent content. " % idioma + _nota_da_variante(idioma)
+            + _NAO_CONFIE)
     comprimento = _TAMANHO.get(perfil, "A concise description")
     video = (" Describe what happens over time, in order, and mention "
-             "speech or on-screen text if you can make it out."
+             "speech or on-screen text if you can make it out. If you "
+             "return the video with spoken audio description, put the "
+             "description only in the pauses between speech, never "
+             "over the original voices."
              if genero == "video" else "")
     return (
         "You describe %s for a blind reader. Answer in %s. %s. Start with "
@@ -65,7 +194,8 @@ def instrucoes(genero, perfil="medio", idioma=IDIOMA, quadros=0):
         "text.%s State uncertainty and unreadable text clearly. Do not "
         "invent identities, ethnicity, medical conditions or other "
         "sensitive attributes. " % (_ASSUNTO.get(genero, "a photo"), idioma,
-                                     comprimento, video) + _NAO_CONFIE)
+                                     comprimento, video)
+        + _nota_da_variante(idioma) + _NAO_CONFIE)
 
 
 def primeira_pergunta(genero, quadros=0):
@@ -127,14 +257,16 @@ def instrucoes_de_texto(operacao, idioma=IDIOMA, tom="natural",
             "sign-off the user did not ask for. Do not invent facts, "
             "dates, prices or promises that are not in the instruction. "
             "Answer with only the message text, no quotes and no "
-            "explanation. %s " % (idioma, _TOM.get(tom, "")) + _DADO)
+            "explanation. %s " % (idioma, _TOM.get(tom, ""))
+            + _nota_da_variante(idioma) + _DADO)
     if operacao == RESUMIR_MENSAGEM:
         return (
             "You summarize a long chat message for a reader who uses a "
             "screen reader. Answer in %s. Start with the main point, then "
             "important details such as names, dates, numbers, places, "
             "requests and deadlines. Be much shorter than the original and "
-            "do not add anything that is not in it. " % idioma + _DADO)
+            "do not add anything that is not in it. " % idioma
+            + _nota_da_variante(idioma) + _DADO)
     if operacao == RESUMIR_CONVERSA:
         return (
             "You summarize part of a chat conversation for a reader who uses "
@@ -144,7 +276,8 @@ def instrucoes_de_texto(operacao, idioma=IDIOMA, tom="natural",
             "date, number, place or task mentioned. Media appear as short "
             "descriptions in place of the file: do not claim to know what "
             "they contain. Be much shorter than the conversation and do not "
-            "invent anything. " % idioma + _DADO)
+            "invent anything. " % idioma + _nota_da_variante(idioma)
+            + _DADO)
     raise ValueError(operacao)
 
 

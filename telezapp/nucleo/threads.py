@@ -59,6 +59,32 @@ def visiveis(msgs, aberta=None):
     return raizes_, contagem
 
 
+def destino_ao_fechar(raiz, vizinhas, ids_depois):
+    """Id onde a selecao cai ao fechar a thread e voltar a lista do grupo.
+
+    `vizinhas` e (anterior, seguinte): as mensagens que cercavam a raiz na
+    lista quando a thread foi aberta. Se a raiz continua entre elas, volta
+    para ela, como sempre. Se ela mudou de lugar (responder dentro da
+    thread leva a raiz para o fim, pela hora da ultima mensagem), volta
+    para a seguinte de onde a pessoa estava lendo, para ela continuar a
+    leitura dali em vez de cair no fim da lista; sem seguinte, a anterior.
+    Raiz que sumiu (apagada) tambem cai na vizinha mais proxima."""
+    ids = [i for i in ids_depois if i]
+    anterior, seguinte = vizinhas or (None, None)
+    if raiz in ids:
+        i = ids.index(raiz)
+        antes_ok = anterior not in ids or ids.index(anterior) < i
+        depois_ok = seguinte not in ids or i < ids.index(seguinte)
+        if antes_ok and depois_ok:
+            return raiz
+    for vizinha in (seguinte, anterior):
+        if vizinha in ids:
+            return vizinha
+    if raiz in ids:
+        return raiz
+    return ids[-1] if ids else None
+
+
 def nao_lidas(todas, desde_id):
     """Ids das mensagens ainda nao lidas: as recebidas a partir de
     `desde_id` (a 1a nao lida) na lista `todas`."""
@@ -115,3 +141,10 @@ def rotulo(n, nao_lidas=0, setas=True):
                               else "não lidas")
     return texto + (", seta direita abre a thread" if setas
                     else ", Enter abre a thread")
+
+
+def rotulo_item(n, nao_lidas=0, setas=True):
+    """O item "thread" da lista de mensagens, na posicao que a pessoa
+    escolheu: 'thread com 3 respostas, 2 nao lidas, seta direita abre a
+    thread'. Substitui o sufixo no fim da linha, sem perder nada dele."""
+    return "thread com " + rotulo(n, nao_lidas, setas)

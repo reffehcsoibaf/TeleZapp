@@ -20,14 +20,18 @@ ITENS = (
     ("ia", "Transcrição ou descrição feita pela IA"),
     ("reacoes", "Reações"),
     ("resposta", "Em resposta a quem"),
+    ("thread", "Thread (se a mensagem tem respostas)"),
     ("estado", "Estado das minhas mensagens (enviada, entregue, lida)"),
 )
 CHAVES = tuple(c for c, _ in ITENS)
 ROTULOS = dict(ITENS)
 CONTEUDO = ("conteudo", "marcas", "links", "previa", "ia", "reacoes",
             "resposta")
-# a linha de sempre: "Ana, 10:00: oi (editada) ... Lida"
-PADRAO = {"ordem": list(CHAVES), "ocultos": [], "autor_so_quando_muda": False}
+# a linha de sempre: "Ana, 10:00: oi (editada) ... Lida". O item "thread"
+# nasce desligado: quem ja usa continua ouvindo o aviso de respostas no fim
+# da linha, como sempre; ligando o item, ele entra na posicao escolhida.
+PADRAO = {"ordem": list(CHAVES), "ocultos": ["thread"],
+          "autor_so_quando_muda": False}
 MENSAGEM_DO_MINIMO = "Pelo menos um item precisa ficar ativado."
 ESCOLHAS_DIGITAR = (("pular", "Pular para o item que começa com a letra"),
                     ("campo", "Ir direto para o campo de escrever a mensagem"))
@@ -40,17 +44,22 @@ def normalizar(valor):
     saem, as que faltam entram no fim), ocultos so entre elas e pelo menos um
     ativado (se tudo estiver oculto, voltam todos)."""
     if not isinstance(valor, dict):
-        return {"ordem": list(PADRAO["ordem"]), "ocultos": [],
+        return {"ordem": list(PADRAO["ordem"]),
+                "ocultos": list(PADRAO["ocultos"]),
                 "autor_so_quando_muda": False}
     ordem = []
     for c in valor.get("ordem") or []:
         if c in CHAVES and c not in ordem:
             ordem.append(c)
     ordem += [c for c in CHAVES if c not in ordem]
-    escondidos = valor.get("ocultos") or []
+    escondidos = list(valor.get("ocultos") or [])
+    if "thread" not in (valor.get("ordem") or []):
+        # ordem guardada antes de o item existir: ele entra desligado, para
+        # a linha de quem ja usa nao mudar sozinha
+        escondidos.append("thread")
     ocultos = [c for c in ordem if c in escondidos]
     if len(ocultos) >= len(ordem):
-        ocultos = []
+        ocultos = ["thread"]
     lay = {"ordem": ordem, "ocultos": ocultos,
            "autor_so_quando_muda": valor.get("autor_so_quando_muda") is True}
     if valor.get("digitar") == "campo":
@@ -81,7 +90,7 @@ def do_estilo(estilo):
         lay["ordem"] = resto + ["autor", "hora", "estado"]
     elif estilo == 3:
         lay["ordem"] = ["autor"] + resto + ["hora", "estado"]
-        lay["ocultos"] = ["hora"]
+        lay["ocultos"] = ["hora", "thread"]
         lay["autor_so_quando_muda"] = True
     return normalizar(lay)
 

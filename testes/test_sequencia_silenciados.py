@@ -20,6 +20,7 @@ def _janela(silenciados):
     j = types.SimpleNamespace(
         cache={("c", "g"): [_aud("1", "ana"), _aud("2", "beto"),
                             _aud("3", "ana")]},
+        indice={}, cfg={},
         _escondida=lambda x: x.remetente in silenciados,
         _acompanhar_audio=lambda x: None,
         _abrir_midia=lambda x=None: tocados.append(x.id),

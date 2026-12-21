@@ -254,7 +254,7 @@ def test_interface_e_mensagens_reunem_as_categorias_antigas(mod):
     assert "Escrita" not in cats
     assert "Interface" in cats and "Mensagens" in cats
     assert mod.grupos("Interface") == ["Contatos online", "Conteúdo falado",
-                                      "Confirmações", "Navegador interno"]
+                                      "Navegação", "Confirmações", "Navegador interno"]
     assert {o.chave for o in mod.opcoes_do_grupo(
         "Interface", "Contatos online")} == {
         "online_lista", "online_origem", "online_quantidade", "online_avisar",
@@ -277,12 +277,14 @@ def test_interface_e_mensagens_reunem_as_categorias_antigas(mod):
     soltas = {o.chave for o in mod.opcoes("Interface")}
     assert soltas == {"status_no_titulo",
                       "ocultar_contatos_duplicados", "manter_posicao_fixadas",
-                      "trazer_contatos_ao_abrir", "tamanho_letra",
+                      "trazer_contatos_ao_abrir", "tamanho_letra", "modo_exibicao",
                       "abrir_links_navegador"}
     assert {o.chave for o in mod.opcoes_do_grupo(
         "Interface", "Navegador interno")} == {
         "abrir_links_em", "navegador_lembrar_sites",
         "navegador_pasta_downloads"}
+    assert "idioma" in {o.chave for o in mod.opcoes(
+        "Inteligência artificial")}
     assert "compartilhar_uso" in {o.chave for o in mod.opcoes("Avançado")}
     assert "como_me_chamar" in {o.chave for o in mod.opcoes("Mensagens")}
     assert "prioridade_abertura" in {o.chave for o in mod.opcoes("Sistema")}

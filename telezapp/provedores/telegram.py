@@ -50,8 +50,12 @@ def tipo_da_mensagem(msg):
         return m.FOTO
     if getattr(msg, "audio", None):
         return m.AUDIO
-    if getattr(msg, "document", None):
-        return m.DOCUMENTO
+    doc = getattr(msg, "document", None)
+    if doc:
+        arq = getattr(msg, "file", None)
+        return m.tipo_de_documento(
+            getattr(doc, "mime_type", "") or getattr(arq, "mime_type", ""),
+            getattr(arq, "name", "") or "")
     if getattr(msg, "media", None) and not getattr(msg, "web_preview", None):
         return m.OUTRO
     return m.TEXTO
