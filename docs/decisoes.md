@@ -1670,3 +1670,8 @@ Meta AI de volta (30/11/2026): ele tirou a Meta AI na 29.0 achando que poucos a 
 - Arquivo do Muse vem em `jarvis_envelope.file_metadata`; com 1 arquivo a mensagem vira documento baixável, com 2 ou mais ganha o botão "Ver arquivos anexados (N)" (uma ficha de download por arquivo, ids `<id>#n`). Opções numeradas de qualquer quantidade (inclusive 1) viram botões, mesmo com o aviso de mídia (pt ou en) no fim.
 - O Muse escreve por edições da mesma mensagem; os arquivos chegam na edição final (`edit="last"`), então a edição também atualiza anexos e opções.
 - CONFIRMADO ao vivo pelo usuário em 18/12: com dois arquivos, "agora sim" (botão apareceu). Download dos arquivos CONFIRMADO ao vivo também. Sem commit.
+
+## 2026.12.21.0: WhatsApp 405 e versão buscada sozinha (21/12/2026)
+- A DLL busca o número atual do WhatsApp Web antes de conectar e, num erro 405, busca de novo e reconecta. O número embutido fica só de reserva.
+- CONFIRMADO no uso real em 21/12: busca do número no log e WhatsApp conectado, sem 405. A reconexão após um 405 não foi vista ao vivo.
+- Demais itens da versão publicados conferidos só por testes e revisão.

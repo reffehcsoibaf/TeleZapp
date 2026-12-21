@@ -109,6 +109,7 @@ TONS = (("natural", "Natural, no tom da conversa"),
         ("direto", "Direto e objetivo"),
         ("descontraido", "Descontraído, com leveza"))
 IDIOMAS = (("Brazilian Portuguese", "Português do Brasil"),
+           ("European Portuguese (Portugal)", "Português de Portugal"),
            ("English", "Inglês"), ("Spanish", "Espanhol"),
            ("French", "Francês"), ("German", "Alemão"),
            ("Italian", "Italiano"))
@@ -120,6 +121,11 @@ PADROES_DE_BOTAO = {
     "Brazilian Portuguese": (
         ("portugu", "brasil"), ("portugu", "brazil"), ("portugu",),
         ("brasil",), ("brazil",), ("\U0001f1e7\U0001f1f7",)),
+    # sem o generico ("portugu",): esse botao costuma ser o do Brasil
+    "European Portuguese (Portugal)": (
+        ("portugu", "portugal"), ("portugu", "europa"),
+        ("portugu", "europe"), ("portugal",),
+        ("\U0001f1f5\U0001f1f9",)),
     "English": (("ingl",), ("english",), ("\U0001f1fa\U0001f1f8",),
                 ("\U0001f1ec\U0001f1e7",)),
     "Spanish": (("espan",), ("spanish",), ("castell",),

@@ -5,13 +5,25 @@ from telezapp import config
 from telezapp.nucleo import aparencia as ap
 
 
-def test_modo_visual_escondido_vale_sempre_o_leitor():
-    # decisao do responsavel (03/11/2026): o visual espera retorno
-    assert ap.MODO_VISUAL_DISPONIVEL is False
-    for escolha in ("automatico", "leitor", "visual", None):
-        assert ap.modo(escolha, leitor_ligado=False) == ap.LEITOR
+def test_modo_visual_disponivel_e_opcao_aparece():
+    # decisao do responsavel (21/12/2026): o visual saiu do esconderijo
+    assert ap.MODO_VISUAL_DISPONIVEL is True
+    assert ap.modo("visual", leitor_ligado=True) == ap.VISUAL
+    assert ap.modo("leitor", leitor_ligado=False) == ap.LEITOR
     chaves = [o.chave for o in config.OPCOES]
-    assert "modo_exibicao" not in chaves and "tamanho_letra" in chaves
+    assert "modo_exibicao" in chaves and "tamanho_letra" in chaves
+    # o aviso de que a lista visual nao e lida por leitor de tela
+    assert "não é lida por leitor de tela" in \
+        config.OPCAO_MODO_EXIBICAO.descricao
+
+
+def test_fala_da_selecao_so_no_visual():
+    assert ap.fala_da_selecao(ap.VISUAL, "oi") == "oi"
+    assert ap.fala_da_selecao(ap.VISUAL, "  oi  ") == "oi"
+    assert ap.fala_da_selecao(ap.VISUAL, "") == ""
+    assert ap.fala_da_selecao(ap.VISUAL, None) == ""
+    # no modo leitor quem fala e o leitor de tela: nada de fala propria
+    assert ap.fala_da_selecao(ap.LEITOR, "oi") == ""
 
 
 def test_modo_automatico_segue_o_leitor_de_tela(monkeypatch):
@@ -59,3 +71,24 @@ def test_opcoes_na_aparencia():
     assert chaves["tamanho_letra"].categoria == "Interface"
     assert chaves["tamanho_letra"].padrao == 100
     assert [v for v, _ in chaves["tamanho_letra"].escolhas][0] == 100
+
+
+def test_aviso_na_barra_so_no_visual():
+    import time
+    agora = time.mktime((2026, 12, 21, 17, 30, 0, 0, 0, -1))
+    # no visual, o aviso falado aparece na barra, com a hora
+    assert ap.aviso_na_barra(ap.VISUAL, "Fulano ficou online.",
+                             agora=agora) == "17:30 Fulano ficou online."
+    # espacos e quebras viram uma linha so
+    assert ap.aviso_na_barra(ap.VISUAL, "a\n  b", agora=agora) == "17:30 a b"
+    # no modo leitor nada muda na tela
+    assert ap.aviso_na_barra(ap.LEITOR, "Fulano ficou online.",
+                             agora=agora) == ""
+    # fala de selecao (aviso=False) nao vai para a barra nem no visual
+    assert ap.aviso_na_barra(ap.VISUAL, "mensagem selecionada",
+                             aviso=False, agora=agora) == ""
+    assert ap.aviso_na_barra(ap.VISUAL, "", agora=agora) == ""
+    assert ap.aviso_na_barra(ap.VISUAL, None, agora=agora) == ""
+    # texto longo e cortado: a barra e uma linha so
+    longo = ap.aviso_na_barra(ap.VISUAL, "x" * 500, agora=agora)
+    assert len(longo) <= 210 and longo.endswith("\u2026")

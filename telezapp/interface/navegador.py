@@ -8,10 +8,12 @@ por um link, nunca digita um endereco a mao.
 O "import wx.html2" fica dentro das funcoes, nunca no topo do arquivo: um
 wx falso (testes que poem sys.modules["wx"]) nao e um pacote de verdade e
 quebraria so de importar este modulo, mesmo sem usar WebView nenhum."""
+import ctypes
 import json
 import logging
 import os
 import re
+import time
 
 import wx
 
@@ -19,6 +21,26 @@ from telezapp import NOME, config
 from telezapp.nucleo import sites_navegador as sites
 
 log = logging.getLogger("telezapp.navegador")
+
+def sequencia_da_area():
+    """Numero de sequencia da area de transferencia do Windows: muda a
+    cada copia, de qualquer programa. None se nao der para ler."""
+    try:
+        return ctypes.windll.user32.GetClipboardSequenceNumber()
+    except Exception:
+        return None
+
+
+def copia_virtual_confirmada(seq_antes, seq_depois, mudanca_recente):
+    """A copia sem selecao do DOM (selecao virtual do NVDA) aconteceu?
+    Sim se a sequencia mudou desde a base ou se uma mudanca foi vista
+    ha instantes (a copia pode ter acontecido antes de o aviso da
+    pagina chegar ao TeleZapp)."""
+    if seq_antes is not None and seq_depois is not None \
+            and seq_depois != seq_antes:
+        return True
+    return bool(mudanca_recente)
+
 
 MANIPULADOR = "telezappNavegador"
 # O foco fica dentro da pagina, que e um controle do Edge: as teclas nem
@@ -32,6 +54,33 @@ SCRIPT_DAS_TECLAS = """
     if (e.key === 'Escape' && !e.altKey && !e.ctrlKey && !e.shiftKey) {
       e.preventDefault();
       window.%(m)s.postMessage('fechar');
+    } else if (e.ctrlKey && !e.altKey && !e.shiftKey &&
+               (e.key.toLowerCase() === 'c' || e.key === 'Insert')) {
+      // Copiar: com selecao real do DOM (campo ou pagina), pegamos o
+      // texto e o TeleZapp copia e confirma falando, em vez da copia
+      // nativa silenciosa do Edge. Sem selecao do DOM, a selecao pode
+      // ser a virtual do NVDA (Shift+setas no modo de navegacao), que
+      // nao vira selecao da pagina: ai NAO interceptamos (sem
+      // preventDefault), para o NVDA copiar a selecao dele como num
+      // navegador normal; so avisamos o TeleZapp, que confere depois
+      // se a area de transferencia mudou e confirma falando.
+      var texto = '';
+      var el = document.activeElement;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') &&
+          typeof el.selectionStart === 'number' &&
+          el.selectionEnd > el.selectionStart) {
+        texto = el.value.substring(el.selectionStart, el.selectionEnd);
+      }
+      if (!texto) {
+        var sel = window.getSelection();
+        texto = sel ? sel.toString() : '';
+      }
+      if (texto) {
+        e.preventDefault();
+        window.%(m)s.postMessage(JSON.stringify({t: 'copiar', texto: texto}));
+      } else {
+        window.%(m)s.postMessage(JSON.stringify({t: 'copiar_virtual'}));
+      }
     } else if (e.key === 'Alt') {
       so_alt = true;
       e.preventDefault();
@@ -229,7 +278,8 @@ TECLAS_DA_PAGINA = {"Up": "ArrowUp", "Down": "ArrowDown", "Left": "ArrowLeft",
 # acao da janela -> chave do atalho (janela principal, Atalhos)
 ATALHOS_DO_NAVEGADOR = (("copiar_link", "navegador_copiar_link"),
                         ("endereco", "navegador_endereco"),
-                        ("leitura", "navegador_leitura"))
+                        ("leitura", "navegador_leitura"),
+                        ("texto_pagina", "navegador_texto_pagina"))
 
 
 def normalizar_endereco(texto):
@@ -290,6 +340,99 @@ def disponivel():
         return False
 
 
+def formatar_texto_da_pagina(titulo, texto):
+    """O que a janela de texto mostra: título, linha em branco e o texto,
+    com as quebras de parágrafo preservadas e sem excesso de linhas vazias
+    nem espaços no fim das linhas. Título repetido no começo do texto não
+    aparece duas vezes."""
+    linhas = [l.rstrip() for l in (texto or "").replace("\r\n", "\n")
+              .replace("\r", "\n").split("\n")]
+    limpas, vazias = [], 0
+    for l in linhas:
+        if l.strip():
+            vazias = 0
+            limpas.append(l)
+        elif limpas and vazias < 1:
+            vazias += 1
+            limpas.append("")
+    corpo = "\n".join(limpas).strip()
+    titulo = " ".join((titulo or "").split())
+    if titulo and not corpo.lower().startswith(titulo.lower()):
+        return titulo + "\n\n" + corpo if corpo else titulo
+    return corpo
+
+
+class JanelaTextoDaPagina(wx.Frame):
+    """O texto da página num campo multilinha somente leitura, para
+    selecionar e copiar como em qualquer editor do Windows: Shift+setas
+    seleciona, Ctrl+C copia, Ctrl+A seleciona tudo. Esc fecha e devolve
+    o foco ao navegador."""
+
+    def __init__(self, pai, titulo, texto, ao_fechar=None):
+        super().__init__(pai, title="Texto da página" +
+                         (" - " + titulo if titulo else ""), size=(900, 650))
+        self._ao_fechar = ao_fechar
+        painel = wx.Panel(self)
+        caixa = wx.BoxSizer(wx.VERTICAL)
+        self.campo = wx.TextCtrl(
+            painel, value=texto, name="Texto da página",
+            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        caixa.Add(self.campo, 1, wx.EXPAND | wx.ALL, 4)
+        botoes = wx.BoxSizer(wx.HORIZONTAL)
+        copiar = wx.Button(painel, label="Copiar &tudo")
+        fechar = wx.Button(painel, label="&Fechar (Esc)")
+        botoes.Add(copiar, 0, wx.ALL, 4)
+        botoes.Add(fechar, 0, wx.ALL, 4)
+        caixa.Add(botoes, 0, wx.ALIGN_RIGHT)
+        painel.SetSizer(caixa)
+        copiar.Bind(wx.EVT_BUTTON, lambda e: self._copiar_tudo())
+        fechar.Bind(wx.EVT_BUTTON, lambda e: self.Close())
+        self.campo.Bind(wx.EVT_KEY_DOWN, self._ao_tecla_do_campo)
+        self.Bind(wx.EVT_CHAR_HOOK, self._ao_tecla)
+        self.Bind(wx.EVT_CLOSE, self._ao_fechar_janela)
+        self.Show()
+        self.campo.SetFocus()
+        self.campo.SetInsertionPoint(0)
+
+    def _ao_tecla(self, evt):
+        if evt.GetKeyCode() == wx.WXK_ESCAPE and not evt.HasModifiers():
+            self.Close()
+            return
+        evt.Skip()
+
+    def _ao_tecla_do_campo(self, evt):
+        # Ctrl+A num campo somente leitura nem sempre seleciona: garante
+        if evt.ControlDown() and not evt.AltDown() and \
+                evt.GetKeyCode() in (ord("A"), ord("a")):
+            self.campo.SelectAll()
+            return
+        evt.Skip()
+
+    def _copiar_tudo(self):
+        texto = self.campo.GetValue()
+        if wx.TheClipboard.Open():
+            try:
+                wx.TheClipboard.SetData(wx.TextDataObject(texto))
+                wx.TheClipboard.Flush()
+            finally:
+                wx.TheClipboard.Close()
+            try:
+                from telezapp.acessibilidade.fala import Fala
+                Fala().falar("Copiado, %d caracteres." % len(texto),
+                             interromper=True)
+            except Exception:
+                log.exception("não consegui falar que copiou tudo")
+        else:
+            wx.MessageBox("Não consegui copiar. A área de transferência "
+                          "está ocupada.", NOME,
+                          wx.OK | wx.ICON_WARNING, self)
+
+    def _ao_fechar_janela(self, evt):
+        evt.Skip()
+        if self._ao_fechar:
+            wx.CallAfter(self._ao_fechar)
+
+
 class JanelaNavegador(wx.Frame):
     def __init__(self, pai, url, pedir_endereco=False):
         import wx.html2 as webview
@@ -303,6 +446,14 @@ class JanelaNavegador(wx.Frame):
         self._tamanho_antes = None
         self._perguntando = False
         self._frase_recusada = False
+        # Vigia da area de transferencia: a copia da selecao virtual do
+        # NVDA pode acontecer antes de o aviso da pagina chegar; guardar
+        # a sequencia e quando ela mudou por ultimo permite confirmar.
+        self._seq_area = sequencia_da_area()
+        self._seq_area_quando = 0.0
+        self._relogio_area = wx.Timer(self)
+        self.Bind(wx.EVT_TIMER, self._vigiar_area, self._relogio_area)
+        self._relogio_area.Start(250)
         os.environ["WEBVIEW2_USER_DATA_FOLDER"] = config.pasta("webview")
         sites.definir_pasta_de_downloads(
             os.environ["WEBVIEW2_USER_DATA_FOLDER"],
@@ -358,6 +509,8 @@ class JanelaNavegador(wx.Frame):
         leitura = menu.Append(wx.ID_ANY, self._rotulo(
             "Exibir &página completa" if self._em_leitura
             else "Modo de &leitura (só o artigo)", "leitura"))
+        texto_pagina = menu.Append(wx.ID_ANY, self._rotulo(
+            "&Texto da página (selecionar e copiar)", "texto_pagina"))
         externo = menu.Append(wx.ID_ANY, "Abrir no &navegador externo")
         celular = menu.AppendCheckItem(wx.ID_ANY, "&Exibição de celular")
         celular.Check(self._modo == sites.CELULAR)
@@ -373,6 +526,8 @@ class JanelaNavegador(wx.Frame):
         self.Bind(wx.EVT_MENU, lambda e: self._pedir_endereco(), endereco)
         self.Bind(wx.EVT_MENU, lambda e: self._copiar_link(), copiar)
         self.Bind(wx.EVT_MENU, lambda e: self._alternar_leitura(), leitura)
+        self.Bind(wx.EVT_MENU, lambda e: self._pedir_texto_da_pagina(),
+                  texto_pagina)
         self.Bind(wx.EVT_MENU, self._abrir_externo, externo)
         self.Bind(wx.EVT_MENU, self._mudar_exibicao, celular)
         self.Bind(wx.EVT_MENU, self._esquecer_site, esquecer)
@@ -389,6 +544,72 @@ class JanelaNavegador(wx.Frame):
         if nucleo_atalhos.no_fim_do_texto(canon):
             return "%s (%s)" % (texto, nome)
         return "%s	%s" % (texto, nome)
+
+    def _falar(self, frase):
+        try:
+            from telezapp.acessibilidade.fala import Fala
+            Fala().falar(frase, interromper=True)
+        except Exception:
+            log.exception("não consegui falar: %s", frase)
+
+    def _vigiar_area(self, _evt=None):
+        seq = sequencia_da_area()
+        if seq is not None and seq != self._seq_area:
+            self._seq_area = seq
+            self._seq_area_quando = time.monotonic()
+
+    def _copiar_virtual(self):
+        """Ctrl+C sem seleção do DOM: a tecla seguiu para o NVDA copiar a
+        seleção virtual dele. Confere, após uma curta espera, se a área
+        de transferência mudou e confirma falando. A base é a sequência
+        conhecida antes da tecla; uma mudança vista há instantes também
+        conta, porque a cópia pode ter acontecido antes de este aviso
+        chegar (corrida). Limitação: uma cópia feita em outro programa
+        no mesmo instante seria confundida com esta."""
+        base = self._seq_area
+        recente = (self._seq_area_quando
+                   and time.monotonic() - self._seq_area_quando < 1.5)
+        wx.CallLater(400, self._confirmar_copia_virtual, base, recente)
+
+    def _confirmar_copia_virtual(self, base, recente):
+        if not copia_virtual_confirmada(base, sequencia_da_area(), recente):
+            self._falar("Nada selecionado para copiar.")
+            return
+        self._vigiar_area()
+        texto = ""
+        if wx.TheClipboard.Open():
+            try:
+                dados = wx.TextDataObject()
+                if wx.TheClipboard.GetData(dados):
+                    texto = dados.GetText()
+            finally:
+                wx.TheClipboard.Close()
+        if texto:
+            self._falar("Copiado, %d caracteres." % len(texto)
+                        if len(texto) != 1 else "Copiado, 1 caractere.")
+        else:
+            self._falar("Copiado.")
+
+    def _copiar_texto_da_pagina(self, texto):
+        """Ctrl+C com seleção do DOM: copia e confirma falando."""
+        if not texto:
+            self._falar("Nada selecionado para copiar.")
+            return
+        if wx.TheClipboard.Open():
+            try:
+                wx.TheClipboard.SetData(wx.TextDataObject(texto))
+                wx.TheClipboard.Flush()
+            finally:
+                wx.TheClipboard.Close()
+            self._seq_area = sequencia_da_area()
+            self._seq_area_quando = 0.0
+            self._falar("Copiado, %d caracteres." % len(texto)
+                        if len(texto) != 1 else "Copiado, 1 caractere.")
+        else:
+            log.warning("não consegui abrir a área de transferência "
+                        "para copiar a seleção da página")
+            self._falar("Não consegui copiar. A área de transferência "
+                        "está ocupada.")
 
     def _copiar_link(self):
         """O endereco da pagina que esta na tela, na area de transferencia."""
@@ -437,6 +658,22 @@ class JanelaNavegador(wx.Frame):
         from telezapp.interface import modo_leitura
         self.web.RunScriptAsync(modo_leitura.script_da_leitura(MANIPULADOR))
 
+    def _pedir_texto_da_pagina(self):
+        """Extrai o texto visível da página (script assíncrono, como o
+        modo de leitura) para abrir na janela de selecionar e copiar."""
+        from telezapp.interface import modo_leitura
+        self.web.RunScriptAsync(modo_leitura.script_do_texto(MANIPULADOR))
+
+    def _abrir_texto_da_pagina(self, titulo, texto):
+        formatado = formatar_texto_da_pagina(titulo, texto)
+        if not formatado:
+            self._falar("Não encontrei texto nesta página.")
+            self.web.SetFocus()
+            return
+        JanelaTextoDaPagina(self, " ".join((titulo or "").split()),
+                            formatado,
+                            ao_fechar=lambda: self.web.SetFocus())
+
     def _avisar_leitura(self, resultado):
         frases = {"ligada": "Modo de leitura. Só o artigo.",
                   "desligada": "Página inteira.",
@@ -471,6 +708,8 @@ class JanelaNavegador(wx.Frame):
             wx.CallAfter(self._pedir_endereco)
         elif acao == "leitura":
             wx.CallAfter(self._alternar_leitura)
+        elif acao == "texto_pagina":
+            wx.CallAfter(self._pedir_texto_da_pagina)
         elif acao.startswith("leitura:"):
             wx.CallAfter(self._avisar_leitura, acao.split(":", 1)[1])
         elif acao.startswith("{"):
@@ -479,7 +718,17 @@ class JanelaNavegador(wx.Frame):
             except ValueError:
                 return
             if isinstance(dado, dict):
-                wx.CallAfter(self._ao_dado_do_site, dado)
+                if dado.get("t") == "copiar":
+                    wx.CallAfter(self._copiar_texto_da_pagina,
+                                 dado.get("texto") or "")
+                elif dado.get("t") == "copiar_virtual":
+                    wx.CallAfter(self._copiar_virtual)
+                elif dado.get("t") == "texto_pagina":
+                    wx.CallAfter(self._abrir_texto_da_pagina,
+                                 dado.get("titulo") or "",
+                                 dado.get("texto") or "")
+                else:
+                    wx.CallAfter(self._ao_dado_do_site, dado)
 
     # -- exibicao de celular ou de computador, lembrada por site
     def _versao_do_chrome(self):

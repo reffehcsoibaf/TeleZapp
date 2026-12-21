@@ -44,20 +44,25 @@ def test_normalizar_corrige_o_que_veio_guardado():
                          "autor_so_quando_muda": True})
     assert boa["ordem"][:2] == ["reacoes", "autor"]
     assert sorted(boa["ordem"]) == sorted(lm.CHAVES)
-    assert boa["ocultos"] == ["hora"] and boa["autor_so_quando_muda"] is True
+    # a ordem guardada era de antes do item "thread": ele entra desligado
+    assert boa["ocultos"] == ["hora", "thread"]
+    assert boa["autor_so_quando_muda"] is True
     assert lm.normalizar({"autor_so_quando_muda": "sim"})[
         "autor_so_quando_muda"] is False
-    # tudo oculto deixaria a linha vazia: voltam todos
-    assert lm.normalizar(lay(ocultos=list(lm.CHAVES)))["ocultos"] == []
+    # tudo oculto deixaria a linha vazia: voltam todos, menos a thread,
+    # que nasce desligada
+    assert lm.normalizar(lay(ocultos=list(lm.CHAVES)))["ocultos"] == ["thread"]
+    assert lm.PADRAO["ocultos"] == ["thread"]
+    assert "thread" not in lm.ativos(None)
     assert lm.eh_padrao(None) and not lm.eh_padrao(lay(ocultos=["hora"]))
     assert not lm.eh_padrao(lay(autor_so_quando_muda=True))
 
 
 def test_alternar_nao_deixa_tirar_o_ultimo():
     novo, ativado = lm.alternar(None, "hora")
-    assert ativado is False and novo["ocultos"] == ["hora"]
+    assert ativado is False and novo["ocultos"] == ["thread", "hora"]
     novo, ativado = lm.alternar(novo, "hora")
-    assert ativado is True and novo["ocultos"] == []
+    assert ativado is True and novo["ocultos"] == ["thread"]
     so_um = lay(ocultos=[c for c in lm.CHAVES if c != "conteudo"])
     novo, ativado = lm.alternar(so_um, "conteudo")
     assert ativado is None and novo == lm.normalizar(so_um)
@@ -66,17 +71,17 @@ def test_alternar_nao_deixa_tirar_o_ultimo():
 
 def test_mover_qualquer_item_e_para_nas_pontas():
     novo, pos = lm.mover(None, "estado", -1)
-    assert novo["ordem"][-2:] == ["estado", "resposta"] and pos == 8
+    assert novo["ordem"][-2:] == ["estado", "thread"] and pos == 9
     novo, pos = lm.mover(None, "autor", 1)
     assert novo["ordem"][:2] == ["hora", "autor"] and pos == 1
     assert lm.mover(None, "autor", -1) == (lm.padrao(), 0)
-    assert lm.mover(None, "estado", 1) == (lm.padrao(), 9)
+    assert lm.mover(None, "estado", 1) == (lm.padrao(), 10)
 
 
 def test_ativos_e_a_opcao_do_autor():
     ativos = lm.ativos(lay(ocultos=["hora", "links"]))
     assert ativos == ["autor", "conteudo", "marcas", "previa", "ia",
-                      "reacoes", "resposta", "estado"]
+                      "reacoes", "resposta", "thread", "estado"]
     assert lm.texto_do_item(lay(ocultos=["hora"]), "hora").endswith(
         "desativado")
     assert lm.texto_do_item(None, "autor") == "Nome de quem enviou: ativado"
@@ -89,9 +94,11 @@ def test_estilos_antigos_viram_a_lista_equivalente():
         lm.padrao()
     dois = lm.do_estilo(2)
     assert dois["ordem"][-3:] == ["autor", "hora", "estado"]
-    assert not dois["ocultos"] and not dois["autor_so_quando_muda"]
+    assert dois["ocultos"] == ["thread"]
+    assert not dois["autor_so_quando_muda"]
     tres = lm.do_estilo(3)
-    assert tres["autor_so_quando_muda"] and tres["ocultos"] == ["hora"]
+    assert tres["autor_so_quando_muda"]
+    assert sorted(tres["ocultos"]) == ["hora", "thread"]
     assert tres["ordem"][0] == "autor" and tres["ordem"][-1] == "estado"
 
 
@@ -171,6 +178,47 @@ def test_resposta_e_ia_ligam_e_desligam():
     assert "transcrição" not in linha(y, itens=sem_ia)
 
 
+def test_item_thread_na_posicao_escolhida():
+    from telezapp.nucleo import threads as th
+    x = msg("oi")
+    texto_thread = th.rotulo_item(3, 2, setas=True)
+    # antes de quem enviou
+    antes = linha(x, itens=["thread", "autor", "hora", "conteudo"],
+                  thread=texto_thread)
+    assert antes.startswith(
+        "thread com 3 respostas, 2 não lidas, seta direita abre a thread")
+    assert antes.index("thread com") < antes.index("Ana")
+    # depois do cabecalho, antes do conteudo
+    meio = linha(x, itens=["autor", "hora", "thread", "conteudo"],
+                 thread=texto_thread)
+    assert meio.index("Ana") < meio.index("thread com") < meio.index("oi")
+    # no fim, como ultimo item
+    fim = linha(x, itens=["autor", "conteudo", "thread"],
+                thread=texto_thread)
+    assert fim.endswith("seta direita abre a thread")
+
+
+def test_item_thread_sem_respostas_ou_desligado_nao_fala_nada():
+    x = msg("oi")
+    # mensagem comum, ou threads desligadas: nenhum texto de thread chega
+    sem = linha(x, itens=["thread", "autor", "conteudo"], thread=None)
+    assert "thread" not in sem and sem.startswith("Ana")
+    # item desligado (o padrao): nao entra nos ativos, e a linha e a de sempre
+    assert "thread" not in lm.ativos(None)
+    assert linha(x) == linha(x, itens=lm.ativos(None))
+    # ordem guardada de antes do item existir: entra desligado, no fim da
+    # ordem, sem mudar a fala de quem ja usava
+    antiga = {"ordem": ["autor", "hora", "conteudo", "marcas", "links",
+                        "previa", "ia", "reacoes", "resposta", "estado"],
+              "ocultos": []}
+    migrada = lm.normalizar(antiga)
+    assert "thread" in migrada["ordem"] and "thread" in migrada["ocultos"]
+    assert lm.ativos(antiga) == antiga["ordem"]
+    # ligando o item na ordem migrada, ele passa a valer
+    novo, ativado = lm.alternar(antiga, "thread")
+    assert ativado is True and "thread" in lm.ativos(novo)
+
+
 # ---------------------------------------------------------------- janela
 class Fala:
     def __init__(self):
@@ -195,7 +243,7 @@ def test_dialogo_mostra_os_dez_itens_e_alterna():
     assert dlg.lista.itens[1] == "Hora ou data da mensagem: ativado"
     dlg.lista.SetSelection(1)
     dlg.alternar()
-    assert estado["v"]["ocultos"] == ["hora"]
+    assert estado["v"]["ocultos"] == ["thread", "hora"]
     assert fala.ditas[-1] == "desativado"
     assert dlg.lista.itens[1].endswith("desativado")
 
@@ -205,7 +253,7 @@ def test_dialogo_move_qualquer_item_e_restaura():
     dlg.lista.SetSelection(0)
     dlg.mover(1)                                  # autor desce
     assert estado["v"]["ordem"][:2] == ["hora", "autor"]
-    assert "posição 2 de 10" in fala.ditas[-1]
+    assert "posição 2 de 11" in fala.ditas[-1]
     dlg.so_muda.SetValue(True)
     dlg.mudar_so_quando_muda()
     assert estado["v"]["autor_so_quando_muda"] is True
@@ -243,7 +291,7 @@ def test_backup_so_leva_de_volta_uma_lista_de_mensagens_valida():
     boas = backup.opcoes_validas({"lista_mensagens": {
         "ordem": ["reacoes", "lixo"], "ocultos": ["hora", "lixo"]}})
     assert boas["lista_mensagens"]["ordem"][0] == "reacoes"
-    assert boas["lista_mensagens"]["ocultos"] == ["hora"]
+    assert boas["lista_mensagens"]["ocultos"] == ["hora", "thread"]
     assert "lista_mensagens" not in backup.opcoes_validas(
         {"lista_mensagens": "texto"})
     assert "lista_mensagens" in backup.EXTRAS

@@ -1584,8 +1584,8 @@ def conteudo_de(interna):
         nome, x = cab
         legenda = texto_estruturado(interna, presentes) or ""
         if nome == "documentMessage":
-            return (m.DOCUMENTO, legenda, 0, x.fileName or x.title,
-                    x.fileLength)
+            return (m.tipo_de_documento(x.mimetype, x.fileName or x.title),
+                    legenda, 0, x.fileName or x.title, x.fileLength)
         if nome == "imageMessage":
             return m.FOTO, legenda, 0, "", x.fileLength
         return m.VIDEO, legenda, x.seconds, "", x.fileLength
@@ -1604,8 +1604,8 @@ def conteudo_de(interna):
         return (m.VOZ if x.PTT else m.AUDIO), "", x.seconds, "", x.fileLength
     if "documentMessage" in presentes:
         x = interna.documentMessage
-        return (m.DOCUMENTO, x.caption, 0, x.fileName or x.title,
-                x.fileLength)
+        return (m.tipo_de_documento(x.mimetype, x.fileName or x.title),
+                x.caption, 0, x.fileName or x.title, x.fileLength)
     if "stickerMessage" in presentes:
         x = interna.stickerMessage
         segundos = x.audioMessage.seconds if x.HasField("audioMessage") \
@@ -1679,7 +1679,8 @@ def conteudo_de(interna):
         if arq is not None:
             log.info("arquivo da Meta AI: %s (%s, %d bytes)", arq.fileName,
                      arq.mimetype, arq.fileLength)
-            return (m.DOCUMENTO, _sem_aviso_do_arquivo(texto, arq.fileName),
+            return (m.tipo_de_documento(arq.mimetype, arq.fileName),
+                    _sem_aviso_do_arquivo(texto, arq.fileName),
                     0, arq.fileName, arq.fileLength)
         varios = arquivos_da_meta_ai(interna)
         if len(varios) > 1:
@@ -6870,9 +6871,10 @@ class ProvedorWhatsApp(Provedor):
                         m.atualizar_extras(x, acoes=antigas + opcoes + anexos)
                     # os arquivos tambem chegam na edicao final do Muse
                     if cid.endswith("@bot"):
-                        if novo[0] == m.DOCUMENTO and x.tipo == m.TEXTO:
+                        if novo[0] != m.TEXTO and novo[3] \
+                                and x.tipo == m.TEXTO:
                             x.tipo, x.nome_arquivo, x.tamanho = \
-                                m.DOCUMENTO, novo[3], novo[4]
+                                novo[0], novo[3], novo[4]
                             ficha = ficha_de(editada)
                             if ficha:
                                 self.banco.salvar_fichas(

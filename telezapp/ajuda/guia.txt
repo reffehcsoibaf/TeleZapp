@@ -215,7 +215,7 @@ O mesmo está no menu Exibir, submenu "Lista de conversas": uma caixa de marcar 
 A escolha entra no backup, junto com as configurações.
 
 # O que a lista de mensagens mostra
-Cada linha junta várias informações: quem enviou, a hora, o conteúdo, as marcas (editada, apagada pelo autor, favorita, temporária), o aviso de links, botões e opções, a prévia do link, a transcrição ou descrição feita pela inteligência artificial, as reações, "em resposta a" e o estado das suas mensagens (enviada, entregue, lida). Você escolhe quais aparecem e em que ordem.
+Cada linha junta várias informações: quem enviou, a hora, o conteúdo, as marcas (editada, apagada pelo autor, favorita, temporária), o aviso de links, botões e opções, a prévia do link, a transcrição ou descrição feita pela inteligência artificial, as reações, "em resposta a", a thread (se a mensagem tem respostas, nos grupos com as threads ligadas) e o estado das suas mensagens (enviada, entregue, lida). Você escolhe quais aparecem e em que ordem: dá para ouvir a thread antes de quem enviou, por exemplo. O item da thread vem desligado; desligado, o aviso de respostas continua no fim da linha, como sempre.
 
 Para mudar, abra Configurações, categoria Mensagens, botão "Lista de mensagens", ou o menu Exibir, submenu "Lista de mensagens". Funciona como na lista de conversas: Enter ou Espaço ativa e desativa, "Mover para cima" e "Mover para baixo" mudam a ordem, "Restaurar o padrão" volta ao que era, e pelo menos um item fica ativado.
 
