@@ -106,11 +106,12 @@ def contar_nao_lidas(msgs, ids, mapa=None):
     return contagem
 
 
-def rotulo(n, nao_lidas=0):
-    """O trecho que a linha da raiz ganha: '3 respostas, 2 nao lidas, Enter
-    abre a thread'."""
+def rotulo(n, nao_lidas=0, setas=True):
+    """O trecho que a linha da raiz ganha: '3 respostas, 2 nao lidas, seta
+    direita abre a thread' (ou Enter, sem a navegacao por setas)."""
     texto = "%d %s" % (n, "resposta" if n == 1 else "respostas")
     if nao_lidas:
         texto += ", %d %s" % (nao_lidas, "não lida" if nao_lidas == 1
                               else "não lidas")
-    return texto + ", Enter abre a thread"
+    return texto + (", seta direita abre a thread" if setas
+                    else ", Enter abre a thread")

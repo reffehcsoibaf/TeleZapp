@@ -901,7 +901,8 @@ class DialogoConfiguracoes(wx.Dialog):
                      "conta, e o pedido e a resposta ficam na sua conversa "
                      "com eles. Ative só se aceita isso. O bot tradutor só "
                      "traduz: ativado, é tentado antes dos provedores ao "
-                     "traduzir."),
+                     "traduzir. O Muse também aparece nas listas de texto "
+                     "e de tradução, pela conversa dele no seu WhatsApp."),
             0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         lay.Add(wx.StaticText(p, label="Tarefa:"), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
@@ -949,10 +950,13 @@ class DialogoConfiguracoes(wx.Dialog):
         """O que a lista diz de um provedor depois do nome: se a chave está
         guardada e o modelo (ou o @nome e o número do bot)."""
         from telezapp.nucleo.ia import catalogo, externos
-        if chave == externos.META:
+        if chave in (externos.META, externos.MUSE):
             ha = any(d.get("servico") == "whatsapp"
                      and d.get("ativa", True) is not False
                      for d in self.modelo.cfg.contas())
+            if chave == externos.MUSE:
+                return ("pela conversa dele no WhatsApp" if ha
+                        else "sem conta do WhatsApp conectada")
             return ("pela conta do WhatsApp" if ha
                     else "sem conta do WhatsApp conectada")
         if externos.e_externo(chave):
@@ -1043,7 +1047,24 @@ class DialogoConfiguracoes(wx.Dialog):
         chave = self._ia_chave()
         if chave is None:
             return
-        if chave == externos.META:
+        if chave == externos.MUSE:
+            self._ia_dizer(
+                "O Muse não tem chave nem número para configurar: ele usa "
+                "a conversa dele na sua conta do WhatsApp conectada, que "
+                "precisa estar vinculada ao Muse e a conversa precisa "
+                "existir. Marque para ligar, em cada tarefa que quiser. "
+                "Privacidade: cada arquivo ou texto vai para essa "
+                "conversa, e o pedido e a resposta ficam nela. A resposta "
+                "pode demorar mais que a dos outros provedores. "
+                "Dica para videos: a transcricao automatica do som pode "
+                "inventar texto quando ha muito ruido e pouca fala. Para "
+                "evitar, peca ao seu Muse, na conversa com ele, para "
+                "instalar um transcritor local e conferir com ele as "
+                "transcricoes estranhas antes de responder. Exemplo do "
+                "que dizer: Muse, instala um transcritor local e, "
+                "quando uma transcricao vier estranha, repetida ou fora "
+                "de contexto, confere com ele antes de me entregar.")
+        elif chave == externos.META:
             self._ia_dizer(
                 "A Meta AI não tem o que configurar: usa a conversa dela na "
                 "sua conta do WhatsApp conectada. Marque para ligar. "

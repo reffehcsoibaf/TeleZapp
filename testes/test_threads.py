@@ -60,5 +60,5 @@ def test_nao_lidas_e_a_thread_que_as_tem():
 
 
 def test_rotulo_com_nao_lidas():
-    assert t.rotulo(3, 2) == "3 respostas, 2 não lidas, Enter abre a thread"
-    assert t.rotulo(1, 1) == "1 resposta, 1 não lida, Enter abre a thread"
+    assert t.rotulo(3, 2) == "3 respostas, 2 não lidas, seta direita abre a thread"
+    assert t.rotulo(1, 1) == "1 resposta, 1 não lida, seta direita abre a thread"

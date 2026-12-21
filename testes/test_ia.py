@@ -724,16 +724,18 @@ def test_externos_migram_para_a_frente_das_listas_e_so_uma_vez():
     assert externos.migrar({}, lambda c: False) is None
 
 
-def test_lista_de_audio_mostra_os_bots_e_a_de_pdf_nao():
+def test_listas_mostram_os_bots_e_pdf_so_o_muse():
     from telezapp.nucleo.ia import externos
     assert [c for c, _ in externos.da_tarefa("audio")] == [
-        externos.TELEGRAM, externos.WHATSAPP, externos.META]
+        externos.TELEGRAM, externos.WHATSAPP, externos.META,
+        externos.MUSE]
     assert externos.META in [c for c, _ in externos.da_tarefa("video")]
     assert externos.META not in [c for c, _ in externos.da_tarefa("traducao")]
-    assert [c for c, _ in externos.da_tarefa("texto")] == []
+    assert [c for c, _ in externos.da_tarefa("texto")] == [externos.MUSE]
     assert [c for c, _ in externos.da_tarefa("traducao")] == [
-        externos.TRADUCAO]
-    assert externos.da_tarefa("pdf") == []
+        externos.MUSE, externos.TRADUCAO]
+    assert [c for c, _ in externos.da_tarefa("pdf")] == [
+        externos.MUSE]
 
 
 def test_meta_ai_e_um_provedor_das_listas_de_midia_e_migra_da_opcao_antiga():
@@ -752,6 +754,70 @@ def test_bot_tradutor_migra_para_a_lista_de_traducao_e_so_ele():
                            (externos.TRADUCAO,))
     assert novo == {"audio": ["gemini"], "traducao": [externos.TRADUCAO]}
     assert externos.migrar(novo, lambda c: True, (externos.TRADUCAO,)) is None
+
+
+def test_muse_esta_nas_cinco_listas_e_nao_migra_sozinho():
+    from telezapp.nucleo.ia import externos
+    assert externos.e_externo(externos.MUSE)
+    assert "Muse" in externos.NOMES[externos.MUSE]
+    for tarefa in ("audio", "imagem", "video", "texto", "traducao"):
+        assert externos.MUSE in [c for c, _ in externos.da_tarefa(tarefa)]
+    # sem opcao antiga: so entra se a pessoa marcar na lista
+    assert externos.migrar({}, lambda c: True) is not None
+    novo = externos.migrar({}, lambda c: False)
+    assert novo is None
+
+
+def test_conversa_do_muse_e_achada_pelo_nome():
+    import threading
+    from types import SimpleNamespace
+
+    from telezapp.provedores.whatsapp import ProvedorWhatsApp
+
+    def conv(id_, nome, data):
+        return SimpleNamespace(id=id_, nome=nome, data=data)
+    falso = SimpleNamespace(_trava=threading.Lock(), _conversas={
+        "1@s.whatsapp.net": conv("1@s.whatsapp.net", "Maria", 9),
+        "2@bot": conv("2@bot", "Muse", 5),
+        "3@bot": conv("3@bot", " muse ", 7),
+        "4@g.us": conv("4@g.us", "Muse", 99),       # grupo nao vale
+        "5@bot": conv("5@bot", "Meta AI", 50)})
+    # a mais recente das chamadas Muse (grupo fora)
+    assert ProvedorWhatsApp.endereco_muse(falso) == "3@bot"
+    falso._conversas = {"5@bot": conv("5@bot", "Meta AI", 50)}
+    assert ProvedorWhatsApp.endereco_muse(falso) is None
+
+
+def test_texto_com_externo_respeita_a_ordem_e_o_proximo(monkeypatch):
+    from telezapp.nucleo.ia import externos
+    chamados = []
+
+    def muse(pedido):
+        chamados.append(("muse", pedido))
+        raise ErroIA("tempo", "não respondeu")
+    muse.nome = "Muse"
+
+    def exec_(operacao, texto, provedor, chave, modelo, contexto, enviar,
+              tom, destino):
+        chamados.append((provedor, texto))
+        return servico.Resultado("resumo pronto", "Gemini", "m")
+    monkeypatch.setattr(servico, "executar_texto", exec_)
+    r = servico.executar_texto_em_ordem(
+        prompts.RESUMIR_MENSAGEM, "mensagem longa",
+        [externos.MUSE, "gemini"], lambda p: "k", {},
+        externos={externos.MUSE: muse})
+    assert [c[0] for c in chamados] == ["muse", "gemini"]
+    assert "mensagem longa" in chamados[0][1]     # o pedido leva o texto
+    assert r.texto == "resumo pronto"
+
+    def muse_ok(pedido):
+        return "  resumo do Muse  "
+    muse_ok.nome = "Muse"
+    r = servico.executar_texto_em_ordem(
+        prompts.TRADUZIR, "hello", ["gemini", externos.MUSE],
+        lambda p: "", {}, destino="Brazilian Portuguese",
+        externos={externos.MUSE: muse_ok})
+    assert (r.texto, r.provedor) == ("resumo do Muse", "Muse")
 
 
 def test_limites_oficiais_por_provedor_e_tipo():

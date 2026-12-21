@@ -1004,6 +1004,8 @@ class Janela(wx.Frame):
         item(m_ir, "ir_filtro_tipo",
              "Ir para o f&iltro de tipo de conversa\tAlt+5")
         item(m_ir, "ir_pasta", "Ir para a caixa de pastas ou &listas\tAlt+6")
+        self._menu_contas = wx.Menu()
+        m_ir.AppendSubMenu(self._menu_contas, "&Conta")
         m_tipos = wx.Menu()
         for valor, rotulo in m.FILTROS_TIPO:
             item(m_tipos, "tipo_" + valor, rotulo)
@@ -3340,10 +3342,34 @@ class Janela(wx.Frame):
             self, "Escolha o grupo de %s." % conv.nome if da_comunidade
             else "Escolha o tópico de %s." % conv.nome,
             "Grupos da comunidade" if da_comunidade else "Tópicos", rotulos)
+        escolhida = []
+        if self._navegacao_por_setas():
+            # na escolha, seta direita entra no grupo/topico selecionado
+            # e seta esquerda volta sem abrir, como no resto. A selecao
+            # e lida da lista interna: o GetSelection do dialogo nao
+            # acompanha a seta para baixo e devolvia sempre o primeiro
+            # (o grupo de Avisos da comunidade).
+            lista = next((c for c in dlg.GetChildren()
+                          if isinstance(c, wx.ListBox)), None)
+            def _setas_na_escolha(evt):
+                k = evt.GetKeyCode()
+                if k == wx.WXK_RIGHT and not (evt.AltDown()
+                        or evt.ControlDown() or evt.ShiftDown()):
+                    if lista is not None and lista.GetSelection() >= 0:
+                        escolhida.append(lista.GetSelection())
+                    dlg.EndModal(wx.ID_OK)
+                    return
+                if k == wx.WXK_LEFT and not (evt.AltDown()
+                        or evt.ControlDown() or evt.ShiftDown()):
+                    dlg.EndModal(wx.ID_CANCEL)
+                    return
+                evt.Skip()
+            dlg.Bind(wx.EVT_CHAR_HOOK, _setas_na_escolha)
         try:
             if dlg.ShowModal() != wx.ID_OK:
                 return None
-            return topicos[dlg.GetSelection()]
+            return topicos[escolhida[0] if escolhida
+                           else dlg.GetSelection()]
         finally:
             dlg.Destroy()
 
@@ -5585,6 +5611,7 @@ class Janela(wx.Frame):
             self.filtro_conta = m.CONTA_TODAS
         self.cx_conta.Set([r for _, r in opcoes])
         self.cx_conta.SetSelection(valores.index(self.filtro_conta))
+        self._montar_slots_de_conta()
 
     # ------------------------------------------- pastas e listas
     def _atualizar_caixa_pasta(self):
@@ -5745,6 +5772,56 @@ class Janela(wx.Frame):
         else:
             self.fala.falar("Filtro: %s." % self._filtro_pers_atual()["nome"],
                             interromper=True)
+
+    def _ir_para_conta(self, valor):
+        """Slot de atalho de uma conta: poe o filtro nela (ou em todas,
+        ou num servico), falando qual ficou, sem sair de onde a pessoa
+        esta."""
+        if self._filtros_em_uso():
+            self.fala.falar("Os filtros personalizados estão ativados.",
+                            interromper=True)
+            return
+        valores = [v for v, _ in self._opcoes_conta]
+        if valor not in valores:
+            return
+        self.filtro_conta = valor
+        self.cx_conta.SetSelection(valores.index(valor))
+        self._limpar_busca()
+        self.cfg.set("filtro_conta", valor)
+        self._aplicar_filtros(falar=True)
+
+    def _montar_slots_de_conta(self):
+        """Um slot de atalho para cada opcao da caixa de contas (todas,
+        cada servico, cada conta), sem tecla definida: a pessoa define
+        a que quiser em Configuracoes, Atalhos. Conta nova ganha o slot
+        dela sozinha; conta removida perde o slot. A tecla escolhida
+        fica guardada pela chave da conta, entao sobrevive a reiniciar.
+        Os slots vivem no submenu Ir para, Conta."""
+        menu = getattr(self, "_menu_contas", None)
+        if menu is None:
+            return
+        for chave in [c for c in self.itens
+                      if c.startswith("conta_filtro:")]:
+            it = self.itens.pop(chave)
+            menu.Delete(it)
+            self._base_menu.pop(chave, None)
+            self._menu_do_item.pop(chave, None)
+            self._padrao_menu.pop(chave, None)
+            self.atalhos.acoes.pop(chave, None)
+        for valor, rotulo in self._opcoes_conta:
+            chave = "conta_filtro:" + valor
+            nome = ("Mostrar " + rotulo[0].lower() + rotulo[1:]
+                    if valor == m.CONTA_TODAS
+                    else "Ir para a conta " + rotulo)
+            it = menu.Append(wx.ID_ANY, nome)
+            self.itens[chave] = it
+            self._base_menu[chave] = nome
+            self._menu_do_item[chave] = menu
+            self._padrao_menu[chave] = ""
+            self.atalhos.registrar(chave, nome, "Ir para", "")
+            self.Bind(wx.EVT_MENU,
+                      seguro(lambda e, v=valor: self._ir_para_conta(v)), it)
+        self._atualizar_atalhos()
 
     def _ir_filtro_tipo(self):
         if not self._filtros_em_uso():
@@ -6159,6 +6236,15 @@ class Janela(wx.Frame):
                 self._tirar_local(chave, msg.texto, msg.tipo,
                                   msg.nome_arquivo)
         self._mesclar(chave, [msg])
+        if not aberta and not e.silenciosa:
+            # pedido de permissao do Muse com a pessoa em outra conversa
+            # (ex.: esperando a transcricao na lista de mensagens): sem
+            # isto, o pedido fica escondido na conversa do Muse e a
+            # espera nunca termina
+            acoes = [a for a in m.extras_de(msg)["acoes"]
+                     if a.get("tipo") == "aprovar_muse"]
+            if acoes:
+                wx.CallAfter(self._permissao_do_muse_fora, msg, acoes)
         if aberta:
             # nada tira a pessoa de onde ela esta por conta propria
             self._preencher_mensagens()
@@ -6204,6 +6290,39 @@ class Janela(wx.Frame):
         if self._deve_falar_nova(aberta):
             self.fala.falar(aviso)
         self.SetStatusText(aviso[:150])
+
+    def _permissao_do_muse_fora(self, msg, acoes):
+        """Pedido de permissao do Muse chegou com outra conversa aberta:
+        mostra Permitir/Negar aqui mesmo, sem a pessoa precisar ir ate a
+        conversa do Muse. A resposta vai pelo mesmo caminho dos botoes
+        da mensagem."""
+        vistos = getattr(self, "_permissoes_mostradas", None)
+        if vistos is None:
+            vistos = self._permissoes_mostradas = set()
+        aid = acoes[0].get("approval_id", "")
+        if aid in vistos:
+            return
+        vistos.add(aid)
+        permitir = next((a for a in acoes
+                         if a.get("decisao", "").startswith("allow")), None)
+        negar = next((a for a in acoes
+                      if a.get("decisao", "").startswith("deny")), None)
+        texto = msg.texto + ("\n\nPermitir para o Muse continuar?")
+        dlg = wx.MessageDialog(self, texto, "Permissao do Muse",
+                               wx.YES_NO | wx.ICON_QUESTION)
+        try:
+            dlg.SetYesNoLabels("Permitir", "Negar")
+            escolha = dlg.ShowModal()
+        finally:
+            dlg.Destroy()
+        acao = permitir if escolha == wx.ID_YES else negar
+        if acao is None:
+            return
+        prov = self.contas.provedor(msg.conta_id)
+        if prov is not None:
+            prov.responder_acao(msg, acao)
+            self.fala.falar("Voce escolheu: %s." % acao.get("rotulo", ""),
+                            interromper=True)
 
     def _avisos_calados(self):
         """Gravando voz, ou em chamada, com a opcao ligada: os avisos de
@@ -8087,6 +8206,24 @@ class Janela(wx.Frame):
                         and x.tipo in armazem.BAIXAVEIS \
                         and self._espaco_na_midia(x):
                     return
+            if k in (wx.WXK_RIGHT, wx.WXK_LEFT) and sem_mod and \
+                    self._navegacao_por_setas():
+                # navegacao por setas: direita abre (conversa, topicos,
+                # comunidade, thread), esquerda fecha um nivel de cada
+                # vez. Sem nada para abrir ou fechar, a seta segue o
+                # caminho normal da lista.
+                if k == wx.WXK_RIGHT and foco is self.lista_conv:
+                    self._abrir_selecionada_na_lista()
+                    return
+                if k == wx.WXK_RIGHT and foco is self.lista_msgs and \
+                        self._abrir_thread_selecionada():
+                    return
+                if k == wx.WXK_LEFT and foco is self.lista_msgs:
+                    if self._fechar_thread():
+                        return
+                    if self.atual is not None:
+                        self._esc_da_conversa()
+                        return
             if k == ord("A") and evt.ControlDown() and not (
                     evt.AltDown() or evt.ShiftDown()) and (
                     (foco is self.lista_conv and self.modo_conv) or
@@ -8122,12 +8259,15 @@ class Janela(wx.Frame):
                     return
                 if foco is self.lista_msgs or \
                         foco in self._botoes_de_contexto():
-                    # nos botoes depois da lista, o mesmo que na lista
+                    # nos botoes depois da lista, o mesmo que na lista.
+                    # Na navegacao por setas, fechar e com a seta
+                    # esquerda: o Esc so cancela download e limpa filtro.
                     if not self._cancelar_download() and \
-                            not self._limpar_filtro_autor() and \
-                            not self._fechar_thread() and \
-                            not self._voltar_da_respondida():
-                        self._esc_da_conversa()
+                            not self._limpar_filtro_autor():
+                        if not self._navegacao_por_setas() and \
+                                not self._fechar_thread() and \
+                                not self._voltar_da_respondida():
+                            self._esc_da_conversa()
                     return
                 if foco in (self.lista_conv, self.campo_busca) and                         self.trancadas_liberadas and                         self.filtro_tipo == "trancadas":
                     self._sair_das_trancadas()
@@ -8148,9 +8288,17 @@ class Janela(wx.Frame):
                     return
             if k in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and sem_mod:
                 if foco is self.lista_conv:
-                    self._abrir_selecionada_na_lista()
+                    if self._navegacao_por_setas():
+                        self.fala.falar(
+                            "Seta direita abre a conversa.",
+                            interromper=True)
+                    else:
+                        self._abrir_selecionada_na_lista()
                     return
                 if foco is self.lista_msgs:
+                    if not self._navegacao_por_setas() and \
+                            self._abrir_thread_selecionada():
+                        return
                     self._detalhes_ou_marcador()
                     return
                 if foco is self.caixa:
@@ -8986,7 +9134,8 @@ class Janela(wx.Frame):
                                or None)
             if self._thread is None and x.id in respostas:
                 texto += " (%s)" % threads_nucleo.rotulo(
-                    respostas[x.id], nao_lidas_thread.get(x.id, 0))
+                    respostas[x.id], nao_lidas_thread.get(x.id, 0),
+                    setas=self._navegacao_por_setas())
             itens.append(self._com_marca(texto, x.id in self.marc_msg))
             mapa.append(x.id)
             anterior = x
@@ -9040,6 +9189,11 @@ class Janela(wx.Frame):
         self.lista_msgs.SetSelection(sel)
         self._atualizar_botoes()
 
+    def _navegacao_por_setas(self):
+        """Abrir e fechar com seta direita/esquerda em vez de Enter/Esc
+        (opcao em Configuracoes, Interface)."""
+        return bool(self.cfg.get("navegacao_por_setas"))
+
     # ---- threads
     def _threads_ativas(self):
         conv = self.indice.get(self.atual) if self.atual else None
@@ -9061,8 +9215,8 @@ class Janela(wx.Frame):
         return visiveis, respostas
 
     def _abrir_thread_selecionada(self):
-        """Enter numa raiz com respostas abre a thread. False se a mensagem
-        selecionada nao e uma."""
+        """Seta direita numa raiz com respostas abre a thread. False se a
+        mensagem selecionada nao e uma."""
         if self._thread is not None or not self._threads_ativas():
             return False
         x = self._mensagem_selecionada()
@@ -9078,13 +9232,14 @@ class Janela(wx.Frame):
         self.selecao_automatica = False
         nome = "você" if x.minha else (self._quem_enviou(x) or x.autor
                                        or "mensagem")
-        self.fala.falar("Thread de %s, %s. Esc volta ao grupo." % (
-            nome, self._plural(n, "resposta", "respostas")),
+        volta = "Seta esquerda" if self._navegacao_por_setas() else "Esc"
+        self.fala.falar("Thread de %s, %s. %s volta ao grupo." % (
+            nome, self._plural(n, "resposta", "respostas"), volta),
             interromper=True)
 
     def _fechar_thread(self, falar=True):
-        """Esc na thread: volta a lista do grupo, na raiz. False se nao havia
-        thread aberta."""
+        """Seta esquerda (ou Esc) na thread: volta a lista do grupo, na
+        raiz. False se nao havia thread aberta."""
         if self._thread is None:
             return False
         raiz = self._thread
@@ -9273,8 +9428,6 @@ class Janela(wx.Frame):
         if self._chave_selecionada() == MARCADOR:
             self.fala.falar("Marcador. As mensagens não lidas começam na "
                             "próxima.")
-            return
-        if self._abrir_thread_selecionada():
             return
         x = self._mensagem_selecionada()
         if x is not None and not x.id.startswith("local-"):
@@ -10325,16 +10478,22 @@ class Janela(wx.Frame):
             if not auto:
                 self.fala.falar("Esta mensagem já está sendo processada.")
             return
+        from telezapp.nucleo.ia import externos as externos_ia
         consentidos = self.cfg.get("ia_consentimento") or []
-        novos = [p for p in dict.fromkeys(com_chave + com_chave_audio)
-                 if p not in consentidos]
+        novos = [p for p in dict.fromkeys(
+            com_chave + com_chave_audio +
+            ([externos_ia.MUSE] if externos_ia.MUSE in externos else []))
+            if p not in consentidos]
         if novos:
             if auto:
                 self.SetStatusText("A IA automática espera você autorizar "
                                    "os provedores: use o menu da mensagem "
                                    "uma vez.")
                 return
-            nomes = ", ".join(cat_ia.PROVEDORES[p].nome for p in novos)
+            nomes = ", ".join(
+                "o Muse (o arquivo vai para a conversa dele no seu "
+                "WhatsApp)" if p == externos_ia.MUSE
+                else cat_ia.PROVEDORES[p].nome for p in novos)
             r = wx.MessageBox(
                 "Para isso o TeleZapp envia o arquivo (a voz, a imagem, o "
                 "vídeo ou o PDF) para %s, serviço%s de terceiros, com a sua "
@@ -10428,10 +10587,16 @@ class Janela(wx.Frame):
                 "Configurações, Inteligência artificial.", interromper=True)
             self._configuracoes("Inteligência artificial")
             return
+        from telezapp.nucleo.ia import externos as externos_ia
         consentidos = self.cfg.get("ia_consentimento") or []
-        novos = [p for p in com_chave if p not in consentidos]
+        novos = [p for p in com_chave +
+                 ([externos_ia.MUSE] if externos_ia.MUSE in externos
+                  else []) if p not in consentidos]
         if novos:
-            nomes = ", ".join(cat_ia.PROVEDORES[p].nome for p in novos)
+            nomes = ", ".join(
+                "o Muse (a imagem vai para a conversa dele no seu "
+                "WhatsApp)" if p == externos_ia.MUSE
+                else cat_ia.PROVEDORES[p].nome for p in novos)
             r = wx.MessageBox(
                 "Para isso o TeleZapp envia a imagem para %s, serviço%s de "
                 "terceiros, com a sua chave. O que eles fazem com os dados "
@@ -10564,9 +10729,11 @@ class Janela(wx.Frame):
             self.fala.falar("Ainda estou esperando a resposta anterior.",
                             interromper=True)
             return
-        ordem = [p for p in (self.cfg.get("ia_ordem") or {}).get(
-            tarefa, []) if cat_ia.aceita(p, "texto")]
-        if not ordem:
+        from telezapp.nucleo.ia import externos
+        bruta = (self.cfg.get("ia_ordem") or {}).get(tarefa, [])
+        ordem = [p for p in bruta if cat_ia.aceita(p, "texto")]
+        muse = self._muse_texto_para(tarefa)
+        if not ordem and muse is None:
             bipe("erro")
             self.fala.falar(
                 "Marque e ordene os provedores para %s em Configurações, "
@@ -10576,17 +10743,22 @@ class Janela(wx.Frame):
             self._configuracoes("Inteligência artificial")
             return
         com_chave = [p for p in ordem if self._ia_tem(p)]
-        if not com_chave:
+        if not com_chave and muse is None:
             bipe("erro")
             self.fala.falar(
                 "Nenhum dos provedores marcados tem chave. Digite a chave em "
                 "Configurações, Inteligência artificial.", interromper=True)
             self._configuracoes("Inteligência artificial")
             return
+        total = [p for p in bruta if p in com_chave or
+                 (p == externos.MUSE and muse is not None)]
         consentidos = self.cfg.get("ia_consentimento_texto") or []
-        novos = [p for p in com_chave if p not in consentidos]
+        novos = [p for p in total if p not in consentidos]
         if novos:
-            nomes = ", ".join(cat_ia.PROVEDORES[p].nome for p in novos)
+            nomes = ", ".join(
+                "o Muse (o texto vai para a conversa dele no seu "
+                "WhatsApp)" if p == externos.MUSE
+                else cat_ia.PROVEDORES[p].nome for p in novos)
             r = wx.MessageBox(
                 "Para isso o TeleZapp envia o texto (o que você digitou, a "
                 "mensagem ou o final da conversa aberta) para %s, serviço%s "
@@ -10602,16 +10774,19 @@ class Janela(wx.Frame):
             self.cfg.set("ia_consentimento_texto", list(consentidos) + novos)
         modelos = dict(self.cfg.get("ia_modelos") or {})
         chaves = {p: self._ia_chave(p) for p in com_chave}
+        externos_texto = {externos.MUSE: muse} if muse is not None else {}
         self._ia_texto_ocupada = True
         self.fala.falar("Enviando para %s. Aviso quando terminar." %
-                        cat_ia.PROVEDORES[com_chave[0]].nome,
+                        ("o Muse" if total[0] == externos.MUSE
+                         else cat_ia.PROVEDORES[total[0]].nome),
                         interromper=True)
 
         def trabalho():
             try:
                 r, erro = servico_ia.executar_texto_em_ordem(
-                    operacao, texto, com_chave, chaves.get, modelos,
-                    contexto, tom=tom, destino=destino), None
+                    operacao, texto, total, chaves.get, modelos,
+                    contexto, tom=tom, destino=destino,
+                    externos=externos_texto), None
             except ErroIA as e:
                 r, erro = None, e.texto
             except Exception:
@@ -11379,6 +11554,28 @@ class Janela(wx.Frame):
                    "para uma pessoa cega.",
     }
 
+    # O que se pede ao Muse (pedidos curtos, so o resultado; o video vai
+    # inteiro, com o som, que e a vantagem dele)
+    PEDIDOS_MUSE = {
+        "audio": "Transcreva este áudio palavra por palavra, sem "
+                 "comentários e sem resumir. Responda só com a "
+                 "transcrição.",
+        "imagem": "Descreva esta imagem em detalhes para uma pessoa "
+                  "cega: o que aparece, as cores, as pessoas e todo "
+                  "texto escrito nela. Responda só com a descrição.",
+        "figurinha": "Descreva esta figurinha para uma pessoa cega, com "
+                     "o texto escrito nela, se houver. Responda só com "
+                     "a descrição.",
+        "video": "Descreva este vídeo para uma pessoa cega, com "
+                 "audiodescrição do que se vê e do que se ouve, na "
+                 "ordem em que acontece, incluindo as falas e todo "
+                 "texto na tela. Responda só com a descrição.",
+        "pdf": "Converta este PDF em texto acessível para uma pessoa "
+               "cega, na ordem de leitura, com todo o texto, os "
+               "valores e a descrição das imagens e tabelas que "
+               "houver. Responda só com o texto do documento.",
+    }
+
     @seguro
     def _ia_tem(self, provedor):
         return self.cofre_ia.tem(provedor)
@@ -11515,6 +11712,129 @@ class Janela(wx.Frame):
         executar.video_inteiro = True
         return executar
 
+    def _conta_para_muse(self):
+        """(provedor, endereco) da conversa do Muse numa conta do
+        WhatsApp conectada, ou None. O Muse nao tem numero: a conversa e
+        achada pelo nome, na conta."""
+        if self.contas is None:
+            return None
+        for d in self.cfg.contas():
+            if self.contas.servico(d["id"]) == "whatsapp" and \
+                    self.estados.get(d["id"]) == ev.CONECTADA:
+                p = self.contas.provedor(d["id"])
+                if p is not None and hasattr(p, "endereco_muse") and \
+                        hasattr(p, "perguntar_texto"):
+                    endereco = p.endereco_muse()
+                    if endereco:
+                        return p, endereco
+        return None
+
+    def _muse_para(self, genero):
+        """O executor do Muse (roda fora da janela) se o genero serve e ha
+        a conversa dele numa conta do WhatsApp conectada; senao None. Quem
+        o liga e estar marcado na lista de provedores. O video vai
+        inteiro, com o som. A espera e maior que a dos bots: o Muse pode
+        demorar."""
+        if genero not in ("audio", "imagem", "figurinha", "video",
+                          "pdf"):
+            return None
+        alvo = self._conta_para_muse()
+        if alvo is None:
+            return None
+        prov, endereco = alvo
+
+        def executar(midia, instrucoes, pergunta):
+            voz = midia.genero == "audio"
+            ext = os.path.splitext(midia.nome)[1] or {
+                "audio": ".ogg", "imagem": ".jpg", "figurinha": ".webp",
+                "video": ".mp4", "pdf": ".pdf"}.get(midia.genero,
+                                                    ".bin")
+            caminho = os.path.join(config.pasta_temporaria(),
+                                   "muse-%d%s" % (time.time() * 1000, ext))
+            with open(caminho, "wb") as f:
+                f.write(midia.dados)
+            pedido = self.PEDIDOS_MUSE.get(midia.genero,
+                                           self.PEDIDOS_MUSE["imagem"])
+            try:
+                if midia.genero == "video":
+                    pedido = self._pedido_video_muse(prov, endereco,
+                                                     caminho, pedido)
+                return prov.perguntar_meta_ai(
+                    caminho, voz, pedido,
+                    tempo=300, calma=10.0, destino=endereco,
+                    quem="o Muse")
+            except RuntimeError as e:
+                raise ErroIA("tempo" if "tempo" in str(e) else "provedor",
+                             "Muse: %s." % e)
+            finally:
+                try:
+                    os.remove(caminho)
+                except OSError:
+                    pass
+        executar.nome = "Muse"
+        executar.video_inteiro = True
+        executar.provedor_limite = "muse"   # sem teto nosso: vale o WhatsApp
+        return executar
+
+    def _pedido_video_muse(self, prov, endereco, caminho_video, pedido):
+        """O pedido de descricao do video com a fala ja transcrita.
+
+        O Muse recebe o video como quadros, sem a trilha de som: a fala
+        nao entra na descricao. Entao primeiro vai so o som, como
+        mensagem de voz (que ganha transcricao), e o pedido do video
+        leva a fala junto. Sem som no video, ou se a transcricao
+        falhar, o pedido vai como esta."""
+        from telezapp.nucleo.ia import video as video_ia
+        caminho_audio = caminho_video + ".ogg"
+        try:
+            if not video_ia.extrair_audio(caminho_video, caminho_audio):
+                return pedido
+            wx.CallAfter(
+                self.fala.falar,
+                "Descricao de video pelo Muse em duas etapas: primeiro "
+                "a transcricao da fala, depois a descricao. Pode "
+                "demorar um pouco.")
+            try:
+                fala = prov.perguntar_meta_ai(
+                    caminho_audio, True, self.PEDIDOS_MUSE["audio"],
+                    tempo=300, calma=10.0, destino=endereco,
+                    quem="o Muse")
+            except RuntimeError:
+                return pedido
+            fala = (fala or "").strip()
+            if not fala:
+                return pedido
+            return (pedido + " A fala do video, ja transcrita, e esta: "
+                    + fala)
+        finally:
+            try:
+                os.remove(caminho_audio)
+            except OSError:
+                pass
+
+    def _muse_texto_para(self, tarefa):
+        """O executor de texto do Muse (resumir, redigir, corrigir e
+        traduzir) se ele esta marcado na lista da tarefa e ha a conversa
+        dele; senao None. Recebe o pedido pronto e devolve a resposta."""
+        from telezapp.nucleo.ia import externos
+        if externos.MUSE not in (self.cfg.get("ia_ordem") or {}).get(
+                tarefa, []):
+            return None
+        alvo = self._conta_para_muse()
+        if alvo is None:
+            return None
+        prov, endereco = alvo
+
+        def executar(pedido):
+            try:
+                return prov.perguntar_texto(endereco, pedido, tempo=300,
+                                            calma=10.0)
+            except RuntimeError as e:
+                raise ErroIA("tempo" if "tempo" in str(e) else "provedor",
+                             "Muse: %s." % e)
+        executar.nome = "Muse"
+        return executar
+
     def _externos_do_genero(self, genero):
         """{chave: executor} dos bots que estao na lista de
         provedores deste tipo de conteudo e com conta para usar."""
@@ -11523,7 +11843,8 @@ class Janela(wx.Frame):
         ordem = (self.cfg.get("ia_ordem") or {}).get(tarefa, [])
         quem = {externos.TELEGRAM: self._bot_telegram_para,
                 externos.WHATSAPP: self._bot_whatsapp_para,
-                externos.META: self._meta_ai_para}
+                externos.META: self._meta_ai_para,
+                externos.MUSE: self._muse_para}
         achados = {}
         for chave in ordem:
             if chave in quem and chave not in achados:
@@ -14542,6 +14863,14 @@ class Janela(wx.Frame):
         # nem quebra a sequencia de quem esta seguida
         lista = [x for x in self.cache.get((chave[0], chave[1]), [])
                  if x.chave == chave or not self._escondida(x)]
+        conv = self.indice.get((chave[0], chave[1]))
+        if self.cfg.get("conversas_em_threads") and conv is not None \
+                and conv.tipo == "grupo":
+            # em threads, a sequencia segue o que a lista mostra: dentro
+            # de uma thread aberta, so os audios dela, e o fim da
+            # sequencia vem quando os audios da thread terminam; sem
+            # thread aberta, so as mensagens-raiz
+            lista, _ = threads_nucleo.visiveis(lista, self._thread)
         achou = False
         for x in lista:
             if achou and so_seguidos and (

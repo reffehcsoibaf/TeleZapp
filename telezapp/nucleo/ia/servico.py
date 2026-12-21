@@ -93,7 +93,11 @@ def carregar_midia(caminho, genero, mime=None, provedor=""):
                                 "mídia antes.")
     if tamanho == 0:
         raise ErroIA("arquivo", "O arquivo está vazio.")
-    if provedor in cat.PROVEDORES or provedor == "meta":
+    if provedor == "muse":
+        # o arquivo vai pela conversa do WhatsApp: quem limita e o
+        # proprio WhatsApp, nao um teto nosso
+        limite, origem = float("inf"), ""
+    elif provedor in cat.PROVEDORES or provedor == "meta":
         limite, origem = limites.limite(provedor, genero)
     else:
         limite, origem = cat.limite_bytes(genero, provedor), ""
@@ -401,13 +405,14 @@ def executar_meta(genero, caminho, perfil, meta, mime=None):
     recebe a midia, as instrucoes e a pergunta e devolve o texto. Video vai
     por quadros, numa imagem so."""
     nome = getattr(meta, "nome", "Meta AI")
-    if genero not in ("audio", "imagem", "figurinha", "video"):
+    provedor_limite = getattr(meta, "provedor_limite", "meta")
+    if genero not in ("audio", "imagem", "figurinha", "video", "pdf"):
         raise ErroIA("nao_aceita", "%s não faz isso com este tipo de "
                                    "arquivo." % nome)
     quadros = 0
     if genero == "video" and getattr(meta, "video_inteiro", False):
         # um bot que recebe o video como ele e
-        midia = carregar_midia(caminho, "video", mime)
+        midia = carregar_midia(caminho, "video", mime, provedor_limite)
         instrucoes = prompts.instrucoes("video", perfil)
         pergunta = prompts.primeira_pergunta("video")
     elif genero == "video":
@@ -417,7 +422,7 @@ def executar_meta(genero, caminho, perfil, meta, mime=None):
         instrucoes = prompts.instrucoes("video", perfil, quadros=quadros)
         pergunta = prompts.primeira_pergunta("video", quadros)
     else:
-        midia = carregar_midia(caminho, genero, mime, "meta")
+        midia = carregar_midia(caminho, genero, mime, provedor_limite)
         instrucoes = prompts.instrucoes(genero, perfil)
         pergunta = prompts.primeira_pergunta(genero)
     texto = meta(midia, instrucoes, pergunta)
@@ -523,12 +528,36 @@ def executar_texto(operacao, texto, provedor, chave, modelo, contexto="",
 
 def executar_texto_em_ordem(operacao, texto, ordem, chave_de, modelos,
                             contexto="", enviar=enviar_pela_rede,
-                            tom="natural", destino=prompts.IDIOMA):
+                            tom="natural", destino=prompts.IDIOMA,
+                            externos=None):
     """Como `executar_em_ordem`, para texto: o primeiro provedor da ordem que
-    tem chave e funciona."""
+    tem chave e funciona. `externos` ({chave: executor}) tem quem nao usa
+    chave (o Muse, pela conversa do WhatsApp) no meio da `ordem`, na
+    posicao escolhida: o executor recebe o pedido pronto (instrucoes e
+    texto, pedindo so o resultado) e devolve o texto da resposta."""
     preparar_texto(operacao, texto, contexto)       # texto vazio: erro logo
     ultimo = None
     for provedor in ordem:
+        if externos and provedor in externos:
+            executor = externos[provedor]
+            nome = getattr(executor, "nome", provedor)
+            pedido = (prompts.instrucoes_de_texto(operacao, tom=tom,
+                                                  destino=destino)
+                      + "\n\n" + prompts.pergunta_de_texto(
+                          operacao, texto, contexto))
+            try:
+                resposta = executor(pedido)
+            except ErroIA as e:
+                if e.codigo not in PROXIMO_PROVEDOR:
+                    raise
+                log.info("%s falhou (%s); tentando o próximo da ordem",
+                         nome, e.codigo)
+                ultimo = ErroIA(e.codigo, "%s: %s" % (nome, e.texto))
+                continue
+            if not (resposta or "").strip():
+                ultimo = ErroIA("vazia", "%s não respondeu." % nome)
+                continue
+            return Resultado(resposta.strip(), nome, "")
         if provedor not in cat.PROVEDORES or not cat.aceita(provedor,
                                                             "texto"):
             continue

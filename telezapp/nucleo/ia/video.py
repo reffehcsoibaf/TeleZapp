@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Fábio Scheffer Moraes
 """Quadros de um video numa imagem so (uma grade com a hora de cada quadro),
-para descrever o video com qualquer provedor que veja imagens."""
+para descrever o video com qualquer provedor que veja imagens; e a trilha
+de som do video como audio, para transcrever a fala a parte."""
 from telezapp.nucleo.ia.provedores import ErroIA
 
 # perfil -> (quadros, colunas, largura de cada quadro)
@@ -67,3 +68,38 @@ def grade_de_quadros(caminho, perfil="medio"):
     if not ok:
         raise ErroIA("arquivo", "Não consegui montar a imagem do vídeo.")
     return jpeg.tobytes(), tempos
+
+
+def extrair_audio(caminho_video, caminho_audio):
+    """Grava a trilha de som do video como OGG/Opus em caminho_audio.
+    True se havia som; False se o video nao tem trilha de audio ou ela
+    nao pode ser lida (quem chama segue sem a fala)."""
+    try:
+        import av
+    except ImportError:
+        return False
+    try:
+        entrada = av.open(caminho_video)
+    except Exception:
+        return False
+    try:
+        trilhas = [s for s in entrada.streams if s.type == "audio"]
+        if not trilhas:
+            return False
+        trilha = trilhas[0]
+        saida = av.open(caminho_audio, "w", format="ogg")
+        try:
+            destino = saida.add_stream("libopus", rate=48000)
+            destino.layout = "mono"
+            for quadro in entrada.decode(trilha):
+                for pacote in destino.encode(quadro):
+                    saida.mux(pacote)
+            for pacote in destino.encode(None):
+                saida.mux(pacote)
+        finally:
+            saida.close()
+        return True
+    except Exception:
+        return False
+    finally:
+        entrada.close()

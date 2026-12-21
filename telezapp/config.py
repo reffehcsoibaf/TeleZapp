@@ -1081,11 +1081,26 @@ OPCOES = (
           "Agrupar as respostas dos grupos em threads", "Mensagens", False,
           "Nos grupos, a lista de mensagens mostra só as mensagens que não "
           "respondem a outra, e cada uma que tem respostas diz quantas são. "
-          "Enter nela abre a thread: a mensagem e todas as respostas, e "
-          "Esc volta ao grupo. Deixa grupos grandes mais curtos de ler. Só "
-          "muda o que você vê no TeleZapp: no celular a conversa continua "
-          "igual. Em Enter numa mensagem que tem respostas, a thread abre "
-          "no lugar da ação de mídia; a mídia fica no menu de contexto."),
+          "Nela, a tecla de abrir (Enter, ou seta direita com a "
+          "navegacao por setas) abre a thread: a mensagem e todas as "
+          "respostas, conforme a navegacao escolhida em Interface. "
+          "Deixa grupos grandes "
+          "mais curtos de ler. Só muda o que você vê no TeleZapp: no "
+          "celular a conversa continua igual. O Enter continua fazendo a "
+          "ação da mídia, e o Esc continua parando o áudio."),
+    Opcao("navegacao_por_setas",
+          "Abrir e fechar com as setas direita e esquerda", "Interface",
+          False,
+          "Marcada, seta direita abre a conversa selecionada (inclusive "
+          "grupo com tópicos e comunidade, onde ela abre a escolha do "
+          "tópico ou do grupo) e a thread da mensagem; seta esquerda "
+          "fecha o que está aberto, um nível de cada vez: a thread, "
+          "depois a conversa, voltando à escolha de tópicos ou de "
+          "grupos da comunidade quando é o caso. Enter não abre mais a "
+          "conversa, e Esc não fecha mais: Esc continua parando o "
+          "áudio, cancelando download e limpando filtro e busca. "
+          "Desmarcada, vale o de sempre: Enter abre e Esc fecha.",
+          grupo="Navegação"),
     Opcao("falar_descricoes", "Falar a descrição de cada opção",
           "Interface", True,
           "Na janela de configurações, o TeleZapp fala a explicação de cada "

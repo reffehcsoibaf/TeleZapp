@@ -806,6 +806,11 @@ def _botoes_da_meta_ai(x):
         if modelo.get("primitive"):
             primitivos = [modelo["primitive"]]
         for p in primitivos:
+            if p.get("__typename") == "GenAISecureCredentialRequestPrimitive":
+                url = (p.get("page_url") or "").strip()
+                if url.lower().startswith("https://"):
+                    botoes.append(("Abrir a página de login", url))
+                continue
             if p.get("__typename") != "GenAIMuseConnectorActionCardPrimitive":
                 continue
             url = (p.get("action_url") or "").strip()
@@ -1201,6 +1206,36 @@ def _texto_de_primitivo(p):
         sub = _sem_marcadores(p.get("subtitle")).strip()
         if sub and sub != nome:
             linhas.append(sub)
+        return chr(10).join(linhas)
+    if tipo == "GenAIBrowserTaskPrimitive":
+        # andamento de uma tarefa do Muse no navegador dele
+        estados = {"WORKING": "trabalhando", "DONE": "concluída",
+                   "COMPLETED": "concluída", "FAILED": "falhou",
+                   "WAITING": "aguardando", "PAUSED": "pausada"}
+        est = str(p.get("state") or "").upper()
+        estado = estados.get(est) or str(p.get("status_label") or est).strip()
+        linha = "O Muse está usando o navegador"
+        if estado:
+            linha += ": " + estado
+        passos = p.get("step_count")
+        if isinstance(passos, int) and passos > 0:
+            linha += " (passo %d)" % passos
+        return linha + "."
+    if tipo == "GenAISecureCredentialRequestPrimitive":
+        # o Muse pede login num site (ex.: accounts.google.com): mostramos o
+        # pedido e os campos, com um alerta. Quem decide e o usuario.
+        def limpo(v):
+            return re.sub("[⁦-⁩]", "", str(v or "")).strip()
+        host = limpo(p.get("host"))
+        campos = [limpo(c.get("label") or c.get("name"))
+                  for c in p.get("fields") or [] if isinstance(c, dict)]
+        linhas = ["O Muse pede que você entre em " + (host or "um site") +
+                  " (pedido de credenciais)."]
+        if any(campos):
+            linhas.append("Campos pedidos: " + ", ".join(c for c in campos if c)
+                          + ".")
+        linhas.append("Atenção: informar usuário e senha dá ao Muse acesso à "
+                      "sua conta nesse site.")
         return chr(10).join(linhas)
     # cartoes e conectores (ainda nao conhecidos): le os textos que trazem
     # e registra so a forma, para ajustarmos depois
@@ -6849,6 +6884,7 @@ class ProvedorWhatsApp(Provedor):
                                  for i, f in fichas])
                     self._enriquecer_mencoes(x)
                 self._alterar(cid, alvo, editar, "editada")
+                self._resposta_editada(cid, alvo, novo[1] or "")
                 return True
         return False
 
@@ -8631,6 +8667,22 @@ class ProvedorWhatsApp(Provedor):
             return max(robos, key=lambda c: c.data).id
         return META_AI
 
+    def endereco_muse(self):
+        """Endereco da conversa com o Muse: a conversa do endereco MUSE
+        (o robo do Muse no WhatsApp, separado da Meta AI comum), se ela
+        ja existir na conta; senao a conversa privada chamada "Muse", a
+        mais recente se houver mais de uma. None se nao houver nenhuma:
+        sem a conversa, o WhatsApp nao esta vinculado ao Muse."""
+        with self._trava:
+            if MUSE in self._conversas:
+                return MUSE
+            achadas = [c for c in self._conversas.values()
+                       if (c.nome or "").strip().casefold() == "muse"
+                       and not (c.id or "").endswith("@g.us")]
+        if not achadas:
+            return None
+        return max(achadas, key=lambda c: c.data).id
+
     def _resposta_da_meta_ai(self, msg, cid=None):
         """Uma resposta da Meta AI chegou: guarda o endereco desta vez e
         entrega a quem esta esperando (perguntar_meta_ai)."""
@@ -8639,6 +8691,8 @@ class ProvedorWhatsApp(Provedor):
         espera = getattr(self, "_espera_meta_ai", None)
         if espera is None:
             return
+        if espera.get("destino") and cid and cid != espera["destino"]:
+            return      # esperando o Muse (ou um bot): outra conversa nao
         texto = m.texto_visivel(msg, formatado=False) or msg.texto or ""
         with self._trava:
             ids = espera.get("ids") or ()
@@ -8652,7 +8706,24 @@ class ProvedorWhatsApp(Provedor):
                 return
             log.info("resposta da Meta AI aceita: resposta_a=%s",
                      msg.resposta_a or "(nenhuma)")
-            espera["respostas"].append(texto)
+            espera["respostas"][msg.id] = texto
+            espera["ultima"] = time.monotonic()
+        espera["chegou"].set()
+
+    def _resposta_editada(self, cid, alvo, texto):
+        """A Meta AI/Muse escreve a resposta por edicoes da mesma
+        mensagem: a edicao substitui a parte ja guardada na espera e
+        renova o prazo de calma. Sem espera, ou edicao de outra
+        conversa/mensagem, nao faz nada."""
+        espera = getattr(self, "_espera_meta_ai", None)
+        if espera is None or not (texto or "").strip():
+            return
+        with self._trava:
+            if alvo not in espera["respostas"]:
+                return
+            if espera.get("destino") and cid != espera["destino"]:
+                return
+            espera["respostas"][alvo] = texto
             espera["ultima"] = time.monotonic()
         espera["chegou"].set()
 
@@ -8692,7 +8763,7 @@ class ProvedorWhatsApp(Provedor):
         if getattr(self, "_espera_meta_ai", None) is not None:
             raise RuntimeError("já há um pedido à IA do WhatsApp em "
                                "andamento")
-        espera = {"respostas": [], "ultima": 0.0, "ids": [],
+        espera = {"respostas": {}, "ultima": 0.0, "ids": [],
                   "inicio": time.time(), "chegou": threading.Event(),
                   "destino": destino}
         self._espera_meta_ai = espera
@@ -8707,21 +8778,51 @@ class ProvedorWhatsApp(Provedor):
             if voz and pergunta:
                 self._enviar_texto_agora(destino, pergunta)
             log.info("pedido enviado a %s (%s)", quem, anexo.tipo)
-            if not espera["chegou"].wait(tempo):
-                raise RuntimeError("%s não respondeu a tempo" % quem)
-            while time.monotonic() - espera["ultima"] < calma:
-                time.sleep(0.5)
-            with self._trava:
-                partes = [t for t in espera["respostas"] if t.strip()]
-            log.info("resposta da Meta AI: %d partes", len(partes))
-            for t in partes:
-                log.info("texto da Meta AI: %s", t[:300])
+            partes = self._esperar_resposta(espera, tempo, calma, quem)
             if espera["destino"] is None and \
                     any(e_aviso_de_termos(t) for t in partes):
                 raise RuntimeError(
                     "a Meta AI pede que você aceite os termos de uso pelo "
                     "celular")
             return "\n\n".join(partes)
+        finally:
+            self._espera_meta_ai = None
+
+    def _esperar_resposta(self, espera, tempo, calma, quem):
+        """Espera a primeira resposta e depois `calma` segundos sem nada
+        novo (a resposta pode vir em partes, e o Muse escreve a dele por
+        edicoes). Devolve as partes com texto."""
+        if not espera["chegou"].wait(tempo):
+            raise RuntimeError("%s não respondeu a tempo" % quem)
+        while time.monotonic() - espera["ultima"] < calma:
+            time.sleep(0.5)
+        with self._trava:
+            partes = [t for t in espera["respostas"].values()
+                      if t.strip()]
+        log.info("resposta de %s: %d partes", quem, len(partes))
+        for t in partes:
+            log.info("texto de %s: %s", quem, t[:300])
+        return partes
+
+    def perguntar_texto(self, destino, texto, tempo=300, calma=10.0,
+                        quem="o Muse"):
+        """Manda so texto a uma conversa (a do Muse) e espera a resposta,
+        como `perguntar_meta_ai` sem arquivo. Bloqueia: chamar fora da
+        janela. Devolve o texto, ou levanta RuntimeError com o motivo."""
+        if self.cliente is None or not self._conectada:
+            raise RuntimeError("a conta do WhatsApp não está conectada")
+        if getattr(self, "_espera_meta_ai", None) is not None:
+            raise RuntimeError("já há um pedido à IA do WhatsApp em "
+                               "andamento")
+        espera = {"respostas": {}, "ultima": 0.0, "ids": [],
+                  "inicio": time.time(), "chegou": threading.Event(),
+                  "destino": destino}
+        self._espera_meta_ai = espera
+        try:
+            self._enviar_texto_agora(destino, texto)
+            log.info("pedido de texto enviado a %s", quem)
+            return "\n\n".join(
+                self._esperar_resposta(espera, tempo, calma, quem))
         finally:
             self._espera_meta_ai = None
 

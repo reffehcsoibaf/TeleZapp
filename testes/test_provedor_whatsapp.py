@@ -5611,19 +5611,19 @@ def _resposta_bot(resposta_a="", data=None, texto="resposta"):
 
 def test_meta_ai_so_aceita_resposta_ao_pedido_atual(amb):
     import threading
-    amb.p._espera_meta_ai = {"respostas": [], "ultima": 0.0, "ids": ["P2"],
+    amb.p._espera_meta_ai = {"respostas": {}, "ultima": 0.0, "ids": ["P2"],
                              "inicio": float(TS),
                              "chegou": threading.Event()}
     # resposta a um pedido anterior que estourou o tempo: fora
     amb.p._resposta_da_meta_ai(_resposta_bot("P1", texto="velha"), "999@bot")
-    assert amb.p._espera_meta_ai["respostas"] == []
+    assert amb.p._espera_meta_ai["respostas"] == {}
     # mais velha que o pedido: fora
     amb.p._resposta_da_meta_ai(_resposta_bot("", TS - 60, "antiga"), "999@bot")
-    assert amb.p._espera_meta_ai["respostas"] == []
+    assert amb.p._espera_meta_ai["respostas"] == {}
     # a que cita este pedido, e a que nao cita nada, valem
     amb.p._resposta_da_meta_ai(_resposta_bot("P2", texto="certa"), "999@bot")
     amb.p._resposta_da_meta_ai(_resposta_bot("", texto="solta"), "999@bot")
-    assert amb.p._espera_meta_ai["respostas"] == ["certa", "solta"]
+    assert list(amb.p._espera_meta_ai["respostas"].values()) == ["certa", "solta"]
 
 
 def test_ler_conversa_com_mensagem_apagada_pelo_autor_avisa_o_estado(amb):
