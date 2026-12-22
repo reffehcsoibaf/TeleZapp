@@ -1675,3 +1675,11 @@ Meta AI de volta (30/11/2026): ele tirou a Meta AI na 29.0 achando que poucos a 
 - A DLL busca o número atual do WhatsApp Web antes de conectar e, num erro 405, busca de novo e reconecta. O número embutido fica só de reserva.
 - CONFIRMADO no uso real em 21/12: busca do número no log e WhatsApp conectado, sem 405. A reconexão após um 405 não foi vista ao vivo.
 - Demais itens da versão publicados conferidos só por testes e revisão.
+
+## Desempenho: abrir, listas e busca nas Configurações (22/12/2026)
+- Pedido dele: o TeleZapp não pode ficar lento para abrir, carregar ou processar grandes volumes. O que demora fora da thread da janela; o log diz o nome da ação lenta e as linhas "fases de ...".
+- Prévias das conversas preparadas fora da thread da janela; a lista não é mais refeita a cada conversa com última mensagem escondida.
+- Busca das Configurações no jeito do WinZapp: espera de 300 ms e uma lista única "Resultados da busca"; Enter ou Espaço levam até a opção.
+- CONFIRMADO no app real por ele: "melhorado muito" (abrir e usar) e "melhorou bastante a busca na janela de configurações".
+- A busca do guia de uso foi medida e não precisa de mudança (menos de 0,1 s por letra).
+- Pendentes, ainda sem OK: abrir conversa lendo o banco uma vez; teste de volume com banco sintético.

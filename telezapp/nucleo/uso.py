@@ -111,6 +111,30 @@ class Pulso:
         return 0.0
 
 
+class Fases:
+    """Cronometra as partes de uma tarefa demorada (abrir, carregar). So
+    escreve no registro quando o total passa de LIMITE_LENTO_S, dizendo em
+    que parte o tempo foi. So nomes escritos pelo programa, nunca conteudo."""
+    def __init__(self, tarefa, relogio=time.perf_counter):
+        self.tarefa, self._relogio = tarefa, relogio
+        self._inicio = self._ultima = relogio()
+        self._partes = {}
+
+    def marcar(self, parte):
+        """Fecha a parte que acabou de rodar (soma se o nome se repete)."""
+        agora = self._relogio()
+        self._partes[parte] = self._partes.get(parte, 0.0) + agora - self._ultima
+        self._ultima = agora
+
+    def fim(self, registro):
+        total = self._relogio() - self._inicio
+        if total > LIMITE_LENTO_S:
+            registro.info("fases de %s (%.2f s): %s", self.tarefa, total,
+                          ", ".join("%s %.2f" % x
+                                    for x in self._partes.items()))
+        return total
+
+
 def registrar_erro(nome):
     with _trava:
         _erros[nome] = _erros.get(nome, 0) + 1

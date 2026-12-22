@@ -308,28 +308,48 @@ TEXTO_PERGUNTA_USO = (
 LIMITE_LENTO_S = 0.2     # tratador que demora mais que isso vai para o registro
 
 
+def nome_do_tratador(funcao):
+    """O nome que vai para o registro. Um "lambda" nao diz o que demorou: usa
+    o da acao que ele chama (self._enviar_texto -> "_enviar_texto")."""
+    nome = getattr(funcao, "__name__", "tratador")
+    if nome != "<lambda>":
+        return nome
+    for padrao in getattr(funcao, "__defaults__", None) or ():
+        if callable(padrao):          # lambda e, t=tratador: t()
+            return nome_do_tratador(padrao)
+    codigo = getattr(funcao, "__code__", None)
+    usados = getattr(codigo, "co_names", ())
+    for usado in usados:
+        if usado.startswith("_"):
+            return usado
+    if usados:
+        return usados[-1]
+    return "lambda_linha_%d" % getattr(codigo, "co_firstlineno", 0)
+
+
 def seguro(funcao):
     """Registra qualquer erro de um tratador, sem derrubar a janela, e avisa
     no registro os que demoram (a janela fica parada enquanto eles rodam: e o
     que o leitor de tela sente como "pensando")."""
+    nome = nome_do_tratador(funcao)
+
     def interno(*args, **kwargs):
         inicio = time.perf_counter()
         espera = uso.espera_acumulada()
         try:
             return funcao(*args, **kwargs)
         except Exception:
-            log.error("erro em %s:\n%s", funcao.__name__,
+            log.error("erro em %s:\n%s", nome,
                       traceback.format_exc())
-            uso.registrar_erro(funcao.__name__)
+            uso.registrar_erro(nome)
         finally:
             # sem o tempo em que um menu ou uma janela ficou aberta
             # esperando a pessoa
             gasto = uso.tempo_de_trabalho(inicio, espera)
             if gasto > LIMITE_LENTO_S:
-                log.warning("lento: %s demorou %.2f s", funcao.__name__,
-                            gasto)
-                uso.registrar_lento(funcao.__name__, gasto)
-    interno.__name__ = funcao.__name__
+                log.warning("lento: %s demorou %.2f s", nome, gasto)
+                uso.registrar_lento(nome, gasto)
+    interno.__name__ = nome
     return interno
 
 
@@ -2545,14 +2565,18 @@ class Janela(wx.Frame):
     # ============================================================== inicio
     def comecar(self):
         """Mostra as conversas guardadas e liga as contas."""
+        fases = uso.Fases("mostrar as conversas ao abrir")
         for dados in self.cfg.contas():
             self._juntar_conversas(dados["id"], self.banco.conversas(
                 dados["id"]))
+        fases.marcar("conversas do banco")
         self._sincronizar_menu_da_lista()
         self._sincronizar_menu_da_lista_msgs()
         self._carregar_previas()
         self._preencher_conversas()
+        fases.marcar("lista")
         self.contas.iniciar_salvas()
+        fases.marcar("ligar as contas")
         if not self.cfg.contas():
             self.lista_conv.Set([tr(TEXTO_SEM_CONTAS)])
             wx.CallLater(400, self._oferecer_primeira_conta)
@@ -2563,6 +2587,8 @@ class Janela(wx.Frame):
             self.lista_conv.SetSelection(0)
         log.info("fala direta pelo NVDA: %s", self.fala.ativa())
         self._apagar_expiradas()
+        fases.marcar("apagar expiradas")
+        fases.fim(log)
         wx.CallLater(5000, self._conferir_agendadas)
         wx.CallLater(30000, self._conferir_pedidos_de_entrada)
         threading.Thread(target=self._conferir_copia_ao_abrir, daemon=True,
@@ -3616,21 +3642,55 @@ class Janela(wx.Frame):
         inicio = time.time()
 
         def trabalho():
+            fases = uso.Fases("ler os trechos, fora da janela")
             try:
                 ultimas = self.banco.ultimas_mensagens()
             except Exception:
                 log.exception("ler a última mensagem de cada conversa")
                 ultimas = {}
+            fases.marcar("banco")
+            try:
+                preparo = self._preparar_previas(ultimas)
+            except Exception:
+                log.exception("preparar os trechos das conversas")
+                preparo = None            # a janela refaz por conta propria
+            fases.marcar("ocultas e nomes")
+            fases.fim(log)
             wx.CallAfter(self._previas_prontas, ultimas,
-                         inicio if refazer else None)
+                         inicio if refazer else None, preparo)
         threading.Thread(target=trabalho, daemon=True,
                          name="previas-conversas").start()
 
+    def _preparar_previas(self, ultimas):
+        """O que custa caro para montar os trechos, feito fora da janela: a
+        ultima mensagem visivel das conversas cuja mais nova esta oculta e o
+        nome de quem escreveu nos grupos. Devolve ({chave: visivel ou None},
+        {(conta, conversa, remetente): nome}); nao muda a tela."""
+        ocultas, nomes = {}, {}
+        for chave, msg in ultimas.items():
+            if self._escondida(msg):
+                msg = next((x for x in reversed(
+                    self.banco.mensagens(chave[0], chave[1], 50))
+                    if not self._escondida(x)), None)
+                ocultas[chave] = msg
+            if msg is None or msg.minha or msg.autor:
+                continue
+            conv = self.indice.get(chave)
+            if conv is not None and conv.tipo == "grupo":
+                quem = (msg.conta_id, msg.conversa_id, msg.remetente)
+                if quem not in nomes:
+                    nomes[quem] = m.quem_enviou(msg, conv,
+                                                self._nome_do_remetente)
+        return ocultas, nomes
+
     @seguro
-    def _previas_prontas(self, ultimas, completo_ate=None):
+    def _previas_prontas(self, ultimas, completo_ate=None, preparo=None):
         """completo_ate: leitura que confere tudo (F5, depois da sincronia):
         o trecho guardado de antes dela que o banco nao confirma sai, para
         nao ficar mensagem que ja nao existe."""
+        fases = uso.Fases("mostrar os trechos")
+        ocultas, nomes = preparo or self._preparar_previas(ultimas)
+        self._quem_cache.update(nomes)
         if completo_ate is not None:
             for chave, (data, *_) in list(self.previas.items()):
                 if data <= completo_ate and (
@@ -3638,11 +3698,18 @@ class Janela(wx.Frame):
                         or ultimas[chave].data != data):
                     del self.previas[chave]
         for chave, msg in ultimas.items():
-            if self._escondida(msg):
-                self._silenciados_mudaram(chave)
-            else:
-                self._atualizar_previa(chave, msg)
-        self._preencher_conversas()
+            if chave in ocultas:
+                atual = self.previas.get(chave)
+                if atual is not None and atual[0] > msg.data:
+                    continue      # chegou coisa mais nova durante a leitura
+                self.previas.pop(chave, None)
+                self._previa_ids.pop(chave, None)
+                msg = ocultas[chave]
+            self._atualizar_previa(chave, msg)
+        fases.marcar("trechos")
+        self._preencher_conversas()      # uma vez so, no fim
+        fases.marcar("lista")
+        fases.fim(log)
 
     def _sincronizar_menu_da_lista(self):
         """Marca no menu Exibir o que a lista de conversas mostra."""
@@ -8570,6 +8637,7 @@ class Janela(wx.Frame):
         conv = self._escolher_topico(conv)
         if conv is None or not self._liberar_para_conversa(conv):
             return
+        fases = uso.Fases("abrir conversa")
         self._busca_global_volta = None
         self._filtro_autor = None
         self._thread = None
@@ -8600,6 +8668,7 @@ class Janela(wx.Frame):
             self._janelas[conv.chave] = max(
                 self._limite_memoria(conv.chave),
                 min(teto, nao_lidas + 10))
+        fases.marcar("preparo")
         guardadas = self.banco.mensagens(
             conv.conta_id, conv.id, self._limite_memoria(conv.chave))
         lista = self._mesclar(conv.chave, guardadas)
@@ -8607,7 +8676,9 @@ class Janela(wx.Frame):
             # as mensagens da mesma pessoa em outra conta, na mesma lista
             lista = self._mesclar(conv.chave, self.banco.mensagens(
                 irma.conta_id, irma.id, self._limite_memoria(conv.chave)))
+        fases.marcar("banco")
         self._alinhar_autores(conv, lista)
+        fases.marcar("autores")
         if self.marcador_n > 0 or not lista:
             # o banco pode nao ter as mensagens mais novas: o marcador so e
             # posto quando o servidor responder
@@ -8629,6 +8700,7 @@ class Janela(wx.Frame):
             # do ultimo estado conhecido e muda quando chegar novidade
             self.presenca = self.online.ultimo(conv.chave, time.monotonic())
         self._atualizar_titulo()
+        fases.marcar("campos")
         p = self.contas.provedor(conv.conta_id)
         if p is not None:
             if self.cfg.get("status_no_titulo"):
@@ -8654,12 +8726,16 @@ class Janela(wx.Frame):
                     pi.marcar_como_lida(irma.id)
             irma.nao_lidas = 0
         conv.nao_lidas = 0
+        fases.marcar("servico")
         if self.marcador_n <= 0:
             # com nao lidas, a lista de conversas so e refeita quando o foco
             # sair dela (_dar_foco_as_mensagens): o rotulo perde o "N nao
             # lidas" e o leitor de tela repetiria a conversa
             self._preencher_conversas()
+        fases.marcar("lista de conversas")
         self._preencher_mensagens(self._destino_inicial())
+        fases.marcar("lista de mensagens")
+        fases.fim(log)
         log.info("conversa aberta (%d no cache, %d não lidas)", len(lista),
                  self.marcador_n)
         if self.marcador_n > 0:
@@ -8905,11 +8981,8 @@ class Janela(wx.Frame):
             return False
         if x.remetente in f["formas"]:
             return True
-        chave = (x.conta_id, x.remetente)
-        if chave not in self._formas_cache:
-            self._formas_cache[chave] = self._formas_do_remetente(
-                x.conta_id, x.remetente)
-        return bool(self._formas_cache[chave] & f["formas"])
+        return bool(self._formas_em_cache(x.conta_id, x.remetente)
+                    & f["formas"])
 
     def _pode_filtrar_autor(self, x):
         conv = self.indice.get((x.conta_id, x.conversa_id))
@@ -8971,11 +9044,21 @@ class Janela(wx.Frame):
             return False
         if remetente in formas:
             return True
+        return bool(self._formas_em_cache(conta_id, remetente) & formas)
+
+    def _formas_em_cache(self, conta_id, remetente):
+        """_formas_do_remetente com memoria. Antes de a conta conectar a
+        resposta e incompleta e nao fica guardada (senao um silenciado podia
+        reaparecer ate fechar o programa)."""
         chave = (conta_id, remetente)
-        if chave not in self._formas_cache:
-            self._formas_cache[chave] = self._formas_do_remetente(
-                conta_id, remetente)
-        return bool(self._formas_cache[chave] & formas)
+        formas = self._formas_cache.get(chave)
+        if formas is None:
+            formas = self._formas_do_remetente(conta_id, remetente)
+            prov = self.contas.provedor(conta_id) if self.contas else None
+            prontos = getattr(prov, "enderecos_prontos", None)
+            if prontos is None or prontos():
+                self._formas_cache[chave] = formas
+        return formas
 
     def _formas_do_remetente(self, conta_id, remetente):
         prov = self.contas.provedor(conta_id) if self.contas else None

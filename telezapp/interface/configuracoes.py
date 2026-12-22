@@ -8,6 +8,7 @@ OK, Cancelar e Aplicar. A descricao de cada opcao e falada pelo programa
 logo depois do foco (F1 repete); nao e um texto da janela, porque o NVDA le
 todos os textos fixos de uma janela ao abri-la.
 """
+import logging
 import os
 import threading
 
@@ -18,7 +19,8 @@ from telezapp.acessibilidade.fala import bipe, tocar_tom_de_chamada
 
 from telezapp.nucleo import atalhos as nucleo_atalhos
 from telezapp.nucleo import pacotes_de_som
-from telezapp.nucleo.configuracoes import (CATEGORIA_BUSCA,
+from telezapp.nucleo import uso
+from telezapp.nucleo.configuracoes import (CATEGORIA_BUSCA, Destino,
                                            ModeloConfiguracoes,
                                            aviso_experimental)
 from telezapp.nucleo.traducao import n_, tr
@@ -40,6 +42,17 @@ OPCOES_DOS_BOTS_DE_IA = {
     "ia_bot_nome": (n_("Bot do Telegram"), "@nome"),
     "ia_bot_whatsapp_numero": (n_("Bot do WhatsApp"), "número"),
     "ia_bot_traducao_nome": (n_("Bot tradutor do Telegram"), "@nome")}
+
+# a busca roda quando a digitacao para: a cada letra, o leitor de tela ficava
+# esperando a janela responder
+ESPERA_DA_BUSCA_MS = 300
+
+# opcao que fica apagada enquanto outra nao esta preenchida ou marcada
+OPCOES_QUE_DEPENDEM = {
+    "salvar_direto": ("pasta_salvar",),
+    "atualizacoes_periodicas": ("verificar_atualizacoes",),
+    "atualizacoes_intervalo": ("atualizacoes_periodicas",
+                               "verificar_atualizacoes")}
 
 class DialogoConfiguracoes(wx.Dialog):
     def __init__(self, pai, cfg, aplicador, categoria_inicial=None,
@@ -64,6 +77,10 @@ class DialogoConfiguracoes(wx.Dialog):
         self.Bind(wx.EVT_CHAR_HOOK, self._ao_tecla)
         self.categorias = []
         self.controles = {}          # chave -> controle
+        self.lista_resultados = None     # achados da busca, se na tela
+        self._resultados = []            # o item de cada linha dela
+        self._busca_pendente = False
+        self._busca_timer = None
         self._montar()
         self._preencher_categorias(categoria_inicial)
 
@@ -148,8 +165,36 @@ class DialogoConfiguracoes(wx.Dialog):
             self._mostrar_opcoes(self.categorias[i])
 
     def _ao_buscar(self, evento):
+        self._parar_busca_pendente()
+        if not self.busca.GetValue().strip():
+            if self.modelo.busca.strip():
+                self.modelo.busca = ""      # apagar o campo vale na hora
+                self._preencher_categorias()
+            return
+        self._busca_pendente = True
+        self._busca_timer = wx.CallLater(ESPERA_DA_BUSCA_MS,
+                                         self._buscar_agora)
+
+    def _parar_busca_pendente(self):
+        self._busca_pendente = False
+        if self._busca_timer is not None:
+            self._busca_timer.Stop()
+            self._busca_timer = None
+
+    def _buscar_agora(self):
+        """Faz a busca que esperava a digitacao parar (ou antes, se a pessoa
+        ja vai usar o resultado: Enter, seta para baixo, Tab)."""
+        if not self or not self._busca_pendente:
+            return
+        self._parar_busca_pendente()
+        fases = uso.Fases("buscar nas configurações")
         self.modelo.busca = self.busca.GetValue()
-        self._preencher_categorias()
+        if self.lista_resultados is not None:
+            self._preencher_resultados(fases)     # so troca as linhas
+        else:
+            self._preencher_categorias()
+            fases.marcar("montar a lista")
+        fases.fim(logging.getLogger(__name__))
 
     # ------------------------------------------------------------- opcoes
     def _mostrar_opcoes(self, categoria):
@@ -159,12 +204,18 @@ class DialogoConfiguracoes(wx.Dialog):
         self.lay_painel.Clear(delete_windows=True)
         self.controles = {}
         self.lista_sons = None
+        self.lista_resultados = None
+        self.lista_atalhos = None
+        if categoria == CATEGORIA_BUSCA:
+            self._criar_resultados()
+            self.painel.Layout()
+            self.painel.FitInside()
+            return
         if categoria == "Sons" and not self.modelo.busca.strip():
             self._criar_sons()          # tela propria, sem opcoes comuns
             self.painel.Layout()
             self.painel.FitInside()
             return
-        self.lista_atalhos = None
         if categoria == "Atalhos" and not self.modelo.busca.strip() \
                 and self.modelo.registro is not None:
             self._criar_atalhos()
@@ -172,22 +223,17 @@ class DialogoConfiguracoes(wx.Dialog):
             self.painel.FitInside()
             return
         opcoes = self.modelo.opcoes(categoria)
-        destinos = self._destinos() if categoria == CATEGORIA_BUSCA else []
-        if not opcoes and not destinos:
+        if not opcoes:
             self.lay_painel.Add(
                 wx.StaticText(self.painel,
                               label=tr("Nenhuma configuração encontrada.")),
                 0, wx.ALL, 8)
         for o in opcoes:
             if o.chave not in config.OPCOES_DE_GERENCIAR_CONTAS and not (
-                    o.chave in OPCOES_DOS_BOTS_DE_IA and self.ia is not None
-                    and categoria != CATEGORIA_BUSCA):
+                    o.chave in OPCOES_DOS_BOTS_DE_IA and self.ia is not None):
                 self._criar_opcao(o)
-        for i, d in enumerate(destinos):
-            self._criar_destino(i, d)
-        if categoria != CATEGORIA_BUSCA:
-            for grupo in self.modelo.grupos(categoria):
-                self._criar_botao_grupo(categoria, grupo)
+        for grupo in self.modelo.grupos(categoria):
+            self._criar_botao_grupo(categoria, grupo)
         if categoria == "Interface" and not self.modelo.busca.strip():
             self._criar_botao_lista_conversas()
             self._criar_botao_filtros()
@@ -218,15 +264,112 @@ class DialogoConfiguracoes(wx.Dialog):
         return [d for d in self.modelo.destinos_da_busca()
                 if d.tipo not in fora]
 
-    def _criar_destino(self, i, destino):
-        """Botao que leva ao lugar onde o item achado fica."""
-        b = wx.Button(self.painel, label=destino.rotulo)
-        b.Bind(wx.EVT_BUTTON, lambda e, d=destino, k=i: self._ir_para(d, k))
-        b.Bind(wx.EVT_SET_FOCUS, lambda e, d=destino: self._ao_focar(e, d))
-        self.lay_painel.Add(b, 0, wx.ALL, 8)
-        self.controles["destino:%d" % i] = b
+    # ------------------------------------------------- resultados da busca
+    def _criar_resultados(self):
+        """Uma lista so de texto: montar uma caixa ou um botao para cada
+        achado, a cada busca, travava a janela por segundos."""
+        p, lay = self.painel, self.lay_painel
+        self._opcao_em_foco = None
+        lay.Add(wx.StaticText(p, label=tr("Resultados da busca") + ":"), 0,
+                wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        c = wx.ListBox(p, name=tr("Resultados da busca"), size=(-1, 270))
+        lay.Add(c, 1, wx.EXPAND | wx.ALL, 8)
+        c.Bind(wx.EVT_LISTBOX, self._ao_focar_resultado)
+        c.Bind(wx.EVT_SET_FOCUS, self._ao_focar_resultado)
+        c.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: self._abrir_resultado())
+        self.lista_resultados = self.controles["resultados"] = c
+        self._preencher_resultados()
 
-    def _ir_para(self, destino, indice=None):
+    def _preencher_resultados(self, fases=None):
+        opcoes = [o for o in self.modelo.opcoes(CATEGORIA_BUSCA)
+                  if o.chave not in config.OPCOES_DE_GERENCIAR_CONTAS]
+        destinos = self._destinos()
+        self._resultados = opcoes + destinos
+        linhas = [("%s: %s" % (tr(o.categoria), tr(o.rotulo))).replace("&", "")
+                  for o in opcoes]
+        linhas += [d.rotulo for d in destinos]
+        if fases is not None:
+            fases.marcar("procurar")
+        self.lista_resultados.Set(
+            linhas or [tr("Nenhuma configuração encontrada.")])
+        self.lista_resultados.SetSelection(0)
+        if fases is not None:
+            fases.marcar("montar a lista")
+
+    def _resultado_escolhido(self):
+        if self.lista_resultados is None:
+            return None
+        i = self.lista_resultados.GetSelection()
+        return self._resultados[i] if 0 <= i < len(self._resultados) else None
+
+    def _ao_focar_resultado(self, evento):
+        """A descricao do resultado escolhido, como nas opcoes."""
+        item = self._resultado_escolhido()
+        if item is None:
+            evento.Skip()
+        else:
+            self._ao_focar(evento, item)
+
+    def _abrir_resultado(self):
+        item = self._resultado_escolhido()
+        if item is None:
+            return
+        if self._espera is not None:
+            self._espera.Stop()
+        if isinstance(item, Destino):
+            self._ir_para(item)
+        else:
+            self._ir_para_opcao(item)
+
+    def _voltar_aos_resultados(self):
+        if self.lista_resultados is not None:
+            self.lista_resultados.SetFocus()
+
+    def _sair_da_busca(self, categoria):
+        self._parar_busca_pendente()
+        self.busca.ChangeValue("")
+        self.modelo.busca = ""
+        self._preencher_categorias(categoria)
+
+    def _ir_para_opcao(self, o):
+        """Leva ate a opcao, onde ela fica. A de um grupo abre a janela dele
+        por cima dos resultados, para seguir neles depois."""
+        if o.grupo:
+            self._abrir_grupo(o.categoria, o.grupo, foco=o.chave)
+            self._voltar_aos_resultados()
+            return
+        self._sair_da_busca(o.categoria)
+        if o.chave in OPCOES_DOS_BOTS_DE_IA and self.ia is not None:
+            self._focar_bot_ia(o.chave)
+            return
+        alvo = self.controles.get(o.chave)
+        if alvo is not None and alvo.IsEnabled():
+            alvo.SetFocus()
+            return
+        # apagada: vai para a opcao que a libera
+        for chave in OPCOES_QUE_DEPENDEM.get(o.chave, ()):
+            alvo = self.controles.get(chave)
+            if alvo is not None and alvo.IsEnabled():
+                alvo.SetFocus()
+                return
+        self.lista.SetFocus()
+
+    def _focar_bot_ia(self, campo):
+        """O @nome ou numero de um bot fica em Configurar, na lista de
+        provedores: abre direto."""
+        from telezapp.nucleo.ia import catalogo, externos
+        for i, tarefa in enumerate(catalogo.TAREFAS):
+            for provedor, _ in catalogo.provedores_da_tarefa(tarefa):
+                if externos.e_externo(provedor) and \
+                        externos.OPCAO_DO_BOT[provedor] == campo:
+                    self.cx_ia_tarefa.SetSelection(i)
+                    self._ia_preencher(provedor)
+                    self.lista_ia.SetFocus()
+                    self._configurar_bot_ia(provedor)
+                    return
+        self.lista.SetFocus()
+
+    def _ir_para(self, destino):
         """Janelas das listas abrem por cima dos resultados, para seguir
         neles depois; o resto fica numa categoria, e a busca sai da frente."""
         if destino.tipo in ("lista_conversas", "lista_mensagens",
@@ -239,18 +382,14 @@ class DialogoConfiguracoes(wx.Dialog):
                 self._abrir_aviso_nova(destino.alvo)
             else:
                 self._abrir_lista_mensagens(destino.alvo)
-            b = self.controles.get("destino:%s" % indice)
-            if b:
-                b.SetFocus()
+            self._voltar_aos_resultados()
             return
         categoria = {"sons": "Sons", "atalhos": "Atalhos",
                      "atalhos_busca": "Atalhos", "codigo": "Privacidade",
                      "privacidade": "Privacidade",
                      "ia": "Inteligência artificial",
                      "provedor_ia": "Inteligência artificial"}[destino.tipo]
-        self.busca.ChangeValue("")
-        self.modelo.busca = ""
-        self._preencher_categorias(categoria)
+        self._sair_da_busca(categoria)
         getattr(self, "_focar_" + destino.tipo)(destino.alvo)
 
     def _focar_sons(self, evento):
@@ -271,12 +410,7 @@ class DialogoConfiguracoes(wx.Dialog):
         self.lista_atalhos.SetFocus()
 
     def _focar_codigo(self, _):
-        c = self.controles.get("trancadas_exigir_codigo")
-        if c is not None:
-            c.SetFocus()                   # (a busca mostra a opcao solta)
-        else:
-            self._abrir_grupo("Privacidade", "Conversas trancadas",
-                              foco="trancadas_exigir_codigo")
+        self._abrir_grupo("Privacidade", "Conversas trancadas", foco="codigo")
 
     def _focar_privacidade(self, campo):
         """A leitura da conta pode estar em andamento, com as caixas apagadas:
@@ -719,10 +853,6 @@ class DialogoConfiguracoes(wx.Dialog):
             b = wx.Button(p, label=tr("Escolher a pasta..."))
             b.Bind(wx.EVT_BUTTON, lambda e, o=o, c=c: self._escolher_pasta(o, c))
             self.lay_painel.Add(b, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        if o.chave == "trancadas_exigir_codigo":
-            self._criar_campos_codigo()
-        if o.chave == "navegador_lembrar_sites":
-            self._criar_botao_levar_sites()
         self._sincronizar_atualizacoes()
         self._sincronizar_pasta()
 
@@ -1265,20 +1395,6 @@ class DialogoConfiguracoes(wx.Dialog):
         if foco in campos:
             self._priv_caixas[foco][1].SetFocus()
 
-    # ------------------------------------------- codigo das trancadas
-    def _criar_campos_codigo(self):
-        """Campos do codigo secreto, logo depois da caixa (so na busca, onde
-        a opcao aparece solta). Fora dela ficam na janela Conversas
-        trancadas."""
-        self.campos_codigo = criar_campos_do_codigo(
-            self.painel, self.lay_painel, self.modelo)
-        self._mostrar_campos_codigo()
-
-    def _mostrar_campos_codigo(self):
-        mostrar_campos_do_codigo(self.campos_codigo, self.modelo)
-        self.painel.Layout()
-        self.painel.FitInside()
-
     def _ao_digitar(self, opcao, c):
         self.modelo.definir(opcao.chave, c.GetValue().strip())
         self._sincronizar_pasta()
@@ -1303,10 +1419,6 @@ class DialogoConfiguracoes(wx.Dialog):
         self.modelo.definir(opcao.chave, valor)
         if valor:
             avisar_experimental(self, opcao)
-        if opcao.chave == "trancadas_exigir_codigo":
-            self._mostrar_campos_codigo()
-        if opcao.chave == "navegador_lembrar_sites" and not valor:
-            self._perguntar_apagar_sites()    # (na busca, fora do grupo)
         self._sincronizar_atualizacoes()
 
     def _sincronizar_atualizacoes(self):
@@ -1350,13 +1462,27 @@ class DialogoConfiguracoes(wx.Dialog):
                 self.FindFocus() is self.lista_ia:
             self._ia_alternar()            # ativa e desativa o provedor
             return
-        if (evento.GetKeyCode() == wx.WXK_DOWN and not evento.HasModifiers()
+        if evento.GetKeyCode() == wx.WXK_TAB and self.FindFocus() is self.busca:
+            self._buscar_agora()
+        if (evento.GetKeyCode() in (wx.WXK_DOWN, wx.WXK_RETURN,
+                                    wx.WXK_NUMPAD_ENTER)
+                and not evento.HasModifiers()
                 and self.FindFocus() is self.busca):
-            # Seta para baixo na busca leva ao primeiro resultado; sem
-            # resultado, as categorias.
-            alvo = next(iter(self.controles.values()), None) \
-                if self.modelo.busca.strip() else None
-            (alvo or self.lista).SetFocus()
+            # Seta para baixo e Enter na busca levam aos resultados. Sem
+            # busca, a seta vai as categorias e o Enter segue sendo o OK.
+            self._buscar_agora()
+            if self.modelo.busca.strip():
+                (self.lista_resultados or self.lista).SetFocus()
+                return
+            if evento.GetKeyCode() == wx.WXK_DOWN:
+                self.lista.SetFocus()
+                return
+        if evento.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER,
+                                   wx.WXK_SPACE) and \
+                not evento.HasModifiers() and \
+                getattr(self, "lista_resultados", None) is not None and \
+                self.FindFocus() is self.lista_resultados:
+            self._abrir_resultado()
             return
         evento.Skip()
 
@@ -1364,8 +1490,6 @@ class DialogoConfiguracoes(wx.Dialog):
         self.modelo.definir(opcao.chave, valor)
         if opcao.chave == "tom_de_chamada":
             tocar_tom_de_chamada(valor)     # ouve o que acabou de escolher
-        if opcao.chave == "navegador_lembrar_sites" and not valor:
-            self._perguntar_apagar_sites()
         if opcao.chave == "audio_passo_velocidade":
             # a lista de velocidades depende do passo: refaz as opcoes
             i = self._categoria_escolhida()
@@ -1374,15 +1498,6 @@ class DialogoConfiguracoes(wx.Dialog):
                 c = self.controles.get(opcao.chave)
                 if c is not None:
                     c.SetFocus()
-
-    def _criar_botao_levar_sites(self):
-        """Botao da frase que deixa as senhas e os campos do navegador
-        interno irem junto com a pasta de dados (copia portatil)."""
-        b = wx.Button(self.painel, label=tr("Levar senhas e campos do navegador "
-                                         "comigo (frase)..."))
-        b.Bind(wx.EVT_BUTTON, lambda e: self._levar_sites())
-        self.lay_painel.Add(b, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        self.controles["navegador_frase"] = b
 
     def _pedir_frase(self, texto, dona=None):
         dlg = wx.PasswordEntryDialog(dona or self, texto, tr("Configurações"))
@@ -1496,13 +1611,8 @@ class DialogoConfiguracoes(wx.Dialog):
             else:
                 wx.MessageBox(erro, tr("Configurações"), wx.OK | wx.ICON_WARNING,
                               self)
-            campos = getattr(self, "campos_codigo", {})
-            alvo = campos.get("atual" if "atual" in erro else "novo")
-            if alvo is not None:
-                alvo[1].SetFocus()
-            else:
-                self._abrir_grupo("Privacidade", "Conversas trancadas",
-                                  foco="codigo")
+            self._abrir_grupo("Privacidade", "Conversas trancadas",
+                              foco="codigo")
             return False
         self._confirmar_numeros()
         self.modelo.aplicar(self.aplicador)

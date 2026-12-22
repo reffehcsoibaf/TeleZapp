@@ -5375,7 +5375,21 @@ class ProvedorWhatsApp(Provedor):
         if lid is not None and pn is not None and lid.User and pn.User:
             self._lid_para_numero.setdefault(jid_texto(lid), jid_texto(pn))
 
+    def enderecos_prontos(self):
+        """So com a conexao de pe da para saber todos os enderecos de uma
+        pessoa."""
+        return self.cliente is not None and self._conectada
+
     def formas_do_endereco(self, id_):
+        if not self.enderecos_prontos():
+            # sem conexao, so os pares ja aprendidos, e sem tocar no neonize:
+            # importa-lo daqui, enquanto a conexao o importa em outra
+            # thread, deixava uma esperando a outra na abertura
+            formas = {id_}
+            for lid, pn in list(self._lid_para_numero.items()):
+                if lid in formas or pn in formas:
+                    formas.update((lid, pn))
+            return formas
         try:
             return self._formas_do_endereco(id_)
         except Exception:

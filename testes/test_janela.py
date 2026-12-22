@@ -12412,3 +12412,50 @@ def test_threads_marcador_e_aviso_na_raiz(j):
     assert j._thread == "p1"
     assert j.mapa[j.lista_msgs.GetSelection()] == jm.MARCADOR
     assert j.mapa[j.lista_msgs.GetSelection() + 1] == "r3"
+
+
+def test_previas_com_ocultas_refazem_a_lista_uma_vez_so(j, monkeypatch):
+    # cada conversa com a ultima mensagem oculta refazia a lista inteira
+    ids = ["30", "31", "32"]
+    j.b.publicar(ev.ConversasAtualizadas("t1", [
+        conv(i, "Grupo " + i, data=AGORA) for i in ids]))
+    for i in ids:
+        j.banco.salvar_mensagens([
+            m.Mensagem("t1", i, "1", texto="visivel", data=AGORA - 50),
+            m.Mensagem("t1", i, "2", tipo=m.AVISO_MEMBROS,
+                       texto="Bia entrou no grupo.", data=AGORA - 10)])
+    j.cfg.set("mostrar_avisos_de_membros", False)
+    j._previas_lidas = True
+    ultimas = j.banco.ultimas_mensagens()
+    preparo = j._preparar_previas(ultimas)
+    vezes = []
+    monkeypatch.setattr(j, "_preencher_conversas", lambda: vezes.append(1))
+    monkeypatch.setattr(j.banco, "mensagens", None)    # a janela nao le mais
+    j._previas_prontas(ultimas, None, preparo)
+    assert vezes == [1]
+    assert [j.previas[("t1", i)][1] for i in ids] == ["visivel"] * 3
+
+
+def test_endereco_de_conta_sem_conexao_nao_fica_guardado(j):
+    _grupo_com_silenciado(j)
+    j.contas.p.enderecos_prontos = lambda: False
+    j.contas.p.formas_do_endereco = lambda i: {i}
+    j._formas_cache.clear()
+    assert j._formas_em_cache("t1", "x@lid") == {"x@lid"}
+    j.contas.p.enderecos_prontos = lambda: True
+    j.contas.p.formas_do_endereco = lambda i: {i, "55@s.net"}
+    assert "55@s.net" in j._formas_em_cache("t1", "x@lid")
+
+
+def test_registro_de_lentidao_da_nome_ao_lambda():
+    class Alvo:
+        def agir(self):
+            return lambda e: self._enviar_texto()
+
+    assert jm.nome_do_tratador(Alvo().agir()) == "_enviar_texto"
+
+    def salvar():
+        pass
+    assert jm.nome_do_tratador(lambda e, t=salvar: t()) == "salvar"
+    assert jm.seguro(lambda e, k=1: e._tocar_botao(k)).__name__ == \
+        "_tocar_botao"

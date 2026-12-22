@@ -327,3 +327,21 @@ def test_travada_nunca_sai_do_corte_do_resumo(cfg):
     uso.registrar_lento(uso.TRAVADA, 0.5)
     d = uso.montar(cfg)
     assert d["lentos"][uso.TRAVADA] == {"n": 1, "max_s": 0.5}
+
+
+def test_fases_so_registra_quando_demora():
+    horas = iter([0.0, 0.05, 0.1, 1.0, 1.5, 1.5])
+    linhas = []
+
+    class Registro:
+        def info(self, texto, *args):
+            linhas.append(texto % args)
+
+    rapida = uso.Fases("x", relogio=lambda: next(horas))
+    rapida.marcar("banco")
+    rapida.fim(Registro())
+    assert linhas == []
+    lenta = uso.Fases("abrir conversa", relogio=lambda: next(horas))
+    lenta.marcar("banco")
+    lenta.fim(Registro())
+    assert linhas == ["fases de abrir conversa (0.50 s): banco 0.50"]

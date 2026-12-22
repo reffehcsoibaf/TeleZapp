@@ -28,7 +28,7 @@ from telezapp import config
 from telezapp.armazenamento.banco import Banco, TABELAS
 from telezapp.armazenamento.bancos import NOME_ARQUIVO
 from telezapp.midia import armazem
-from telezapp.nucleo import backup
+from telezapp.nucleo import backup, uso
 from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.migracao")
@@ -244,10 +244,16 @@ def migrar(cfg):
     opcoes de Sistema pedem. Devolve quantas contas mudaram de lugar."""
     config.definir_cfg(cfg)
     del AVISOS[:]
+    fases = uso.Fases("organizar as pastas das contas")
     if config.contas_separadas():
-        n = _migrar_para_pastas(cfg) + _levar_para_a_pasta_escolhida(cfg)
+        n = _migrar_para_pastas(cfg)
+        fases.marcar("levar para pastas")
+        n += _levar_para_a_pasta_escolhida(cfg)
+        fases.marcar("pasta escolhida")
     else:
         n = _voltar_ao_layout_antigo(cfg)
+        fases.marcar("voltar ao banco unico")
+    fases.fim(log)
     if n:
         log.info("migracao das pastas das contas: %d conta(s)", n)
     return n
