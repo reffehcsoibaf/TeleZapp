@@ -18,7 +18,7 @@ from telezapp import NOME, config
 from telezapp.nucleo import links_externos as links
 from telezapp.nucleo import ponte_web_app as ponte
 from telezapp.nucleo import recursos_windows as recursos
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.app_do_robo")
 
@@ -39,9 +39,9 @@ class JanelaAppDoRobo(wx.Frame):
     `ao_pagamento(credenciais)`: so na janela do formulario. `abrir_link`
     abre um endereco pelo TeleZapp; `falar` diz um texto a pessoa."""
 
-    ROTULOS = {"voltar": "Voltar", "principal": "Botão principal",
-               "secundario": "Botão secundário",
-               "configuracoes": "Configurações do aplicativo"}
+    ROTULOS = {"voltar": n_("Voltar"), "principal": n_("Botão principal"),
+               "secundario": n_("Botão secundário"),
+               "configuracoes": n_("Configurações do aplicativo")}
 
     def __init__(self, pai, titulo, url, servico, abrir_link, falar,
                  ao_pagamento=None):
@@ -72,12 +72,12 @@ class JanelaAppDoRobo(wx.Frame):
         self.botoes = {}
         linha = wx.BoxSizer(wx.HORIZONTAL)
         for chave in ("voltar", "principal", "secundario", "configuracoes"):
-            b = wx.Button(painel, label=self.ROTULOS[chave])
+            b = wx.Button(painel, label=tr(self.ROTULOS[chave]))
             b.Bind(wx.EVT_BUTTON, lambda e, c=chave: self._tocar(c))
             b.Show(False)
             self.botoes[chave] = b
             linha.Add(b, 0, wx.ALL, 4)
-        fechar = wx.Button(painel, wx.ID_CLOSE, "Fechar o aplicativo")
+        fechar = wx.Button(painel, wx.ID_CLOSE, tr("Fechar o aplicativo"))
         fechar.Bind(wx.EVT_BUTTON, lambda e: self.Close())
         linha.AddStretchSpacer()
         linha.Add(fechar, 0, wx.ALL, 4)
@@ -99,14 +99,14 @@ class JanelaAppDoRobo(wx.Frame):
     # ------------------------------------------------------ ui da ponte
     def botao(self, chave, visivel, texto="", ativo=True):
         b = self.botoes[chave]
-        rotulo = (texto or self.ROTULOS[chave]).replace("&", "&&")
+        rotulo = (texto or tr(self.ROTULOS[chave])).replace("&", "&&")
         mudou = visivel and (not b.IsShown() or b.GetLabel() != rotulo)
         b.SetLabel(rotulo)
         b.Enable(bool(ativo))
         b.Show(visivel)
         self._painel.Layout()
         if mudou and chave in ("principal", "secundario"):
-            self._falar(tr("Botão disponível: %s.") % (texto or self.ROTULOS[chave]))
+            self._falar(tr("Botão disponível: %s.") % (texto or tr(self.ROTULOS[chave])))
 
     def fechar(self):
         self.Close()
@@ -148,7 +148,7 @@ class JanelaAppDoRobo(wx.Frame):
         self._em_segundo_plano(trabalho)
 
     def pedir_escrita(self):
-        r = wx.MessageBox("%s quer poder enviar mensagens para você. Permitir?"
+        r = wx.MessageBox(tr("%s quer poder enviar mensagens para você. Permitir?")
                           % self.titulo, NOME, wx.YES_NO | wx.ICON_QUESTION,
                           self)
         if r != wx.YES:
@@ -169,7 +169,7 @@ class JanelaAppDoRobo(wx.Frame):
         self._falar(texto)
 
     def pedir_telefone(self):
-        r = wx.MessageBox("%s quer o seu número de telefone. Enviar?"
+        r = wx.MessageBox(tr("%s quer o seu número de telefone. Enviar?")
                           % self.titulo, NOME,
                           wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         if r != wx.YES:
@@ -189,7 +189,7 @@ class JanelaAppDoRobo(wx.Frame):
     def ler_area(self):
         """O texto copiado, se a pessoa deixar; sem `data`, o aplicativo sabe
         que nao veio nada."""
-        r = wx.MessageBox("%s quer ler o que você copiou. Deixar?"
+        r = wx.MessageBox(tr("%s quer ler o que você copiou. Deixar?")
                           % self.titulo, NOME,
                           wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         if r != wx.YES or not wx.TheClipboard.Open():
@@ -202,9 +202,9 @@ class JanelaAppDoRobo(wx.Frame):
             wx.TheClipboard.Close()
 
     def ler_qr(self, texto):
-        escolhas = ["De um arquivo de imagem", "Da câmera"]
+        escolhas = [tr("De um arquivo de imagem"), tr("Da câmera")]
         dlg = wx.SingleChoiceDialog(
-            self, texto or "De onde ler o código QR?", self.titulo, escolhas)
+            self, texto or tr("De onde ler o código QR?"), self.titulo, escolhas)
         try:
             if dlg.ShowModal() != wx.ID_OK:
                 self.responder("scan_qr_popup_closed")
@@ -219,8 +219,8 @@ class JanelaAppDoRobo(wx.Frame):
             self.responder("scan_qr_popup_closed")
             return
         if not camera:
-            with wx.FileDialog(self, "Imagem com o código QR", wildcard=(
-                    "Imagens|*.png;*.jpg;*.jpeg;*.bmp;*.webp|Todos|*.*"),
+            with wx.FileDialog(self, tr("Imagem com o código QR"), wildcard=(
+                    tr("Imagens|*.png;*.jpg;*.jpeg;*.bmp;*.webp|Todos|*.*")),
                     style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as abrir:
                 if abrir.ShowModal() != wx.ID_OK:
                     self.responder("scan_qr_popup_closed")
@@ -290,7 +290,7 @@ class JanelaAppDoRobo(wx.Frame):
             if not ok:
                 self._falar(recursos.BIOMETRIA_AUSENTE)
             elif wx.MessageBox(
-                    "%s quer usar a biometria do Windows. %s\nPermitir?" % (
+                    tr("%s quer usar a biometria do Windows. %s\nPermitir?") % (
                         self.titulo, motivo), NOME,
                     wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                     self) == wx.YES:
@@ -347,8 +347,8 @@ class JanelaAppDoRobo(wx.Frame):
 
     def pedir_localizacao(self):
         if not self._local_liberado:
-            if wx.MessageBox("%s quer saber onde você está. Permitir nesta "
-                             "janela?" % self.titulo, NOME,
+            if wx.MessageBox(tr("%s quer saber onde você está. Permitir nesta "
+                             "janela?") % self.titulo, NOME,
                              wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                              self) != wx.YES:
                 self.responder("location_requested", {"available": False})
@@ -380,7 +380,7 @@ class JanelaAppDoRobo(wx.Frame):
 
     def _ao_fechar(self, evt):
         if self._confirmar_ao_fechar and evt.CanVeto() and wx.MessageBox(
-                "Fechar %s? O que não foi salvo pode se perder." % self.titulo,
+                tr("Fechar %s? O que não foi salvo pode se perder.") % self.titulo,
                 NOME, wx.YES_NO | wx.ICON_QUESTION, self) != wx.YES:
             evt.Veto()
             return

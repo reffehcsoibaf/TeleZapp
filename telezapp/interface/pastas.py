@@ -4,25 +4,26 @@
 do WhatsApp: uma lista de caixas de marcar (marcada = a conversa está nela),
 com o rótulo antes. Enter aplica, Esc cancela."""
 import wx
+from telezapp.nucleo.traducao import tr
 
 
 class DialogoPastas(wx.Dialog):
     def __init__(self, pai, nome_da_conversa, itens, lista=False):
         """itens: [(id, nome, esta_na_pasta)]."""
         palavra = "listas" if lista else "pastas"
-        super().__init__(pai, title="%s de %s" % (palavra.capitalize(),
+        super().__init__(pai, title=tr("%s de %s") % (palavra.capitalize(),
                                                   nome_da_conversa),
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.itens = list(itens)
-        rotulo = "Em quais %s a conversa fica (Espaço marca)" % palavra
+        rotulo = tr("Em quais %s a conversa fica (Espaço marca)") % palavra
         self.rotulo = wx.StaticText(self, label=rotulo + ":")
         self.lista = wx.CheckListBox(
-            self, choices=[n or "Sem nome" for _i, n, _t in self.itens],
+            self, choices=[n or tr("Sem nome") for _i, n, _t in self.itens],
             name=rotulo, size=(380, 220))
         for k, (_i, _n, tem) in enumerate(self.itens):
             self.lista.Check(k, bool(tem))
-        self.b_ok = wx.Button(self, wx.ID_OK, "&Aplicar")
-        self.b_cancelar = wx.Button(self, wx.ID_CANCEL, "Cance&lar")
+        self.b_ok = wx.Button(self, wx.ID_OK, tr("&Aplicar"))
+        self.b_cancelar = wx.Button(self, wx.ID_CANCEL, tr("Cance&lar"))
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(self.rotulo, 0, wx.ALL, 12)
         lay.Add(self.lista, 1, wx.LEFT | wx.RIGHT | wx.EXPAND, 12)

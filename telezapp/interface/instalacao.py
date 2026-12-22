@@ -15,18 +15,19 @@ from telezapp.nucleo import copia_oficial
 from telezapp.nucleo import instalacao as ins
 from telezapp.nucleo import modulos
 from telezapp.nucleo import pacote_de_modulos as pm
+from telezapp.nucleo.traducao import n_, tr
 
 
 def texto_de_remocao(saem):
     """O aviso antes de tirar modulos de uma instalacao que ja existe."""
-    linhas = ["Estes módulos serão removidos desta instalação:", ""]
+    linhas = [tr("Estes módulos serão removidos desta instalação:"), ""]
     linhas += ["- " + modulos.modulo(c).nome for c in saem]
     for c in saem:
         aviso = modulos.aviso_de_remocao(c)
         if aviso:
             linhas += ["", "%s: %s" % (modulos.modulo(c).nome, aviso)]
-    linhas += ["", "As contas e os dados continuam guardados, e você pode "
-               "instalar os módulos de novo quando quiser. Continuar?"]
+    linhas += ["", tr("As contas e os dados continuam guardados, e você pode "
+               "instalar os módulos de novo quando quiser. Continuar?")]
     return "\n".join(linhas)
 
 
@@ -44,14 +45,14 @@ def contas_dos_modulos(saem):
 
 def texto_de_apagar_dados(saem, contas):
     nomes = ", ".join(str(n) for _i, n in contas)
-    return ("Apagar também os dados dos módulos removidos?\n\n"
+    return (tr("Apagar também os dados dos módulos removidos?\n\n"
             "Seriam apagadas %d conta(s): %s. Isso inclui a sessão (a conta "
             "sai do aparelho conectado), as conversas, as mensagens, as "
             "mídias guardadas e as configurações dessas contas.\n\n"
             "NÃO dá para desfazer. Os dados compartilhados pelos dois "
             "serviços não são apagados.\n\n"
             "Sim apaga; Não mantém os dados, e as contas aparecem como "
-            "\"módulo não instalado\" até você instalar o módulo de novo." %
+            "\"módulo não instalado\" até você instalar o módulo de novo.") %
             (len(contas), nomes))
 
 
@@ -60,29 +61,29 @@ class DialogoInstalacao(wx.Dialog):
     criar a copia portatil. `levar_dados`: texto da caixa de dados (None se
     nao ha dados para levar)."""
 
-    COMPLETA = "Instalação completa"
-    POR_MODULOS = "Escolher os módulos"
+    COMPLETA = n_("Instalação completa")
+    POR_MODULOS = n_("Escolher os módulos")
 
     def __init__(self, pai, instalar, pasta_inicial, levar_dados=None,
                  marcados=None):
-        titulo = ("Instalar o %s" % NOME if instalar else
-                  "Criar cópia portátil do %s" % NOME)
+        titulo = (tr("Instalar o %s") % NOME if instalar else
+                  tr("Criar cópia portátil do %s") % NOME)
         super().__init__(pai, title=titulo, style=wx.DEFAULT_DIALOG_STYLE)
         self.instalar = instalar
         lay = wx.BoxSizer(wx.VERTICAL)
         if instalar:
             explicacao = (
-                "O programa será copiado para a pasta abaixo, sem precisar "
+                tr("O programa será copiado para a pasta abaixo, sem precisar "
                 "de administrador, e aparecerá em Aplicativos instalados "
-                "para ser desinstalado.")
-            rotulo = "Pasta de instalação"
+                "para ser desinstalado."))
+            rotulo = tr("Pasta de instalação")
         else:
             explicacao = (
-                "Será criada uma pasta %s dentro do lugar escolhido, com o "
+                tr("Será criada uma pasta %s dentro do lugar escolhido, com o "
                 "programa e a pasta dados ao lado do executável: pode ser "
                 "levada num pendrive e não mexe nos dados deste "
-                "computador." % NOME)
-            rotulo = "Criar dentro da pasta"
+                "computador.") % NOME)
+            rotulo = tr("Criar dentro da pasta")
         texto = wx.StaticText(self, label=explicacao)
         texto.Wrap(460)
         lay.Add(texto, 0, wx.ALL, 10)
@@ -91,7 +92,7 @@ class DialogoInstalacao(wx.Dialog):
         linha = wx.BoxSizer(wx.HORIZONTAL)
         self.pasta = wx.TextCtrl(self, value=pasta_inicial, name=rotulo,
                                  size=(360, -1))
-        procurar = wx.Button(self, label="&Procurar...")
+        procurar = wx.Button(self, label=tr("&Procurar..."))
         linha.Add(self.pasta, 1, wx.RIGHT, 6)
         linha.Add(procurar)
         lay.Add(linha, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
@@ -100,10 +101,10 @@ class DialogoInstalacao(wx.Dialog):
         self._montar_modulos(lay, marcados)
         if instalar:
             self.atalho_menu = wx.CheckBox(
-                self, label="Atalho no menu &Iniciar")
+                self, label=tr("Atalho no menu &Iniciar"))
             self.atalho_menu.SetValue(True)
             self.atalho_area = wx.CheckBox(
-                self, label="Atalho na área de &trabalho")
+                self, label=tr("Atalho na área de &trabalho"))
             self.atalho_area.SetValue(True)
             for c in (self.atalho_menu, self.atalho_area):
                 lay.Add(c, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
@@ -113,13 +114,13 @@ class DialogoInstalacao(wx.Dialog):
             lay.Add(self.dados, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         if instalar:
             self.abrir = wx.CheckBox(
-                self, label="&Abrir o %s instalado ao terminar" % NOME)
+                self, label=tr("&Abrir o %s instalado ao terminar") % NOME)
             self.abrir.SetValue(True)
             lay.Add(self.abrir, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         botoes = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
         lay.Add(botoes, 0, wx.ALL | wx.ALIGN_RIGHT, 10)
         self.FindWindowById(wx.ID_OK).SetLabel(
-            "&Instalar" if instalar else "&Criar")
+            tr("&Instalar") if instalar else tr("&Criar"))
         self.SetSizerAndFit(lay)
         self.Bind(wx.EVT_BUTTON, self._procurar, procurar)
         self.Bind(wx.EVT_BUTTON, self._ok, id=wx.ID_OK)
@@ -132,14 +133,14 @@ class DialogoInstalacao(wx.Dialog):
         self._lay = lay
         marcados = set(modulos.codigos() if marcados is None else marcados)
         completa = marcados >= set(modulos.codigos())
-        lay.Add(wx.StaticText(self, label="Tipo de instalação"), 0,
+        lay.Add(wx.StaticText(self, label=tr("Tipo de instalação")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.tipo = wx.Choice(self, choices=[self.COMPLETA, self.POR_MODULOS],
-                              name="Tipo de instalação")
+        self.tipo = wx.Choice(self, choices=[tr(self.COMPLETA), tr(self.POR_MODULOS)],
+                              name=tr("Tipo de instalação"))
         self.tipo.SetSelection(0 if completa else 1)
         self.Bind(wx.EVT_CHOICE, self._mostrar_modulos, self.tipo)
         lay.Add(self.tipo, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.rotulo_modulos = wx.StaticText(self, label="Módulos a instalar")
+        self.rotulo_modulos = wx.StaticText(self, label=tr("Módulos a instalar"))
         lay.Add(self.rotulo_modulos, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         for m in modulos.MODULOS:
             caixa = wx.CheckBox(self, label="%s: %s" % (m.nome, m.descricao),
@@ -177,7 +178,7 @@ class DialogoInstalacao(wx.Dialog):
                 if caixa.GetValue()]
 
     def _procurar(self, evt):
-        dlg = wx.DirDialog(self, "Escolha a pasta",
+        dlg = wx.DirDialog(self, tr("Escolha a pasta"),
                            defaultPath=self.pasta.GetValue())
         try:
             if dlg.ShowModal() == wx.ID_OK:
@@ -187,14 +188,14 @@ class DialogoInstalacao(wx.Dialog):
 
     def _ok(self, evt):
         if not self.pasta.GetValue().strip():
-            wx.MessageBox("Escolha a pasta.", self.GetTitle(),
+            wx.MessageBox(tr("Escolha a pasta."), self.GetTitle(),
                           wx.OK | wx.ICON_WARNING, self)
             return
         if self.dados is not None and self.dados.GetValue() and \
                 not self.instalar:
             r = wx.MessageBox(
-                "A cópia vai levar as sessões das suas contas, que dão "
-                "acesso a elas. Guarde-a com cuidado. Continuar?",
+                tr("A cópia vai levar as sessões das suas contas, que dão "
+                "acesso a elas. Guarde-a com cuidado. Continuar?"),
                 self.GetTitle(),
                 wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, self)
             if r != wx.YES:
@@ -263,7 +264,7 @@ def com_espera(pai, titulo, trabalho):
             saida["e"] = str(e) or e.__class__.__name__
     th = threading.Thread(target=corpo, daemon=True, name="instalacao")
     th.start()
-    barra = JanelaDeProgresso(pai, titulo, "Aguarde...")
+    barra = JanelaDeProgresso(pai, titulo, tr("Aguarde..."))
     barra.mostrar()
     try:
         while th.is_alive():
@@ -291,8 +292,8 @@ def fluxo_instalar(pai, fonte=None):
     padrao = ins.pasta_de_instalacao_padrao()
     dlg = DialogoInstalacao(
         pai, True, padrao,
-        "Levar os dados desta cópia (contas, conversas e mídias) para o "
-        "computador" if portatil else None,
+        tr("Levar os dados desta cópia (contas, conversas e mídias) para o "
+        "computador") if portatil else None,
         ins.modulos_da_instalacao(padrao))
     try:
         if dlg.ShowModal() != wx.ID_OK:
@@ -311,13 +312,13 @@ def fluxo_instalar(pai, fonte=None):
                 progresso=ins.faixa(progresso, 40, 100) if extrai
                 else progresso, modulos_marcados=r["modulos"],
                 apagar_dados_de=r["apagar_dados_de"])
-    res, erro = com_espera(pai, "Instalando o %s" % NOME, trabalho)
+    res, erro = com_espera(pai, tr("Instalando o %s") % NOME, trabalho)
     if erro:
-        wx.MessageBox("Não consegui instalar: %s" % erro, NOME,
+        wx.MessageBox(tr("Não consegui instalar: %s") % erro, NOME,
                       wx.OK | wx.ICON_WARNING, pai)
         return None
     exe, avisos = res
-    texto = "O %s foi instalado em %s." % (NOME, os.path.dirname(exe))
+    texto = tr("O %s foi instalado em %s.") % (NOME, os.path.dirname(exe))
     if avisos:
         texto += "\n\n" + "\n".join(avisos)
     wx.MessageBox(texto, NOME, wx.OK | wx.ICON_INFORMATION, pai)
@@ -329,7 +330,7 @@ def fluxo_criar_portatil(pai, pasta_inicial, fonte=None):
     criada ou None. `fonte`: como em fluxo_instalar."""
     dlg = DialogoInstalacao(
         pai, False, pasta_inicial,
-        "Levar os meus dados (contas, conversas e mídias) para a cópia"
+        tr("Levar os meus dados (contas, conversas e mídias) para a cópia")
         if fonte is None else None)
     try:
         if dlg.ShowModal() != wx.ID_OK:
@@ -348,18 +349,18 @@ def fluxo_criar_portatil(pai, pasta_inicial, fonte=None):
                 programa, r["pasta"], dados if r["dados"] else None,
                 progresso=ins.faixa(progresso, 40, 100) if extrai
                 else progresso, modulos_marcados=r["modulos"])
-    alvo, erro = com_espera(pai, "Criando a cópia portátil", trabalho)
+    alvo, erro = com_espera(pai, tr("Criando a cópia portátil"), trabalho)
     if erro:
-        wx.MessageBox("Não consegui criar a cópia: %s" % erro, NOME,
+        wx.MessageBox(tr("Não consegui criar a cópia: %s") % erro, NOME,
                       wx.OK | wx.ICON_WARNING, pai)
         return None
-    wx.MessageBox("Cópia portátil criada em %s." % alvo, NOME,
+    wx.MessageBox(tr("Cópia portátil criada em %s.") % alvo, NOME,
                   wx.OK | wx.ICON_INFORMATION, pai)
     return alvo
 
 
 TEXTO_DE_BOAS_VINDAS = (
-    "O %s é um aplicativo para conversar pelo WhatsApp e pelo Telegram na "
+    n_("O %s é um aplicativo para conversar pelo WhatsApp e pelo Telegram na "
     "mesma janela, feito para quem usa leitor de tela: mensagens, mídias, "
     "chamadas, status e histórias, várias contas e inteligência artificial "
     "opcional para transcrever e descrever.\n\n"
@@ -367,7 +368,8 @@ TEXTO_DE_BOAS_VINDAS = (
     "produto oficial do WhatsApp nem do Telegram.\n\n"
     "Instalar copia o programa para este computador e cria os atalhos. Uma "
     "cópia portátil leva o programa e os seus dados numa pasta, por exemplo "
-    "para um pendrive. Você também pode usar sem instalar." % (NOME, VERSAO))
+    "para um pendrive."))
+FRASE_SEM_INSTALAR = n_("Você também pode usar sem instalar.")
 
 
 class DialogoBoasVindas(wx.Dialog):
@@ -376,27 +378,27 @@ class DialogoBoasVindas(wx.Dialog):
     def __init__(self, fonte=None):
         """`fonte`: so no instalador de um arquivo (ver fluxo_instalar); nele
         nao ha "usar sem instalar"."""
-        super().__init__(None, title="Bem-vindo ao %s" % NOME,
+        super().__init__(None, title=tr("Bem-vindo ao %s") % NOME,
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.fonte = fonte
         self.escolha = "fechar"
         self.exe_instalado = None
         self.abrir = False
         lay = wx.BoxSizer(wx.VERTICAL)
+        boas_vindas = tr(TEXTO_DE_BOAS_VINDAS) % (NOME, VERSAO)
+        if fonte is None:
+            boas_vindas += " " + tr(FRASE_SEM_INSTALAR)
         texto = wx.StaticText(self, label=(
-            TEXTO_DE_BOAS_VINDAS if fonte is None else
-            TEXTO_DE_BOAS_VINDAS.replace(" Você também pode usar sem "
-                                         "instalar.", ""))
-            + "\n\n" + copia_oficial.AVISO_CANAIS)
+            boas_vindas + "\n\n" + copia_oficial.AVISO_CANAIS))
         texto.Wrap(460)
         lay.Add(texto, 0, wx.ALL, 12)
         self.botoes = {}
         for chave, rotulo in (
-                ("instalar", "&Instalar o %s" % NOME),
-                ("portatil", "Criar cópia &portátil"),
-                ("guia", "&Guia de uso"),
-                ("usar", "&Usar sem instalar"),
-                ("fechar", "&Fechar")):
+                ("instalar", tr("&Instalar o %s") % NOME),
+                ("portatil", tr("Criar cópia &portátil")),
+                ("guia", tr("&Guia de uso")),
+                ("usar", tr("&Usar sem instalar")),
+                ("fechar", tr("&Fechar"))):
             if chave == "usar" and fonte is not None:
                 continue
             b = wx.Button(self, label=rotulo)
@@ -404,7 +406,7 @@ class DialogoBoasVindas(wx.Dialog):
             self.botoes[chave] = b
             self.Bind(wx.EVT_BUTTON, lambda e, c=chave: self._clicou(c), b)
         self.lembrar = wx.CheckBox(
-            self, label="Não mostrar esta tela de novo nesta pasta")
+            self, label=tr("Não mostrar esta tela de novo nesta pasta"))
         if fonte is None:
             lay.Add(self.lembrar, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         else:
@@ -425,10 +427,10 @@ class DialogoBoasVindas(wx.Dialog):
 
     def _alertar_instalador(self, estado):
         wx.MessageBox(
-            "%s\n\n%s\n\nSó continue se você confia em quem lhe enviou este "
-            "arquivo." % (copia_oficial.TEXTOS_DO_ESTADO[estado],
+            tr("%s\n\n%s\n\nSó continue se você confia em quem lhe enviou este "
+            "arquivo.") % (copia_oficial.TEXTOS_DO_ESTADO[estado],
                           copia_oficial.AVISO_CANAIS),
-            "Instalador não oficial", wx.OK | wx.ICON_WARNING, self)
+            tr("Instalador não oficial"), wx.OK | wx.ICON_WARNING, self)
 
     def _clicou(self, chave):
         if chave == "instalar":
@@ -466,7 +468,7 @@ def mostrar_boas_vindas(fonte=None):
             try:
                 with open(os.path.join(programa, "sem-boas-vindas.txt"),
                           "w", encoding="utf-8") as f:
-                    f.write("Não mostrar a tela de boas-vindas.\n")
+                    f.write(tr("Não mostrar a tela de boas-vindas.\n"))
             except OSError:
                 pass
         if escolha == "instalado":
@@ -488,9 +490,9 @@ def oferecer_backup(pai, cfg_dados, copiar_banco=None, pasta_inicial=""):
     from telezapp.interface import backup as jb
     from telezapp.nucleo import backup as bk
     r = wx.MessageBox(
-        "Antes de desinstalar, quer fazer um backup dos seus dados "
+        tr("Antes de desinstalar, quer fazer um backup dos seus dados "
         "(configurações, contas, conversas e mídias)? É o mesmo backup do "
-        "menu Fazer backup e pode ser restaurado depois.", NOME,
+        "menu Fazer backup e pode ser restaurado depois."), NOME,
         wx.YES_NO | wx.CANCEL | wx.ICON_QUESTION, pai)
     if r == wx.CANCEL:
         return False
@@ -504,9 +506,9 @@ def oferecer_backup(pai, cfg_dados, copiar_banco=None, pasta_inicial=""):
     finally:
         dlg.Destroy()
     sel = wx.FileDialog(
-        pai, "Salvar o backup", defaultDir=pasta_inicial or "",
+        pai, tr("Salvar o backup"), defaultDir=pasta_inicial or "",
         defaultFile=time.strftime("TeleZapp-backup-%Y%m%d-%H%M%S.zip"),
-        wildcard="Arquivo zip|*.zip",
+        wildcard=tr("Arquivo zip|*.zip"),
         style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT)
     try:
         if sel.ShowModal() != wx.ID_OK:
@@ -517,16 +519,16 @@ def oferecer_backup(pai, cfg_dados, copiar_banco=None, pasta_inicial=""):
     if not caminho.lower().endswith(".zip"):
         caminho += ".zip"
     pasta = config.pasta_dados()
-    _, erro = com_espera(pai, "Fazendo o backup", lambda progresso: bk.criar(
+    _, erro = com_espera(pai, tr("Fazendo o backup"), lambda progresso: bk.criar(
         caminho, pasta, dict(cfg_dados), partes, senha,
         copiar_banco=copiar_banco, progresso=progresso))
     if erro:
-        wx.MessageBox("Não consegui fazer o backup: %s\n\nA desinstalação "
-                      "não foi feita." % erro, NOME,
+        wx.MessageBox(tr("Não consegui fazer o backup: %s\n\nA desinstalação "
+                      "não foi feita.") % erro, NOME,
                       wx.OK | wx.ICON_WARNING, pai)
         return False
-    wx.MessageBox("Backup salvo em %s%s." % (
-        caminho, " (com senha)" if senha else ""), NOME,
+    wx.MessageBox(tr("Backup salvo em %s%s.") % (
+        caminho, tr(" (com senha)") if senha else ""), NOME,
         wx.OK | wx.ICON_INFORMATION, pai)
     return True
 
@@ -534,9 +536,9 @@ def oferecer_backup(pai, cfg_dados, copiar_banco=None, pasta_inicial=""):
 def perguntar_apagar_dados(pai=None):
     """True: apagar os dados; False: guardar; None: desistiu."""
     r = wx.MessageBox(
-        "Apagar também os seus dados (contas, sessões, conversas, mídias e "
+        tr("Apagar também os seus dados (contas, sessões, conversas, mídias e "
         "configurações, em %s)? Isso não pode ser desfeito.\n\nSim apaga; "
-        "Não guarda os dados para uma instalação futura." %
+        "Não guarda os dados para uma instalação futura.") %
         ins.dados_do_computador(), NOME,
         wx.YES_NO | wx.CANCEL | wx.NO_DEFAULT | wx.ICON_WARNING, pai)
     if r == wx.CANCEL:
@@ -562,18 +564,18 @@ def desinstalar_pelo_aplicativo():
     log.info("desinstalação por Aplicativos instalados, versão %s, em %s",
              VERSAO, ins.pasta_do_programa())
     if ins.modo() != "instalado":
-        wx.MessageBox("Esta cópia do %s não é uma instalação." % NOME, NOME,
+        wx.MessageBox(tr("Esta cópia do %s não é uma instalação.") % NOME, NOME,
                       wx.OK | wx.ICON_INFORMATION)
         return 1
     while outro_aberto():
         # aberto, ele seguraria a pasta do programa e a dos dados
         if wx.MessageBox(
-                "O %s está aberto, talvez escondido na área de notificação. "
-                "Feche-o pelo menu Sair e escolha OK para continuar." % NOME,
+                tr("O %s está aberto, talvez escondido na área de notificação. "
+                "Feche-o pelo menu Sair e escolha OK para continuar.") % NOME,
                 NOME, wx.OK | wx.CANCEL | wx.ICON_WARNING) != wx.OK:
             return 0
-    if wx.MessageBox("Desinstalar o %s? Antes, você pode fazer um backup e "
-                     "escolher se apaga os seus dados." % NOME, NOME,
+    if wx.MessageBox(tr("Desinstalar o %s? Antes, você pode fazer um backup e "
+                     "escolher se apaga os seus dados.") % NOME, NOME,
                      wx.YES_NO | wx.ICON_QUESTION) != wx.YES:
         return 0
     if not oferecer_backup(None, config.Config().dados):
@@ -585,11 +587,11 @@ def desinstalar_pelo_aplicativo():
         ins.desinstalar(apagar_dados=apagar)
     except Exception as e:
         log.exception("não consegui desinstalar")
-        wx.MessageBox("Não consegui desinstalar: %s" % e, NOME,
+        wx.MessageBox(tr("Não consegui desinstalar: %s") % e, NOME,
                       wx.OK | wx.ICON_ERROR)
         return 1
-    wx.MessageBox("O %s foi desinstalado. O que ainda estava em uso é "
-                  "apagado em seguida." % NOME, NOME,
+    wx.MessageBox(tr("O %s foi desinstalado. O que ainda estava em uso é "
+                  "apagado em seguida.") % NOME, NOME,
                   wx.OK | wx.ICON_INFORMATION)
     logging.shutdown()        # solta o arquivo de log para a pasta sair
     return 0

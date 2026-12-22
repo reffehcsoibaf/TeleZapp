@@ -32,14 +32,14 @@ def mudar_bloqueio(prov, conversa_id, nome, bloquear, depois):
         try:
             prov.bloquear(conversa_id, bloquear)
             ok = True
-            texto = "Contato %s %s." % (
+            texto = tr("Contato %s %s.") % (
                 nome, "bloqueado" if bloquear else "desbloqueado")
         except ErroBloqueio as e:
             ok, texto = False, str(e)
         except Exception:
             log.exception("bloquear ou desbloquear")
             ok = False
-            texto = "Não consegui %s." % (
+            texto = tr("Não consegui %s.") % (
                 "bloquear" if bloquear else "desbloquear")
         wx.CallAfter(depois, ok, texto)
     threading.Thread(target=trabalho, daemon=True, name="bloquear").start()
@@ -47,10 +47,10 @@ def mudar_bloqueio(prov, conversa_id, nome, bloquear, depois):
 
 def pergunta_de_bloqueio(nome, bloquear):
     if bloquear:
-        return ("Bloquear %s? A pessoa não poderá mais enviar mensagens "
+        return (tr("Bloquear %s? A pessoa não poderá mais enviar mensagens "
                 "nem ligar para você. Dá para desbloquear depois em "
-                "Contatos, Contatos bloqueados." % nome)
-    return "Desbloquear %s?" % nome
+                "Contatos, Contatos bloqueados.") % nome)
+    return tr("Desbloquear %s?") % nome
 
 
 def alternar(pai, prov, conversa_id, nome, falar, depois=lambda: None):
@@ -60,14 +60,14 @@ def alternar(pai, prov, conversa_id, nome, falar, depois=lambda: None):
     def terminou(ok, texto):
         falar(texto)
         if not ok:
-            wx.MessageBox(texto, "Contatos bloqueados",
+            wx.MessageBox(texto, tr("Contatos bloqueados"),
                           wx.OK | wx.ICON_WARNING, pai)
         depois()
 
     def perguntar(ja_bloqueada):
         bloquear = not ja_bloqueada
         if dialogos.perguntar("confirmar_bloqueio", pergunta_de_bloqueio(nome, bloquear),
-                         "Contatos bloqueados",
+                         tr("Contatos bloqueados"),
                          wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                          pai) != wx.YES:
             return
@@ -82,7 +82,7 @@ def alternar(pai, prov, conversa_id, nome, falar, depois=lambda: None):
         except Exception:
             log.exception("ver se a pessoa esta bloqueada")
             wx.CallAfter(terminou, False,
-                         "Não consegui ver se a pessoa está bloqueada.")
+                         tr("Não consegui ver se a pessoa está bloqueada."))
             return
         wx.CallAfter(perguntar, ja)
     falar(tr("Verificando se %s está bloqueado.") % nome)
@@ -105,7 +105,7 @@ def ler_bloqueados(contas):
                 m.SERVICOS.get(servico, servico), nome_conta, e))
         except Exception:
             log.exception("ler os bloqueados")
-            avisos.append("%s (%s): não consegui ler a lista." % (
+            avisos.append(tr("%s (%s): não consegui ler a lista.") % (
                 m.SERVICOS.get(servico, servico), nome_conta))
     return itens, avisos
 
@@ -117,19 +117,19 @@ class GerenciadorBloqueados(wx.Dialog):
         """contas: objeto com .lista() -> [(conta_id, servico, nome)] e
         .provedor(conta_id); escolher_pessoa() -> (conta_id, conversa_id,
         nome) de quem se vai bloquear, ou None se desistir."""
-        super().__init__(pai, title="Contatos bloqueados",
+        super().__init__(pai, title=tr("Contatos bloqueados"),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.contas, self.escolher_pessoa, self.falar = \
             contas, escolher_pessoa, falar
         self._itens = []
         lay = wx.BoxSizer(wx.VERTICAL)
         self.estado = wx.StaticText(
-            self, label="Pessoas que você bloqueou nas suas contas. Elas "
-                        "não conseguem enviar mensagens nem ligar.")
+            self, label=tr("Pessoas que você bloqueou nas suas contas. Elas "
+                        "não conseguem enviar mensagens nem ligar."))
         lay.Add(self.estado, 0, wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="Contatos &bloqueados"), 0,
+        lay.Add(wx.StaticText(self, label=tr("Contatos &bloqueados")), 0,
                 wx.LEFT | wx.RIGHT, 10)
-        self.lista = wx.ListBox(self, name="Contatos bloqueados",
+        self.lista = wx.ListBox(self, name=tr("Contatos bloqueados"),
                                 size=(520, 260))
         lay.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         # selecao multipla (Control Espaco): Desbloquear vale para os marcados
@@ -140,13 +140,13 @@ class GerenciadorBloqueados(wx.Dialog):
                   else e.Skip())
         linha = wx.BoxSizer(wx.HORIZONTAL)
         self.botoes = {}
-        for chave, rotulo in (("desbloquear", "&Desbloquear"),
-                              ("bloquear", "&Bloquear alguém..."),
-                              ("atualizar", "&Atualizar")):
+        for chave, rotulo in (("desbloquear", tr("&Desbloquear")),
+                              ("bloquear", tr("&Bloquear alguém...")),
+                              ("atualizar", tr("&Atualizar"))):
             b = wx.Button(self, label=rotulo)
             self.botoes[chave] = b
             linha.Add(b, 0, wx.RIGHT, 6)
-        linha.Add(wx.Button(self, wx.ID_CANCEL, "&Fechar"), 0)
+        linha.Add(wx.Button(self, wx.ID_CANCEL, tr("&Fechar")), 0)
         lay.Add(linha, 0, wx.ALL, 10)
         self.SetSizerAndFit(lay)
         self.SetEscapeId(wx.ID_CANCEL)
@@ -157,7 +157,7 @@ class GerenciadorBloqueados(wx.Dialog):
         self.botoes["atualizar"].Bind(
             wx.EVT_BUTTON, lambda e: self._carregar())
         self.lista.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: self._desbloquear())
-        self.lista.Set(["Carregando a lista..."])
+        self.lista.Set([tr("Carregando a lista...")])
         self._carregar()
         self.lista.SetFocus()
 
@@ -167,7 +167,7 @@ class GerenciadorBloqueados(wx.Dialog):
         def trabalho():
             itens, avisos = ler_bloqueados(self.contas)
             wx.CallAfter(self._mostrar, itens, avisos, escolher)
-        self.lista.Set(["Carregando a lista..."])
+        self.lista.Set([tr("Carregando a lista...")])
         self._itens = []
         threading.Thread(target=trabalho, daemon=True,
                          name="ler-bloqueados").start()
@@ -185,7 +185,7 @@ class GerenciadorBloqueados(wx.Dialog):
                 por_id.get(conta, ("", ""))[0], ""),
                 por_id.get(conta, ("", conta))[1])
             for conta, _, nome, tel in self._itens], self._itens)
-            or ["Nenhum contato bloqueado"])
+            or [tr("Nenhum contato bloqueado")])
         if self._itens:
             i = 0
             for k, c in enumerate(self._itens):
@@ -223,8 +223,8 @@ class GerenciadorBloqueados(wx.Dialog):
 
     def _desbloquear_varios(self, escolhidos):
         """Desbloqueia os marcados um a um, numa thread, e conta no fim."""
-        if dialogos.perguntar("confirmar_bloqueio", "Desbloquear os %d contatos marcados?" %
-                         len(escolhidos), "Contatos bloqueados",
+        if dialogos.perguntar("confirmar_bloqueio", tr("Desbloquear os %d contatos marcados?") %
+                         len(escolhidos), tr("Contatos bloqueados"),
                          wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                          self) != wx.YES:
             return
@@ -240,7 +240,7 @@ class GerenciadorBloqueados(wx.Dialog):
                         feitos += 1
                 except Exception:
                     log.exception("desbloquear um dos marcados")
-            texto = "%d de %d contatos desbloqueados." % (
+            texto = tr("%d de %d contatos desbloqueados.") % (
                 feitos, len(escolhidos))
             wx.CallAfter(self._mudou, True, texto)
         threading.Thread(target=trabalho, daemon=True,
@@ -255,7 +255,7 @@ class GerenciadorBloqueados(wx.Dialog):
         if prov is None:
             return
         if dialogos.perguntar("confirmar_bloqueio", pergunta_de_bloqueio(nome, True),
-                         "Contatos bloqueados",
+                         tr("Contatos bloqueados"),
                          wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                          self) != wx.YES:
             return
@@ -268,7 +268,7 @@ class GerenciadorBloqueados(wx.Dialog):
         if not self:
             return
         if not ok:
-            wx.MessageBox(texto, "Contatos bloqueados",
+            wx.MessageBox(texto, tr("Contatos bloqueados"),
                           wx.OK | wx.ICON_WARNING, self)
             self.falar(texto)
             return

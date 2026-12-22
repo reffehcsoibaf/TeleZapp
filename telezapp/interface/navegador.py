@@ -370,18 +370,18 @@ class JanelaTextoDaPagina(wx.Frame):
     o foco ao navegador."""
 
     def __init__(self, pai, titulo, texto, ao_fechar=None):
-        super().__init__(pai, title="Texto da página" +
+        super().__init__(pai, title=tr("Texto da página") +
                          (" - " + titulo if titulo else ""), size=(900, 650))
         self._ao_fechar = ao_fechar
         painel = wx.Panel(self)
         caixa = wx.BoxSizer(wx.VERTICAL)
         self.campo = wx.TextCtrl(
-            painel, value=texto, name="Texto da página",
+            painel, value=texto, name=tr("Texto da página"),
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
         caixa.Add(self.campo, 1, wx.EXPAND | wx.ALL, 4)
         botoes = wx.BoxSizer(wx.HORIZONTAL)
-        copiar = wx.Button(painel, label="Copiar &tudo")
-        fechar = wx.Button(painel, label="&Fechar (Esc)")
+        copiar = wx.Button(painel, label=tr("Copiar &tudo"))
+        fechar = wx.Button(painel, label=tr("&Fechar (Esc)"))
         botoes.Add(copiar, 0, wx.ALL, 4)
         botoes.Add(fechar, 0, wx.ALL, 4)
         caixa.Add(botoes, 0, wx.ALIGN_RIGHT)
@@ -424,8 +424,8 @@ class JanelaTextoDaPagina(wx.Frame):
             except Exception:
                 log.exception("não consegui falar que copiou tudo")
         else:
-            wx.MessageBox("Não consegui copiar. A área de transferência "
-                          "está ocupada.", NOME,
+            wx.MessageBox(tr("Não consegui copiar. A área de transferência "
+                          "está ocupada."), NOME,
                           wx.OK | wx.ICON_WARNING, self)
 
     def _ao_fechar_janela(self, evt):
@@ -504,14 +504,14 @@ class JanelaNavegador(wx.Frame):
         avancar = menu.Append(wx.ID_ANY, tr("Ava&nçar	Alt+Right"))
         recarregar = menu.Append(wx.ID_ANY, tr("&Recarregar	F5"))
         endereco = menu.Append(wx.ID_ANY, self._rotulo(
-            "&Ir para o endereço...", "endereco"))
+            tr("&Ir para o endereço..."), "endereco"))
         copiar = menu.Append(wx.ID_ANY, self._rotulo(
-            "Copiar o &link da página atual", "copiar_link"))
+            tr("Copiar o &link da página atual"), "copiar_link"))
         leitura = menu.Append(wx.ID_ANY, self._rotulo(
-            "Exibir &página completa" if self._em_leitura
-            else "Modo de &leitura (só o artigo)", "leitura"))
+            tr("Exibir &página completa") if self._em_leitura
+            else tr("Modo de &leitura (só o artigo)"), "leitura"))
         texto_pagina = menu.Append(wx.ID_ANY, self._rotulo(
-            "&Texto da página (selecionar e copiar)", "texto_pagina"))
+            tr("&Texto da página (selecionar e copiar)"), "texto_pagina"))
         externo = menu.Append(wx.ID_ANY, tr("Abrir no &navegador externo"))
         celular = menu.AppendCheckItem(wx.ID_ANY, tr("&Exibição de celular"))
         celular.Check(self._modo == sites.CELULAR)
@@ -616,7 +616,7 @@ class JanelaNavegador(wx.Frame):
         """O endereco da pagina que esta na tela, na area de transferencia."""
         url = self.web.GetCurrentURL() or self._url
         if not url or url == "about:blank":
-            wx.MessageBox("Não há nenhuma página aberta.", NOME,
+            wx.MessageBox(tr("Não há nenhuma página aberta."), NOME,
                           wx.OK | wx.ICON_INFORMATION, self)
             return
         if wx.TheClipboard.Open():
@@ -631,7 +631,7 @@ class JanelaNavegador(wx.Frame):
             except Exception:
                 log.exception("não consegui falar que o link foi copiado")
         else:
-            wx.MessageBox("Não consegui copiar o link. O endereço é:\n%s"
+            wx.MessageBox(tr("Não consegui copiar o link. O endereço é:\n%s")
                           % url, NOME, wx.OK | wx.ICON_WARNING, self)
 
     def _pedir_endereco(self):
@@ -639,8 +639,8 @@ class JanelaNavegador(wx.Frame):
         atual = self.web.GetCurrentURL() or ""
         if atual == "about:blank":
             atual = ""
-        dlg = wx.TextEntryDialog(self, "Endereço da página (ou o que buscar):",
-                                 "Ir para o endereço", atual)
+        dlg = wx.TextEntryDialog(self, tr("Endereço da página (ou o que buscar):"),
+                                 tr("Ir para o endereço"), atual)
         r = dlg.ShowModal()
         texto = dlg.GetValue()
         dlg.Destroy()
@@ -676,9 +676,9 @@ class JanelaNavegador(wx.Frame):
                             ao_fechar=lambda: self.web.SetFocus())
 
     def _avisar_leitura(self, resultado):
-        frases = {"ligada": "Modo de leitura. Só o artigo.",
-                  "desligada": "Página inteira.",
-                  "nada": "Não encontrei um artigo nesta página."}
+        frases = {"ligada": tr("Modo de leitura. Só o artigo."),
+                  "desligada": tr("Página inteira."),
+                  "nada": tr("Não encontrei um artigo nesta página.")}
         frase = frases.get(resultado)
         if not frase:
             return
@@ -796,13 +796,13 @@ class JanelaNavegador(wx.Frame):
         self._perguntando = True
         try:
             host = sites.host_do_site(url)
-            quem = " de %s" % usuario if usuario else ""
+            quem = tr(" de %s") % usuario if usuario else ""
             dlg = wx.MessageDialog(
-                self, "Guardar a senha%s para %s? Ela fica cifrada neste "
-                "computador e é preenchida na próxima vez." % (quem, host),
+                self, tr("Guardar a senha%s para %s? Ela fica cifrada neste "
+                "computador e é preenchida na próxima vez.") % (quem, host),
                 NOME, wx.YES_NO | wx.CANCEL | wx.ICON_QUESTION)
-            dlg.SetYesNoCancelLabels("&Guardar", "&Agora não",
-                                     "&Nunca neste site")
+            dlg.SetYesNoCancelLabels(tr("&Guardar"), tr("&Agora não"),
+                                     tr("&Nunca neste site"))
             r = dlg.ShowModal()
             dlg.Destroy()
         finally:
@@ -823,9 +823,9 @@ class JanelaNavegador(wx.Frame):
         try:
             while True:
                 dlg = wx.PasswordEntryDialog(
-                    self, "Digite a frase das senhas e dos campos guardados "
+                    self, tr("Digite a frase das senhas e dos campos guardados "
                     "do navegador para preenchê-los neste computador. "
-                    "Cancelar abre os sites sem preencher.", NOME)
+                    "Cancelar abre os sites sem preencher."), NOME)
                 r = dlg.ShowModal()
                 frase = dlg.GetValue()
                 dlg.Destroy()
@@ -834,7 +834,7 @@ class JanelaNavegador(wx.Frame):
                     return False
                 if self._sites.desbloquear(frase):
                     return True
-                wx.MessageBox("A frase não confere.", NOME,
+                wx.MessageBox(tr("A frase não confere."), NOME,
                               wx.OK | wx.ICON_WARNING, self)
         finally:
             self._perguntando = False
@@ -862,7 +862,7 @@ class JanelaNavegador(wx.Frame):
     def _esquecer_site(self, evt):
         url = self.web.GetCurrentURL() or self._url
         if wx.MessageBox(
-                "Esquecer o que foi guardado de %s (campos, senha e exibição)?"
+                tr("Esquecer o que foi guardado de %s (campos, senha e exibição)?")
                 % sites.host_do_site(url), NOME,
                 wx.YES_NO | wx.ICON_QUESTION, self) != wx.YES:
             return

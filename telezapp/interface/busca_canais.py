@@ -30,7 +30,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
         RuntimeError com o motivo); seguir(conta_id, canal) -> (ok, texto)
         (bloqueia); falar(texto) fala sem esperar; ver(conta_id, canal) ->
         texto das ultimas publicacoes (bloqueia; levanta RuntimeError)."""
-        super().__init__(pai, title="Buscar canais do WhatsApp",
+        super().__init__(pai, title=tr("Buscar canais do WhatsApp"),
                          size=(760, 600),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.contas = list(contas)
@@ -46,50 +46,50 @@ class DialogoBuscaDeCanais(wx.Dialog):
 
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(wx.StaticText(self, label=(
-            "Procura canais no diretório do WhatsApp, inclusive os que você "
+            tr("Procura canais no diretório do WhatsApp, inclusive os que você "
             "ainda não segue. Digite e use Enter. Sem texto, mostra a lista "
-            "escolhida abaixo.")), 0, wx.ALL, 8)
+            "escolhida abaixo."))), 0, wx.ALL, 8)
         self.caixa_conta = None
         if len(self.contas) > 1:
-            lay.Add(wx.StaticText(self, label="&Conta:"), 0,
+            lay.Add(wx.StaticText(self, label=tr("&Conta:")), 0,
                     wx.LEFT | wx.RIGHT, 8)
             self.caixa_conta = wx.Choice(
                 self, choices=[nome for _, nome in self.contas],
-                name="Conta")
+                name=tr("Conta"))
             self.caixa_conta.SetSelection(0)
             lay.Add(self.caixa_conta, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        lay.Add(wx.StaticText(self, label="&Texto procurado:"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Texto procurado:")), 0,
                 wx.LEFT | wx.RIGHT, 8)
         self.termo = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER,
-                                 name="Texto procurado")
+                                 name=tr("Texto procurado"))
         lay.Add(self.termo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        lay.Add(wx.StaticText(self, label="&Categoria:"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Categoria:")), 0,
                 wx.LEFT | wx.RIGHT, 8)
         self.categoria = wx.Choice(
-            self, choices=[r for _, r in cw.CATEGORIAS], name="Categoria")
+            self, choices=[r for _, r in cw.CATEGORIAS], name=tr("Categoria"))
         self.categoria.SetSelection(0)
         lay.Add(self.categoria, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        lay.Add(wx.StaticText(self, label="&Lista, quando o texto está "
-                              "vazio:"), 0, wx.LEFT | wx.RIGHT, 8)
+        lay.Add(wx.StaticText(self, label=tr("&Lista, quando o texto está "
+                              "vazio:")), 0, wx.LEFT | wx.RIGHT, 8)
         self.visao = wx.Choice(
             self, choices=[r for _, r in cw.VISOES],
-            name="Lista, quando o texto está vazio")
+            name=tr("Lista, quando o texto está vazio"))
         self.visao.SetSelection(0)
         lay.Add(self.visao, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        self.b_buscar = wx.Button(self, wx.ID_ANY, "&Buscar")
+        self.b_buscar = wx.Button(self, wx.ID_ANY, tr("&Buscar"))
         lay.Add(self.b_buscar, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        self.rotulo = wx.StaticText(self, label="Resultados: ainda não "
-                                    "buscou.")
+        self.rotulo = wx.StaticText(self, label=tr("Resultados: ainda não "
+                                    "buscou."))
         lay.Add(self.rotulo, 0, wx.LEFT | wx.RIGHT, 8)
-        self.lista = wx.ListBox(self, name="Canais encontrados")
+        self.lista = wx.ListBox(self, name=tr("Canais encontrados"))
         lay.Add(self.lista, 1, wx.EXPAND | wx.ALL, 8)
         # os botoes de acao vem DEPOIS da lista: da lista, o Tab chega a eles
         botoes = wx.BoxSizer(wx.HORIZONTAL)
-        self.b_seguir = wx.Button(self, wx.ID_ANY, "&Seguir o canal")
-        self.b_ver = wx.Button(self, wx.ID_ANY, "Ver &publicações")
-        self.b_mais = wx.Button(self, wx.ID_ANY, "Ver &mais")
-        self.b_link = wx.Button(self, wx.ID_ANY, "Copiar o &link")
-        self.b_fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        self.b_seguir = wx.Button(self, wx.ID_ANY, tr("&Seguir o canal"))
+        self.b_ver = wx.Button(self, wx.ID_ANY, tr("Ver &publicações"))
+        self.b_mais = wx.Button(self, wx.ID_ANY, tr("Ver &mais"))
+        self.b_link = wx.Button(self, wx.ID_ANY, tr("Copiar o &link"))
+        self.b_fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         for b in (self.b_seguir, self.b_ver, self.b_mais, self.b_link,
                   self.b_fechar):
             botoes.Add(b, 0, wx.RIGHT, 6)
@@ -125,7 +125,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
         categoria = cw.CATEGORIAS[max(self.categoria.GetSelection(), 0)][0]
         visao = cw.VISOES[max(self.visao.GetSelection(), 0)][0]
         self._pedido = (self._conta_escolhida(), texto, categoria, visao)
-        self._pedir("", "Buscando no WhatsApp.", False)
+        self._pedir("", tr("Buscando no WhatsApp."), False)
 
     def ver_mais(self):
         """A pagina seguinte da ultima busca, acrescentada a lista (a
@@ -143,14 +143,14 @@ class DialogoBuscaDeCanais(wx.Dialog):
             self.falar(tr("O WhatsApp não informou a próxima página desta "
                        "lista."))
             return
-        self._pedir(self.proximo, "Buscando mais canais.", True)
+        self._pedir(self.proximo, tr("Buscando mais canais."), True)
 
     def _pedir(self, cursor, aviso, acrescentar):
         conta_id, texto, categoria, visao = self._pedido
         self.ocupada = True
         for b in (self.b_buscar, self.b_seguir, self.b_mais, self.b_link):
             b.Enable(False)
-        self.rotulo.SetLabel("Resultados: " + aviso.lower())
+        self.rotulo.SetLabel(tr("Resultados: ") + aviso.lower())
         self.falar(aviso)
 
         ja_vistos = {c.id for c in self.canais} if acrescentar else set()
@@ -174,7 +174,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
             except RuntimeError as e:
                 pagina, erro = None, str(e)
             except Exception:
-                pagina, erro = None, "Algo deu errado na busca."
+                pagina, erro = None, tr("Algo deu errado na busca.")
             wx.CallAfter(self._mostrar, pagina, erro, acrescentar, cursor)
         threading.Thread(target=trabalho, daemon=True,
                          name="busca-de-canais").start()
@@ -189,7 +189,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
                 self.canais = []
                 self.proximo = ""
                 self.lista.Set([])
-            self.rotulo.SetLabel("Resultados: " + erro)
+            self.rotulo.SetLabel(tr("Resultados: ") + erro)
             self.falar(erro)
             self._ajustar_botoes()
             return
@@ -222,7 +222,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
                 resumo = tr("O WhatsApp não tem mais canais.")
         if self.proximo:
             resumo += tr(" Há mais: Alt M, ou o botão Ver mais depois da lista.")
-        self.rotulo.SetLabel("Resultados: " + resumo)
+        self.rotulo.SetLabel(tr("Resultados: ") + resumo)
         self.falar(resumo)
         self._ajustar_botoes()
         if self.canais:
@@ -265,8 +265,8 @@ class DialogoBuscaDeCanais(wx.Dialog):
             return
         r = dialogos.perguntar(
             "confirmar_grupos_e_canais",
-            "Seguir o canal %s? Quem administra o canal pode ver que você "
-            "o segue." % (c.nome or "sem nome"), "Seguir o canal",
+            tr("Seguir o canal %s? Quem administra o canal pode ver que você "
+            "o segue.") % (c.nome or tr("sem nome")), tr("Seguir o canal"),
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self, self.cfg)
         if r != wx.YES:
             return
@@ -279,7 +279,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
             try:
                 ok, texto = self.seguir_fn(conta_id, c)
             except Exception:
-                ok, texto = False, "Algo deu errado ao seguir o canal."
+                ok, texto = False, tr("Algo deu errado ao seguir o canal.")
             wx.CallAfter(self._seguiu, c, ok, texto)
         threading.Thread(target=trabalho, daemon=True,
                          name="seguir-canal").start()
@@ -332,7 +332,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
             except RuntimeError as e:
                 texto, erro = "", str(e)
             except Exception:
-                texto, erro = "", "Algo deu errado ao ler as publicações."
+                texto, erro = "", tr("Algo deu errado ao ler as publicações.")
             wx.CallAfter(self._publicacoes_prontas, c, texto, erro)
         threading.Thread(target=trabalho, daemon=True,
                          name="ver-canal").start()
@@ -348,8 +348,8 @@ class DialogoBuscaDeCanais(wx.Dialog):
         self.falar(tr("Publicações prontas."))
         indice = self.lista.GetSelection()
         dialogos.mostrar_texto(
-            self, "Publicações de %s" % (canal.nome or "canal"), texto,
-            "Publicações do canal")
+            self, tr("Publicações de %s") % (canal.nome or "canal"), texto,
+            tr("Publicações do canal"))
         # Esc fecha a leitura e volta para o mesmo canal da lista de
         # resultados, como na busca global do Telegram
         if self and indice >= 0:

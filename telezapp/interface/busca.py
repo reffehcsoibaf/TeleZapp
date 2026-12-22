@@ -27,7 +27,7 @@ class DialogoBusca(wx.Dialog):
         """contas: [(id, nome)] das contas; ao_ver(achado) abre a conversa;
         falar(texto) fala sem esperar. `anteriores`: os criterios da ultima
         busca, para recomeçar dali."""
-        super().__init__(pai, title="Busca por critérios",
+        super().__init__(pai, title=tr("Busca por critérios"),
                          size=(760, 640),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.banco, self.contas = banco, list(contas)
@@ -46,93 +46,93 @@ class DialogoBusca(wx.Dialog):
         col = wx.BoxSizer(wx.VERTICAL)
         self._painel, self._col = painel, col
         col.Add(wx.StaticText(
-            painel, label="Marque os critérios que quer usar; os campos de "
+            painel, label=tr("Marque os critérios que quer usar; os campos de "
             "cada um aparecem ao marcar. Todos os marcados valem juntos. "
-            "A busca olha as mensagens guardadas neste computador."),
+            "A busca olha as mensagens guardadas neste computador.")),
             0, wx.ALL, 8)
 
         # --- texto
         self.cb_termo, self.termo = self._com_texto(
-            "&Texto da mensagem, legenda, nome do arquivo ou transcrição:",
-            "Texto procurado")
-        self.frase = wx.CheckBox(painel, label="Só &frase exata (as palavras "
-                                 "juntas e na ordem)")
+            tr("&Texto da mensagem, legenda, nome do arquivo ou transcrição:"),
+            tr("Texto procurado"))
+        self.frase = wx.CheckBox(painel, label=tr("Só &frase exata (as palavras "
+                                 "juntas e na ordem)"))
         self._junta(self.cb_termo, self.frase)
         # --- onde
         self.cb_servico, self.servicos = self._com_lista(
-            "&Serviço:", "Serviços",
+            tr("&Serviço:"), tr("Serviços"),
             [(s, m.SERVICOS[s]) for s in ("whatsapp", "telegram")
              if modulos.instalado(s)])
         self.cb_conta, self.lista_contas = self._com_lista(
-            "Co&nta:", "Contas", self.contas)
+            tr("Co&nta:"), tr("Contas"), self.contas)
         self.cb_tipo_conv, self.tipos_conv = self._com_lista(
-            "Tipo de &conversa:", "Tipos de conversa",
+            tr("Tipo de &conversa:"), tr("Tipos de conversa"),
             busca.TIPOS_DE_CONVERSA)
         self.cb_situacao, self.situacoes = self._com_lista(
-            "Situação da con&versa (todas as marcadas):",
-            "Situação da conversa", self._situacoes())
+            tr("Situação da con&versa (todas as marcadas):"),
+            tr("Situação da conversa"), self._situacoes())
         self.cb_nome_conv, self.nome_conv = self._com_texto(
-            "&Nome da conversa contém:", "Nome da conversa")
+            tr("&Nome da conversa contém:"), tr("Nome da conversa"))
         # --- mensagem
         self.cb_tipo_msg, self.tipos_msg = self._com_lista(
-            "Tipo de &mensagem (qualquer das marcadas):", "Tipos de mensagem",
+            tr("Tipo de &mensagem (qualquer das marcadas):"), tr("Tipos de mensagem"),
             busca.TIPOS_DE_MENSAGEM)
         self.cb_carac, self.caracteristicas = self._com_lista(
-            "Características da mensa&gem (todas as marcadas):",
-            "Características da mensagem", busca.CARACTERISTICAS)
-        self.cb_quem = wx.CheckBox(painel, label="&Quem enviou:")
-        rot = wx.StaticText(painel, label="Quem enviou:")
+            tr("Características da mensa&gem (todas as marcadas):"),
+            tr("Características da mensagem"), busca.CARACTERISTICAS)
+        self.cb_quem = wx.CheckBox(painel, label=tr("&Quem enviou:"))
+        rot = wx.StaticText(painel, label=tr("Quem enviou:"))
         self.quem = wx.Choice(painel, choices=[
-            "Eu (mensagens que enviei)", "Outras pessoas"], name="Quem enviou")
+            tr("Eu (mensagens que enviei)"), tr("Outras pessoas")], name=tr("Quem enviou"))
         self.quem.SetSelection(0)
         self._soma(self.cb_quem, rot, self.quem)
         self.cb_autor, self.autor = self._com_texto(
-            "Nome de quem enviou &contém:", "Nome de quem enviou")
+            tr("Nome de quem enviou &contém:"), tr("Nome de quem enviou"))
         # --- quando
-        self.cb_data = wx.CheckBox(painel, label="&Período (dia/mês/ano):")
-        rot_de = wx.StaticText(painel, label="Data inicial, dia/mês/ano:")
-        self.data_de = wx.TextCtrl(painel, name="Data inicial, dia/mês/ano")
-        rot_ate = wx.StaticText(painel, label="Data final, dia/mês/ano:")
-        self.data_ate = wx.TextCtrl(painel, name="Data final, dia/mês/ano")
+        self.cb_data = wx.CheckBox(painel, label=tr("&Período (dia/mês/ano):"))
+        rot_de = wx.StaticText(painel, label=tr("Data inicial, dia/mês/ano:"))
+        self.data_de = wx.TextCtrl(painel, name=tr("Data inicial, dia/mês/ano"))
+        rot_ate = wx.StaticText(painel, label=tr("Data final, dia/mês/ano:"))
+        self.data_ate = wx.TextCtrl(painel, name=tr("Data final, dia/mês/ano"))
         self._soma(self.cb_data, rot_de, self.data_de, rot_ate, self.data_ate)
         # --- medidas
         self.cb_duracao = wx.CheckBox(
-            painel, label="&Duração de áudio, voz ou vídeo, em segundos:")
-        rot_min = wx.StaticText(painel, label="Duração mínima em segundos:")
-        self.seg_min = wx.TextCtrl(painel, name="Duração mínima em segundos")
-        rot_max = wx.StaticText(painel, label="Duração máxima em segundos:")
-        self.seg_max = wx.TextCtrl(painel, name="Duração máxima em segundos")
+            painel, label=tr("&Duração de áudio, voz ou vídeo, em segundos:"))
+        rot_min = wx.StaticText(painel, label=tr("Duração mínima em segundos:"))
+        self.seg_min = wx.TextCtrl(painel, name=tr("Duração mínima em segundos"))
+        rot_max = wx.StaticText(painel, label=tr("Duração máxima em segundos:"))
+        self.seg_max = wx.TextCtrl(painel, name=tr("Duração máxima em segundos"))
         self._soma(self.cb_duracao, rot_min, self.seg_min, rot_max,
                    self.seg_max)
         self.cb_tamanho = wx.CheckBox(painel,
-                                      label="Tamanho do arqui&vo, em MB:")
-        rot_min = wx.StaticText(painel, label="Tamanho mínimo em MB:")
-        self.tam_min = wx.TextCtrl(painel, name="Tamanho mínimo em MB")
-        rot_max = wx.StaticText(painel, label="Tamanho máximo em MB:")
-        self.tam_max = wx.TextCtrl(painel, name="Tamanho máximo em MB")
+                                      label=tr("Tamanho do arqui&vo, em MB:"))
+        rot_min = wx.StaticText(painel, label=tr("Tamanho mínimo em MB:"))
+        self.tam_min = wx.TextCtrl(painel, name=tr("Tamanho mínimo em MB"))
+        rot_max = wx.StaticText(painel, label=tr("Tamanho máximo em MB:"))
+        self.tam_max = wx.TextCtrl(painel, name=tr("Tamanho máximo em MB"))
         self._soma(self.cb_tamanho, rot_min, self.tam_min, rot_max,
                    self.tam_max)
         self.cb_envio, self.estados = self._com_lista(
-            "Estado das mi&nhas mensagens enviadas:", "Estado do envio",
+            tr("Estado das mi&nhas mensagens enviadas:"), tr("Estado do envio"),
             busca.ESTADOS_DE_ENVIO)
         # --- ordem
-        col.Add(wx.StaticText(painel, label="Ordem dos resultados:"), 0,
+        col.Add(wx.StaticText(painel, label=tr("Ordem dos resultados:")), 0,
                 wx.LEFT | wx.TOP, 8)
         self.ordem = wx.Choice(painel, choices=[
-            "Mais novas primeiro", "Mais antigas primeiro"],
-            name="Ordem dos resultados")
+            tr("Mais novas primeiro"), tr("Mais antigas primeiro")],
+            name=tr("Ordem dos resultados"))
         self.ordem.SetSelection(0)
         col.Add(self.ordem, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         painel.SetSizer(col)
 
-        self.b_buscar = wx.Button(self, wx.ID_ANY, "&Buscar")
-        self.b_limpar = wx.Button(self, wx.ID_ANY, "&Limpar critérios")
-        self.b_ver = wx.Button(self, wx.ID_ANY, "&Ver na conversa")
-        self.b_fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        self.b_buscar = wx.Button(self, wx.ID_ANY, tr("&Buscar"))
+        self.b_limpar = wx.Button(self, wx.ID_ANY, tr("&Limpar critérios"))
+        self.b_ver = wx.Button(self, wx.ID_ANY, tr("&Ver na conversa"))
+        self.b_fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         self.rotulo_resultados = wx.StaticText(
-            self, label="Resultados: ainda não buscou.")
-        self.lista = wx.ListBox(self, name="Resultados da busca (Control "
-                                "Espaço marca; Control C copia)")
+            self, label=tr("Resultados: ainda não buscou."))
+        self.lista = wx.ListBox(self, name=tr("Resultados da busca (Control "
+                                "Espaço marca; Control C copia)"))
         # selecao multipla: Control Espaco marca, Control C copia os marcados
         from telezapp.interface.marcas import Marcas
         self.marcas = Marcas(self.lista, falar, chave=id, dono=self)
@@ -266,32 +266,32 @@ class DialogoBusca(wx.Dialog):
     def problema(self):
         """Por que os campos preenchidos nao servem, ou ''."""
         if self.cb_data.GetValue():
-            for campo, nome in ((self.data_de, "De"), (self.data_ate, "Até")):
+            for campo, nome in ((self.data_de, tr("De")), (self.data_ate, tr("Até"))):
                 texto = campo.GetValue().strip()
                 if texto and busca.ler_data(texto) is None:
-                    return ("A data \"%s\" não é válida. Escreva dia/mês/ano, "
-                            "por exemplo 27/10/2026." % texto)
+                    return (tr("A data \"%s\" não é válida. Escreva dia/mês/ano, "
+                            "por exemplo 27/10/2026.") % texto)
         for caixa, campos, nome in (
                 (self.cb_duracao, (self.seg_min, self.seg_max),
-                 "A duração"),
+                 tr("A duração")),
                 (self.cb_tamanho, (self.tam_min, self.tam_max),
-                 "O tamanho")):
+                 tr("O tamanho"))):
             if caixa.GetValue():
                 for campo in campos:
                     texto = campo.GetValue().strip()
                     if texto and busca.ler_numero(texto) is None:
-                        return "%s \"%s\" não é um número." % (nome, texto)
+                        return tr("%s \"%s\" não é um número.") % (nome, texto)
         for caixa, lista, nome in (
                 (self.cb_servico, self.servicos, "serviço"),
                 (self.cb_conta, self.lista_contas, "conta"),
-                (self.cb_tipo_conv, self.tipos_conv, "tipo de conversa"),
-                (self.cb_situacao, self.situacoes, "situação da conversa"),
-                (self.cb_tipo_msg, self.tipos_msg, "tipo de mensagem"),
+                (self.cb_tipo_conv, self.tipos_conv, tr("tipo de conversa")),
+                (self.cb_situacao, self.situacoes, tr("situação da conversa")),
+                (self.cb_tipo_msg, self.tipos_msg, tr("tipo de mensagem")),
                 (self.cb_carac, self.caracteristicas, "característica"),
-                (self.cb_envio, self.estados, "estado do envio")):
+                (self.cb_envio, self.estados, tr("estado do envio"))):
             if caixa.GetValue() and not self._marcados(lista):
-                return ("Marque ao menos um item em %s, ou desmarque o "
-                        "critério." % nome)
+                return (tr("Marque ao menos um item em %s, ou desmarque o "
+                        "critério.") % nome)
         return ""
 
     def aplicar(self, c):
@@ -341,7 +341,7 @@ class DialogoBusca(wx.Dialog):
         self.marcas.desfazer(falar=False)
         self.lista.Set(self.marcas.rotulos([], []))
         self.b_ver.Enable(False)
-        self.rotulo_resultados.SetLabel("Resultados: ainda não buscou.")
+        self.rotulo_resultados.SetLabel(tr("Resultados: ainda não buscou."))
         self.falar(tr("Critérios limpos."))
         self.cb_termo.SetFocus()
 
@@ -350,7 +350,7 @@ class DialogoBusca(wx.Dialog):
         erro = self.problema()
         if erro:
             self.falar(erro)
-            wx.MessageBox(erro, "Busca por critérios", wx.OK | wx.ICON_WARNING,
+            wx.MessageBox(erro, tr("Busca por critérios"), wx.OK | wx.ICON_WARNING,
                           self)
             return
         c = self.coletar()
@@ -372,7 +372,7 @@ class DialogoBusca(wx.Dialog):
                 n, tr("resultado") if n == 1 else tr("resultados"),
                 tr(" (o máximo; refine a busca)") if n >= c.limite else "")
             self.lista.SetSelection(0)
-        self.rotulo_resultados.SetLabel("Resultados: " + texto)
+        self.rotulo_resultados.SetLabel(tr("Resultados: ") + texto)
         self.b_ver.Enable(n > 0)
         self.falar(texto)
         if n:

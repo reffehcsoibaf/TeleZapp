@@ -32,7 +32,7 @@ class DialogoBuscaGlobal(wx.Dialog):
         texto, modo, filtro) -> ([(tipo, objeto, texto)], [avisos]) (bloqueia;
         levanta RuntimeError com o motivo); entrar(conta_id, conversa_id) ->
         (ok, texto); falar(texto) fala sem esperar."""
-        super().__init__(pai, title="Busca global no Telegram",
+        super().__init__(pai, title=tr("Busca global no Telegram"),
                          size=(760, 600),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.contas = list(contas)
@@ -48,48 +48,48 @@ class DialogoBuscaGlobal(wx.Dialog):
 
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(wx.StaticText(self, label=(
-            "Procura no Telegram inteiro, como a busca do aplicativo: "
+            tr("Procura no Telegram inteiro, como a busca do aplicativo: "
             "pessoas, grupos, canais públicos, mensagens e posts públicos. "
-            "Digite e use Enter.")), 0, wx.ALL, 8)
+            "Digite e use Enter."))), 0, wx.ALL, 8)
         self.caixa_conta = None
         if len(self.contas) > 1:
-            lay.Add(wx.StaticText(self, label="&Conta:"), 0,
+            lay.Add(wx.StaticText(self, label=tr("&Conta:")), 0,
                     wx.LEFT | wx.RIGHT, 8)
             self.caixa_conta = wx.Choice(
                 self, choices=[nome for _, nome in self.contas],
-                name="Conta")
+                name=tr("Conta"))
             self.caixa_conta.SetSelection(0)
             lay.Add(self.caixa_conta, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        lay.Add(wx.StaticText(self, label="&Texto procurado:"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Texto procurado:")), 0,
                 wx.LEFT | wx.RIGHT, 8)
         self.termo = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER,
-                                 name="Texto procurado")
+                                 name=tr("Texto procurado"))
         lay.Add(self.termo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        lay.Add(wx.StaticText(self, label="&Procurar em:"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Procurar em:")), 0,
                 wx.LEFT | wx.RIGHT, 8)
         self.modo = wx.Choice(self, choices=[r for _, r in bg.MODOS],
-                              name="Procurar em")
+                              name=tr("Procurar em"))
         self.modo.SetSelection(0)
         lay.Add(self.modo, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        lay.Add(wx.StaticText(self, label="Tipo de &conteúdo das "
-                              "mensagens:"), 0, wx.LEFT | wx.RIGHT, 8)
+        lay.Add(wx.StaticText(self, label=tr("Tipo de &conteúdo das "
+                              "mensagens:")), 0, wx.LEFT | wx.RIGHT, 8)
         self.filtro = wx.Choice(self, choices=[r for _, r, _ in bg.FILTROS],
-                                name="Tipo de conteúdo das mensagens")
+                                name=tr("Tipo de conteúdo das mensagens"))
         self.filtro.SetSelection(0)
         lay.Add(self.filtro, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        self.b_buscar = wx.Button(self, wx.ID_ANY, "&Buscar")
+        self.b_buscar = wx.Button(self, wx.ID_ANY, tr("&Buscar"))
         lay.Add(self.b_buscar, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-        self.rotulo = wx.StaticText(self, label="Resultados: ainda não "
-                                    "buscou.")
+        self.rotulo = wx.StaticText(self, label=tr("Resultados: ainda não "
+                                    "buscou."))
         lay.Add(self.rotulo, 0, wx.LEFT | wx.RIGHT, 8)
-        self.lista = wx.ListBox(self, name="Resultados da busca global")
+        self.lista = wx.ListBox(self, name=tr("Resultados da busca global"))
         lay.Add(self.lista, 1, wx.EXPAND | wx.ALL, 8)
         # os botoes de acao vem DEPOIS da lista: da lista, o Tab chega a eles
         botoes = wx.BoxSizer(wx.HORIZONTAL)
-        self.b_abrir = wx.Button(self, wx.ID_ANY, "&Abrir")
-        self.b_entrar = wx.Button(self, wx.ID_ANY, "&Entrar no grupo ou canal")
-        self.b_mais = wx.Button(self, wx.ID_ANY, "Ver &mais")
-        self.b_fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        self.b_abrir = wx.Button(self, wx.ID_ANY, tr("&Abrir"))
+        self.b_entrar = wx.Button(self, wx.ID_ANY, tr("&Entrar no grupo ou canal"))
+        self.b_mais = wx.Button(self, wx.ID_ANY, tr("Ver &mais"))
+        self.b_fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         for b in (self.b_abrir, self.b_entrar, self.b_mais, self.b_fechar):
             botoes.Add(b, 0, wx.RIGHT, 6)
         lay.Add(botoes, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -137,7 +137,7 @@ class DialogoBuscaGlobal(wx.Dialog):
             self.falar(tr("Já estou buscando."))
             return
         self._pedido = (self._conta_escolhida(), texto, modo, filtro)
-        self._pedir(None, "Buscando no Telegram.", False)
+        self._pedir(None, tr("Buscando no Telegram."), False)
 
     def ver_mais(self):
         """A pagina seguinte de mensagens e posts da ultima busca, no fim da
@@ -151,14 +151,14 @@ class DialogoBuscaGlobal(wx.Dialog):
         if self.fim or not self.proximo:
             self.falar(tr("Não há mais resultados."))
             return
-        self._pedir(self.proximo, "Buscando mais resultados.", True)
+        self._pedir(self.proximo, tr("Buscando mais resultados."), True)
 
     def _pedir(self, cursor, aviso, acrescentar):
         conta_id, texto, modo, filtro = self._pedido
         self.ocupada = True
         for b in (self.b_buscar, self.b_abrir, self.b_entrar, self.b_mais):
             b.Enable(False)
-        self.rotulo.SetLabel("Resultados: " + aviso.lower())
+        self.rotulo.SetLabel(tr("Resultados: ") + aviso.lower())
         self.falar(aviso)
 
         def trabalho():
@@ -172,7 +172,7 @@ class DialogoBuscaGlobal(wx.Dialog):
                 linhas, avisos, proximo, erro = [], [], None, str(e)
             except Exception:
                 linhas, avisos, proximo, erro = (
-                    [], [], None, "Algo deu errado na busca.")
+                    [], [], None, tr("Algo deu errado na busca."))
             wx.CallAfter(self._mostrar, linhas, avisos, erro, proximo,
                          acrescentar)
         threading.Thread(target=trabalho, daemon=True,
@@ -189,7 +189,7 @@ class DialogoBuscaGlobal(wx.Dialog):
                 self.linhas = []
                 self.proximo = None
                 self.lista.Set([])
-            self.rotulo.SetLabel("Resultados: " + erro)
+            self.rotulo.SetLabel(tr("Resultados: ") + erro)
             self.falar(erro)
             self._ajustar_botoes()
             return
@@ -227,7 +227,7 @@ class DialogoBuscaGlobal(wx.Dialog):
             texto += tr(" Há mais: Alt M, ou o botão Ver mais depois da lista.")
         if avisos:
             texto += " " + " ".join(avisos)
-        self.rotulo.SetLabel("Resultados: " + texto)
+        self.rotulo.SetLabel(tr("Resultados: ") + texto)
         self.falar(texto)
         self._ajustar_botoes()
         if self.linhas:
@@ -274,8 +274,8 @@ class DialogoBuscaGlobal(wx.Dialog):
         if n:
             self.lista.SetSelection(
                 min(max(estado["escolhido"], 0), n - 1))
-            self.rotulo.SetLabel("Resultados: voltei à busca anterior, %d "
-                                 "resultados." % n)
+            self.rotulo.SetLabel(tr("Resultados: voltei à busca anterior, %d "
+                                 "resultados.") % n)
             self.lista.SetFocus()
         self._ajustar_botoes()
 
@@ -318,8 +318,8 @@ class DialogoBuscaGlobal(wx.Dialog):
             return
         c = atual[1].conversa
         r = dialogos.perguntar("confirmar_grupos_e_canais", 
-            "Entrar em %s? Quem administra e os outros membros passam a ver "
-            "que você está lá." % c.nome, "Entrar no grupo ou canal",
+            tr("Entrar em %s? Quem administra e os outros membros passam a ver "
+            "que você está lá.") % c.nome, tr("Entrar no grupo ou canal"),
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         if r != wx.YES:
             return

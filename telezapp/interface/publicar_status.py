@@ -20,7 +20,7 @@ class DialogoPublicarStatus(wx.Dialog):
 
     def __init__(self, pai, contas, escolher_arquivo, atalho_emoji="",
                  fala=None, gravar_voz=None, escolher_mencoes=None):
-        super().__init__(pai, title="Novo status",
+        super().__init__(pai, title=tr("Novo status"),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.contas = list(contas)
         self.escolher_arquivo = escolher_arquivo
@@ -32,46 +32,46 @@ class DialogoPublicarStatus(wx.Dialog):
         self.mencoes = []               # [(id, nome)]
         self.resultado = None
         lay = wx.BoxSizer(wx.VERTICAL)
-        lay.Add(wx.StaticText(self, label="&Conta"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Conta")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.cx_conta = wx.Choice(self, choices=[r for _, r, _ in contas],
-                                  name="Conta")
+                                  name=tr("Conta"))
         self.cx_conta.SetSelection(0)
         lay.Add(self.cx_conta, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.StaticText(self, label="&Texto (no Telegram, a legenda)"),
+        lay.Add(wx.StaticText(self, label=tr("&Texto (no Telegram, a legenda)")),
                 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.texto = wx.TextCtrl(self, style=wx.TE_MULTILINE,
-                                 name="Texto do status", size=(420, 110))
+                                 name=tr("Texto do status"), size=(420, 110))
         lay.Add(self.texto, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        self.btn_emoji = wx.Button(self, label="Inserir &emoji...")
+        self.btn_emoji = wx.Button(self, label=tr("Inserir &emoji..."))
         lay.Add(self.btn_emoji, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        lay.Add(wx.StaticText(self, label="Foto ou &vídeo (opcional no "
+        lay.Add(wx.StaticText(self, label=tr("Foto ou &vídeo (opcional no "
                                           "WhatsApp, obrigatório no "
-                                          "Telegram)"),
+                                          "Telegram)")),
                 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         linha = wx.BoxSizer(wx.HORIZONTAL)
         self.arquivo = wx.TextCtrl(self, style=wx.TE_READONLY,
-                                   name="Foto ou vídeo escolhido")
-        self.btn_procurar = wx.Button(self, label="Procurar arquivo...")
-        self.btn_limpar = wx.Button(self, label="Tirar o arquivo")
+                                   name=tr("Foto ou vídeo escolhido"))
+        self.btn_procurar = wx.Button(self, label=tr("Procurar arquivo..."))
+        self.btn_limpar = wx.Button(self, label=tr("Tirar o arquivo"))
         linha.Add(self.arquivo, 1, wx.RIGHT, 8)
         linha.Add(self.btn_procurar, 0, wx.RIGHT, 8)
         linha.Add(self.btn_limpar, 0)
         lay.Add(linha, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        self.btn_gravar = wx.Button(self, label="&Gravar mensagem de voz...")
+        self.btn_gravar = wx.Button(self, label=tr("&Gravar mensagem de voz..."))
         lay.Add(self.btn_gravar, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.btn_mencoes = wx.Button(self, label="&Mencionar pessoas...")
+        self.btn_mencoes = wx.Button(self, label=tr("&Mencionar pessoas..."))
         lay.Add(self.btn_mencoes, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.rot_publico = wx.StaticText(self, label="Quem pode &ver "
-                                                     "(Telegram)")
+        self.rot_publico = wx.StaticText(self, label=tr("Quem pode &ver "
+                                                     "(Telegram)"))
         lay.Add(self.rot_publico, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.cx_publico = wx.Choice(self, choices=[r for _, r in ps.PUBLICOS],
-                                    name="Quem pode ver")
+                                    name=tr("Quem pode ver"))
         self.cx_publico.SetSelection(0)
         lay.Add(self.cx_publico, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         botoes = wx.BoxSizer(wx.HORIZONTAL)
-        self.ok = wx.Button(self, wx.ID_OK, "&Publicar")
-        cancelar = wx.Button(self, wx.ID_CANCEL, "Cancelar")
+        self.ok = wx.Button(self, wx.ID_OK, tr("&Publicar"))
+        cancelar = wx.Button(self, wx.ID_CANCEL, tr("Cancelar"))
         self.ok.SetDefault()
         botoes.Add(self.ok, 0, wx.RIGHT, 8)
         botoes.Add(cancelar, 0)
@@ -119,7 +119,7 @@ class DialogoPublicarStatus(wx.Dialog):
         self.btn_mencoes.Show(not telegram and
                               self.escolher_mencoes is not None)
         self.mencoes = []               # a escolha era de outra conta
-        self.btn_mencoes.SetLabel("&Mencionar pessoas...")
+        self.btn_mencoes.SetLabel(tr("&Mencionar pessoas..."))
         self.Layout()
 
     def _procurar(self):
@@ -136,8 +136,8 @@ class DialogoPublicarStatus(wx.Dialog):
             return
         self.mencoes = escolha
         self.btn_mencoes.SetLabel(
-            "&Mencionar pessoas: " + ", ".join(n for _, n in escolha)
-            if escolha else "&Mencionar pessoas...")
+            tr("&Mencionar pessoas: ") + ", ".join(n for _, n in escolha)
+            if escolha else tr("&Mencionar pessoas..."))
         self.Layout()
 
     def _gravar(self):
@@ -146,7 +146,7 @@ class DialogoPublicarStatus(wx.Dialog):
             return
         self._limpar()
         self.caminho, self.voz = caminho, True
-        self.arquivo.SetValue("Mensagem de voz gravada")
+        self.arquivo.SetValue(tr("Mensagem de voz gravada"))
         self.ok.SetFocus()
 
     def _limpar(self):
@@ -164,7 +164,7 @@ class DialogoPublicarStatus(wx.Dialog):
         anexo, texto, erro = ps.validar(servico, self.texto.GetValue(),
                                         self.caminho, self.voz)
         if erro:
-            wx.MessageBox(erro, "Novo status", wx.OK | wx.ICON_WARNING,
+            wx.MessageBox(erro, tr("Novo status"), wx.OK | wx.ICON_WARNING,
                           self)
             return
         publico = ps.PUBLICOS[max(self.cx_publico.GetSelection(), 0)][0]

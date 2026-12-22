@@ -16,11 +16,11 @@ from telezapp.acessibilidade.fala import bipe
 from telezapp.interface import dialogos
 from telezapp.nucleo import recursos_windows as recursos
 from telezapp.nucleo import robos as nucleo
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.robos")
 
-ROTULO_TIPO = {"privada": "pessoa ou robô", "grupo": "grupo", "canal": "canal"}
+ROTULO_TIPO = {"privada": n_("pessoa ou robô"), "grupo": n_("grupo"), "canal": n_("canal")}
 
 
 def _fundo(j, trabalho, pronto, falha):
@@ -48,11 +48,11 @@ def _sim(j, pergunta, padrao_nao=False):
     return wx.MessageBox(pergunta, NOME, estilo, j) == wx.YES
 
 
-def _enviado(j, ok, falha="O Telegram não aceitou."):
+def _enviado(j, ok, falha=n_("O Telegram não aceitou.")):
     if ok:
         j.fala.falar(tr("Enviado."), interromper=True)
     else:
-        _falhou(j, falha)
+        _falhou(j, tr(falha))
 
 
 def callback(j, x, acao, prov):
@@ -60,7 +60,7 @@ def callback(j, x, acao, prov):
         prov.responder_acao(x, acao)
         return
     dlg = wx.PasswordEntryDialog(
-        j, "O botão %s pede a senha de duas etapas do Telegram:" %
+        j, tr("O botão %s pede a senha de duas etapas do Telegram:") %
         acao.get("rotulo", ""), NOME)
     try:
         if dlg.ShowModal() != wx.ID_OK:
@@ -72,10 +72,10 @@ def callback(j, x, acao, prov):
 
 
 def telefone(j, x, acao, prov):
-    if not _sim(j, "Enviar o seu número de telefone para esta conversa?", True):
+    if not _sim(j, tr("Enviar o seu número de telefone para esta conversa?"), True):
         return
     _fundo(j, lambda: prov.compartilhar_telefone(x.conversa_id),
-           lambda ok: _enviado(j, ok), "Não consegui enviar o telefone.")
+           lambda ok: _enviado(j, ok), tr("Não consegui enviar o telefone."))
 
 
 def local(j, x, acao, prov):
@@ -86,14 +86,14 @@ def enviar_localizacao(j, prov, conversa_id, titulo=""):
     """Busca onde o computador esta e, depois de a pessoa confirmar, envia.
     Sem localizador, avisa e deixa digitar o lugar."""
     conv = j.indice.get((prov.conta.id, conversa_id))
-    nome = conv.nome if conv is not None else "esta conversa"
+    nome = conv.nome if conv is not None else tr("esta conversa")
     j.fala.falar(tr("Buscando a localização..."), interromper=True)
 
     def pronto(r):
         if r["situacao"] == "ok":
-            precisao = (", com precisão de cerca de %d metros" % r["precisao"]
+            precisao = (tr(", com precisão de cerca de %d metros") % r["precisao"]
                         if r.get("precisao") else "")
-            if _sim(j, "Enviar a sua localização para %s%s?" % (nome, precisao),
+            if _sim(j, tr("Enviar a sua localização para %s%s?") % (nome, precisao),
                     True):
                 prov.enviar_localizacao(conversa_id, r["latitude"],
                                         r["longitude"])
@@ -120,8 +120,8 @@ def enviar_localizacao(j, prov, conversa_id, titulo=""):
 def _local_digitado(j, prov, conversa_id, titulo=""):
     """Sem localizador: a pessoa ainda pode informar o lugar."""
     dlg = wx.TextEntryDialog(
-        j, "Se quiser, digite a latitude e a longitude, como -30.03, -51.22. "
-        "Isto será enviado à conversa:", titulo or "Localização")
+        j, tr("Se quiser, digite a latitude e a longitude, como -30.03, -51.22. "
+        "Isto será enviado à conversa:"), titulo or tr("Localização"))
     try:
         if dlg.ShowModal() != wx.ID_OK:
             return
@@ -129,7 +129,7 @@ def _local_digitado(j, prov, conversa_id, titulo=""):
     finally:
         dlg.Destroy()
     if coordenadas is None:
-        _falhou(j, "Isso não parece latitude e longitude.")
+        _falhou(j, tr("Isso não parece latitude e longitude."))
         return
     prov.enviar_localizacao(conversa_id, *coordenadas)
     j.fala.falar(tr("Enviando a localização."), interromper=True)
@@ -148,21 +148,21 @@ def _escolher_conversa(j, conta_id, tipos, mensagem):
     conversas = sorted(_conversas_do_tipo(j, conta_id, tipos),
                        key=lambda c: c.nome.lower())
     if not conversas:
-        _falhou(j, "Nenhuma conversa serve para isto.")
+        _falhou(j, tr("Nenhuma conversa serve para isto."))
         return None
     return j._escolher_da_lista(
-        "Escolher conversa", mensagem,
-        [(c, "%s, %s" % (c.nome, ROTULO_TIPO.get(c.tipo, c.tipo)))
+        tr("Escolher conversa"), mensagem,
+        [(c, "%s, %s" % (c.nome, tr(ROTULO_TIPO.get(c.tipo, c.tipo))))
          for c in conversas], None)
 
 
 def escolher(j, x, acao, prov):
     conv = _escolher_conversa(j, x.conta_id, [acao.get("peer", "privada")],
-                              "Qual conversa enviar ao robô?")
+                              tr("Qual conversa enviar ao robô?"))
     if conv is None:
         return
     _fundo(j, lambda: prov.enviar_conversa_ao_robo(x, acao, conv.id),
-           lambda ok: _enviado(j, ok), "O robô não aceitou esta conversa.")
+           lambda ok: _enviado(j, ok), tr("O robô não aceitou esta conversa."))
 
 
 def inline(j, x, acao, prov):
@@ -170,11 +170,11 @@ def inline(j, x, acao, prov):
     destino = j.indice.get((x.conta_id, x.conversa_id))
     if not acao.get("mesma"):
         destino = _escolher_conversa(j, x.conta_id, ["privada", "grupo"],
-                                     "Enviar o resultado para qual conversa?")
+                                     tr("Enviar o resultado para qual conversa?"))
     if destino is None:
         return
-    dlg = wx.TextEntryDialog(j, "O que pedir ao robô:",
-                             acao.get("rotulo", "Busca no robô"),
+    dlg = wx.TextEntryDialog(j, tr("O que pedir ao robô:"),
+                             acao.get("rotulo", tr("Busca no robô")),
                              acao.get("consulta", ""))
     try:
         if dlg.ShowModal() != wx.ID_OK:
@@ -188,24 +188,24 @@ def inline(j, x, acao, prov):
 def buscar_inline(j, prov, destino, robo, consulta):
     def pronto(r):
         if not r["itens"]:
-            _falhou(j, "O robô não trouxe resultados.")
+            _falhou(j, tr("O robô não trouxe resultados."))
             return
         escolhido = j._escolher_da_lista(
-            "Resultados", "Qual enviar para %s?" % destino.nome, r["itens"],
+            tr("Resultados"), tr("Qual enviar para %s?") % destino.nome, r["itens"],
             None)
         if escolhido is not None:
             _fundo(j, lambda: prov.enviar_inline(destino.id, r["consulta_id"],
                                                  escolhido),
                    lambda ok: _enviado(j, ok),
-                   "Não consegui enviar o resultado.")
+                   tr("Não consegui enviar o resultado."))
     _fundo(j, lambda: prov.resultados_inline(destino.id, robo, consulta),
-           pronto, "O robô não respondeu à busca.")
+           pronto, tr("O robô não respondeu à busca."))
 
 
 def jogo(j, x, acao, prov):
     def pronto(url):
         j._app_do_robo_pronto(prov, x.conversa_id, acao.get("rotulo", ""), url)
-    _fundo(j, lambda: prov.url_do_jogo(x), pronto, "Não consegui abrir o jogo.")
+    _fundo(j, lambda: prov.url_do_jogo(x), pronto, tr("Não consegui abrir o jogo."))
 
 
 def login(j, x, acao, prov):
@@ -216,15 +216,15 @@ def login(j, x, acao, prov):
         if r.get("url"):
             aceito(r["url"])
             return
-        if not _sim(j, "Entrar em %s com a sua conta do Telegram?" %
+        if not _sim(j, tr("Entrar em %s com a sua conta do Telegram?") %
                     r["dominio"], True):
             return
         escrever = r["escrita"] and _sim(
-            j, "Deixar %s enviar mensagens para você?" % r["dominio"], True)
+            j, tr("Deixar %s enviar mensagens para você?") % r["dominio"], True)
         _fundo(j, lambda: prov.aceitar_login(x, acao, escrever), aceito,
-               "Não consegui entrar.")
+               tr("Não consegui entrar."))
     _fundo(j, lambda: prov.pedir_login(x, acao), pronto,
-           "Não consegui consultar o login.")
+           tr("Não consegui consultar o login."))
 
 
 def perfil(j, x, acao, prov):
@@ -243,7 +243,7 @@ def pagar(j, prov, conversa_id, msg_id="", slug="", ao_fim=None):
     fim = ao_fim or (lambda situacao: None)
 
     def falhou():
-        _falhou(j, "Não consegui consultar o pagamento.")
+        _falhou(j, tr("Não consegui consultar o pagamento."))
         fim("failed")
 
     def pronto(f):
@@ -253,10 +253,10 @@ def pagar(j, prov, conversa_id, msg_id="", slug="", ao_fim=None):
             confirmar(f)
 
     def confirmar(f):
-        pergunta = ("Pagar %s por %s? É um pagamento de verdade." % (
+        pergunta = (tr("Pagar %s por %s? É um pagamento de verdade.") % (
             f["preco"], f["titulo"]))
         if f["teste"]:
-            pergunta = "Pagamento de teste: %s por %s. Continuar?" % (
+            pergunta = tr("Pagamento de teste: %s por %s. Continuar?") % (
                 f["preco"], f["titulo"])
         if not _sim(j, pergunta, True):
             fim("cancelled")
@@ -266,7 +266,7 @@ def pagar(j, prov, conversa_id, msg_id="", slug="", ao_fim=None):
         elif f["url"]:
             j._abrir_formulario_de_pagamento(prov, conversa_id, f, fim)
         else:
-            _falhou(j, "Este pagamento só funciona no aplicativo oficial.")
+            _falhou(j, tr("Este pagamento só funciona no aplicativo oficial."))
             fim("failed")
 
     def consultar():
@@ -289,11 +289,11 @@ class DialogoDadosDePagamento(wx.Dialog):
     """Os dados que o vendedor pediu, ja com o que o Telegram tiver salvo."""
 
     def __init__(self, pai, formulario, valores):
-        super().__init__(pai, title="Dados para %s" % formulario["titulo"])
+        super().__init__(pai, title=tr("Dados para %s") % formulario["titulo"])
         self.campos = {}
         caixa = wx.BoxSizer(wx.VERTICAL)
         caixa.Add(wx.StaticText(self, label=(
-            "Estes dados vão para o vendedor, pelo Telegram.")), 0, wx.ALL, 8)
+            tr("Estes dados vão para o vendedor, pelo Telegram."))), 0, wx.ALL, 8)
         for chave, rotulo, obrigatorio in nucleo.campos_pedidos(
                 formulario["pede"]):
             caixa.Add(wx.StaticText(self, label=rotulo + (
@@ -301,7 +301,7 @@ class DialogoDadosDePagamento(wx.Dialog):
             campo = wx.TextCtrl(self, value=valores.get(chave, "") or "")
             caixa.Add(campo, 0, wx.EXPAND | wx.ALL, 8)
             self.campos[chave] = campo
-        self.salvar = wx.CheckBox(self, label="Guardar estes dados no Telegram")
+        self.salvar = wx.CheckBox(self, label=tr("Guardar estes dados no Telegram"))
         caixa.Add(self.salvar, 0, wx.ALL, 8)
         caixa.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0,
                   wx.ALL | wx.ALIGN_RIGHT, 8)
@@ -324,7 +324,7 @@ def _coletar_dados(j, prov, f, valores, seguir, fim):
         dlg.Destroy()
     corrigir = nucleo.faltando(f["pede"], valores)
     if corrigir:
-        _falhou(j, "Preencha o campo %s." % corrigir)
+        _falhou(j, tr("Preencha o campo %s.") % corrigir)
         _coletar_dados(j, prov, f, valores, seguir, fim)
         return
 
@@ -338,13 +338,13 @@ def _coletar_dados(j, prov, f, valores, seguir, fim):
         wx.CallAfter(aceito, opcoes)
 
     def recusado():
-        _falhou(j, "O vendedor não aceitou estes dados. Confira e tente de novo.")
+        _falhou(j, tr("O vendedor não aceitou estes dados. Confira e tente de novo."))
         _coletar_dados(j, prov, f, valores, seguir, fim)
 
     def aceito(opcoes):
         if opcoes:
             escolhida = j._escolher_da_lista(
-                "Entrega", "Como receber?",
+                tr("Entrega"), tr("Como receber?"),
                 [(o, o[1]) for o in opcoes], None)
             if escolhida is None:
                 fim("cancelled")
@@ -376,14 +376,14 @@ def _pagamento_feito(j, prov, r, fim):
         j.fala.falar(tr("Pagamento feito."), interromper=True)
         fim("paid")
     else:
-        _falhou(j, "O pagamento não foi feito.")
+        _falhou(j, tr("O pagamento não foi feito."))
         fim("failed")
 
 
 def credenciais_do_formulario(j, prov, formulario, credenciais, fim):
     """O formulario do provedor devolveu os dados do cartao: ultima confirmacao
     antes de cobrar."""
-    if _sim(j, "Confirmar o pagamento de %s por %s?" % (
+    if _sim(j, tr("Confirmar o pagamento de %s por %s?") % (
             formulario["preco"], formulario["titulo"]), True):
         _concluir(j, prov, formulario, credenciais, fim)
     else:

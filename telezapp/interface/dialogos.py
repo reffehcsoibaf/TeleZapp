@@ -17,25 +17,25 @@ from telezapp.midia.gravador import (LONGA_PARA_CODIFICAR_NA_HORA,
 from telezapp.midia.reprodutor import (FormatoNaoSuportado, Reprodutor,
                                        formatar_tempo)
 from telezapp.provedores.base import PEDIR_CODIGO, PEDIR_SENHA, PEDIR_TELEFONE
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 TEXTOS_LOGIN = {
     PEDIR_TELEFONE: (
-        "Conta do {servico}: número de telefone",
-        "Digite o número da conta do {servico}, com DDD. Exemplo: 51 99999 "
+        n_("Conta do {servico}: número de telefone"),
+        n_("Digite o número da conta do {servico}, com DDD. Exemplo: 51 99999 "
         "8888. Para número de outro país, comece com o sinal de mais e o "
-        "código do país.",
-        "Número de telefone com DDD", False),
+        "código do país."),
+        n_("Número de telefone com DDD"), False),
     PEDIR_CODIGO: (
-        "Conta do {servico}: código de login",
-        "O {servico} enviou um código de login para o aplicativo dele no seu "
-        "celular (ou por SMS). Digite o código aqui.",
-        "Código recebido", False),
+        n_("Conta do {servico}: código de login"),
+        n_("O {servico} enviou um código de login para o aplicativo dele no seu "
+        "celular (ou por SMS). Digite o código aqui."),
+        n_("Código recebido"), False),
     PEDIR_SENHA: (
-        "Conta do {servico}: senha de duas etapas",
-        "Esta conta tem verificação em duas etapas. Digite a senha que você "
-        "criou para ela no {servico}.",
-        "Senha de duas etapas", True),
+        n_("Conta do {servico}: senha de duas etapas"),
+        n_("Esta conta tem verificação em duas etapas. Digite a senha que você "
+        "criou para ela no {servico}."),
+        n_("Senha de duas etapas"), True),
 }
 
 
@@ -73,8 +73,9 @@ class DialogoCampos(wx.Dialog):
 def pedir_login(pai, servico, etapa, erro="", valor=""):
     """Mostra o pedido de login; devolve o texto ou None se cancelar."""
     titulo, explicacao, rotulo, senha = TEXTOS_LOGIN[etapa]
-    titulo = titulo.format(servico=servico)
-    explicacao = explicacao.format(servico=servico)
+    titulo = tr(titulo).format(servico=servico)
+    explicacao = tr(explicacao).format(servico=servico)
+    rotulo = tr(rotulo)
     if erro:
         wx.MessageBox(erro, titulo, wx.OK | wx.ICON_WARNING, pai)
     while True:
@@ -87,24 +88,24 @@ def pedir_login(pai, servico, etapa, erro="", valor=""):
             dlg.Destroy()
         if texto:
             return texto
-        wx.MessageBox("O campo %s está vazio." % rotulo, titulo,
+        wx.MessageBox(tr("O campo %s está vazio.") % rotulo, titulo,
                       wx.OK | wx.ICON_WARNING, pai)
 
 
 def pedir_credenciais_telegram(pai, validar):
     """Pede api id e api hash do Telegram; (id, hash) ou None."""
-    titulo = "Credenciais do aplicativo no Telegram"
+    titulo = tr("Credenciais do aplicativo no Telegram")
     explicacao = (
-        "Esta cópia do TeleZapp veio sem as credenciais do aplicativo no "
+        tr("Esta cópia do TeleZapp veio sem as credenciais do aplicativo no "
         "Telegram. Informe o api id e o api hash criados em "
         "my.telegram.org, na opção API development tools. Eles identificam "
         "o aplicativo, não a sua conta, e ficam só neste computador. Não "
-        "são o seu telefone nem o seu nome.")
+        "são o seu telefone nem o seu nome."))
     valores = ["", ""]
     while True:
         dlg = DialogoCampos(pai, titulo, explicacao, [
-            ("api id (só números)", valores[0], False),
-            ("api hash", valores[1], False)])
+            (tr("api id (só números)"), valores[0], False),
+            (tr("api hash"), valores[1], False)])
         try:
             if dlg.ShowModal() != wx.ID_OK:
                 return None
@@ -113,9 +114,9 @@ def pedir_credenciais_telegram(pai, validar):
             dlg.Destroy()
         if validar(*valores):
             return int(valores[0]), valores[1]
-        wx.MessageBox("Isso não parece vir de my.telegram.org. O api id tem "
+        wx.MessageBox(tr("Isso não parece vir de my.telegram.org. O api id tem "
                       "até 10 números e o api hash tem 32 letras e números. "
-                      "Não use o seu telefone nem o seu nome.", titulo,
+                      "Não use o seu telefone nem o seu nome."), titulo,
                       wx.OK | wx.ICON_WARNING, pai)
 
 
@@ -168,21 +169,21 @@ def _perguntar_destino(cfg):
     """Lista por onde abrir o link. Devolve ("interno"|"padrao", None),
     ("exe", caminho) ou None se a pessoa desistiu."""
     from telezapp.nucleo import navegadores
-    opcoes = [("Navegador interno do TeleZapp", ("interno", None)),
-              ("Navegador padrão do Windows", ("padrao", None))]
+    opcoes = [(tr("Navegador interno do TeleZapp"), ("interno", None)),
+              (tr("Navegador padrão do Windows"), ("padrao", None))]
     for nome, exe in navegadores.listar():
         opcoes.append((nome, ("exe", exe)))
-    dlg = wx.Dialog(wx.GetActiveWindow(), title="Abrir link",
+    dlg = wx.Dialog(wx.GetActiveWindow(), title=tr("Abrir link"),
                     style=wx.DEFAULT_DIALOG_STYLE)
-    rot = wx.StaticText(dlg, label="Abrir o link em:")
+    rot = wx.StaticText(dlg, label=tr("Abrir o link em:"))
     lista = wx.ListBox(dlg, choices=[o[0] for o in opcoes],
-                       name="Abrir o link em")
+                       name=tr("Abrir o link em"))
     lista.SetSelection(0)
     lembrar = wx.CheckBox(
-        dlg, label="&Lembrar desta escolha e não perguntar mais")
-    ok = wx.Button(dlg, wx.ID_OK, "&Abrir")
+        dlg, label=tr("&Lembrar desta escolha e não perguntar mais"))
+    ok = wx.Button(dlg, wx.ID_OK, tr("&Abrir"))
     ok.SetDefault()
-    cancelar = wx.Button(dlg, wx.ID_CANCEL, "&Cancelar")
+    cancelar = wx.Button(dlg, wx.ID_CANCEL, tr("&Cancelar"))
     lay = wx.BoxSizer(wx.VERTICAL)
     lay.Add(rot, 0, wx.ALL, 8)
     lay.Add(lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
@@ -221,7 +222,7 @@ def rotulo_mencao(men):
               else "", men.get("telefone")):
         if p and p not in partes:
             partes.append(p)
-    return ", ".join(partes) or "Contato sem nome"
+    return ", ".join(partes) or tr("Contato sem nome")
 
 
 def mostrar_texto(pai, titulo, texto, rotulo, links=(), botoes=(),
@@ -247,10 +248,10 @@ def mostrar_texto(pai, titulo, texto, rotulo, links=(), botoes=(),
     foco comeca nela."""
     dlg = wx.Dialog(pai, title=titulo, size=(620, 520),
                     style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    rot = wx.StaticText(dlg, label=rotulo)
-    caixa = wx.TextCtrl(dlg, value=texto, name=rotulo,
+    rot = wx.StaticText(dlg, label=tr(rotulo))
+    caixa = wx.TextCtrl(dlg, value=texto, name=tr(rotulo),
                         style=wx.TE_MULTILINE | wx.TE_READONLY)
-    ok = wx.Button(dlg, wx.ID_OK, "&Fechar")
+    ok = wx.Button(dlg, wx.ID_OK, tr("&Fechar"))
     ok.SetDefault()
     lay = wx.BoxSizer(wx.VERTICAL)
     lay.Add(rot, 0, wx.ALL, 8)
@@ -279,13 +280,13 @@ def mostrar_texto(pai, titulo, texto, rotulo, links=(), botoes=(),
         return url if rotulo_item == url else "%s: %s" % (rotulo_item, url)
 
     if links:
-        adicionar("Links da mensagem (%d). Enter ou Espaço abre no "
-                  "navegador" % len(links),
+        adicionar(tr("Links da mensagem (%d). Enter ou Espaço abre no "
+                  "navegador") % len(links),
                   [com_endereco(t, u) for u, t in links],
                   lambda i: abrir_link(links[i][0])
                   if 0 <= i < len(links) else None)
     if botoes:
-        adicionar("Botões de link (%d). Enter ou Espaço abre no navegador"
+        adicionar(tr("Botões de link (%d). Enter ou Espaço abre no navegador")
                   % len(botoes),
                   [com_endereco(r_, u) for r_, u in botoes],
                   lambda i: abrir_link(
@@ -304,17 +305,17 @@ def mostrar_texto(pai, titulo, texto, rotulo, links=(), botoes=(),
             if 0 <= i < len(acoes):
                 escolhida[0] = {"_acao": i}
                 dlg.EndModal(wx.ID_OK)
-        adicionar("Botões de resposta e opções (%d). Enter escolhe e "
-                  "pede confirmação antes de enviar" % len(acoes),
-                  [("Opção: " if lista else "Botão: ") + r_
+        adicionar(tr("Botões de resposta e opções (%d). Enter escolhe e "
+                  "pede confirmação antes de enviar") % len(acoes),
+                  [(tr("Opção: ") if lista else tr("Botão: ")) + r_
                    for r_, lista in acoes], tocar)
     if mencoes:
         def abrir_pessoa(i):
             if 0 <= i < len(mencoes):
                 escolhida[0] = mencoes[i]
                 dlg.EndModal(wx.ID_OK)
-        adicionar("Pessoas mencionadas (%d). Enter abre uma conversa com a "
-                  "pessoa" % len(mencoes),
+        adicionar(tr("Pessoas mencionadas (%d). Enter abre uma conversa com a "
+                  "pessoa") % len(mencoes),
                   [rotulo_mencao(men) for men in mencoes], abrir_pessoa)
     if listas:
         def tecla(evt):
@@ -369,19 +370,19 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
     c_microfone = None
     if microfone is not None:
         c_microfone = wx.CheckBox(dlg, wx.ID_ANY,
-                                  "Gravar também o &microfone")
+                                  tr("Gravar também o &microfone"))
         c_microfone.SetValue(bool(microfone))
-    situacao = wx.StaticText(dlg, label="Pronto para gravar.", name="Situação")
-    b_gravar = wx.Button(dlg, wx.ID_ANY, "&Gravar")
-    b_parar = wx.Button(dlg, wx.ID_ANY, "&Parar de gravar")
-    b_pausar = wx.Button(dlg, wx.ID_ANY, "Pausa&r")
-    b_enviar = wx.Button(dlg, wx.ID_OK, "&Enviar")
-    b_ouvir = wx.Button(dlg, wx.ID_ANY, "&Ouvir")
-    b_refazer = wx.Button(dlg, wx.ID_ANY, "Gravar de &novo")
-    b_descartar = wx.Button(dlg, wx.ID_CANCEL, "&Descartar")
+    situacao = wx.StaticText(dlg, label=tr("Pronto para gravar."), name=tr("Situação"))
+    b_gravar = wx.Button(dlg, wx.ID_ANY, tr("&Gravar"))
+    b_parar = wx.Button(dlg, wx.ID_ANY, tr("&Parar de gravar"))
+    b_pausar = wx.Button(dlg, wx.ID_ANY, tr("Pausa&r"))
+    b_enviar = wx.Button(dlg, wx.ID_OK, tr("&Enviar"))
+    b_ouvir = wx.Button(dlg, wx.ID_ANY, tr("&Ouvir"))
+    b_refazer = wx.Button(dlg, wx.ID_ANY, tr("Gravar de &novo"))
+    b_descartar = wx.Button(dlg, wx.ID_CANCEL, tr("&Descartar"))
     b_ocultar = None
     if ao_terminar is not None and ocultar is not None:
-        b_ocultar = wx.Button(dlg, wx.ID_ANY, "Ocul&tar a janela")
+        b_ocultar = wx.Button(dlg, wx.ID_ANY, tr("Ocul&tar a janela"))
     lay = wx.BoxSizer(wx.VERTICAL)
     lay.Add(explicacao, 0, wx.ALL, 10)
     if c_microfone is not None:
@@ -415,8 +416,8 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
                 g is not None:
             segundos = int(g.decorrido)
             pausada = est["fase"] == "pausada"
-            dlg.SetTitle("%s - %d segundos" % (
-                "Pausado" if pausada else "Gravando", segundos))
+            dlg.SetTitle(tr("%s - %d segundos") % (
+                tr("Pausado") if pausada else tr("Gravando"), segundos))
             tempo = (segundos, pausada)
         else:
             dlg.SetTitle(titulo)
@@ -452,7 +453,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
         b_gravar.Show(fase == "inicio")
         b_parar.Show(ativa)
         b_pausar.Show(ativa)
-        b_pausar.SetLabel("&Continuar" if fase == "pausada" else "Pausa&r")
+        b_pausar.SetLabel(tr("&Continuar") if fase == "pausada" else tr("Pausa&r"))
         for b in (b_enviar, b_ouvir, b_refazer):
             b.Show(fase == "pronta")
         dlg.Layout()
@@ -471,7 +472,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
                 p.fechar()
             except Exception:
                 pass
-        b_ouvir.SetLabel("&Ouvir")
+        b_ouvir.SetLabel(tr("&Ouvir"))
 
     def microfone_mudou(_e=None):
         """A caixa liga e desliga o microfone, tambem com a gravacao rolando."""
@@ -497,7 +498,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
             g.iniciar()
         except ErroGravacao as e:
             wx.MessageBox(str(e), titulo, wx.OK | wx.ICON_WARNING, dlg)
-            situacao.SetLabel("Pronto para gravar.")
+            situacao.SetLabel(tr("Pronto para gravar."))
             mostrar("inicio")
             return False
         est["gravador"] = g
@@ -509,7 +510,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
                              "computador."))
             else:
                 g.microfone_ligado = c_microfone.GetValue()
-        situacao.SetLabel("Gravando: 0:00")
+        situacao.SetLabel(tr("Gravando: 0:00"))
         mostrar("gravando")
         atualizar_titulo()
         fala.falar(tr("Gravando.") + aviso_mic, interromper=True)
@@ -529,7 +530,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
             fala.falar(texto, interromper=True)
         elif est["fase"] == "pausada":
             g.continuar()
-            situacao.SetLabel("Gravando: %s" % formatar_tempo(g.decorrido))
+            situacao.SetLabel(tr("Gravando: %s") % formatar_tempo(g.decorrido))
             mostrar("gravando")
             atualizar_titulo()
             fala.falar(tr("Gravando."), interromper=True)
@@ -600,7 +601,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
             if not g.gravando:
                 parar()        # chegou ao limite de tempo
             elif est["fase"] == "gravando":
-                situacao.SetLabel("Gravando: %s" % formatar_tempo(g.decorrido))
+                situacao.SetLabel(tr("Gravando: %s") % formatar_tempo(g.decorrido))
         elif est["player"] is not None and not est["player"].tocando:
             fechar_player()
 
@@ -615,7 +616,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
             est["player"] = None
             fala.falar(tr("Não consegui tocar a gravação."), interromper=True)
             return
-        b_ouvir.SetLabel("Parar de &ouvir")
+        b_ouvir.SetLabel(tr("Parar de &ouvir"))
         temporizador.Start(500)
 
     def refazer(_e=None):
@@ -623,7 +624,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
         if est["gravacao"] is not None:
             _apagar(est["gravacao"].caminho)
             est["gravacao"] = None
-        situacao.SetLabel("Pronto para gravar.")
+        situacao.SetLabel(tr("Pronto para gravar."))
         mostrar("inicio")
         fala.falar(tr("Pronto para gravar de novo."), interromper=True)
 
@@ -685,17 +686,17 @@ def _apagar(caminho):
         pass
 
 
-_FILTROS_ARQUIVO = ("Fotos, vídeos, áudios e documentos|*.*|"
+_FILTROS_ARQUIVO = (n_("Fotos, vídeos, áudios e documentos|*.*|"
                     "Fotos|*.jpg;*.jpeg;*.png;*.webp|"
                     "Vídeos|*.mp4;*.mov;*.m4v;*.3gp|"
                     "Áudios|*.ogg;*.opus;*.mp3;*.m4a;*.wav|"
-                    "Todos os arquivos|*.*")
+                    "Todos os arquivos|*.*"))
 
 
 def escolher_arquivo(pai, pasta=""):
     """Janela do Windows para escolher o arquivo a enviar; None se cancelar."""
-    dlg = wx.FileDialog(pai, "Escolha o arquivo para enviar",
-                        defaultDir=pasta, wildcard=_FILTROS_ARQUIVO,
+    dlg = wx.FileDialog(pai, tr("Escolha o arquivo para enviar"),
+                        defaultDir=pasta, wildcard=tr(_FILTROS_ARQUIVO),
                         style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
         if dlg.ShowModal() != wx.ID_OK:
@@ -708,8 +709,8 @@ def escolher_arquivo(pai, pasta=""):
 def escolher_arquivos(pai, pasta=""):
     """Como escolher_arquivo, mas aceita varios (Shift ou Ctrl na janela do
     Windows). Devolve a lista de caminhos; vazia se cancelar."""
-    dlg = wx.FileDialog(pai, "Escolha os arquivos para enviar",
-                        defaultDir=pasta, wildcard=_FILTROS_ARQUIVO,
+    dlg = wx.FileDialog(pai, tr("Escolha os arquivos para enviar"),
+                        defaultDir=pasta, wildcard=tr(_FILTROS_ARQUIVO),
                         style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
                         | wx.FD_MULTIPLE)
     try:
@@ -725,19 +726,19 @@ def escolher_acao_grupo(pai, nome, pode_sair):
     mantem o grupo na lista), "apagar" (tira da lista), "sair" (sai do grupo
     e mantem a conversa) ou "sair_apagar". None se cancelar. Sem `pode_sair`
     (conta desconectada ou servico que nao sai), so as duas primeiras."""
-    dlg = wx.Dialog(pai, title="Apagar conversa do grupo")
+    dlg = wx.Dialog(pai, title=tr("Apagar conversa do grupo"))
     lay = wx.BoxSizer(wx.VERTICAL)
-    texto = ("O que fazer com a conversa do grupo %s? Limpar conversa apaga "
+    texto = (tr("O que fazer com a conversa do grupo %s? Limpar conversa apaga "
              "as mensagens e as mídias daqui, e o grupo continua na lista. "
              "Apagar da lista de conversas tira o grupo da lista; ele volta "
              "se chegar mensagem nova. Sair do grupo tira a sua conta do "
-             "grupo." % nome)
+             "grupo.") % nome)
     lay.Add(wx.StaticText(dlg, label=texto), 0, wx.ALL, 10)
-    opcoes = [("&Limpar conversa", "limpar"),
-              ("&Apagar da lista de conversas", "apagar")]
+    opcoes = [(tr("&Limpar conversa"), "limpar"),
+              (tr("&Apagar da lista de conversas"), "apagar")]
     if pode_sair:
-        opcoes += [("&Sair do grupo", "sair"),
-                   ("Sair do grupo e apagar da &lista", "sair_apagar")]
+        opcoes += [(tr("&Sair do grupo"), "sair"),
+                   (tr("Sair do grupo e apagar da &lista"), "sair_apagar")]
     escolhida = []
     caixa = wx.BoxSizer(wx.VERTICAL)
     for rotulo, chave in opcoes:
@@ -746,7 +747,7 @@ def escolher_acao_grupo(pai, nome, pode_sair):
                lambda e, c=chave: (escolhida.append(c),
                                    dlg.EndModal(wx.ID_OK)))
         caixa.Add(b, 0, wx.EXPAND | wx.BOTTOM, 6)
-    caixa.Add(wx.Button(dlg, wx.ID_CANCEL, "Cancelar"), 0, wx.EXPAND)
+    caixa.Add(wx.Button(dlg, wx.ID_CANCEL, tr("Cancelar")), 0, wx.EXPAND)
     lay.Add(caixa, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
     dlg.SetSizerAndFit(lay)
     dlg.SetEscapeId(wx.ID_CANCEL)
@@ -762,16 +763,16 @@ def escolher_membro(pai, membros):
     """Lista dos membros do grupo para mencionar com @. Digitar filtra pelo
     nome, telefone ou @usuario; Seta para baixo vai para a lista; Enter
     escolhe. Devolve o membro (dicionario) ou None se cancelar."""
-    dlg = wx.Dialog(pai, title="Mencionar quem?",
+    dlg = wx.Dialog(pai, title=tr("Mencionar quem?"),
                     style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     lay = wx.BoxSizer(wx.VERTICAL)
-    lay.Add(wx.StaticText(dlg, label="Digite para filtrar os membros do "
+    lay.Add(wx.StaticText(dlg, label=tr("Digite para filtrar os membros do "
                           "grupo. Seta para baixo vai à lista e Enter "
-                          "escolhe."), 0, wx.ALL, 10)
-    filtro = wx.TextCtrl(dlg, name="Filtrar membros", size=(420, -1),
+                          "escolhe.")), 0, wx.ALL, 10)
+    filtro = wx.TextCtrl(dlg, name=tr("Filtrar membros"), size=(420, -1),
                          style=wx.TE_PROCESS_ENTER)
     lay.Add(filtro, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-    lista = wx.ListBox(dlg, name="Membros", size=(420, 240))
+    lista = wx.ListBox(dlg, name=tr("Membros"), size=(420, 240))
     lay.Add(lista, 1, wx.EXPAND | wx.ALL, 10)
     lay.Add(dlg.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0,
             wx.ALL | wx.ALIGN_RIGHT, 10)
@@ -822,8 +823,8 @@ def escolher_membro(pai, membros):
 def escolher_destino_zip(pai, nome, pasta=""):
     """Janela do Windows para escolher onde gravar o .zip; None se cancelar."""
     from telezapp.interface import salvar
-    caminho = salvar.escolher(pai, "Salvar o conteúdo da conversa", nome,
-                              "Arquivo zip|*.zip", pasta)
+    caminho = salvar.escolher(pai, tr("Salvar o conteúdo da conversa"), nome,
+                              tr("Arquivo zip|*.zip"), pasta)
     if not caminho:
         return None
     return caminho if caminho.lower().endswith(".zip") else caminho + ".zip"
@@ -832,9 +833,9 @@ def escolher_destino_zip(pai, nome, pasta=""):
 def escolher_tipo_chamada(pai, nome, com_video):
     """Audio ou video para ligar para `nome`: "audio", "video" ou None. Esc sai.
     Sem video na conta, esse botao nem aparece."""
-    dlg = wx.Dialog(pai, title="Iniciar chamada")
+    dlg = wx.Dialog(pai, title=tr("Iniciar chamada"))
     lay = wx.BoxSizer(wx.VERTICAL)
-    lay.Add(wx.StaticText(dlg, label="Ligar para %s." % nome), 0, wx.ALL, 10)
+    lay.Add(wx.StaticText(dlg, label=tr("Ligar para %s.") % nome), 0, wx.ALL, 10)
     linha = wx.BoxSizer(wx.HORIZONTAL)
     escolha = {}
 
@@ -847,10 +848,10 @@ def escolher_tipo_chamada(pai, nome, com_video):
         b.Bind(wx.EVT_BUTTON, apertou)
         linha.Add(b, 0, wx.RIGHT, 6)
         return b
-    audio = botao("Chamada de &áudio", "audio")
+    audio = botao(tr("Chamada de &áudio"), "audio")
     if com_video:
-        botao("Chamada de &vídeo", "video")
-    linha.Add(wx.Button(dlg, wx.ID_CANCEL, "&Cancelar"), 0)
+        botao(tr("Chamada de &vídeo"), "video")
+    linha.Add(wx.Button(dlg, wx.ID_CANCEL, tr("&Cancelar")), 0)
     lay.Add(linha, 0, wx.ALL, 10)
     dlg.SetSizerAndFit(lay)
     dlg.SetEscapeId(wx.ID_CANCEL)
@@ -864,8 +865,8 @@ def escolher_tipo_chamada(pai, nome, com_video):
 
 def escolher_duracao_fixar(pai, duracoes, padrao=1):
     """Por quanto tempo fixar: os segundos escolhidos, ou None se cancelar."""
-    dlg = wx.SingleChoiceDialog(pai, "Fixar a mensagem por quanto tempo?",
-                                "Fixar a mensagem", [r for _, r in duracoes])
+    dlg = wx.SingleChoiceDialog(pai, tr("Fixar a mensagem por quanto tempo?"),
+                                tr("Fixar a mensagem"), [r for _, r in duracoes])
     dlg.SetSelection(min(padrao, len(duracoes) - 1))
     try:
         if dlg.ShowModal() != wx.ID_OK:
@@ -880,13 +881,13 @@ def documento_baixado(pai, nome, ver_na_pasta, salvar):
     Ver na pasta fecha a janela, para o Explorador nao ficar na frente de uma
     janela que espera resposta; `salvar(dlg)` a deixa aberta, como dona do
     seletor. Esc fecha."""
-    dlg = wx.Dialog(pai, title="Documento baixado")
+    dlg = wx.Dialog(pai, title=tr("Documento baixado"))
     lay = wx.BoxSizer(wx.VERTICAL)
-    lay.Add(wx.StaticText(dlg, label="Baixado: %s." % nome), 0, wx.ALL, 10)
-    b_abrir = wx.Button(dlg, wx.ID_OPEN, "&Abrir")
-    b_pasta = wx.Button(dlg, wx.ID_ANY, "&Ver na pasta")
-    b_salvar = wx.Button(dlg, wx.ID_ANY, "&Salvar")
-    b_fechar = wx.Button(dlg, wx.ID_CLOSE, "&Fechar")
+    lay.Add(wx.StaticText(dlg, label=tr("Baixado: %s.") % nome), 0, wx.ALL, 10)
+    b_abrir = wx.Button(dlg, wx.ID_OPEN, tr("&Abrir"))
+    b_pasta = wx.Button(dlg, wx.ID_ANY, tr("&Ver na pasta"))
+    b_salvar = wx.Button(dlg, wx.ID_ANY, tr("&Salvar"))
+    b_fechar = wx.Button(dlg, wx.ID_CLOSE, tr("&Fechar"))
     b_abrir.Bind(wx.EVT_BUTTON, lambda e: dlg.EndModal(wx.ID_OPEN))
 
     def ver(_evt):
@@ -914,15 +915,15 @@ def perguntar_uso(pai, texto, ver):
     (Compartilhar), "nao" (Nao compartilhar: nao pergunta mais) ou "depois"
     (Esc ou fechar: volta a perguntar numa versao futura). `ver()` abre o
     texto exato que seria enviado, por cima desta janela."""
-    dlg = wx.Dialog(pai, title="Compartilhar informações de uso?",
+    dlg = wx.Dialog(pai, title=tr("Compartilhar informações de uso?"),
                     size=(640, 460),
                     style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    rot = wx.StaticText(dlg, label="Sobre o compartilhamento de uso")
-    caixa = wx.TextCtrl(dlg, value=texto, name="Sobre o compartilhamento "
-                        "de uso", style=wx.TE_MULTILINE | wx.TE_READONLY)
-    b_sim = wx.Button(dlg, wx.ID_ANY, "&Compartilhar")
-    b_ver = wx.Button(dlg, wx.ID_ANY, "&Ver o que seria enviado")
-    b_nao = wx.Button(dlg, wx.ID_ANY, "&Não compartilhar")
+    rot = wx.StaticText(dlg, label=tr("Sobre o compartilhamento de uso"))
+    caixa = wx.TextCtrl(dlg, value=texto, name=tr("Sobre o compartilhamento "
+                        "de uso"), style=wx.TE_MULTILINE | wx.TE_READONLY)
+    b_sim = wx.Button(dlg, wx.ID_ANY, tr("&Compartilhar"))
+    b_ver = wx.Button(dlg, wx.ID_ANY, tr("&Ver o que seria enviado"))
+    b_nao = wx.Button(dlg, wx.ID_ANY, tr("&Não compartilhar"))
     b_sim.Bind(wx.EVT_BUTTON, lambda e: dlg.EndModal(wx.ID_YES))
     b_nao.Bind(wx.EVT_BUTTON, lambda e: dlg.EndModal(wx.ID_NO))
     b_ver.Bind(wx.EVT_BUTTON, lambda e: ver())
@@ -948,11 +949,11 @@ def mostrar_mensagem(pai, titulo, texto, copiar):
     e Fechar (Esc tambem fecha). `copiar(texto)` copia e avisa a pessoa."""
     dlg = wx.Dialog(pai, title=titulo, size=(640, 440),
                     style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    rot = wx.StaticText(dlg, label="Texto da mensagem")
-    caixa = wx.TextCtrl(dlg, value=texto, name="Texto da mensagem",
+    rot = wx.StaticText(dlg, label=tr("Texto da mensagem"))
+    caixa = wx.TextCtrl(dlg, value=texto, name=tr("Texto da mensagem"),
                         style=wx.TE_MULTILINE | wx.TE_READONLY)
-    b_copiar = wx.Button(dlg, wx.ID_ANY, "&Copiar texto")
-    b_fechar = wx.Button(dlg, wx.ID_OK, "&Fechar")
+    b_copiar = wx.Button(dlg, wx.ID_ANY, tr("&Copiar texto"))
+    b_fechar = wx.Button(dlg, wx.ID_OK, tr("&Fechar"))
     b_fechar.SetDefault()
     b_copiar.Bind(wx.EVT_BUTTON, lambda e: copiar(texto))
     linha = wx.BoxSizer(wx.HORIZONTAL)
@@ -973,18 +974,18 @@ def mostrar_logs_exportados(pai, nome, tamanho, copiar, salvar):
     """Os logs ja compactados, com os botoes Fechar, Copiar e Salvar. `copiar`
     e `salvar(dlg)` fazem o trabalho e avisam a pessoa; `dlg` e a dona de outra
     janela que se abra daqui. O foco comeca em Copiar."""
-    dlg = wx.Dialog(pai, title="Exportar logs",
+    dlg = wx.Dialog(pai, title=tr("Exportar logs"),
                     style=wx.DEFAULT_DIALOG_STYLE)
     texto = wx.StaticText(dlg, label=(
-        "Logs compactados: %s, %s. Copiar deixa o arquivo pronto para colar na "
+        tr("Logs compactados: %s, %s. Copiar deixa o arquivo pronto para colar na "
         "caixa de mensagem de uma conversa, e Salvar grava uma cópia onde você "
         "escolher. Os logs não têm o texto das mensagens, mas têm nomes de "
-        "grupos e identificadores técnicos: envie só a quem dá suporte."
+        "grupos e identificadores técnicos: envie só a quem dá suporte.")
         % (nome, tamanho)))
     texto.Wrap(480)
-    b_fechar = wx.Button(dlg, wx.ID_CLOSE, "&Fechar")
-    b_copiar = wx.Button(dlg, wx.ID_ANY, "&Copiar")
-    b_salvar = wx.Button(dlg, wx.ID_ANY, "&Salvar")
+    b_fechar = wx.Button(dlg, wx.ID_CLOSE, tr("&Fechar"))
+    b_copiar = wx.Button(dlg, wx.ID_ANY, tr("&Copiar"))
+    b_salvar = wx.Button(dlg, wx.ID_ANY, tr("&Salvar"))
     b_fechar.Bind(wx.EVT_BUTTON, lambda e: dlg.EndModal(wx.ID_CLOSE))
     b_copiar.Bind(wx.EVT_BUTTON, lambda e: copiar())
     b_salvar.Bind(wx.EVT_BUTTON, lambda e: salvar(dlg))
@@ -1003,18 +1004,18 @@ def mostrar_logs_exportados(pai, nome, tamanho, copiar, salvar):
 
 
 def mostrar_depuracao(pai, titulo, texto, copiar, salvar,
-                      rotulo="Texto de depuração"):
+                      rotulo=n_("Texto de depuração")):
     """Texto de depuracao somente leitura, com os botoes Copiar tudo e
     Salvar em arquivo. `copiar(texto)` e `salvar(texto)` fazem o trabalho e
     avisam a pessoa; a janela so os chama."""
-    dlg = wx.Dialog(pai, title=titulo, size=(700, 560),
+    dlg = wx.Dialog(pai, title=tr(titulo), size=(700, 560),
                     style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    rot = wx.StaticText(dlg, label=rotulo)
-    caixa = wx.TextCtrl(dlg, value=texto, name=rotulo,
+    rot = wx.StaticText(dlg, label=tr(rotulo))
+    caixa = wx.TextCtrl(dlg, value=texto, name=tr(rotulo),
                         style=wx.TE_MULTILINE | wx.TE_READONLY)
-    b_copiar = wx.Button(dlg, wx.ID_ANY, "&Copiar tudo")
-    b_salvar = wx.Button(dlg, wx.ID_ANY, "&Salvar em arquivo")
-    b_fechar = wx.Button(dlg, wx.ID_OK, "&Fechar")
+    b_copiar = wx.Button(dlg, wx.ID_ANY, tr("&Copiar tudo"))
+    b_salvar = wx.Button(dlg, wx.ID_ANY, tr("&Salvar em arquivo"))
+    b_fechar = wx.Button(dlg, wx.ID_OK, tr("&Fechar"))
     b_fechar.SetDefault()
     b_copiar.Bind(wx.EVT_BUTTON, lambda e: copiar(texto))
     b_salvar.Bind(wx.EVT_BUTTON, lambda e: salvar(texto))
@@ -1033,19 +1034,19 @@ def mostrar_depuracao(pai, titulo, texto, copiar, salvar,
 
 
 # ------------------------------------------------------- pareamento WhatsApp
-INSTRUCOES_INICIO = "Como você quer conectar o WhatsApp?"
+INSTRUCOES_INICIO = n_("Como você quer conectar o WhatsApp?")
 INSTRUCOES_CODIGO = (
-    "No celular, abra o WhatsApp, vá em Configurações, Dispositivos "
+    n_("No celular, abra o WhatsApp, vá em Configurações, Dispositivos "
     "conectados, Conectar dispositivo, e escolha Conectar com número de "
     "telefone. Digite abaixo o número do WhatsApp em formato internacional: "
     "sinal de mais, código do país, DDD e número, por exemplo "
-    "+55 51 99999 8888. Depois digite lá o código que o TeleZapp mostrar.")
+    "+55 51 99999 8888. Depois digite lá o código que o TeleZapp mostrar."))
 INSTRUCOES_QR = (
-    "No celular, abra o WhatsApp, vá em Configurações, Dispositivos "
+    n_("No celular, abra o WhatsApp, vá em Configurações, Dispositivos "
     "conectados, Conectar dispositivo, e aponte a câmera para o QR Code. "
     "O QR Code abre em tela cheia; Esc volta para esta janela, e o botão "
     "Mostrar o QR em tela cheia abre de novo. O QR Code é trocado sozinho a "
-    "cada 20 segundos, mais ou menos.")
+    "cada 20 segundos, mais ou menos."))
 BORDA_QR = 6          # margem branca em modulos (o minimo do padrao e 4)
 ESCALA_JANELA = 7     # pixels por modulo na janela de pareamento
 
@@ -1080,8 +1081,8 @@ def escolher_o_que_copiar(pai, rotulos):
     """Lista do que a mensagem tem para copiar (legenda, foto, link...);
     devolve a posicao escolhida ou None."""
     dlg = wx.SingleChoiceDialog(
-        pai, "Esta mensagem tem mais de um conteúdo. O que copiar?",
-        "Copiar", list(rotulos))
+        pai, tr("Esta mensagem tem mais de um conteúdo. O que copiar?"),
+        tr("Copiar"), list(rotulos))
     try:
         if dlg.ShowModal() != wx.ID_OK:
             return None
@@ -1094,10 +1095,10 @@ def escolher_historico(pai, opcoes):
     """Pergunta quanto historico trazer; devolve a chave ou None."""
     chaves = list(opcoes)
     dlg = wx.SingleChoiceDialog(
-        pai, "Escolha até onde o WhatsApp deve trazer as mensagens antigas "
+        pai, tr("Escolha até onde o WhatsApp deve trazer as mensagens antigas "
         "para o TeleZapp. Isso só pode ser escolhido agora, antes de "
-        "conectar. Quem decide no fim é o celular: ele pode mandar menos.",
-        "Mensagens antigas para trazer", [opcoes[k][0] for k in chaves])
+        "conectar. Quem decide no fim é o celular: ele pode mandar menos."),
+        tr("Mensagens antigas para trazer"), [opcoes[k][0] for k in chaves])
     try:
         if dlg.ShowModal() != wx.ID_OK:
             return None
@@ -1111,15 +1112,15 @@ class JanelaQrCheia(wx.Frame):
     couber. Esc fecha."""
 
     def __init__(self, pai, codigo, ao_fechar):
-        super().__init__(pai, title="QR Code do WhatsApp em tela cheia. "
-                         "Esc volta.")
+        super().__init__(pai, title=tr("QR Code do WhatsApp em tela cheia. "
+                         "Esc volta."))
         self.ao_fechar = ao_fechar
         self.SetBackgroundColour(wx.WHITE)
         self.painel = wx.Panel(self)
         self.painel.SetBackgroundColour(wx.WHITE)
-        self.imagem = wx.StaticBitmap(self.painel, name="QR Code")
-        self.aguarde = wx.StaticText(self.painel, label="Aguardando o QR "
-                                     "Code do WhatsApp...")
+        self.imagem = wx.StaticBitmap(self.painel, name=tr("QR Code"))
+        self.aguarde = wx.StaticText(self.painel, label=tr("Aguardando o QR "
+                                     "Code do WhatsApp..."))
         self.codigo = ""
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla)
         self.Bind(wx.EVT_CLOSE, self._fechar)
@@ -1176,23 +1177,23 @@ class DialogoCodigo(wx.Dialog):
     """So o codigo de pareamento, com o foco nele (como no WinZapp)."""
 
     def __init__(self, pai, codigo):
-        super().__init__(pai, title="Código de pareamento do WhatsApp")
+        super().__init__(pai, title=tr("Código de pareamento do WhatsApp"))
         lay = wx.BoxSizer(wx.VERTICAL)
         t = wx.StaticText(self, label=(
-            "No celular, em Conectar com número de telefone, digite este "
-            "código. Esta janela fecha sozinha quando o celular conectar."))
+            tr("No celular, em Conectar com número de telefone, digite este "
+            "código. Esta janela fecha sozinha quando o celular conectar.")))
         t.Wrap(380)
         lay.Add(t, 0, wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="Código de pareamento"), 0,
+        lay.Add(wx.StaticText(self, label=tr("Código de pareamento")), 0,
                 wx.LEFT | wx.RIGHT, 10)
-        self.campo = wx.TextCtrl(self, value=codigo, name="Código de "
-                                 "pareamento", style=wx.TE_READONLY |
+        self.campo = wx.TextCtrl(self, value=codigo, name=tr("Código de "
+                                 "pareamento"), style=wx.TE_READONLY |
                                  wx.TE_CENTER, size=(380, -1))
         fonte = self.campo.GetFont()
         fonte.SetPointSize(fonte.GetPointSize() * 2)
         self.campo.SetFont(fonte)
         lay.Add(self.campo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         lay.Add(fechar, 0, wx.ALL | wx.ALIGN_RIGHT, 10)
         self.SetSizerAndFit(lay)
         self.SetEscapeId(wx.ID_CANCEL)
@@ -1214,7 +1215,7 @@ class DialogoPareamento(wx.Dialog):
 
     def __init__(self, pai, falar, gerar_codigo, ao_cancelar, telefone="",
                  som=None, reiniciar=None):
-        super().__init__(pai, title="Conectar conta do WhatsApp",
+        super().__init__(pai, title=tr("Conectar conta do WhatsApp"),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.falar = falar
         self.som = som or (lambda tipo: None)
@@ -1234,12 +1235,12 @@ class DialogoPareamento(wx.Dialog):
         # --- inicio: dois botoes
         self.painel_inicio = wx.Panel(self)
         pi = wx.BoxSizer(wx.VERTICAL)
-        pi.Add(wx.StaticText(self.painel_inicio, label=INSTRUCOES_INICIO), 0,
+        pi.Add(wx.StaticText(self.painel_inicio, label=tr(INSTRUCOES_INICIO)), 0,
                wx.BOTTOM, 8)
         self.botao_telefone = wx.Button(
-            self.painel_inicio, label="Parear com número de &telefone")
+            self.painel_inicio, label=tr("Parear com número de &telefone"))
         self.botao_qr = wx.Button(self.painel_inicio,
-                                  label="Parear via &QR Code")
+                                  label=tr("Parear via &QR Code"))
         pi.Add(self.botao_telefone, 0, wx.EXPAND | wx.BOTTOM, 6)
         pi.Add(self.botao_qr, 0, wx.EXPAND)
         self.painel_inicio.SetSizer(pi)
@@ -1248,27 +1249,27 @@ class DialogoPareamento(wx.Dialog):
         # --- codigo
         self.painel_codigo = wx.Panel(self)
         pc = wx.BoxSizer(wx.VERTICAL)
-        t = wx.StaticText(self.painel_codigo, label=INSTRUCOES_CODIGO)
+        t = wx.StaticText(self.painel_codigo, label=tr(INSTRUCOES_CODIGO))
         t.Wrap(460)
         pc.Add(t, 0, wx.BOTTOM, 8)
         pc.Add(wx.StaticText(self.painel_codigo,
-                             label="Número do WhatsApp em formato "
-                                   "internacional"), 0)
+                             label=tr("Número do WhatsApp em formato "
+                                   "internacional")), 0)
         self.telefone = wx.TextCtrl(self.painel_codigo, value=telefone,
                                     style=wx.TE_PROCESS_ENTER,
-                                    name="Número do WhatsApp em formato "
-                                         "internacional")
+                                    name=tr("Número do WhatsApp em formato "
+                                         "internacional"))
         pc.Add(self.telefone, 0, wx.EXPAND)
-        self.botao_gerar = wx.Button(self.painel_codigo, label="&Gerar código")
+        self.botao_gerar = wx.Button(self.painel_codigo, label=tr("&Gerar código"))
         pc.Add(self.botao_gerar, 0, wx.TOP, 6)
         pc.Add(wx.StaticText(self.painel_codigo,
-                             label="Código para digitar no celular"), 0,
+                             label=tr("Código para digitar no celular")), 0,
                wx.TOP, 8)
         self.codigo = wx.TextCtrl(self.painel_codigo, value="",
                                   style=wx.TE_READONLY,
-                                  name="Código para digitar no celular")
+                                  name=tr("Código para digitar no celular"))
         pc.Add(self.codigo, 0, wx.EXPAND)
-        self.voltar_codigo = wx.Button(self.painel_codigo, label="&Voltar")
+        self.voltar_codigo = wx.Button(self.painel_codigo, label=tr("&Voltar"))
         pc.Add(self.voltar_codigo, 0, wx.TOP, 8)
         self.painel_codigo.SetSizer(pc)
         lay.Add(self.painel_codigo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
@@ -1276,24 +1277,24 @@ class DialogoPareamento(wx.Dialog):
         # --- QR
         self.painel_qr = wx.Panel(self)
         pq = wx.BoxSizer(wx.VERTICAL)
-        t = wx.StaticText(self.painel_qr, label=INSTRUCOES_QR)
+        t = wx.StaticText(self.painel_qr, label=tr(INSTRUCOES_QR))
         t.Wrap(460)
         pq.Add(t, 0, wx.BOTTOM, 8)
         self.situacao_qr = wx.TextCtrl(
-            self.painel_qr, value="Aguardando o QR Code do WhatsApp...",
-            style=wx.TE_READONLY, name="Situação do QR Code")
+            self.painel_qr, value=tr("Aguardando o QR Code do WhatsApp..."),
+            style=wx.TE_READONLY, name=tr("Situação do QR Code"))
         pq.Add(self.situacao_qr, 0, wx.EXPAND)
         self.botao_cheia = wx.Button(self.painel_qr,
-                                     label="Mostrar o QR em &tela cheia")
+                                     label=tr("Mostrar o QR em &tela cheia"))
         pq.Add(self.botao_cheia, 0, wx.TOP, 6)
-        self.imagem = wx.StaticBitmap(self.painel_qr, name="QR Code")
+        self.imagem = wx.StaticBitmap(self.painel_qr, name=tr("QR Code"))
         pq.Add(self.imagem, 0, wx.TOP | wx.ALIGN_CENTER, 8)
-        self.voltar_qr = wx.Button(self.painel_qr, label="&Voltar")
+        self.voltar_qr = wx.Button(self.painel_qr, label=tr("&Voltar"))
         pq.Add(self.voltar_qr, 0, wx.TOP, 8)
         self.painel_qr.SetSizer(pq)
         lay.Add(self.painel_qr, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
-        cancelar = wx.Button(self, wx.ID_CANCEL, "&Cancelar")
+        cancelar = wx.Button(self, wx.ID_CANCEL, tr("&Cancelar"))
         lay.Add(cancelar, 0, wx.ALL | wx.ALIGN_RIGHT, 10)
         self.SetSizer(lay)
         self.SetEscapeId(wx.ID_CANCEL)
@@ -1349,7 +1350,7 @@ class DialogoPareamento(wx.Dialog):
         self.qr_atual = ""
         self.codigo.SetValue("")
         self.botao_gerar.Enable()
-        self.situacao_qr.SetValue("Aguardando o QR Code do WhatsApp...")
+        self.situacao_qr.SetValue(tr("Aguardando o QR Code do WhatsApp..."))
         self.imagem.Show(False)
         if self.tela_cheia:
             self.tela_cheia.limpar()
@@ -1362,22 +1363,22 @@ class DialogoPareamento(wx.Dialog):
         a janela volta ao estado de quem acabou de apertar Gerar codigo."""
         self.codigo_gerado = True
         self.botao_gerar.Disable()
-        self.codigo.SetValue("Gerando o código...")
+        self.codigo.SetValue(tr("Gerando o código..."))
         self.falar(tr("Conexão refeita. Gerando o código."))
 
     def _gerar(self):
         from telezapp.nucleo.modelos import normalizar_telefone
         numero = normalizar_telefone(self.telefone.GetValue())
         if numero is None:
-            wx.MessageBox("Número inválido. Use o formato internacional: "
+            wx.MessageBox(tr("Número inválido. Use o formato internacional: "
                           "sinal de mais, código do país, DDD e número, por "
-                          "exemplo +55 51 99999 8888.", self.GetTitle(),
+                          "exemplo +55 51 99999 8888."), self.GetTitle(),
                           wx.OK | wx.ICON_WARNING, self)
             self.telefone.SetFocus()
             return
         self.codigo_gerado = True
         self.botao_gerar.Disable()
-        self.codigo.SetValue("Gerando o código...")
+        self.codigo.SetValue(tr("Gerando o código..."))
         self.falar(tr("Gerando o código. Aguarde."))
         self.gerar_codigo(numero)
 
@@ -1405,7 +1406,7 @@ class DialogoPareamento(wx.Dialog):
         self.qr_atual = codigo
         self.imagem.SetBitmap(imagem_qr(codigo))
         self.imagem.Show(True)
-        self.situacao_qr.SetValue("QR Code pronto. Atualizado às %s." %
+        self.situacao_qr.SetValue(tr("QR Code pronto. Atualizado às %s.") %
                                   time.strftime("%H:%M:%S"))
         if self.tela_cheia:
             self.tela_cheia.mostrar(codigo)
@@ -1455,7 +1456,7 @@ class DialogoAvisoDeChamada(wx.Dialog):
     se a chamada acabar enquanto a janela esta aberta."""
 
     def __init__(self, pai, texto, ao_conversar):
-        super().__init__(pai, title="Chamada do WhatsApp")
+        super().__init__(pai, title=tr("Chamada do WhatsApp"))
         self.ao_conversar = ao_conversar
         lay = wx.BoxSizer(wx.VERTICAL)
         self.aviso = wx.StaticText(self, label=texto)
@@ -1463,7 +1464,7 @@ class DialogoAvisoDeChamada(wx.Dialog):
         lay.Add(self.aviso, 0, wx.ALL, 12)
         linha = wx.BoxSizer(wx.HORIZONTAL)
         self.ok = wx.Button(self, wx.ID_OK, "OK")
-        self.conversar = wx.Button(self, wx.ID_ANY, "&Conversar")
+        self.conversar = wx.Button(self, wx.ID_ANY, tr("&Conversar"))
         self.ok.SetDefault()
         linha.Add(self.ok, 0, wx.RIGHT, 8)
         linha.Add(self.conversar, 0)
@@ -1491,15 +1492,15 @@ class DialogoChamadaEmEspera(wx.Dialog):
     Recusar. O texto muda se a chamada acaba com a janela aberta."""
 
     def __init__(self, pai, texto, ao_aceitar, ao_recusar):
-        super().__init__(pai, title="Segunda chamada")
+        super().__init__(pai, title=tr("Segunda chamada"))
         lay = wx.BoxSizer(wx.VERTICAL)
         self.aviso = wx.StaticText(self, label=texto)
         self.aviso.Wrap(420)
         lay.Add(self.aviso, 0, wx.ALL, 12)
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        self.aceitar = wx.Button(self, wx.ID_ANY, "&Encerrar e aceitar")
-        self.recusar = wx.Button(self, wx.ID_ANY, "&Recusar")
-        self.fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        self.aceitar = wx.Button(self, wx.ID_ANY, tr("&Encerrar e aceitar"))
+        self.recusar = wx.Button(self, wx.ID_ANY, tr("&Recusar"))
+        self.fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         self.recusar.SetDefault()
         linha.Add(self.aceitar, 0, wx.RIGHT, 8)
         linha.Add(self.recusar, 0, wx.RIGHT, 8)

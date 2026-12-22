@@ -5,6 +5,7 @@ descricao e, nos grupos, participantes (e topicos, onde o servico tem)."""
 import wx
 
 from telezapp.nucleo import criar_conversa as cc
+from telezapp.nucleo.traducao import tr
 
 
 class DialogoCriarConversa(wx.Dialog):
@@ -26,28 +27,28 @@ class DialogoCriarConversa(wx.Dialog):
             return ctrl
         self.conta = None
         if len(contas) > 1:
-            self.conta = campo("Criar pela conta", lambda: wx.Choice(
+            self.conta = campo(tr("Criar pela conta"), lambda: wx.Choice(
                 self, choices=[r for _, r, _ in contas],
-                name="Criar pela conta"))
+                name=tr("Criar pela conta")))
             self.conta.SetSelection(0)
             self.conta.Bind(wx.EVT_CHOICE, lambda e: self._atualizar())
-        self.nome = campo("Nome", lambda: wx.TextCtrl(
-            self, name="Nome", size=(420, -1)))
-        self.descricao = campo("Descrição (opcional)", lambda: wx.TextCtrl(
-            self, name="Descrição", size=(420, 80), style=wx.TE_MULTILINE))
+        self.nome = campo(tr("Nome"), lambda: wx.TextCtrl(
+            self, name=tr("Nome"), size=(420, -1)))
+        self.descricao = campo(tr("Descrição (opcional)"), lambda: wx.TextCtrl(
+            self, name=tr("Descrição"), size=(420, 80), style=wx.TE_MULTILINE))
         self.participantes = None
         if tipo == cc.GRUPO:
             self.participantes = campo(
-                "Participantes (opcional): telefones no formato internacional, "
+                tr("Participantes (opcional): telefones no formato internacional, "
                 "como +55 51 99999 8888, ou @usuários, "
-                "separados por vírgula",
-                lambda: wx.TextCtrl(self, name="Participantes",
+                "separados por vírgula"),
+                lambda: wx.TextCtrl(self, name=tr("Participantes"),
                                     size=(420, -1)))
         self.topicos = None
         if tipo == cc.GRUPO:
             self.topicos = wx.CheckBox(
-                self, label="Dividir o grupo em &tópicos",
-                name="Dividir o grupo em tópicos")
+                self, label=tr("Dividir o grupo em &tópicos"),
+                name=tr("Dividir o grupo em tópicos"))
             lay.Add(self.topicos, 0, wx.ALL, 10)
         lay.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0,
                 wx.ALL | wx.ALIGN_RIGHT, 10)

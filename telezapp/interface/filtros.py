@@ -10,14 +10,14 @@ import wx
 
 from telezapp.nucleo import filtros_personalizados as fp
 from telezapp.nucleo import modelos as m
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
-AJUDA_CONTEM = ("Marque o que o filtro mostra. Dentro de cada lista basta "
+AJUDA_CONTEM = (n_("Marque o que o filtro mostra. Dentro de cada lista basta "
                 "uma das opções marcadas; entre as duas listas, as duas "
-                "valem. Uma lista sem nada marcado não restringe.")
-AJUDA_NAO_CONTEM = ("Marque o que o filtro tira da lista. A conversa que "
+                "valem. Uma lista sem nada marcado não restringe."))
+AJUDA_NAO_CONTEM = (n_("Marque o que o filtro tira da lista. A conversa que "
                     "casar com qualquer opção marcada aqui não aparece, "
-                    "mesmo que case com o que o filtro contém.")
+                    "mesmo que case com o que o filtro contém."))
 
 
 class DialogoCondicoes(wx.Dialog):
@@ -33,21 +33,21 @@ class DialogoCondicoes(wx.Dialog):
         self._contas, self._tipos = list(contas), list(tipos)
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(wx.StaticText(self, label=ajuda), 0, wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="&Contas e serviços:"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Contas e serviços:")), 0,
                 wx.LEFT | wx.RIGHT, 10)
         self.lista_contas = wx.CheckListBox(
             self, choices=[r for _, r in self._contas],
-            name="Contas e serviços", size=(420, 110))
+            name=tr("Contas e serviços"), size=(420, 110))
         lay.Add(self.lista_contas, 0, wx.EXPAND | wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="&Tipos de conversa:"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Tipos de conversa:")), 0,
                 wx.LEFT | wx.RIGHT, 10)
         self.lista_tipos = wx.CheckListBox(
             self, choices=[r for _, r in self._tipos],
-            name="Tipos de conversa", size=(420, 150))
+            name=tr("Tipos de conversa"), size=(420, 150))
         lay.Add(self.lista_tipos, 0, wx.EXPAND | wx.ALL, 10)
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        linha.Add(wx.Button(self, wx.ID_OK, "&OK"), 0, wx.RIGHT, 8)
-        linha.Add(wx.Button(self, wx.ID_CANCEL, "&Cancelar"), 0)
+        linha.Add(wx.Button(self, wx.ID_OK, tr("&OK")), 0, wx.RIGHT, 8)
+        linha.Add(wx.Button(self, wx.ID_CANCEL, tr("&Cancelar")), 0)
         lay.Add(linha, 0, wx.ALL, 10)
         self.SetSizerAndFit(lay)
         self.SetEscapeId(wx.ID_CANCEL)
@@ -79,8 +79,8 @@ class DialogoNovoFiltro(wx.Dialog):
         """`contas`: [(valor, rotulo)] como no filtro de conta; `filtros`: os
         que já existem (para não repetir o nome); `filtro`: o que está sendo
         editado (None para um novo)."""
-        super().__init__(pai, title="Editar filtro" if filtro else
-                         "Novo filtro", style=wx.DEFAULT_DIALOG_STYLE)
+        super().__init__(pai, title=tr("Editar filtro") if filtro else
+                         tr("Novo filtro"), style=wx.DEFAULT_DIALOG_STYLE)
         self._contas, self._tipos = list(contas), list(tipos)
         self._filtros = filtros
         self._editando = filtro
@@ -93,23 +93,23 @@ class DialogoNovoFiltro(wx.Dialog):
         self._atualizando = False
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(wx.StaticText(
-            self, label="Use Contém para o que o filtro mostra e Não contém "
-                        "para o que ele tira da lista."), 0, wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="&Nome do filtro:"), 0,
+            self, label=tr("Use Contém para o que o filtro mostra e Não contém "
+                        "para o que ele tira da lista.")), 0, wx.ALL, 10)
+        lay.Add(wx.StaticText(self, label=tr("&Nome do filtro:")), 0,
                 wx.LEFT | wx.RIGHT, 10)
-        self.nome = wx.TextCtrl(self, name="Nome do filtro", size=(420, -1))
+        self.nome = wx.TextCtrl(self, name=tr("Nome do filtro"), size=(420, -1))
         lay.Add(self.nome, 0, wx.EXPAND | wx.ALL, 10)
-        self.btn_contem = wx.Button(self, label="C&ontém...")
+        self.btn_contem = wx.Button(self, label=tr("C&ontém..."))
         lay.Add(self.btn_contem, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.resumo_contem = wx.StaticText(self, label="")
         lay.Add(self.resumo_contem, 0, wx.ALL, 10)
-        self.btn_nao_contem = wx.Button(self, label="&Não contém...")
+        self.btn_nao_contem = wx.Button(self, label=tr("&Não contém..."))
         lay.Add(self.btn_nao_contem, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.resumo_nao_contem = wx.StaticText(self, label="")
         lay.Add(self.resumo_nao_contem, 0, wx.ALL, 10)
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        self.salvar = wx.Button(self, wx.ID_OK, "&Salvar filtro")
-        cancelar = wx.Button(self, wx.ID_CANCEL, "&Cancelar")
+        self.salvar = wx.Button(self, wx.ID_OK, tr("&Salvar filtro"))
+        cancelar = wx.Button(self, wx.ID_CANCEL, tr("&Cancelar"))
         linha.Add(self.salvar, 0, wx.RIGHT, 8)
         linha.Add(cancelar, 0)
         lay.Add(linha, 0, wx.ALL, 10)
@@ -153,9 +153,9 @@ class DialogoNovoFiltro(wx.Dialog):
         """Refaz os resumos e, enquanto a pessoa não escreveu o nome, o
         nome sugerido."""
         self.resumo_contem.SetLabel(self._texto_do_resumo(
-            "Contém", *self._contem, "nada marcado, não restringe"))
+            tr("Contém"), *self._contem, tr("nada marcado, não restringe")))
         self.resumo_nao_contem.SetLabel(self._texto_do_resumo(
-            "Não contém", *self._nao_contem, "nada marcado"))
+            tr("Não contém"), *self._nao_contem, tr("nada marcado")))
         if self._nome_editado:
             return
         self._atualizando = True
@@ -186,14 +186,14 @@ class DialogoNovoFiltro(wx.Dialog):
             dlg.Destroy()
 
     def abrir_contem(self):
-        novo = self._abrir("Contém", AJUDA_CONTEM, self._contem, False)
+        novo = self._abrir(tr("Contém"), tr(AJUDA_CONTEM), self._contem, False)
         if novo is not None:
             self._contem = novo
             self._atualizar()
         self.btn_contem.SetFocus()
 
     def abrir_nao_contem(self):
-        novo = self._abrir("Não contém", AJUDA_NAO_CONTEM, self._nao_contem,
+        novo = self._abrir(tr("Não contém"), tr(AJUDA_NAO_CONTEM), self._nao_contem,
                            True)
         if novo is not None:
             self._nao_contem = novo
@@ -220,8 +220,8 @@ class DialogoNovoFiltro(wx.Dialog):
         titulo = self.GetTitle()
         if not (self.contas_marcadas() or self.tipos_marcados()
                 or self.nao_contas_marcadas() or self.nao_tipos_marcados()):
-            wx.MessageBox("Marque pelo menos um item em Contém ou em Não "
-                          "contém.", titulo, wx.OK | wx.ICON_WARNING, self)
+            wx.MessageBox(tr("Marque pelo menos um item em Contém ou em Não "
+                          "contém."), titulo, wx.OK | wx.ICON_WARNING, self)
             self.btn_contem.SetFocus()
             return
         repetidos = ((set(self.contas_marcadas())
@@ -229,13 +229,13 @@ class DialogoNovoFiltro(wx.Dialog):
                      | (set(self.tipos_marcados())
                         & set(self.nao_tipos_marcados())))
         if repetidos:
-            wx.MessageBox("O mesmo item está em Contém e em Não contém. "
-                          "Tire de um dos dois.", titulo,
+            wx.MessageBox(tr("O mesmo item está em Contém e em Não contém. "
+                          "Tire de um dos dois."), titulo,
                           wx.OK | wx.ICON_WARNING, self)
             self.btn_contem.SetFocus()
             return
         if not self.nome.GetValue().strip():
-            wx.MessageBox("Escreva um nome para o filtro.", titulo,
+            wx.MessageBox(tr("Escreva um nome para o filtro."), titulo,
                           wx.OK | wx.ICON_WARNING, self)
             self.nome.SetFocus()
             return
@@ -251,35 +251,35 @@ class DialogoFiltros(wx.Dialog):
         """ler() -> {"ativo", "lista"}; gravar(valor) guarda o novo valor;
         contas() -> [(valor, rotulo)] do filtro de conta; fala, se houver,
         diz o que mudou."""
-        super().__init__(pai, title="Filtros", style=wx.DEFAULT_DIALOG_STYLE)
+        super().__init__(pai, title=tr("Filtros"), style=wx.DEFAULT_DIALOG_STYLE)
         self.ler, self.gravar, self.contas, self.fala = (
             ler, gravar, contas, fala)
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(wx.StaticText(
-            self, label="Filtros personalizados juntam, em um só, o serviço "
+            self, label=tr("Filtros personalizados juntam, em um só, o serviço "
                         "ou a conta e o tipo de conversa. Ativados, eles "
                         "tomam o lugar das caixas de serviço, conta e tipo "
-                        "de conversa na tela principal."), 0, wx.ALL, 10)
-        self.ativar = wx.CheckBox(self, label="&Ativar filtros "
-                                              "personalizados")
+                        "de conversa na tela principal.")), 0, wx.ALL, 10)
+        self.ativar = wx.CheckBox(self, label=tr("&Ativar filtros "
+                                              "personalizados"))
         self.ativar.SetValue(bool(self.ler()["ativo"]))
         lay.Add(self.ativar, 0, wx.LEFT | wx.RIGHT, 10)
-        self.rotulo_lista = wx.StaticText(self, label="&Filtros "
-                                                      "personalizados:")
+        self.rotulo_lista = wx.StaticText(self, label=tr("&Filtros "
+                                                      "personalizados:"))
         lay.Add(self.rotulo_lista, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.lista = wx.ListBox(self, name="Filtros personalizados",
+        self.lista = wx.ListBox(self, name=tr("Filtros personalizados"),
                                 size=(420, 140))
         lay.Add(self.lista, 1, wx.EXPAND | wx.ALL, 10)
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        self.novo = wx.Button(self, label="&Novo filtro...")
-        self.editar = wx.Button(self, label="&Editar filtro...")
-        self.renomear = wx.Button(self, label="&Renomear filtro...")
-        self.excluir = wx.Button(self, label="E&xcluir filtro...")
+        self.novo = wx.Button(self, label=tr("&Novo filtro..."))
+        self.editar = wx.Button(self, label=tr("&Editar filtro..."))
+        self.renomear = wx.Button(self, label=tr("&Renomear filtro..."))
+        self.excluir = wx.Button(self, label=tr("E&xcluir filtro..."))
         self.botoes = (self.novo, self.editar, self.renomear, self.excluir)
         for b in self.botoes:
             linha.Add(b, 0, wx.RIGHT, 8)
         lay.Add(linha, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
-        fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         lay.Add(fechar, 0, wx.ALL, 10)
         self.SetSizerAndFit(lay)
         self.SetEscapeId(wx.ID_CANCEL)
@@ -382,8 +382,8 @@ class DialogoFiltros(wx.Dialog):
         filtro, i = self._atual()
         if filtro is None:
             return False
-        dlg = wx.TextEntryDialog(self, "Novo nome do filtro:",
-                                 "Renomear filtro", filtro["nome"])
+        dlg = wx.TextEntryDialog(self, tr("Novo nome do filtro:"),
+                                 tr("Renomear filtro"), filtro["nome"])
         try:
             if dlg.ShowModal() != wx.ID_OK:
                 return False
@@ -406,7 +406,7 @@ class DialogoFiltros(wx.Dialog):
         filtro, i = self._atual()
         if filtro is None:
             return False
-        r = wx.MessageBox("Excluir o filtro %s?" % filtro["nome"], "Filtros",
+        r = wx.MessageBox(tr("Excluir o filtro %s?") % filtro["nome"], tr("Filtros"),
                           wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         if r != wx.YES:
             return False

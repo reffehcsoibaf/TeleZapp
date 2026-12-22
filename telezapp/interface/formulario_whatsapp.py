@@ -58,7 +58,7 @@ class JanelaFormulario(wx.Frame):
                       self._ao_mensagem)
         self.web.Bind(webview.EVT_WEBVIEW_NEWWINDOW, self._ao_nova_janela)
         self.web.Bind(webview.EVT_WEBVIEW_ERROR, self._ao_erro)
-        fechar = wx.Button(painel, wx.ID_CLOSE, "Fechar o formulário")
+        fechar = wx.Button(painel, wx.ID_CLOSE, tr("Fechar o formulário"))
         fechar.Bind(wx.EVT_BUTTON, lambda e: self.Close())
         caixa = wx.BoxSizer(wx.VERTICAL)
         caixa.Add(self.web, 1, wx.EXPAND)

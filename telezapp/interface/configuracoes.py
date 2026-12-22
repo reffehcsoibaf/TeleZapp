@@ -21,7 +21,7 @@ from telezapp.nucleo import pacotes_de_som
 from telezapp.nucleo.configuracoes import (CATEGORIA_BUSCA,
                                            ModeloConfiguracoes,
                                            aviso_experimental)
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 
 def avisar_experimental(dono, opcao):
@@ -31,15 +31,15 @@ def avisar_experimental(dono, opcao):
     texto = aviso_experimental(opcao)
     if texto is None:
         return
-    wx.MessageBox(texto, "Recurso experimental", wx.OK | wx.ICON_WARNING,
+    wx.MessageBox(texto, tr("Recurso experimental"), wx.OK | wx.ICON_WARNING,
                   dono)
 
 
 # Os campos dos bots ficam junto dos provedores, nao soltos na categoria.
 OPCOES_DOS_BOTS_DE_IA = {
-    "ia_bot_nome": ("Bot do Telegram", "@nome"),
-    "ia_bot_whatsapp_numero": ("Bot do WhatsApp", "número"),
-    "ia_bot_traducao_nome": ("Bot tradutor do Telegram", "@nome")}
+    "ia_bot_nome": (n_("Bot do Telegram"), "@nome"),
+    "ia_bot_whatsapp_numero": (n_("Bot do WhatsApp"), "número"),
+    "ia_bot_traducao_nome": (n_("Bot tradutor do Telegram"), "@nome")}
 
 class DialogoConfiguracoes(wx.Dialog):
     def __init__(self, pai, cfg, aplicador, categoria_inicial=None,
@@ -47,7 +47,7 @@ class DialogoConfiguracoes(wx.Dialog):
                  dispositivos=None):
         """aplicador(chave, valor) executa uma mudanca (efeitos incluidos).
         dispositivos(dona) abre a janela de dispositivos de som."""
-        super().__init__(pai, title="Configurações do TeleZapp",
+        super().__init__(pai, title=tr("Configurações do TeleZapp"),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.dispositivos = dispositivos
         self.modelo = ModeloConfiguracoes(cfg)
@@ -70,9 +70,9 @@ class DialogoConfiguracoes(wx.Dialog):
     # ------------------------------------------------------------- layout
     def _montar(self):
         lay = wx.BoxSizer(wx.VERTICAL)
-        lay.Add(wx.StaticText(self, label="&Buscar nas configurações"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Buscar nas configurações")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.busca = wx.TextCtrl(self, name="Buscar nas configurações",
+        self.busca = wx.TextCtrl(self, name=tr("Buscar nas configurações"),
                                  size=(520, -1))
         self.busca.Bind(wx.EVT_TEXT, self._ao_buscar)
         lay.Add(self.busca, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
@@ -86,7 +86,7 @@ class DialogoConfiguracoes(wx.Dialog):
         self.lista = wx.ListCtrl(
             self, size=(180, 300),
             style=wx.LC_REPORT | wx.LC_SINGLE_SEL | wx.LC_NO_HEADER)
-        self.lista.InsertColumn(0, "Categoria", width=160)
+        self.lista.InsertColumn(0, tr("Categoria"), width=160)
         self._trocando = False
         self.lista.Bind(wx.EVT_LIST_ITEM_SELECTED,
                         self._ao_escolher_categoria)
@@ -104,8 +104,8 @@ class DialogoConfiguracoes(wx.Dialog):
 
         botoes = wx.BoxSizer(wx.HORIZONTAL)
         ok = wx.Button(self, wx.ID_OK, "OK")
-        cancelar = wx.Button(self, wx.ID_CANCEL, "Cancelar")
-        self.btn_aplicar = wx.Button(self, wx.ID_APPLY, "&Aplicar")
+        cancelar = wx.Button(self, wx.ID_CANCEL, tr("Cancelar"))
+        self.btn_aplicar = wx.Button(self, wx.ID_APPLY, tr("&Aplicar"))
         ok.SetDefault()
         for b in (ok, cancelar, self.btn_aplicar):
             botoes.Add(b, 0, wx.LEFT, 8)
@@ -133,7 +133,7 @@ class DialogoConfiguracoes(wx.Dialog):
         try:
             self.lista.DeleteAllItems()
             for nome in self.categorias:
-                self.lista.InsertItem(self.lista.GetItemCount(), nome)
+                self.lista.InsertItem(self.lista.GetItemCount(), tr(nome))
             self.lista.Select(i)
             self.lista.Focus(i)
         finally:
@@ -176,7 +176,7 @@ class DialogoConfiguracoes(wx.Dialog):
         if not opcoes and not destinos:
             self.lay_painel.Add(
                 wx.StaticText(self.painel,
-                              label="Nenhuma configuração encontrada."),
+                              label=tr("Nenhuma configuração encontrada.")),
                 0, wx.ALL, 8)
         for o in opcoes:
             if o.chave not in config.OPCOES_DE_GERENCIAR_CONTAS and not (
@@ -314,26 +314,26 @@ class DialogoConfiguracoes(wx.Dialog):
         p, lay = self.painel, self.lay_painel
         for o in self.modelo.opcoes("Atalhos"):
             self._criar_opcao(o)         # Mostrar as teclas nos controles
-        lay.Add(wx.StaticText(p, label="Buscar função ou atalho:"), 0,
+        lay.Add(wx.StaticText(p, label=tr("Buscar função ou atalho:")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.busca_atalhos = wx.TextCtrl(p, name="Buscar função ou atalho")
+        self.busca_atalhos = wx.TextCtrl(p, name=tr("Buscar função ou atalho"))
         lay.Add(self.busca_atalhos, 0, wx.EXPAND | wx.ALL, 8)
-        lay.Add(wx.StaticText(p, label="Categoria:"), 0,
+        lay.Add(wx.StaticText(p, label=tr("Categoria:")), 0,
                 wx.LEFT | wx.RIGHT, 8)
-        self.cx_atalho_categoria = wx.Choice(p, name="Categoria")
+        self.cx_atalho_categoria = wx.Choice(p, name=tr("Categoria"))
         self.cx_atalho_categoria.Set(
-            ["Todas"] + self.modelo.atalhos_categorias())
+            [tr("Todas")] + self.modelo.atalhos_categorias())
         self.cx_atalho_categoria.SetSelection(0)
         lay.Add(self.cx_atalho_categoria, 0, wx.EXPAND | wx.ALL, 8)
-        lay.Add(wx.StaticText(p, label="Funções (Enter altera o atalho):"),
+        lay.Add(wx.StaticText(p, label=tr("Funções (Enter altera o atalho):")),
                 0, wx.LEFT | wx.RIGHT, 8)
-        self.lista_atalhos = wx.ListBox(p, name="Funções", size=(-1, 230))
+        self.lista_atalhos = wx.ListBox(p, name=tr("Funções"), size=(-1, 230))
         lay.Add(self.lista_atalhos, 1, wx.EXPAND | wx.ALL, 8)
         linha = wx.WrapSizer(wx.HORIZONTAL)
-        self.btn_atalho_alterar = wx.Button(p, label="Alterar atalho...")
-        self.btn_atalho_remover = wx.Button(p, label="Remover atalho")
-        self.btn_atalho_padrao = wx.Button(p, label="Restaurar o padrão")
-        self.btn_atalho_todos = wx.Button(p, label="Restaurar todos os padrões")
+        self.btn_atalho_alterar = wx.Button(p, label=tr("Alterar atalho..."))
+        self.btn_atalho_remover = wx.Button(p, label=tr("Remover atalho"))
+        self.btn_atalho_padrao = wx.Button(p, label=tr("Restaurar o padrão"))
+        self.btn_atalho_todos = wx.Button(p, label=tr("Restaurar todos os padrões"))
         for b in (self.btn_atalho_alterar, self.btn_atalho_remover,
                   self.btn_atalho_padrao, self.btn_atalho_todos):
             linha.Add(b, 0, wx.RIGHT | wx.BOTTOM, 8)
@@ -358,7 +358,7 @@ class DialogoConfiguracoes(wx.Dialog):
 
     def _atalhos_texto(self, acao, canon):
         return "%s, %s: %s" % (acao.rotulo, acao.categoria,
-                               nucleo_atalhos.exibir(canon) or "sem atalho")
+                               nucleo_atalhos.exibir(canon) or tr("sem atalho"))
 
     def _atalhos_categoria(self):
         """A categoria escolhida na caixa; vazio quer dizer todas."""
@@ -379,7 +379,7 @@ class DialogoConfiguracoes(wx.Dialog):
             self._atalhos_itens = [(a, c) for a, c in self._atalhos_itens
                                    if a.categoria == categoria]
         itens = [self._atalhos_texto(a, c) for a, c in self._atalhos_itens] \
-            or ["Nenhuma função encontrada."]
+            or [tr("Nenhuma função encontrada.")]
         self.lista_atalhos.Set(itens)
         chaves = [a.chave for a, _ in self._atalhos_itens]
         if chaves:
@@ -426,18 +426,18 @@ class DialogoConfiguracoes(wx.Dialog):
         outro = self.modelo.atalho_definir(chave, canon)
         if outro is not None:
             r = wx.MessageBox(
-                "O atalho %s já é usado por \"%s\" (%s). Substituir? \"%s\" "
-                "ficará sem atalho." % (nucleo_atalhos.exibir(canon),
+                tr("O atalho %s já é usado por \"%s\" (%s). Substituir? \"%s\" "
+                "ficará sem atalho.") % (nucleo_atalhos.exibir(canon),
                                        outro.rotulo, outro.categoria,
                                        outro.rotulo),
-                "Atalho em uso", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                tr("Atalho em uso"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                 self)
             if r != wx.YES:
-                self._atalhos_dizer("Atalho não alterado.")
+                self._atalhos_dizer(tr("Atalho não alterado."))
                 return
             self.modelo.atalho_definir(chave, canon, substituir=True)
         self._atalhos_preencher(chave)
-        self._atalhos_dizer("Atalho %s. Aplique para valer." % (
+        self._atalhos_dizer(tr("Atalho %s. Aplique para valer.") % (
             nucleo_atalhos.texto_falado(canon) if canon else "removido"))
 
     def _atalhos_remover(self):
@@ -453,15 +453,15 @@ class DialogoConfiguracoes(wx.Dialog):
         self._atalhos_definir(chave, padrao)
 
     def _atalhos_todos(self):
-        r = wx.MessageBox("Voltar todos os atalhos ao padrão?",
-                          "Restaurar atalhos",
+        r = wx.MessageBox(tr("Voltar todos os atalhos ao padrão?"),
+                          tr("Restaurar atalhos"),
                           wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         if r != wx.YES:
             return
         self.modelo.atalhos_restaurar_todos()
         self._atalhos_preencher()
-        self._atalhos_dizer("Todos os atalhos voltaram ao padrão. Aplique "
-                            "para valer.")
+        self._atalhos_dizer(tr("Todos os atalhos voltaram ao padrão. Aplique "
+                            "para valer."))
 
     # ----------------------------------------------- pacotes de sons
     def _criar_sons(self):
@@ -470,29 +470,29 @@ class DialogoConfiguracoes(wx.Dialog):
         personalizados, a caixa com os arquivos que ja estao na pasta. Os
         pacotes Padrao e TeleZapp nao se editam."""
         p, lay = self.painel, self.lay_painel
-        lay.Add(wx.StaticText(p, label="Pacote de sons:"), 0,
+        lay.Add(wx.StaticText(p, label=tr("Pacote de sons:")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.cx_pacote = wx.Choice(p, name="Pacote de sons")
+        self.cx_pacote = wx.Choice(p, name=tr("Pacote de sons"))
         lay.Add(self.cx_pacote, 0, wx.EXPAND | wx.ALL, 8)
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        self.btn_novo_pacote = wx.Button(p, label="Novo pacote personalizado...")
-        self.btn_excluir_pacote = wx.Button(p, label="Excluir este pacote")
+        self.btn_novo_pacote = wx.Button(p, label=tr("Novo pacote personalizado..."))
+        self.btn_excluir_pacote = wx.Button(p, label=tr("Excluir este pacote"))
         linha.Add(self.btn_novo_pacote, 0, wx.RIGHT, 8)
         linha.Add(self.btn_excluir_pacote, 0)
         lay.Add(linha, 0, wx.LEFT | wx.RIGHT, 8)
-        lay.Add(wx.StaticText(p, label="Eventos (Enter ou Espaço ativa e "
-                                       "desativa):"), 0,
+        lay.Add(wx.StaticText(p, label=tr("Eventos (Enter ou Espaço ativa e "
+                                       "desativa):")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.lista_sons = wx.ListBox(p, name="Eventos", size=(-1, 230))
+        self.lista_sons = wx.ListBox(p, name=tr("Eventos"), size=(-1, 230))
         lay.Add(self.lista_sons, 1, wx.EXPAND | wx.ALL, 8)
         self.lbl_arquivo_som = wx.StaticText(
-            p, label="Sons na pasta do pacote:")
+            p, label=tr("Sons na pasta do pacote:"))
         lay.Add(self.lbl_arquivo_som, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.cx_arquivo_som = wx.Choice(p, name="Sons na pasta do pacote")
+        self.cx_arquivo_som = wx.Choice(p, name=tr("Sons na pasta do pacote"))
         lay.Add(self.cx_arquivo_som, 0, wx.EXPAND | wx.ALL, 8)
         linha2 = wx.BoxSizer(wx.HORIZONTAL)
-        self.btn_ouvir_som = wx.Button(p, label="Ouvir som")
-        self.btn_procurar_som = wx.Button(p, label="Procurar som...")
+        self.btn_ouvir_som = wx.Button(p, label=tr("Ouvir som"))
+        self.btn_procurar_som = wx.Button(p, label=tr("Procurar som..."))
         linha2.Add(self.btn_ouvir_som, 0, wx.RIGHT, 8)
         linha2.Add(self.btn_procurar_som, 0)
         lay.Add(linha2, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -569,7 +569,7 @@ class DialogoConfiguracoes(wx.Dialog):
 
     def _sons_atualizar_item(self, evento, i):
         est = self.modelo.sons
-        rotulo = dict(pacotes_de_som.eventos())[evento]
+        rotulo = tr(dict(pacotes_de_som.eventos())[evento])
         self.lista_sons.SetString(i, est.texto_do_evento(est.ativo, evento,
                                                          rotulo))
 
@@ -617,9 +617,9 @@ class DialogoConfiguracoes(wx.Dialog):
         if evento is None or not pacotes_de_som.editavel(est.ativo):
             return
         dlg = wx.FileDialog(
-            self, "Escolha o som para este evento",
-            wildcard="Sons|*.wav;*.ogg;*.opus;*.mp3;*.flac|"
-                     "Todos os arquivos|*.*",
+            self, tr("Escolha o som para este evento"),
+            wildcard=tr("Sons|*.wav;*.ogg;*.opus;*.mp3;*.flac|"
+                     "Todos os arquivos|*.*"),
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
             if dlg.ShowModal() != wx.ID_OK:
@@ -636,8 +636,8 @@ class DialogoConfiguracoes(wx.Dialog):
 
     def _sons_novo(self):
         est = self.modelo.sons
-        dlg = wx.TextEntryDialog(self, "Nome do novo pacote de sons:",
-                                 "Novo pacote personalizado")
+        dlg = wx.TextEntryDialog(self, tr("Nome do novo pacote de sons:"),
+                                 tr("Novo pacote personalizado"))
         try:
             if dlg.ShowModal() != wx.ID_OK:
                 return
@@ -646,7 +646,7 @@ class DialogoConfiguracoes(wx.Dialog):
             dlg.Destroy()
         pacote_id, erro = est.criar(nome)
         if erro:
-            wx.MessageBox(erro, "Novo pacote", wx.OK | wx.ICON_WARNING, self)
+            wx.MessageBox(erro, tr("Novo pacote"), wx.OK | wx.ICON_WARNING, self)
             return
         est.selecionar(pacote_id)
         self._sons_preencher_pacotes()
@@ -658,8 +658,8 @@ class DialogoConfiguracoes(wx.Dialog):
         if not pacotes_de_som.editavel(est.ativo):
             return
         nome = pacotes_de_som.nome_do_pacote(est.ativo)
-        r = wx.MessageBox("Excluir o pacote %s e os sons dele? Isso vale "
-                          "quando você aplicar." % nome, "Excluir pacote",
+        r = wx.MessageBox(tr("Excluir o pacote %s e os sons dele? Isso vale "
+                          "quando você aplicar.") % nome, tr("Excluir pacote"),
                           wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         if r != wx.YES:
             return
@@ -675,11 +675,11 @@ class DialogoConfiguracoes(wx.Dialog):
     def _criar_opcao(self, o):
         p = self.painel
         if o.numero:
-            self.lay_painel.Add(wx.StaticText(p, label=o.rotulo + ":"), 0,
+            self.lay_painel.Add(wx.StaticText(p, label=tr(o.rotulo) + ":"), 0,
                                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
             c = wx.SpinCtrl(p, min=o.numero[0], max=o.numero[1],
                             initial=int(self.modelo.valor(o.chave)),
-                            name=o.rotulo)
+                            name=tr(o.rotulo))
             c.Bind(wx.EVT_SPINCTRL, lambda e, o=o, c=c:
                    self.modelo.definir(o.chave, c.GetValue()))
             c.Bind(wx.EVT_TEXT, lambda e, o=o, c=c:
@@ -689,24 +689,24 @@ class DialogoConfiguracoes(wx.Dialog):
                 c.Bind(wx.EVT_SPINCTRL, lambda e, c=c:
                        self._ao_mudar_volume_dos_sons(c.GetValue()))
         elif o.texto:
-            self.lay_painel.Add(wx.StaticText(p, label=o.rotulo + ":"), 0,
+            self.lay_painel.Add(wx.StaticText(p, label=tr(o.rotulo) + ":"), 0,
                                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
             c = wx.TextCtrl(p, value=str(self.modelo.valor(o.chave) or ""),
-                            name=o.rotulo, size=(320, -1))
+                            name=tr(o.rotulo), size=(320, -1))
             if not o.pasta:
                 c.SetMaxLength(60)
             c.Bind(wx.EVT_TEXT, lambda e, o=o, c=c: self._ao_digitar(o, c))
         elif o.escolhas:
             escolhas = self.modelo.escolhas(o)
-            self.lay_painel.Add(wx.StaticText(p, label=o.rotulo + ":"), 0,
+            self.lay_painel.Add(wx.StaticText(p, label=tr(o.rotulo) + ":"), 0,
                                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
-            c = wx.Choice(p, choices=[r for _, r in escolhas],
-                          name=o.rotulo)
+            c = wx.Choice(p, choices=[tr(str(r)) for _, r in escolhas],
+                          name=tr(o.rotulo))
             c.SetSelection(self.modelo.indice_da_escolha(o))
             c.Bind(wx.EVT_CHOICE, lambda e, o=o, c=c, esc=escolhas:
                    self._ao_escolher(o, esc[c.GetSelection()][0]))
         else:
-            c = wx.CheckBox(p, label=o.rotulo, name=o.rotulo)
+            c = wx.CheckBox(p, label=tr(o.rotulo), name=tr(o.rotulo))
             c.SetValue(bool(self.modelo.valor(o.chave)))
             c.Bind(wx.EVT_CHECKBOX, lambda e, o=o, c=c:
                    self._ao_marcar(o, c.GetValue()))
@@ -716,7 +716,7 @@ class DialogoConfiguracoes(wx.Dialog):
         self.lay_painel.Add(c, 0, wx.ALL, 8)
         self.controles[o.chave] = c
         if o.pasta:
-            b = wx.Button(p, label="Escolher a pasta...")
+            b = wx.Button(p, label=tr("Escolher a pasta..."))
             b.Bind(wx.EVT_BUTTON, lambda e, o=o, c=c: self._escolher_pasta(o, c))
             self.lay_painel.Add(b, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         if o.chave == "trancadas_exigir_codigo":
@@ -729,18 +729,18 @@ class DialogoConfiguracoes(wx.Dialog):
     def _criar_botao_redefinir(self):
         """Botao que volta tudo ao padrao de fabrica (so vale ao aplicar)."""
         b = wx.Button(self.painel,
-                      label="Redefinir as configurações aos padrões de fábrica")
+                      label=tr("Redefinir as configurações aos padrões de fábrica"))
         b.Bind(wx.EVT_BUTTON, lambda e: self._redefinir_padroes())
         self.lay_painel.Add(b, 0, wx.ALL, 8)
         self.controles["redefinir_padroes"] = b
 
     def _redefinir_padroes(self):
         r = wx.MessageBox(
-            "Voltar todas as configurações aos padrões de fábrica? Isso inclui "
+            tr("Voltar todas as configurações aos padrões de fábrica? Isso inclui "
             "as listas, os atalhos e o pacote de sons. Suas contas, as chaves "
             "de IA, a privacidade e os pacotes de sons que você criou não "
-            "mudam. Só vale quando você der OK ou Aplicar; Cancelar desfaz.",
-            "Padrões de fábrica", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            "mudam. Só vale quando você der OK ou Aplicar; Cancelar desfaz."),
+            tr("Padrões de fábrica"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
             self)
         if r != wx.YES:
             return
@@ -756,21 +756,21 @@ class DialogoConfiguracoes(wx.Dialog):
 
     def _criar_botao_grupo(self, categoria, grupo):
         """Um botao que abre, numa janela, as opcoes que ficam juntas."""
-        b = wx.Button(self.painel, label=grupo)
+        b = wx.Button(self.painel, label=tr(grupo))
         b.Bind(wx.EVT_BUTTON, lambda e: self._abrir_grupo(categoria, grupo))
         self.lay_painel.Add(b, 0, wx.ALL, 8)
         self.controles["grupo:" + grupo] = b
 
     def _criar_botao_lista_conversas(self):
         """Botao que abre o que a lista de conversas mostra e a ordem."""
-        b = wx.Button(self.painel, label="Lista de conversas")
+        b = wx.Button(self.painel, label=tr("Lista de conversas"))
         b.Bind(wx.EVT_BUTTON, lambda e: self._abrir_lista_conversas())
         self.lay_painel.Add(b, 0, wx.ALL, 8)
         self.controles["lista_conversas"] = b
 
     def _criar_botao_filtros(self):
         """Botao que abre os filtros personalizados da lista de conversas."""
-        b = wx.Button(self.painel, label="Filtros")
+        b = wx.Button(self.painel, label=tr("Filtros"))
         b.Bind(wx.EVT_BUTTON, lambda e: self._abrir_filtros())
         self.lay_painel.Add(b, 0, wx.ALL, 8)
         self.controles["filtros"] = b
@@ -817,7 +817,7 @@ class DialogoConfiguracoes(wx.Dialog):
     def _criar_botao_dispositivos(self):
         """Botao que abre a escolha da saida de som e do microfone."""
         b = wx.Button(self.painel,
-                      label="Dispositivos de som (saída e microfone)...")
+                      label=tr("Dispositivos de som (saída e microfone)..."))
         b.Bind(wx.EVT_BUTTON, lambda e: self._abrir_dispositivos())
         self.lay_painel.Add(b, 0, wx.ALL, 8)
         self.controles["dispositivos_som"] = b
@@ -830,7 +830,7 @@ class DialogoConfiguracoes(wx.Dialog):
 
     def _criar_botao_lista_mensagens(self):
         """Botao que abre o que a lista de mensagens mostra e a ordem."""
-        b = wx.Button(self.painel, label="Lista de mensagens")
+        b = wx.Button(self.painel, label=tr("Lista de mensagens"))
         b.Bind(wx.EVT_BUTTON, lambda e: self._abrir_lista_mensagens())
         self.lay_painel.Add(b, 0, wx.ALL, 8)
         self.controles["lista_mensagens"] = b
@@ -840,9 +840,9 @@ class DialogoConfiguracoes(wx.Dialog):
         from telezapp.nucleo import lista_mensagens as lm
         dlg = DialogoListaConversas(
             self, self.modelo.lista_msg_em_uso, self.modelo.lista_msg_definir,
-            self.fala, nucleo=lm, titulo="Lista de mensagens",
-            explicacao="O que cada mensagem mostra na lista de uma conversa "
-                       "e em que ordem. Pelo menos um item fica ativado.",
+            self.fala, nucleo=lm, titulo=tr("Lista de mensagens"),
+            explicacao=tr("O que cada mensagem mostra na lista de uma conversa "
+                       "e em que ordem. Pelo menos um item fica ativado."),
             foco=foco)
         try:
             dlg.ShowModal()
@@ -891,7 +891,7 @@ class DialogoConfiguracoes(wx.Dialog):
         p, lay = self.painel, self.lay_painel
         self._ia_chaves, self._ia_ligados, self._ia_nomes = [], [], {}
         lay.Add(wx.StaticText(
-            p, label="Provedores de cada tarefa. Escolha a tarefa e, na "
+            p, label=tr("Provedores de cada tarefa. Escolha a tarefa e, na "
                      "lista, use Espaço para ativar ou desativar cada "
                      "provedor, Configurar para a chave e o modelo (ou o "
                      "@nome do bot) e Subir e Descer para a ordem em que "
@@ -903,24 +903,24 @@ class DialogoConfiguracoes(wx.Dialog):
                      "com eles. Ative só se aceita isso. O bot tradutor só "
                      "traduz: ativado, é tentado antes dos provedores ao "
                      "traduzir. O Muse também aparece nas listas de texto "
-                     "e de tradução, pela conversa dele no seu WhatsApp."),
+                     "e de tradução, pela conversa dele no seu WhatsApp.")),
             0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        lay.Add(wx.StaticText(p, label="Tarefa:"), 0,
+        lay.Add(wx.StaticText(p, label=tr("Tarefa:")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.cx_ia_tarefa = wx.Choice(
-            p, choices=[catalogo.NOMES_DE_TAREFA[t] for t in catalogo.TAREFAS],
-            name="Tarefa")
+            p, choices=[tr(catalogo.NOMES_DE_TAREFA[t]) for t in catalogo.TAREFAS],
+            name=tr("Tarefa"))
         self.cx_ia_tarefa.SetSelection(0)
         lay.Add(self.cx_ia_tarefa, 0, wx.EXPAND | wx.ALL, 8)
         lay.Add(wx.StaticText(
-            p, label="Provedores (Espaço ativa e desativa):"), 0,
+            p, label=tr("Provedores (Espaço ativa e desativa):")), 0,
             wx.LEFT | wx.RIGHT, 8)
-        self.lista_ia = wx.ListBox(p, name="Provedores", size=(-1, 230))
+        self.lista_ia = wx.ListBox(p, name=tr("Provedores"), size=(-1, 230))
         lay.Add(self.lista_ia, 1, wx.EXPAND | wx.ALL, 8)
         linha = wx.WrapSizer(wx.HORIZONTAL)
-        self.btn_ia_configurar = wx.Button(p, label="Configurar...")
-        self.btn_ia_subir = wx.Button(p, label="Subir na ordem")
-        self.btn_ia_descer = wx.Button(p, label="Descer na ordem")
+        self.btn_ia_configurar = wx.Button(p, label=tr("Configurar..."))
+        self.btn_ia_subir = wx.Button(p, label=tr("Subir na ordem"))
+        self.btn_ia_descer = wx.Button(p, label=tr("Descer na ordem"))
         for b in (self.btn_ia_configurar, self.btn_ia_subir,
                   self.btn_ia_descer):
             linha.Add(b, 0, wx.RIGHT | wx.BOTTOM, 8)
@@ -956,10 +956,10 @@ class DialogoConfiguracoes(wx.Dialog):
                      and d.get("ativa", True) is not False
                      for d in self.modelo.cfg.contas())
             if chave == externos.MUSE:
-                return ("pela conversa dele no WhatsApp" if ha
-                        else "sem conta do WhatsApp conectada")
-            return ("pela conta do WhatsApp" if ha
-                    else "sem conta do WhatsApp conectada")
+                return (tr("pela conversa dele no WhatsApp") if ha
+                        else tr("sem conta do WhatsApp conectada"))
+            return (tr("pela conta do WhatsApp") if ha
+                    else tr("sem conta do WhatsApp conectada"))
         if externos.e_externo(chave):
             opcao = next(o for o in config.OPCOES
                          if o.chave == externos.OPCAO_DO_BOT[chave])
@@ -967,26 +967,26 @@ class DialogoConfiguracoes(wx.Dialog):
             campo = "número" if chave == externos.WHATSAPP else "@nome"
             partes = [valor if valor else "sem " + campo]
             if not self.modelo._ha_conta_para(opcao):
-                partes.append("sem conta do %s conectada" % (
+                partes.append(tr("sem conta do %s conectada") % (
                     "WhatsApp" if chave == externos.WHATSAPP else "Telegram"))
             return ", ".join(partes)
         pendentes = self.modelo.ia_chaves
         if chave in pendentes:
-            tem = ("chave será apagada ao aplicar" if pendentes[chave] == ""
-                   else "chave nova, será guardada ao aplicar")
+            tem = (tr("chave será apagada ao aplicar") if pendentes[chave] == ""
+                   else tr("chave nova, será guardada ao aplicar"))
         else:
-            tem = "chave guardada" if self.ia.tem(chave) else "sem chave"
+            tem = tr("chave guardada") if self.ia.tem(chave) else tr("sem chave")
         escolhido = self.modelo.ia_modelos.get(chave, self.ia.modelo(chave))
         if chave == catalogo.PERSONALIZADO:
             return "%s, %s, %s" % (
-                "endereço guardado" if self.modelo.ia_url_atual()
-                else "sem endereço", tem,
-                "modelo " + escolhido if escolhido else "sem modelo")
-        return "%s, modelo %s" % (tem, escolhido or "automático")
+                tr("endereço guardado") if self.modelo.ia_url_atual()
+                else tr("sem endereço"), tem,
+                "modelo " + escolhido if escolhido else tr("sem modelo"))
+        return tr("%s, modelo %s") % (tem, escolhido or "automático")
 
     def _texto_item_ia(self, chave):
         if chave in self._ia_ligados:
-            estado = "ativado, posição %d de %d" % (
+            estado = tr("ativado, posição %d de %d") % (
                 self._ia_ligados.index(chave) + 1, len(self._ia_ligados))
         else:
             estado = "desativado"
@@ -1020,7 +1020,7 @@ class DialogoConfiguracoes(wx.Dialog):
             ligados.append(chave)
         self.modelo.ia_definir_ordem(self._tarefa_ia(), ligados)
         self._ia_preencher(chave)
-        self._ia_dizer("ativado, posição %d de %d" % (
+        self._ia_dizer(tr("ativado, posição %d de %d") % (
             ligados.index(chave) + 1, len(ligados))
             if chave in ligados else "desativado")
 
@@ -1029,18 +1029,18 @@ class DialogoConfiguracoes(wx.Dialog):
         if chave is None:
             return
         if chave not in self._ia_ligados:
-            self._ia_dizer("Ative o provedor para pôr na ordem.")
+            self._ia_dizer(tr("Ative o provedor para pôr na ordem."))
             return
         ligados = list(self._ia_ligados)
         i = ligados.index(chave)
         j = i + passo
         if not 0 <= j < len(ligados):
-            self._ia_dizer("Não dá para mover mais nessa direção.")
+            self._ia_dizer(tr("Não dá para mover mais nessa direção."))
             return
         ligados[i], ligados[j] = ligados[j], ligados[i]
         self.modelo.ia_definir_ordem(self._tarefa_ia(), ligados)
         self._ia_preencher(chave)
-        self._ia_dizer("%s, posição %d de %d." % (
+        self._ia_dizer(tr("%s, posição %d de %d.") % (
             self._ia_nomes[chave], j + 1, len(ligados)))
 
     def _ia_configurar(self):
@@ -1050,7 +1050,7 @@ class DialogoConfiguracoes(wx.Dialog):
             return
         if chave == externos.MUSE:
             self._ia_dizer(
-                "O Muse não tem chave nem número para configurar: ele usa "
+                tr("O Muse não tem chave nem número para configurar: ele usa "
                 "a conversa dele na sua conta do WhatsApp conectada, que "
                 "precisa estar vinculada ao Muse e a conversa precisa "
                 "existir. Marque para ligar, em cada tarefa que quiser. "
@@ -1064,14 +1064,14 @@ class DialogoConfiguracoes(wx.Dialog):
                 "transcricoes estranhas antes de responder. Exemplo do "
                 "que dizer: Muse, instala um transcritor local e, "
                 "quando uma transcricao vier estranha, repetida ou fora "
-                "de contexto, confere com ele antes de me entregar.")
+                "de contexto, confere com ele antes de me entregar."))
         elif chave == externos.META:
             self._ia_dizer(
-                "A Meta AI não tem o que configurar: usa a conversa dela na "
+                tr("A Meta AI não tem o que configurar: usa a conversa dela na "
                 "sua conta do WhatsApp conectada. Marque para ligar. "
                 "Privacidade: cada arquivo vai para a Meta, e o pedido "
                 "aparece na conversa com a Meta AI. Se ela pedir para "
-                "aceitar os termos pelo celular, vale a ordem da lista.")
+                "aceitar os termos pelo celular, vale a ordem da lista."))
         elif externos.e_externo(chave):
             self._configurar_bot_ia(chave)
         else:
@@ -1082,7 +1082,7 @@ class DialogoConfiguracoes(wx.Dialog):
         campo = externos.OPCAO_DO_BOT[chave]
         opcao = next(o for o in config.OPCOES if o.chave == campo)
         dlg = wx.TextEntryDialog(
-            self, opcao.descricao, OPCOES_DOS_BOTS_DE_IA[campo][0],
+            self, opcao.descricao, tr(OPCOES_DOS_BOTS_DE_IA[campo][0]),
             self.modelo.valor(campo) or "")
         try:
             if dlg.ShowModal() == wx.ID_OK:
@@ -1152,29 +1152,29 @@ class DialogoConfiguracoes(wx.Dialog):
         p = self.painel
         contas = self.privacidade.contas()
         self.lay_painel.Add(wx.StaticText(
-            p, label="Privacidade das contas (WhatsApp e Telegram)"), 0,
+            p, label=tr("Privacidade das contas (WhatsApp e Telegram)")), 0,
             wx.LEFT | wx.RIGHT | wx.TOP, 8)
         if not contas:
             self.lay_painel.Add(wx.StaticText(
-                p, label="Conecte uma conta do WhatsApp ou do Telegram para "
-                         "ver e mudar estas opções."), 0, wx.ALL, 8)
+                p, label=tr("Conecte uma conta do WhatsApp ou do Telegram para "
+                         "ver e mudar estas opções.")), 0, wx.ALL, 8)
             return
         self._priv_contas = contas
         self._priv_conta = contas[0][0]
         if len(contas) > 1:
-            self.lay_painel.Add(wx.StaticText(p, label="Conta:"), 0,
+            self.lay_painel.Add(wx.StaticText(p, label=tr("Conta:")), 0,
                                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
             sel = wx.Choice(p, choices=[r for _, r, _ in contas],
-                            name="Conta")
+                            name=tr("Conta"))
             sel.SetSelection(0)
             sel.Bind(wx.EVT_CHOICE, lambda e, s=sel: self._trocar_conta_priv(
                 self._priv_contas[s.GetSelection()][0]))
             self.lay_painel.Add(sel, 0, wx.ALL, 8)
         self._priv_caixas = {}
         for campo in pw.CAMPOS:
-            rot = wx.StaticText(p, label=campo.rotulo + ":")
-            c = wx.Choice(p, choices=[r for _, r in campo.opcoes],
-                          name=campo.rotulo)
+            rot = wx.StaticText(p, label=tr(campo.rotulo) + ":")
+            c = wx.Choice(p, choices=[tr(r) for _, r in campo.opcoes],
+                          name=tr(campo.rotulo))
             c.Bind(wx.EVT_CHOICE, lambda e, k=campo.nome, c=c:
                    self.modelo.priv_definir(self._priv_conta, k,
                                             c.GetSelection()))
@@ -1182,10 +1182,10 @@ class DialogoConfiguracoes(wx.Dialog):
             self.lay_painel.Add(c, 0, wx.ALL, 8)
             self._priv_caixas[campo.nome] = (rot, c)
         self._priv_rot_status = wx.StaticText(
-            p, label="Quem pode ver meu status (só leitura; para mudar, "
-                     "use o celular):")
+            p, label=tr("Quem pode ver meu status (só leitura; para mudar, "
+                     "use o celular):"))
         self._priv_status = wx.TextCtrl(
-            p, name="Quem pode ver meu status", style=wx.TE_READONLY,
+            p, name=tr("Quem pode ver meu status"), style=wx.TE_READONLY,
             size=(300, -1))
         self.lay_painel.Add(self._priv_rot_status, 0,
                             wx.LEFT | wx.RIGHT | wx.TOP, 8)
@@ -1209,7 +1209,7 @@ class DialogoConfiguracoes(wx.Dialog):
             c.Enable(False)
         self._priv_rot_status.Show(True)
         self._priv_status.Show(True)
-        self._priv_status.SetValue("Lendo a privacidade da conta...")
+        self._priv_status.SetValue(tr("Lendo a privacidade da conta..."))
         self.painel.Layout()
 
         def ler():
@@ -1237,7 +1237,7 @@ class DialogoConfiguracoes(wx.Dialog):
             rot.Show(visivel)
             caixa.Show(visivel)
             if visivel:
-                rot.SetLabel(campos[nome].rotulo + ":")
+                rot.SetLabel(tr(campos[nome].rotulo) + ":")
         tem_status = bool(lido.get("status"))
         self._priv_rot_status.Show(tem_status)
         self._priv_status.Show(tem_status)
@@ -1246,8 +1246,8 @@ class DialogoConfiguracoes(wx.Dialog):
                 c.Enable(False)
             self._priv_rot_status.Show(True)
             self._priv_status.Show(True)
-            self._priv_status.SetValue("Não consegui ler a privacidade desta "
-                                       "conta agora.")
+            self._priv_status.SetValue(tr("Não consegui ler a privacidade desta "
+                                       "conta agora."))
             self.painel.Layout()
             return
         self.modelo.priv_carregado[conta_id] = valores
@@ -1284,7 +1284,7 @@ class DialogoConfiguracoes(wx.Dialog):
         self._sincronizar_pasta()
 
     def _escolher_pasta(self, opcao, c):
-        dlg = wx.DirDialog(self, "Escolha a pasta dos arquivos salvos",
+        dlg = wx.DirDialog(self, tr("Escolha a pasta dos arquivos salvos"),
                            defaultPath=c.GetValue().strip())
         try:
             if dlg.ShowModal() == wx.ID_OK:
@@ -1328,13 +1328,13 @@ class DialogoConfiguracoes(wx.Dialog):
             self._espera.Stop()
         if self.fala is not None and self.modelo.valor("falar_descricoes"):
             self._espera = wx.CallLater(400, self.fala.falar,
-                                        opcao.descricao)
+                                        tr(opcao.descricao))
 
     def _ao_tecla(self, evento):
         if (evento.GetKeyCode() == wx.WXK_F1 and self.fala is not None
                 and self._opcao_em_foco is not None
                 and self.FindFocus() in self.controles.values()):
-            self.fala.falar(self._opcao_em_foco.descricao, interromper=True)
+            self.fala.falar(tr(self._opcao_em_foco.descricao), interromper=True)
             return
         if evento.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER,
                                    wx.WXK_SPACE) and \
@@ -1378,14 +1378,14 @@ class DialogoConfiguracoes(wx.Dialog):
     def _criar_botao_levar_sites(self):
         """Botao da frase que deixa as senhas e os campos do navegador
         interno irem junto com a pasta de dados (copia portatil)."""
-        b = wx.Button(self.painel, label="Levar senhas e campos do navegador "
-                                         "comigo (frase)...")
+        b = wx.Button(self.painel, label=tr("Levar senhas e campos do navegador "
+                                         "comigo (frase)..."))
         b.Bind(wx.EVT_BUTTON, lambda e: self._levar_sites())
         self.lay_painel.Add(b, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self.controles["navegador_frase"] = b
 
     def _pedir_frase(self, texto, dona=None):
-        dlg = wx.PasswordEntryDialog(dona or self, texto, "Configurações")
+        dlg = wx.PasswordEntryDialog(dona or self, texto, tr("Configurações"))
         try:
             r = dlg.ShowModal()
             return dlg.GetValue() if r == wx.ID_OK else None
@@ -1414,57 +1414,57 @@ class DialogoConfiguracoes(wx.Dialog):
 
     def _ligar_frase(self, st, sn, dona=None):
         if wx.MessageBox(
-                "Com a frase, as senhas e os campos que o navegador interno "
+                tr("Com a frase, as senhas e os campos que o navegador interno "
                 "guardou passam a abrir também em outro computador, quando "
                 "você levar a pasta de dados. Quem tiver o arquivo pode "
                 "tentar adivinhar a frase, então use uma frase longa e que "
                 "só você saiba. Antes, o TeleZapp deixa uma cópia do arquivo "
-                "atual ao lado. Continuar?", "Configurações",
+                "atual ao lado. Continuar?"), tr("Configurações"),
                 wx.YES_NO | wx.ICON_QUESTION, dona or self) != wx.YES:
             return
-        frase = self._pedir_frase("Crie a frase (pelo menos %d caracteres):"
+        frase = self._pedir_frase(tr("Crie a frase (pelo menos %d caracteres):")
                                   % sn.FRASE_MINIMA, dona)
         if frase is None:
             return
         motivo = sn.frase_valida(frase)
         if motivo:
-            wx.MessageBox(motivo, "Configurações", wx.OK | wx.ICON_WARNING,
+            wx.MessageBox(motivo, tr("Configurações"), wx.OK | wx.ICON_WARNING,
                           dona or self)
             return
-        if self._pedir_frase("Digite a frase de novo para confirmar:",
+        if self._pedir_frase(tr("Digite a frase de novo para confirmar:"),
                              dona) != frase:
-            wx.MessageBox("As frases não são iguais. Nada foi mudado.",
-                          "Configurações", wx.OK | wx.ICON_WARNING, dona or self)
+            wx.MessageBox(tr("As frases não são iguais. Nada foi mudado."),
+                          tr("Configurações"), wx.OK | wx.ICON_WARNING, dona or self)
             return
         convertidos, perdidos = st.ativar_portatil(frase)
-        texto = ("Frase ligada. %d item(ns) guardado(s) agora abrem em outro "
-                 "computador com a frase." % convertidos)
+        texto = (tr("Frase ligada. %d item(ns) guardado(s) agora abrem em outro "
+                 "computador com a frase.") % convertidos)
         if perdidos:
-            texto += (" %d não abriam neste computador e foram descartados; "
-                      "a cópia do arquivo antigo ficou ao lado."  % perdidos)
-        wx.MessageBox(texto, "Configurações", wx.OK | wx.ICON_INFORMATION,
+            texto += (tr(" %d não abriam neste computador e foram descartados; "
+                      "a cópia do arquivo antigo ficou ao lado.")  % perdidos)
+        wx.MessageBox(texto, tr("Configurações"), wx.OK | wx.ICON_INFORMATION,
                       dona or self)
         if self.fala is not None:
             self.fala.falar(tr("Frase ligada."), interromper=True)
 
     def _desligar_frase(self, st, dona=None):
         if wx.MessageBox(
-                "Desligar a frase? As senhas e os campos voltam a abrir só "
-                "neste computador.", "Configurações",
+                tr("Desligar a frase? As senhas e os campos voltam a abrir só "
+                "neste computador."), tr("Configurações"),
                 wx.YES_NO | wx.ICON_QUESTION, dona or self) != wx.YES:
             return
         while st.bloqueado():
-            frase = self._pedir_frase("Digite a frase atual:", dona)
+            frase = self._pedir_frase(tr("Digite a frase atual:"), dona)
             if frase is None:
                 return
             if not st.desbloquear(frase):
-                wx.MessageBox("A frase não confere.", "Configurações",
+                wx.MessageBox(tr("A frase não confere."), tr("Configurações"),
                               wx.OK | wx.ICON_WARNING, dona or self)
         convertidos, perdidos = st.desativar_portatil()
-        texto = "Frase desligada. %d item(ns) voltaram a abrir só aqui." % convertidos
+        texto = tr("Frase desligada. %d item(ns) voltaram a abrir só aqui.") % convertidos
         if perdidos:
-            texto += " %d não abriam e foram descartados." % perdidos
-        wx.MessageBox(texto, "Configurações", wx.OK | wx.ICON_INFORMATION,
+            texto += tr(" %d não abriam e foram descartados.") % perdidos
+        wx.MessageBox(texto, tr("Configurações"), wx.OK | wx.ICON_INFORMATION,
                       dona or self)
         if self.fala is not None:
             self.fala.falar(tr("Frase desligada."), interromper=True)
@@ -1478,9 +1478,9 @@ class DialogoConfiguracoes(wx.Dialog):
         if not os.path.exists(arquivo):
             return
         if wx.MessageBox(
-                "Apagar também tudo o que o navegador interno já guardou dos "
+                tr("Apagar também tudo o que o navegador interno já guardou dos "
                 "sites (exibição, campos preenchidos e senhas)? Isso não "
-                "pode ser desfeito.", "Configurações",
+                "pode ser desfeito."), tr("Configurações"),
                 wx.YES_NO | wx.ICON_QUESTION, dona or self) == wx.YES:
             sites_navegador.SitesDoNavegador(arquivo).apagar_tudo()
             if self.fala is not None:
@@ -1494,7 +1494,7 @@ class DialogoConfiguracoes(wx.Dialog):
             if self.fala is not None:
                 self.fala.falar(erro, interromper=True)
             else:
-                wx.MessageBox(erro, "Configurações", wx.OK | wx.ICON_WARNING,
+                wx.MessageBox(erro, tr("Configurações"), wx.OK | wx.ICON_WARNING,
                               self)
             campos = getattr(self, "campos_codigo", {})
             alvo = campos.get("atual" if "atual" in erro else "novo")
@@ -1537,9 +1537,9 @@ def criar_campos_do_codigo(janela, lay, modelo):
     guardado = bool(modelo.cfg.get("codigo_trancadas"))
     campos = {}
     for campo, rotulo, existe in (
-            ("atual", "Código atual", guardado),
-            ("novo", "Novo código (4 a 12 números)", True),
-            ("repita", "Repita o novo código", True)):
+            ("atual", tr("Código atual"), guardado),
+            ("novo", tr("Novo código (4 a 12 números)"), True),
+            ("repita", tr("Repita o novo código"), True)):
         rot = wx.StaticText(janela, label=rotulo + ":")
         ctrl = wx.TextCtrl(janela, name=rotulo, style=wx.TE_PASSWORD,
                            size=(240, -1))
@@ -1568,7 +1568,7 @@ class DialogoGrupoOpcoes(wx.Dialog):
     configuracoes: so entra ao apertar OK ou Aplicar la."""
 
     def __init__(self, pai, titulo, opcoes):
-        super().__init__(pai, title=titulo, style=wx.DEFAULT_DIALOG_STYLE)
+        super().__init__(pai, title=tr(titulo), style=wx.DEFAULT_DIALOG_STYLE)
         self.pai = pai
         self._em_foco = None
         self.caixas = {}
@@ -1577,11 +1577,11 @@ class DialogoGrupoOpcoes(wx.Dialog):
         lay = wx.BoxSizer(wx.VERTICAL)
         for o in opcoes:
             if o.numero:
-                lay.Add(wx.StaticText(self, label=o.rotulo + ":"), 0,
+                lay.Add(wx.StaticText(self, label=tr(o.rotulo) + ":"), 0,
                         wx.LEFT | wx.RIGHT | wx.TOP, 8)
                 c = wx.SpinCtrl(self, min=o.numero[0], max=o.numero[1],
                                 initial=int(pai.modelo.valor(o.chave)),
-                                name=o.rotulo)
+                                name=tr(o.rotulo))
                 # o campo do Windows so confirma ao sair dele: o texto
                 # digitado tambem vale
                 c.Bind(wx.EVT_SPINCTRL, lambda e, o=o, c=c:
@@ -1596,11 +1596,11 @@ class DialogoGrupoOpcoes(wx.Dialog):
             if o.escolhas:
                 # o rotulo nasce logo antes da caixa combinada: e o texto
                 # que o leitor de tela usa como nome dela
-                lay.Add(wx.StaticText(self, label=o.rotulo + ":"), 0,
+                lay.Add(wx.StaticText(self, label=tr(o.rotulo) + ":"), 0,
                         wx.LEFT | wx.RIGHT | wx.TOP, 8)
                 escolhas = pai.modelo.escolhas(o)
-                c = wx.Choice(self, choices=[r for _, r in escolhas],
-                              name=o.rotulo)
+                c = wx.Choice(self, choices=[tr(str(r)) for _, r in escolhas],
+                              name=tr(o.rotulo))
                 c.SetSelection(pai.modelo.indice_da_escolha(o))
                 c.Bind(wx.EVT_CHOICE, lambda e, o=o, c=c:
                        self._ao_escolher(o, c))
@@ -1612,11 +1612,11 @@ class DialogoGrupoOpcoes(wx.Dialog):
                 continue
             if o.texto:
                 # rotulo antes do campo (ordem que o leitor de tela segue)
-                lay.Add(wx.StaticText(self, label=o.rotulo + ":"), 0,
+                lay.Add(wx.StaticText(self, label=tr(o.rotulo) + ":"), 0,
                         wx.LEFT | wx.RIGHT | wx.TOP, 8)
                 c = wx.TextCtrl(self, value=str(pai.modelo.valor(o.chave)
                                                 or ""),
-                                name=o.rotulo, size=(420, -1))
+                                name=tr(o.rotulo), size=(420, -1))
                 c.Bind(wx.EVT_TEXT, lambda e, o=o, c=c:
                        pai.modelo.definir(o.chave, c.GetValue().strip()))
                 c.Bind(wx.EVT_SET_FOCUS,
@@ -1624,12 +1624,12 @@ class DialogoGrupoOpcoes(wx.Dialog):
                 lay.Add(c, 0, wx.ALL, 8)
                 self.caixas[o.chave] = c
                 if o.pasta:
-                    b = wx.Button(self, label="Escolher a pasta...")
+                    b = wx.Button(self, label=tr("Escolher a pasta..."))
                     b.Bind(wx.EVT_BUTTON, lambda e, o=o, c=c:
                            self._escolher_pasta(o, c))
                     lay.Add(b, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
                 continue
-            c = wx.CheckBox(self, label=o.rotulo, name=o.rotulo)
+            c = wx.CheckBox(self, label=tr(o.rotulo), name=tr(o.rotulo))
             c.SetValue(bool(pai.modelo.valor(o.chave)))
             c.Bind(wx.EVT_CHECKBOX, lambda e, o=o, c=c: self._ao_marcar(o, c))
             c.Bind(wx.EVT_SET_FOCUS, lambda e, o=o: self._ao_focar(e, o))
@@ -1642,8 +1642,8 @@ class DialogoGrupoOpcoes(wx.Dialog):
             if o.chave == "navegador_lembrar_sites":
                 # logo depois da caixa a que ele se refere
                 self.botao_frase = wx.Button(
-                    self, label="Levar senhas e campos do navegador comigo "
-                                "(frase)...")
+                    self, label=tr("Levar senhas e campos do navegador comigo "
+                                "(frase)..."))
                 self.botao_frase.Bind(
                     wx.EVT_BUTTON, lambda e: pai._levar_sites(dona=self))
                 lay.Add(self.botao_frase, 0,
@@ -1652,12 +1652,12 @@ class DialogoGrupoOpcoes(wx.Dialog):
         if titulo == "Conteúdo falado":
             # o que o aviso de mensagem nova diz e conteudo falado tambem
             self.botao_aviso = wx.Button(
-                self, label="Aviso falado de mensagem nova")
+                self, label=tr("Aviso falado de mensagem nova"))
             self.botao_aviso.Bind(
                 wx.EVT_BUTTON,
                 lambda e: pai._abrir_aviso_nova(dona=self))
             lay.Add(self.botao_aviso, 0, wx.ALL, 8)
-        fechar = wx.Button(self, wx.ID_OK, "Fechar")
+        fechar = wx.Button(self, wx.ID_OK, tr("Fechar"))
         fechar.SetDefault()
         lay.Add(fechar, 0, wx.ALL | wx.ALIGN_RIGHT, 10)
         self.SetEscapeId(wx.ID_OK)
@@ -1666,7 +1666,7 @@ class DialogoGrupoOpcoes(wx.Dialog):
         self.CentreOnParent()
 
     def _escolher_pasta(self, opcao, campo):
-        dlg = wx.DirDialog(self, "Escolha a pasta: " + opcao.rotulo,
+        dlg = wx.DirDialog(self, tr("Escolha a pasta: ") + tr(opcao.rotulo),
                            defaultPath=campo.GetValue().strip())
         try:
             if dlg.ShowModal() == wx.ID_OK:
@@ -1712,12 +1712,12 @@ class DialogoGrupoOpcoes(wx.Dialog):
         if pai._espera is not None:
             pai._espera.Stop()
         if pai.fala is not None and pai.modelo.valor("falar_descricoes"):
-            pai._espera = wx.CallLater(400, pai.fala.falar, opcao.descricao)
+            pai._espera = wx.CallLater(400, pai.fala.falar, tr(opcao.descricao))
 
     def _ao_tecla(self, evento):
         if evento.GetKeyCode() == wx.WXK_F1 and self.pai.fala is not None \
                 and self._em_foco is not None:
-            self.pai.fala.falar(self._em_foco.descricao, interromper=True)
+            self.pai.fala.falar(tr(self._em_foco.descricao), interromper=True)
             return
         evento.Skip()
 
@@ -1733,7 +1733,7 @@ class DialogoProvedorIA(wx.Dialog):
                  url_atual=""):
         from telezapp.nucleo.ia import catalogo
         prov = catalogo.PROVEDORES[provedor]
-        super().__init__(pai, title="Configurar " + prov.nome,
+        super().__init__(pai, title=tr("Configurar ") + prov.nome,
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.prov, self.ia, self.fala = prov, ia, fala
         self.personalizado = provedor == catalogo.PERSONALIZADO
@@ -1745,55 +1745,55 @@ class DialogoProvedorIA(wx.Dialog):
         lay.Add(self.situacao, 0, wx.ALL, 10)
         if self.personalizado:
             lay.Add(wx.StaticText(
-                self, label="Endereço do provedor (o início da API, por "
+                self, label=tr("Endereço do provedor (o início da API, por "
                             "exemplo https://api.deepseek.com/v1; com "
                             "http:// só vale para este computador, como "
-                            "http://localhost:11434/v1 do Ollama):"), 0,
+                            "http://localhost:11434/v1 do Ollama):")), 0,
                 wx.LEFT | wx.RIGHT, 10)
             self.campo_url = wx.TextCtrl(self, size=(420, -1),
-                                         value=url_atual, name="Endereço")
+                                         value=url_atual, name=tr("Endereço"))
             lay.Add(self.campo_url, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         lay.Add(wx.StaticText(
-            self, label="Chave (vazio mantém a atual; ela fica cifrada "
-                        "neste computador e não vai no backup)%s:" % (
-                            ". Deixe vazio se o servidor não pede chave"
+            self, label=tr("Chave (vazio mantém a atual; ela fica cifrada "
+                        "neste computador e não vai no backup)%s:") % (
+                            tr(". Deixe vazio se o servidor não pede chave")
                             if self.personalizado else "")), 0,
             wx.LEFT | wx.RIGHT | wx.TOP if self.personalizado
             else wx.LEFT | wx.RIGHT, 10)
         self.campo = wx.TextCtrl(self, style=wx.TE_PASSWORD, size=(420, -1),
-                                 name="Chave")
+                                 name=tr("Chave"))
         self.campo.Bind(wx.EVT_TEXT, lambda e: self._atualizar())
         lay.Add(self.campo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         lay.Add(wx.StaticText(
-            self, label="Modelo (obrigatório; use o nome que o serviço "
-                        "usa, ou Obter modelos):" if self.personalizado
-            else "Modelo:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
+            self, label=tr("Modelo (obrigatório; use o nome que o serviço "
+                        "usa, ou Obter modelos):") if self.personalizado
+            else tr("Modelo:")), 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.combo = wx.ComboBox(
             self, choices=([] if self.personalizado else [self.AUTOMATICO])
             + ia.lista_de_modelos(provedor),
-            style=wx.CB_DROPDOWN, size=(420, -1), name="Modelo")
+            style=wx.CB_DROPDOWN, size=(420, -1), name=tr("Modelo"))
         self.combo.SetValue(modelo_atual or (
             "" if self.personalizado else self.AUTOMATICO))
         lay.Add(self.combo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         if self.personalizado:
             lay.Add(wx.StaticText(
-                self, label="Serve para descrever imagens e figurinhas, "
+                self, label=tr("Serve para descrever imagens e figurinhas, "
                             "vídeos (por quadros) e redigir textos. Não "
-                            "transcreve voz."), 0,
+                            "transcreve voz.")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
         else:
             lay.Add(wx.StaticText(
-                self, label="Automático: " + ", depois ".join(
+                self, label=tr("Automático: ") + tr(", depois ").join(
                     (prov.modelo,) + prov.alternativos)), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
         linha = wx.WrapSizer(wx.HORIZONTAL)
-        botoes = [("&Obter modelos", self._obter_modelos),
-                  ("&Testar", self._testar),
-                  ("&Apagar a chave", self._apagar)]
+        botoes = [(tr("&Obter modelos"), self._obter_modelos),
+                  (tr("&Testar"), self._testar),
+                  (tr("&Apagar a chave"), self._apagar)]
         if not self.personalizado:
             botoes += [
-                ("&Onde conseguir a chave", lambda: ia.abrir(prov.url_chave)),
-                ("Política de &privacidade",
+                (tr("&Onde conseguir a chave"), lambda: ia.abrir(prov.url_chave)),
+                (tr("Política de &privacidade"),
                  lambda: ia.abrir(prov.url_privacidade))]
         for rotulo, funcao in botoes:
             b = wx.Button(self, label=rotulo)
@@ -1810,13 +1810,13 @@ class DialogoProvedorIA(wx.Dialog):
 
     def _atualizar(self):
         if self.apagar and not self.campo.GetValue().strip():
-            texto = "a chave guardada será apagada ao aplicar"
+            texto = tr("a chave guardada será apagada ao aplicar")
         elif self.campo.GetValue().strip():
-            texto = "chave digitada, será guardada ao aplicar"
+            texto = tr("chave digitada, será guardada ao aplicar")
             self.apagar = False
         else:
-            texto = ("chave guardada" if self.ia.tem(self.prov.chave)
-                     else "sem chave")
+            texto = (tr("chave guardada") if self.ia.tem(self.prov.chave)
+                     else tr("sem chave"))
         self.situacao.SetLabel("%s: %s" % (self.prov.nome, texto))
 
     def _modelo_do_combo(self):
@@ -1831,15 +1831,15 @@ class DialogoProvedorIA(wx.Dialog):
             self.url = self.campo_url.GetValue().strip()
             if self.url and not endereco_valido(self.url):
                 self._mostrar(
-                    "Endereço", False,
-                    "O endereço precisa começar com https:// (ou http:// "
+                    tr("Endereço"), False,
+                    tr("O endereço precisa começar com https:// (ou http:// "
                     "para este computador, como o Ollama) e não pode ter "
-                    "usuário, senha nem parâmetros.")
+                    "usuário, senha nem parâmetros."))
                 self.campo_url.SetFocus()
                 return
             if self.url and not self.modelo:
-                self._mostrar("Modelo", False, "Escolha o modelo do "
-                              "provedor. Use Obter modelos ou digite o nome.")
+                self._mostrar(tr("Modelo"), False, tr("Escolha o modelo do "
+                              "provedor. Use Obter modelos ou digite o nome."))
                 self.combo.SetFocus()
                 return
         evt.Skip()
@@ -1864,7 +1864,7 @@ class DialogoProvedorIA(wx.Dialog):
         def trabalho():
             ok, texto = self.ia.testar(self.prov.chave, chave, modelo,
                                        *extra)
-            wx.CallAfter(self._mostrar, "Testar", ok, texto)
+            wx.CallAfter(self._mostrar, tr("Testar"), ok, texto)
         threading.Thread(target=trabalho, daemon=True,
                          name="testar-ia").start()
 
@@ -1884,7 +1884,7 @@ class DialogoProvedorIA(wx.Dialog):
         if not self:
             return
         if not ok:
-            self._mostrar("Obter modelos", False, resultado)
+            self._mostrar(tr("Obter modelos"), False, resultado)
             return
         atual = self.combo.GetValue()
         self.combo.Set(([] if self.personalizado else [self.AUTOMATICO])

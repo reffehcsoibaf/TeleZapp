@@ -13,10 +13,10 @@ import wx
 from telezapp.interface import dialogos
 from telezapp.nucleo import limpeza
 from telezapp.nucleo import modelos as m
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 TIPOS = (("", ()),) + limpeza.GRUPOS_TIPOS
-TODOS = "Todos"
+TODOS = n_("Todos")
 log = logging.getLogger("telezapp.limpeza")
 
 
@@ -28,22 +28,22 @@ class DialogoLimpeza(wx.Dialog):
         nome) para limpar so uma conversa; a janela nao mostra conta nem
         conversa e as demais opcoes seguem iguais. no_celular: None (nenhuma
         conta pode) ou (lembrar() -> False se desistiu, enviar(sel) -> texto)."""
-        titulo = "Limpar mídias e mensagens"
+        titulo = tr("Limpar mídias e mensagens")
         if so_a_conversa:
-            titulo = "Limpar a conversa: %s" % so_a_conversa[2]
+            titulo = tr("Limpar a conversa: %s") % so_a_conversa[2]
         super().__init__(pai, title=titulo, style=wx.DEFAULT_DIALOG_STYLE)
         self.banco, self.falar, self.ao_limpar = banco, falar, ao_limpar
         self.so_a_conversa = so_a_conversa
         self.no_celular = no_celular
-        self.contas = [("", "Todas as contas")] + list(contas)
+        self.contas = [("", tr("Todas as contas"))] + list(contas)
         self.todas_conversas = list(conversas)
         self._conversas = []
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(wx.StaticText(
-            self, label="Apaga neste computador. O que for "
+            self, label=tr("Apaga neste computador. O que for "
                         "limpo não volta, nem por histórico nem por download, "
                         "até a conta ser pareada de novo. O total aparece "
-                        "antes de confirmar."),
+                        "antes de confirmar.")),
                 0, wx.ALL, 10)
 
         def campo(rotulo, criar):
@@ -54,37 +54,37 @@ class DialogoLimpeza(wx.Dialog):
             ctrl = criar()
             lay.Add(ctrl, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
             return ctrl
-        self.o_que = campo("O que limpar", lambda: wx.Choice(
-            self, choices=["Só as mídias baixadas (as mensagens ficam)",
-                           "Mensagens, com as mídias delas"],
-            name="O que limpar"))
+        self.o_que = campo(tr("O que limpar"), lambda: wx.Choice(
+            self, choices=[tr("Só as mídias baixadas (as mensagens ficam)"),
+                           tr("Mensagens, com as mídias delas")],
+            name=tr("O que limpar")))
         self.o_que.SetSelection(0)
         if not so_a_conversa:
-            self.conta = campo("Conta", lambda: wx.Choice(
-                self, choices=[r for _, r in self.contas], name="Conta"))
-            self.conversa = campo("Conversa", lambda: wx.Choice(
-                self, name="Conversa"))
-        self.tipo = campo("Tipo de mídia", lambda: wx.Choice(
-            self, choices=[TODOS] + [r for r, _ in TIPOS[1:]],
-            name="Tipo de mídia"))
+            self.conta = campo(tr("Conta"), lambda: wx.Choice(
+                self, choices=[r for _, r in self.contas], name=tr("Conta")))
+            self.conversa = campo(tr("Conversa"), lambda: wx.Choice(
+                self, name=tr("Conversa")))
+        self.tipo = campo(tr("Tipo de mídia"), lambda: wx.Choice(
+            self, choices=[tr(TODOS)] + [tr(r) for r, _ in TIPOS[1:]],
+            name=tr("Tipo de mídia")))
         self.dias = campo(
-            "Só as baixadas há mais de quantos dias (0 = todas)",
+            tr("Só as baixadas há mais de quantos dias (0 = todas)"),
             lambda: wx.SpinCtrl(self, min=0, max=36500, initial=0,
-                                name="Dias"))
+                                name=tr("Dias")))
         self.mb = campo(
-            "Só as maiores que quantos MB (0 = qualquer tamanho)",
+            tr("Só as maiores que quantos MB (0 = qualquer tamanho)"),
             lambda: wx.SpinCtrl(self, min=0, max=100000, initial=0,
-                                name="Tamanho mínimo em MB"))
+                                name=tr("Tamanho mínimo em MB")))
         from telezapp import config
         self.favoritas = wx.CheckBox(
-            self, label="Manter as mensagens &favoritas")
+            self, label=tr("Manter as mensagens &favoritas"))
         self.favoritas.SetValue(bool(config.Config().get(
             "limpar_manter_favoritas")))
         lay.Add(self.favoritas, 0, wx.ALL, 10)
         self.celular = None
         if no_celular:
             self.celular = wx.CheckBox(
-                self, label="Apagar as mensagens também no &celular (WhatsApp)")
+                self, label=tr("Apagar as mensagens também no &celular (WhatsApp)"))
             lay.Add(self.celular, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
             self.celular.Enable(False)
             self.o_que.Bind(wx.EVT_CHOICE, lambda e: self._ajustar_celular())
@@ -95,9 +95,9 @@ class DialogoLimpeza(wx.Dialog):
                             lambda e: self._montar_conversas())
             self._montar_conversas()
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        apagar = wx.Button(self, label="&Apagar...")
+        apagar = wx.Button(self, label=tr("&Apagar..."))
         linha.Add(apagar, 0, wx.RIGHT, 6)
-        linha.Add(wx.Button(self, wx.ID_CANCEL, "&Fechar"), 0)
+        linha.Add(wx.Button(self, wx.ID_CANCEL, tr("&Fechar")), 0)
         lay.Add(linha, 0, wx.ALL | wx.ALIGN_RIGHT, 10)
         apagar.Bind(wx.EVT_BUTTON, lambda e: self._apagar())
         self.SetSizerAndFit(lay)
@@ -114,7 +114,7 @@ class DialogoLimpeza(wx.Dialog):
 
     def _montar_conversas(self):
         conta = self.contas[max(self.conta.GetSelection(), 0)][0]
-        self._conversas = [("", "", "Todas as conversas")] + [
+        self._conversas = [("", "", tr("Todas as conversas"))] + [
             c for c in self.todas_conversas if not conta or c[0] == conta]
         self.conversa.Set([c[2] for c in self._conversas])
         self.conversa.SetSelection(0)
@@ -139,18 +139,18 @@ class DialogoLimpeza(wx.Dialog):
         if not sel.quantidade:
             texto = tr("Nada passa pelos filtros.")
             self.falar(texto)
-            wx.MessageBox(texto, "Limpar mídias e mensagens",
+            wx.MessageBox(texto, tr("Limpar mídias e mensagens"),
                           wx.OK | wx.ICON_INFORMATION, self)
             return
         n = sel.quantidade
         nome = ("mensagem" if n == 1 else "mensagens") if msgs else             ("arquivo" if n == 1 else "arquivos")
-        pergunta = "Apagar %d %s" % (n, nome)
+        pergunta = tr("Apagar %d %s") % (n, nome)
         if sel.bytes:
-            pergunta += ", liberando %s" % m.tamanho_legivel(sel.bytes)
-        pergunta += ". O que for apagado não volta até a conta ser pareada "             "de novo. Continuar?"
+            pergunta += tr(", liberando %s") % m.tamanho_legivel(sel.bytes)
+        pergunta += tr(". O que for apagado não volta até a conta ser pareada "             "de novo. Continuar?")
         log.info("limpeza: pergunta aberta (%d %s)", n, nome)
         r = dialogos.perguntar(
-            "confirmar_limpeza", pergunta, "Limpar mídias e mensagens",
+            "confirmar_limpeza", pergunta, tr("Limpar mídias e mensagens"),
                           wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         log.info("limpeza: resposta %s", "sim" if r == wx.YES else "não")
         if r != wx.YES:
@@ -177,6 +177,6 @@ class DialogoLimpeza(wx.Dialog):
         if celular:
             texto += " " + self.no_celular[1](sel)
         self.falar(texto)
-        wx.MessageBox(texto, "Limpar mídias e mensagens",
+        wx.MessageBox(texto, tr("Limpar mídias e mensagens"),
                       wx.OK | wx.ICON_INFORMATION, self)
         self.EndModal(wx.ID_OK)

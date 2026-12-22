@@ -15,6 +15,7 @@ import wx
 
 from telezapp.midia.dispositivos import parecem_o_mesmo
 from telezapp.nucleo import chamadas as ch
+from telezapp.nucleo.traducao import tr
 
 
 LARGURA_VIDEO, ALTURA_VIDEO = 640, 360
@@ -55,40 +56,40 @@ class DialogoChamada(wx.Dialog):
         tela(), trocar_tela(nome), tela_com_som(bool), som_pc() e
         trocar_som_pc(nome) quando ha telas e saidas de som para mostrar.
         `falar(texto)` fala sem interromper o que ja esta sendo dito."""
-        super().__init__(pai, title="Chamada", style=wx.DEFAULT_DIALOG_STYLE)
+        super().__init__(pai, title=tr("Chamada"), style=wx.DEFAULT_DIALOG_STYLE)
         self.chamada = chamada
         self.acoes = acoes
         self.falar = falar
         self._ao_fechar_cb = ao_fechar
         self._ao_ocultar = ao_ocultar
         self.cfg = cfg
-        self.situacao = wx.StaticText(self, label="", name="Situação")
-        self.b_atender = wx.Button(self, wx.ID_ANY, "&Atender")
+        self.situacao = wx.StaticText(self, label="", name=tr("Situação"))
+        self.b_atender = wx.Button(self, wx.ID_ANY, tr("&Atender"))
         self.b_atender_gravar = wx.Button(self, wx.ID_ANY,
-                                          "Atender e &gravar")
-        self.b_gravar = wx.Button(self, wx.ID_ANY, "&Gravar a chamada")
-        self.b_silenciar = wx.Button(self, wx.ID_ANY, "&Silenciar o microfone")
-        self.b_tempo = wx.Button(self, wx.ID_ANY, "&Tempo de chamada")
-        self.b_recusar = wx.Button(self, wx.ID_ANY, "&Recusar")
-        self.b_desligar = wx.Button(self, wx.ID_ANY, "&Desligar")
-        self.b_fechar = wx.Button(self, wx.ID_ANY, "&Fechar")
+                                          tr("Atender e &gravar"))
+        self.b_gravar = wx.Button(self, wx.ID_ANY, tr("&Gravar a chamada"))
+        self.b_silenciar = wx.Button(self, wx.ID_ANY, tr("&Silenciar o microfone"))
+        self.b_tempo = wx.Button(self, wx.ID_ANY, tr("&Tempo de chamada"))
+        self.b_recusar = wx.Button(self, wx.ID_ANY, tr("&Recusar"))
+        self.b_desligar = wx.Button(self, wx.ID_ANY, tr("&Desligar"))
+        self.b_fechar = wx.Button(self, wx.ID_ANY, tr("&Fechar"))
         self.b_permanecer = wx.Button(self, wx.ID_ANY,
-                                      "&Permanecer na chamada")
-        self.b_camera = wx.Button(self, wx.ID_ANY, "Ligar a &câmera")
-        self.b_tela = wx.Button(self, wx.ID_ANY, "Compartilhar a &tela")
+                                      tr("&Permanecer na chamada"))
+        self.b_camera = wx.Button(self, wx.ID_ANY, tr("Ligar a &câmera"))
+        self.b_tela = wx.Button(self, wx.ID_ANY, tr("Compartilhar a &tela"))
         self.b_som_pc = wx.Button(self, wx.ID_ANY,
-                                  "Compartilhar o so&m do computador")
+                                  tr("Compartilhar o so&m do computador"))
         # esconde a janela sem encerrar a chamada (Ctrl+Shift+O traz de volta)
-        self.b_ocultar = wx.Button(self, wx.ID_ANY, "&Ocultar a janela")
+        self.b_ocultar = wx.Button(self, wx.ID_ANY, tr("&Ocultar a janela"))
         self.b_adicionar = wx.Button(self, wx.ID_ANY,
-                                     "Adicionar &participantes")
+                                     tr("Adicionar &participantes"))
         self.auto_fechar = wx.CheckBox(
             self, wx.ID_ANY,
-            "Fechar automaticamente quando a chamada terminar")
+            tr("Fechar automaticamente quando a chamada terminar"))
         self.auto_fechar.SetValue(
             bool(self.cfg and self.cfg.get("fechar_chamada_ao_encerrar")))
-        self.rot_lista = wx.StaticText(self, label="Pessoas na chamada:")
-        self.lista = wx.ListBox(self, name="Pessoas na chamada")
+        self.rot_lista = wx.StaticText(self, label=tr("Pessoas na chamada:"))
+        self.lista = wx.ListBox(self, name=tr("Pessoas na chamada"))
         self.botoes = {
             ch.ATENDER: self.b_atender,
             ch.ATENDER_GRAVAR: self.b_atender_gravar,
@@ -101,42 +102,42 @@ class DialogoChamada(wx.Dialog):
             ch.PERMANECER: self.b_permanecer}
         self.vista = None               # VistaVideo, criada com o 1o quadro
         self.cameras = list(cameras)
-        self.rot_camera = wx.StaticText(self, label="Câ&mera:")
+        self.rot_camera = wx.StaticText(self, label=tr("Câ&mera:"))
         self.escolha_camera = wx.Choice(self, choices=self.cameras,
-                                        name="Câmera")
+                                        name=tr("Câmera"))
         if self.cameras:
             self.escolha_camera.SetSelection(next(
                 (n for n, d in enumerate(self.cameras) if d == camera), 0))
 
         self.telas = list(telas)
-        self.rot_tela = wx.StaticText(self, label="Tela a compartilhar:")
+        self.rot_tela = wx.StaticText(self, label=tr("Tela a compartilhar:"))
         self.escolha_tela = wx.Choice(self, choices=self.telas,
-                                      name="Tela a compartilhar")
+                                      name=tr("Tela a compartilhar"))
         if self.telas:
             self.escolha_tela.SetSelection(next(
                 (n for n, d in enumerate(self.telas) if d == tela), 0))
         self.cx_tela_som = wx.CheckBox(
-            self, label="Ao compartilhar a tela, compartilhar também o som "
-                        "do computador")
+            self, label=tr("Ao compartilhar a tela, compartilhar também o som "
+                        "do computador"))
         self.cx_tela_som.SetValue(bool(tela_com_som))
         self.saidas_pc = list(saidas_pc)
         self.rot_saida_pc = wx.StaticText(
-            self, label="Saída de som do computador a compartilhar:")
+            self, label=tr("Saída de som do computador a compartilhar:"))
         self.escolha_saida_pc = wx.Choice(
             self, choices=self.saidas_pc,
-            name="Saída de som do computador a compartilhar")
+            name=tr("Saída de som do computador a compartilhar"))
         if self.saidas_pc:
             self.escolha_saida_pc.SetSelection(next(
                 (n for n, d in enumerate(self.saidas_pc)
                  if parecem_o_mesmo(saida_pc, d)), 0))
 
         self.microfones, self.saidas = list(microfones), list(saidas)
-        self.rot_mic = wx.StaticText(self, label="Mi&crofone:")
+        self.rot_mic = wx.StaticText(self, label=tr("Mi&crofone:"))
         self.escolha_mic = wx.Choice(self, choices=self.microfones,
-                                     name="Microfone")
-        self.rot_saida = wx.StaticText(self, label="Saída de &som:")
+                                     name=tr("Microfone"))
+        self.rot_saida = wx.StaticText(self, label=tr("Saída de &som:"))
         self.escolha_saida = wx.Choice(self, choices=self.saidas,
-                                       name="Saída de som")
+                                       name=tr("Saída de som"))
         for escolha, lista, nome in ((self.escolha_mic, self.microfones,
                                       microfone),
                                      (self.escolha_saida, self.saidas,
@@ -319,7 +320,7 @@ class DialogoChamada(wx.Dialog):
     def mostrar_quadro(self, largura, altura, rgb):
         """Um quadro do video do outro lado."""
         if self.vista is None:
-            self.vista = VistaVideo(self, "Vídeo de %s" % (
+            self.vista = VistaVideo(self, tr("Vídeo de %s") % (
                 self.chamada.nome or "contato"))
             self.lay.Insert(1, self.vista, 0, wx.ALL | wx.ALIGN_CENTER, 12)
             self.Layout()

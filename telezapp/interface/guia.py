@@ -6,29 +6,30 @@ import wx
 
 from telezapp import NOME
 from telezapp.nucleo import paginas
+from telezapp.nucleo.traducao import tr
 
 
 class DialogoGuia(wx.Dialog):
     def __init__(self, pai):
-        super().__init__(pai, title="Guia de uso do %s" % NOME,
+        super().__init__(pai, title=tr("Guia de uso do %s") % NOME,
                          size=(820, 560),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.assuntos = paginas.ler_assuntos()
         self.mostrados = list(range(len(self.assuntos)))   # posicoes na lista
         # o rotulo vem ANTES do campo (a ordem que o leitor de tela segue)
-        rot_busca = wx.StaticText(self, label="&Pesquisar no guia:")
-        self.busca = wx.TextCtrl(self, name="Pesquisar no guia",
+        rot_busca = wx.StaticText(self, label=tr("&Pesquisar no guia:"))
+        self.busca = wx.TextCtrl(self, name=tr("Pesquisar no guia"),
                                  style=wx.TE_PROCESS_ENTER)
-        self.rot_lista = wx.StaticText(self, label="Assuntos")
-        self.lista = wx.ListBox(self, name="Assuntos")
-        self.texto = wx.TextCtrl(self, name="Texto",
+        self.rot_lista = wx.StaticText(self, label=tr("Assuntos"))
+        self.lista = wx.ListBox(self, name=tr("Assuntos"))
+        self.texto = wx.TextCtrl(self, name=tr("Texto"),
                                  style=wx.TE_MULTILINE | wx.TE_READONLY)
-        fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         lado_a = wx.BoxSizer(wx.VERTICAL)
         lado_a.Add(self.rot_lista, 0, wx.BOTTOM, 4)
         lado_a.Add(self.lista, 1, wx.EXPAND)
         lado_b = wx.BoxSizer(wx.VERTICAL)
-        lado_b.Add(wx.StaticText(self, label="Texto"), 0, wx.BOTTOM, 4)
+        lado_b.Add(wx.StaticText(self, label=tr("Texto")), 0, wx.BOTTOM, 4)
         lado_b.Add(self.texto, 1, wx.EXPAND)
         meio = wx.BoxSizer(wx.HORIZONTAL)
         meio.Add(lado_a, 1, wx.EXPAND | wx.RIGHT, 8)
@@ -63,12 +64,12 @@ class DialogoGuia(wx.Dialog):
         self.lista.Set([self.assuntos[n][0] for n in self.mostrados])
         total = len(self.assuntos)
         if len(self.mostrados) == total:
-            self.rot_lista.SetLabel("Assuntos")
+            self.rot_lista.SetLabel(tr("Assuntos"))
         elif self.mostrados:
-            self.rot_lista.SetLabel("Assuntos (%d de %d)" % (
+            self.rot_lista.SetLabel(tr("Assuntos (%d de %d)") % (
                 len(self.mostrados), total))
         else:
-            self.rot_lista.SetLabel("Assuntos (nenhum encontrado)")
+            self.rot_lista.SetLabel(tr("Assuntos (nenhum encontrado)"))
         if self.mostrados:
             self.lista.SetSelection(
                 self.mostrados.index(manter) if manter in self.mostrados

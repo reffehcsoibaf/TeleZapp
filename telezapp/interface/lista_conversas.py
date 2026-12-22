@@ -10,7 +10,7 @@ guardar o valor.
 import wx
 
 from telezapp.nucleo import lista_conversas as lc
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 
 class DialogoListaConversas(wx.Dialog):
@@ -19,39 +19,39 @@ class DialogoListaConversas(wx.Dialog):
     Com `nucleo=lista_mensagens`, serve a lista de mensagens."""
 
     def __init__(self, pai, ler, gravar, fala=None, nucleo=lc,
-                 titulo="Lista de conversas",
-                 explicacao="O que cada conversa mostra na lista, na ordem em "
-                            "que aparece. Pelo menos um item fica ativado.",
+                 titulo=n_("Lista de conversas"),
+                 explicacao=n_("O que cada conversa mostra na lista, na ordem em "
+                            "que aparece. Pelo menos um item fica ativado."),
                  foco=None):
         """ler() -> valor atual; gravar(valor) guarda o novo; fala, se houver,
         diz o que mudou. `nucleo`: lista_conversas ou lista_mensagens. `foco`:
         onde comecar, como a busca das configuracoes pede (uma informacao,
         "digitar", "so_muda", "cima" ou "padrao")."""
-        super().__init__(pai, title=titulo, style=wx.DEFAULT_DIALOG_STYLE)
+        super().__init__(pai, title=tr(titulo), style=wx.DEFAULT_DIALOG_STYLE)
         self.ler, self.gravar, self.fala = ler, gravar, fala
-        self.lc, self.titulo = nucleo, titulo
+        self.lc, self.titulo = nucleo, tr(titulo)
         lay = wx.BoxSizer(wx.VERTICAL)
-        lay.Add(wx.StaticText(self, label=explicacao), 0, wx.ALL, 10)
+        lay.Add(wx.StaticText(self, label=tr(explicacao)), 0, wx.ALL, 10)
         lay.Add(wx.StaticText(
-            self, label="&Informações (Enter ou Espaço ativa e desativa):"),
+            self, label=tr("&Informações (Enter ou Espaço ativa e desativa):")),
             0, wx.LEFT | wx.RIGHT, 10)
-        self.lista = wx.ListBox(self, name="Informações", size=(420, 120 if nucleo is lc else 220))
+        self.lista = wx.ListBox(self, name=tr("Informações"), size=(420, 120 if nucleo is lc else 220))
         lay.Add(self.lista, 1, wx.EXPAND | wx.ALL, 10)
         self.so_muda = None
         if hasattr(nucleo, "ROTULO_SO_QUANDO_MUDA"):
             self.so_muda = wx.CheckBox(self,
-                                       label=nucleo.ROTULO_SO_QUANDO_MUDA)
+                                       label=tr(nucleo.ROTULO_SO_QUANDO_MUDA))
             self.so_muda.SetValue(nucleo.so_quando_muda(self.ler()))
             lay.Add(self.so_muda, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
             self.so_muda.Bind(wx.EVT_CHECKBOX,
                               lambda e: self.mudar_so_quando_muda())
         self.digitar = None
         if hasattr(nucleo, "ESCOLHAS_DIGITAR"):    # o aviso falado nao tem
-            rotulo = "&Ao digitar uma letra nesta lista:"
+            rotulo = tr("&Ao digitar uma letra nesta lista:")
             lay.Add(wx.StaticText(self, label=rotulo), 0,
                     wx.LEFT | wx.RIGHT, 10)
             self.digitar = wx.Choice(
-                self, choices=[r for _, r in nucleo.ESCOLHAS_DIGITAR],
+                self, choices=[tr(r) for _, r in nucleo.ESCOLHAS_DIGITAR],
                 name=rotulo.replace("&", ""))
             lay.Add(self.digitar, 0,
                     wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -61,7 +61,7 @@ class DialogoListaConversas(wx.Dialog):
         self.botao_flags = None
         self._sincronizando = False
         if hasattr(nucleo, "FLAGS"):       # so o aviso falado tem modelo
-            rotulo = "&Modelo do aviso (flags e texto livre):"
+            rotulo = tr("&Modelo do aviso (flags e texto livre):")
             lay.Add(wx.StaticText(self, label=rotulo), 0,
                     wx.LEFT | wx.RIGHT, 10)
             self.modelo = wx.TextCtrl(
@@ -70,7 +70,7 @@ class DialogoListaConversas(wx.Dialog):
                 name=rotulo.replace("&", ""))
             lay.Add(self.modelo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
             self.modelo.Bind(wx.EVT_TEXT, lambda e: self.mudar_modelo())
-            self.botao_flags = wx.Button(self, label="Inserir &flag")
+            self.botao_flags = wx.Button(self, label=tr("Inserir &flag"))
             linha_flags = wx.WrapSizer(wx.HORIZONTAL)
             linha_flags.Add(self.botao_flags, 0, wx.RIGHT | wx.BOTTOM, 8)
             lay.Add(linha_flags, 0, wx.LEFT | wx.RIGHT, 10)
@@ -78,14 +78,14 @@ class DialogoListaConversas(wx.Dialog):
                 wx.EVT_BUTTON, lambda e: self.inserir_flag())
         linha = wx.WrapSizer(wx.HORIZONTAL)
         self.botoes = {}
-        for chave, rotulo in (("cima", "Mover para &cima"),
-                              ("baixo", "Mover para &baixo"),
-                              ("padrao", "&Restaurar o padrão")):
+        for chave, rotulo in (("cima", tr("Mover para &cima")),
+                              ("baixo", tr("Mover para &baixo")),
+                              ("padrao", tr("&Restaurar o padrão"))):
             b = wx.Button(self, label=rotulo)
             self.botoes[chave] = b
             linha.Add(b, 0, wx.RIGHT | wx.BOTTOM, 8)
         lay.Add(linha, 0, wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.Button(self, wx.ID_OK, "&Fechar"), 0,
+        lay.Add(wx.Button(self, wx.ID_OK, tr("&Fechar")), 0,
                 wx.ALL | wx.ALIGN_RIGHT, 10)
         self.SetEscapeId(wx.ID_OK)
         self.SetSizerAndFit(lay)
@@ -168,7 +168,7 @@ class DialogoListaConversas(wx.Dialog):
         self.gravar(novo)
         self.preencher(posicao)
         self._dizer(tr("%s, posição %d de %d.") % (
-            self.lc.ROTULOS[chave], posicao + 1, len(self.lc.CHAVES)))
+            tr(self.lc.ROTULOS[chave]), posicao + 1, len(self.lc.CHAVES)))
         self.lista.SetFocus()
 
     def mudar_so_quando_muda(self):
@@ -214,7 +214,7 @@ class DialogoListaConversas(wx.Dialog):
             for chave in self.lc.CHAVES:
                 flag = self.lc.FLAGS[chave]
                 item = menu.Append(wx.ID_ANY, "%s — %s" % (
-                    flag, self.lc.ROTULOS[chave]))
+                    flag, tr(self.lc.ROTULOS[chave])))
                 # No Windows o comando do menu vai para a janela que abriu
                 # o popup, nao para o menu: liga no dialogo, como nos outros
                 # menus da interface.
@@ -255,10 +255,10 @@ class BlocoAviso:
         self._sincronizando = False
         rotulo = nucleo.rotulo_tipo(tipo)
         sizer.Add(wx.StaticText(
-            pai, label="%s (modelo vazio: sem aviso falado):" % rotulo),
+            pai, label=tr("%s (modelo vazio: sem aviso falado):") % rotulo),
             0, wx.TOP | wx.LEFT | wx.RIGHT, 10)
         self.rotulo_info = wx.StaticText(
-            pai, label="Informações de %s (Enter ou Espaço ativa e desativa):"
+            pai, label=tr("Informações de %s (Enter ou Espaço ativa e desativa):")
                       % rotulo.lower())
         sizer.Add(self.rotulo_info, 0, wx.LEFT | wx.RIGHT, 10)
         self.lista = wx.ListBox(pai, name=rotulo, size=(420, 160))
@@ -268,17 +268,17 @@ class BlocoAviso:
         self.modelo = wx.TextCtrl(
             pai, value=nucleo.bloco(ler(), tipo)["modelo"],
             style=wx.TE_MULTILINE, size=(420, 80),
-            name="Modelo do aviso — %s" % rotulo)
+            name=tr("Modelo do aviso — %s") % rotulo)
         sizer.Add(self.modelo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         self.modelo.Bind(wx.EVT_TEXT, lambda e: self.mudar_modelo())
-        self.botao_flags = wx.Button(pai, label="Inserir &flag — %s" % rotulo)
+        self.botao_flags = wx.Button(pai, label=tr("Inserir &flag — %s") % rotulo)
         self.botoes = {
             "testar": wx.Button(
-                pai, label="&Testar notificação — %s" % rotulo),
-            "cima": wx.Button(pai, label="Mover para &cima — %s" % rotulo),
-            "baixo": wx.Button(pai, label="Mover para &baixo — %s" % rotulo),
+                pai, label=tr("&Testar notificação — %s") % rotulo),
+            "cima": wx.Button(pai, label=tr("Mover para &cima — %s") % rotulo),
+            "baixo": wx.Button(pai, label=tr("Mover para &baixo — %s") % rotulo),
             "padrao": wx.Button(
-                pai, label="&Restaurar o padrão — %s" % rotulo),
+                pai, label=tr("&Restaurar o padrão — %s") % rotulo),
         }
         self.botao_padrao = self.botoes["padrao"]
         linha = wx.WrapSizer(wx.HORIZONTAL)
@@ -345,7 +345,7 @@ class BlocoAviso:
         self.gravar(novo)
         self.preencher(pos)
         self._dizer(tr("%s, posição %d de %d.") % (
-            self.lc.ROTULOS[chave], pos + 1, len(self.lc.CHAVES)))
+            tr(self.lc.ROTULOS[chave]), pos + 1, len(self.lc.CHAVES)))
         self.lista.SetFocus()
 
     def _mostrar_modelo(self, valor):
@@ -370,7 +370,7 @@ class BlocoAviso:
             for chave in self.lc.CHAVES:
                 flag = self.lc.FLAGS[chave]
                 item = menu.Append(wx.ID_ANY, "%s — %s" % (
-                    flag, self.lc.ROTULOS[chave]))
+                    flag, tr(self.lc.ROTULOS[chave])))
                 # No Windows o comando do popup vai para a janela que abriu
                 # o menu, nao para o menu.
                 self.d.Bind(wx.EVT_MENU,
@@ -414,23 +414,23 @@ class DialogoAvisoNova(wx.Dialog):
         from telezapp.nucleo import aviso_de_nova as an
         nucleo = nucleo or an
         super().__init__(
-            pai, title="Aviso falado de mensagem nova",
+            pai, title=tr("Aviso falado de mensagem nova"),
             style=wx.DEFAULT_DIALOG_STYLE)
         self.lc, self.fala = nucleo, fala
         self._args = (ler, gravar, fala, tocar)
         self.botoes_tipo = {}
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(wx.StaticText(
-            self, label="O que o TeleZapp fala quando chega uma mensagem "
+            self, label=tr("O que o TeleZapp fala quando chega uma mensagem "
                         "nova. Escolha o tipo de conversa para marcar os "
-                        "itens e escrever o modelo da frase com as flags."),
+                        "itens e escrever o modelo da frase com as flags.")),
             0, wx.ALL, 10)
         for tipo in nucleo.TIPOS:
             b = wx.Button(self, label=nucleo.rotulo_tipo(tipo))
             b.Bind(wx.EVT_BUTTON, lambda e, t=tipo: self.abrir(t))
             sizer.Add(b, 0, wx.ALL, 8)
             self.botoes_tipo[tipo] = b
-        sizer.Add(wx.Button(self, wx.ID_OK, "&Fechar"),
+        sizer.Add(wx.Button(self, wx.ID_OK, tr("&Fechar")),
                   0, wx.ALL | wx.ALIGN_RIGHT, 10)
         self.SetEscapeId(wx.ID_OK)
         self.SetSizerAndFit(sizer)
@@ -463,13 +463,13 @@ class DialogoAvisoDoTipo(wx.Dialog):
     def __init__(self, pai, ler, gravar, fala, nucleo, tipo, foco=None,
                  tocar=None):
         super().__init__(
-            pai, title="Aviso falado — %s" % nucleo.rotulo_tipo(tipo),
+            pai, title=tr("Aviso falado — %s") % nucleo.rotulo_tipo(tipo),
             style=wx.DEFAULT_DIALOG_STYLE)
         self.lc, self.fala = nucleo, fala
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.blocos = {tipo: BlocoAviso(
             self, self, sizer, nucleo, tipo, ler, gravar, fala, tocar)}
-        sizer.Add(wx.Button(self, wx.ID_OK, "&Fechar"),
+        sizer.Add(wx.Button(self, wx.ID_OK, tr("&Fechar")),
                   0, wx.ALL | wx.ALIGN_RIGHT, 10)
         self.SetEscapeId(wx.ID_OK)
         self.SetSizerAndFit(sizer)

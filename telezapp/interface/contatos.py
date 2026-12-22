@@ -16,7 +16,7 @@ from telezapp.nucleo import enviar_contatos as ec
 from telezapp.nucleo import modelos as m
 from telezapp.nucleo import nova_mensagem as nm
 from telezapp.nucleo import trazer_contatos
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 TELEFONE_DE_TESTE = "+5500000000000"
 
@@ -45,12 +45,12 @@ def avisar_conta(prov, conversa_id, nome, telefone, falar, na_agenda=False):
         except Exception:
             ok = False
         if ok:
-            wx.CallAfter(falar, "Contato %s salvo também na conta%s." % (
-                nome, " e pedido ao celular que guarde na agenda"
+            wx.CallAfter(falar, tr("Contato %s salvo também na conta%s.") % (
+                nome, tr(" e pedido ao celular que guarde na agenda")
                 if na_agenda else ""))
         elif getattr(prov, "ACEITA_CONTATOS", False):
-            wx.CallAfter(falar, "Não consegui avisar a conta. O nome ficou "
-                                "só no TeleZapp.")
+            wx.CallAfter(falar, tr("Não consegui avisar a conta. O nome ficou "
+                                "só no TeleZapp."))
     threading.Thread(target=enviar, daemon=True,
                      name="avisar-contato").start()
 
@@ -60,11 +60,11 @@ class DialogoContato(wx.Dialog):
 
     def __init__(self, pai, titulo, contas, nome="", telefone="",
                  travar_conta=False, pedir_telefone=True,
-                 rotulo_telefone="Telefone com DDD (opcional ao editar)",
+                 rotulo_telefone=n_("Telefone com DDD (opcional ao editar)"),
                  com_agenda=False):
         """contas: [(conta_id, rotulo)]. `com_agenda` mostra a caixa de
         salvar tambem na agenda do celular."""
-        super().__init__(pai, title=titulo, style=wx.DEFAULT_DIALOG_STYLE)
+        super().__init__(pai, title=tr(titulo), style=wx.DEFAULT_DIALOG_STYLE)
         self.contas = contas
         lay = wx.BoxSizer(wx.VERTICAL)
 
@@ -76,24 +76,24 @@ class DialogoContato(wx.Dialog):
             ctrl = criar()
             lay.Add(ctrl, expandir, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
             return ctrl
-        self.conta = campo("Conta", lambda: wx.Choice(
-            self, choices=[r for _, r in contas], name="Conta"))
+        self.conta = campo(tr("Conta"), lambda: wx.Choice(
+            self, choices=[r for _, r in contas], name=tr("Conta")))
         self.conta.SetSelection(0)
         if travar_conta or len(contas) == 1:
             self.conta.Enable(False)
-        self.nome = campo("Nome", lambda: wx.TextCtrl(
-            self, value=nome, name="Nome", size=(380, -1)))
+        self.nome = campo(tr("Nome"), lambda: wx.TextCtrl(
+            self, value=nome, name=tr("Nome"), size=(380, -1)))
         self.telefone = None
         if pedir_telefone:
             self.telefone = campo(
-                rotulo_telefone,
+                tr(rotulo_telefone),
                 lambda: wx.TextCtrl(self, value=telefone,
-                                    name="Telefone com DDD",
+                                    name=tr("Telefone com DDD"),
                                     size=(380, -1)))
         self.agenda = None
         if com_agenda:
             self.agenda = wx.CheckBox(
-                self, label="Salvar também na &agenda do celular")
+                self, label=tr("Salvar também na &agenda do celular"))
             lay.Add(self.agenda, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         lay.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0,
                 wx.ALL | wx.ALIGN_RIGHT, 10)
@@ -123,12 +123,12 @@ def adicionar_contato(pai, banco, contas, falar):
                 m.SERVICOS.get(servico, servico), nome)))
     if not aceitam:
         wx.MessageBox(
-            "Adicionar por telefone só funciona no WhatsApp. Para um "
+            tr("Adicionar por telefone só funciona no WhatsApp. Para um "
             "contato do Telegram, abra a conversa com a pessoa e use "
-            "Contatos, Salvar a pessoa desta conversa.",
-            "Contatos", wx.OK | wx.ICON_INFORMATION, pai)
+            "Contatos, Salvar a pessoa desta conversa."),
+            tr("Contatos"), wx.OK | wx.ICON_INFORMATION, pai)
         return None
-    dlg = DialogoContato(pai, "Adicionar contato", aceitam, com_agenda=True)
+    dlg = DialogoContato(pai, tr("Adicionar contato"), aceitam, com_agenda=True)
     try:
         if dlg.ShowModal() != wx.ID_OK:
             return None
@@ -138,22 +138,22 @@ def adicionar_contato(pai, banco, contas, falar):
         dlg.Destroy()
     telefone = m.normalizar_telefone(tel)
     if not nome or not telefone:
-        wx.MessageBox("Informe o nome e um telefone válido, com DDD.",
-                      "Contatos", wx.OK | wx.ICON_WARNING, pai)
+        wx.MessageBox(tr("Informe o nome e um telefone válido, com DDD."),
+                      tr("Contatos"), wx.OK | wx.ICON_WARNING, pai)
         return None
     id_, motivo = contas.provedor(conta_id).confirmar_telefone(telefone)
     if not id_:
         wx.MessageBox(
-            "%s Confira o número: no Brasil, o app já tentou com e sem o 9 "
-            "depois do DDD." % (motivo or "Não achei esse número."),
-            "Contatos", wx.OK | wx.ICON_WARNING, pai)
+            tr("%s Confira o número: no Brasil, o app já tentou com e sem o 9 "
+            "depois do DDD.") % (motivo or tr("Não achei esse número.")),
+            tr("Contatos"), wx.OK | wx.ICON_WARNING, pai)
         return None
     # a forma registrada pode ser outra (Brasil sem o 9)
     telefone = "+" + id_.split("@")[0]
     banco.salvar_contato(conta_id, id_, nome, telefone)
     avisar_conta(contas.provedor(conta_id), id_, nome, telefone, falar,
                  na_agenda)
-    return (conta_id, id_), "Contato %s adicionado." % nome
+    return (conta_id, id_), tr("Contato %s adicionado.") % nome
 
 
 class GerenciadorContatos(wx.Dialog):
@@ -167,7 +167,7 @@ class GerenciadorContatos(wx.Dialog):
         ao_ocultar(bool): guarda a escolha de ocultar os repetidos;
         ao_trazer_ao_abrir(bool): guarda a escolha de obter os contatos das
         contas ao abrir o TeleZapp."""
-        super().__init__(pai, title="Contatos",
+        super().__init__(pai, title=tr("Contatos"),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.banco, self.contas = banco, contas
         self.ao_mudar, self.falar = ao_mudar, falar
@@ -176,22 +176,22 @@ class GerenciadorContatos(wx.Dialog):
         self.ao_trazer_ao_abrir = ao_trazer_ao_abrir
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(wx.StaticText(
-            self, label="Contatos do TeleZapp. O nome vale nas conversas, "
-                        "autores e menções, só neste computador."), 0,
+            self, label=tr("Contatos do TeleZapp. O nome vale nas conversas, "
+                        "autores e menções, só neste computador.")), 0,
                 wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="&Buscar contato (nome ou telefone)"),
+        lay.Add(wx.StaticText(self, label=tr("&Buscar contato (nome ou telefone)")),
                 0, wx.LEFT | wx.RIGHT, 10)
-        self.busca = wx.TextCtrl(self, name="Buscar contato",
+        self.busca = wx.TextCtrl(self, name=tr("Buscar contato"),
                                  size=(520, -1))
         lay.Add(self.busca, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
-        self.ocultar = wx.CheckBox(self, label="Ocultar contatos &duplicados")
+        self.ocultar = wx.CheckBox(self, label=tr("Ocultar contatos &duplicados"))
         self.ocultar.SetValue(bool(ocultar_duplicados))
         lay.Add(self.ocultar, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self.trazer = wx.CheckBox(
-            self, label="&Obter os contatos das contas ao abrir o TeleZapp")
+            self, label=tr("&Obter os contatos das contas ao abrir o TeleZapp"))
         self.trazer.SetValue(bool(trazer_ao_abrir))
         lay.Add(self.trazer, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
-        self.lista = wx.ListBox(self, name="Contatos", size=(520, 260))
+        self.lista = wx.ListBox(self, name=tr("Contatos"), size=(520, 260))
         lay.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         # selecao multipla (Control Espaco): Remover vale para os marcados
         from telezapp.interface.marcas import Marcas
@@ -199,13 +199,13 @@ class GerenciadorContatos(wx.Dialog):
                              dono=self)
         linha = wx.BoxSizer(wx.HORIZONTAL)
         self.botoes = {}
-        for chave, rotulo in (("add", "&Adicionar..."),
-                              ("editar", "&Editar..."),
-                              ("remover", "&Remover")):
+        for chave, rotulo in (("add", tr("&Adicionar...")),
+                              ("editar", tr("&Editar...")),
+                              ("remover", tr("&Remover"))):
             b = wx.Button(self, label=rotulo)
             self.botoes[chave] = b
             linha.Add(b, 0, wx.RIGHT, 6)
-        fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         linha.Add(fechar, 0)
         lay.Add(linha, 0, wx.ALL, 10)
         self.SetSizerAndFit(lay)
@@ -269,8 +269,8 @@ class GerenciadorContatos(wx.Dialog):
         self.lista.Set(self.marcas.rotulos([
             rotulo_contato(c, m.SERVICOS.get(por_id[c[0]][0], ""),
                            por_id[c[0]][1]) for c in self._itens], self._itens)
-            or ["Nenhum contato encontrado" if todos
-                else "Nenhum contato ainda"])
+            or [tr("Nenhum contato encontrado") if todos
+                else tr("Nenhum contato ainda")])
         if self._itens:
             i = 0
             if escolher:
@@ -297,7 +297,7 @@ class GerenciadorContatos(wx.Dialog):
         por_id = self._contas_por_id()
         servico, conta_nome = por_id[c[0]]
         dlg = DialogoContato(
-            self, "Editar contato",
+            self, tr("Editar contato"),
             [(c[0], "%s (%s)" % (m.SERVICOS.get(servico, servico),
                                   conta_nome))],
             nome=c[2], telefone=c[3], travar_conta=True,
@@ -311,12 +311,12 @@ class GerenciadorContatos(wx.Dialog):
         finally:
             dlg.Destroy()
         if not nome:
-            wx.MessageBox("O nome não pode ficar vazio.", "Contatos",
+            wx.MessageBox(tr("O nome não pode ficar vazio."), tr("Contatos"),
                           wx.OK | wx.ICON_WARNING, self)
             return
         telefone = m.normalizar_telefone(tel) or c[3]
         self.banco.salvar_contato(c[0], c[1], nome, telefone)
-        self._mudou((c[0], c[1]), "Contato %s salvo." % nome)
+        self._mudou((c[0], c[1]), tr("Contato %s salvo.") % nome)
         avisar_conta(self.contas.provedor(c[0]), c[1], nome, telefone,
                      self.falar, na_agenda)
 
@@ -324,19 +324,19 @@ class GerenciadorContatos(wx.Dialog):
         escolhidos = self.marcas.escolhidos()
         if not escolhidos:
             return
-        quem = escolhidos[0][2] if len(escolhidos) == 1 else             "os %d contatos marcados" % len(escolhidos)
-        if dialogos.perguntar("confirmar_remover_pessoas", "Remover %s dos contatos do TeleZapp? A pessoa "
-                         "continua na conta; só o nome dado aqui some."
-                         % quem, "Contatos",
+        quem = escolhidos[0][2] if len(escolhidos) == 1 else             tr("os %d contatos marcados") % len(escolhidos)
+        if dialogos.perguntar("confirmar_remover_pessoas", tr("Remover %s dos contatos do TeleZapp? A pessoa "
+                         "continua na conta; só o nome dado aqui some.")
+                         % quem, tr("Contatos"),
                          wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                          self) != wx.YES:
             return
         for c in escolhidos:
             self.banco.remover_contato(c[0], c[1])
         self.marcas.esquecer(escolhidos)
-        self._mudou(None, "Contato %s removido." % escolhidos[0][2]
+        self._mudou(None, tr("Contato %s removido.") % escolhidos[0][2]
                     if len(escolhidos) == 1 else
-                    "%d contatos removidos." % len(escolhidos))
+                    tr("%d contatos removidos.") % len(escolhidos))
 
     def _ao_trazer(self, _evt=None):
         """Marcar guarda a escolha e traz os contatos agora, para a pessoa
@@ -353,8 +353,8 @@ class GerenciadorContatos(wx.Dialog):
             novos += trazer_contatos.salvar(
                 self.banco, conta_id,
                 trazer_contatos.ler(self.contas.provedor(conta_id)))
-        self._mudou(None, "%d contatos trazidos das contas." % novos if novos
-                    else "Nenhum contato novo para trazer.")
+        self._mudou(None, tr("%d contatos trazidos das contas.") % novos if novos
+                    else tr("Nenhum contato novo para trazer."))
         self.trazer.SetFocus()
 
     def _mudou(self, escolher, aviso):
@@ -368,7 +368,7 @@ def dialogo_salvar_pessoa(pai, contas, nome, telefone="", com_agenda=False):
     """Pergunta nome e telefone ao salvar a pessoa de uma conversa; devolve
     (nome, telefone, na_agenda) ou None. `com_agenda` mostra a caixa de
     salvar tambem na agenda do celular."""
-    dlg = DialogoContato(pai, "Salvar contato", contas, nome=nome,
+    dlg = DialogoContato(pai, tr("Salvar contato"), contas, nome=nome,
                          telefone=telefone, travar_conta=True,
                          com_agenda=com_agenda)
     try:
@@ -393,12 +393,12 @@ class DialogoEscolherPessoa(wx.Dialog):
     # vez ficaria lento com milhares de contatos.
     LIMITE_LISTA = 200
 
-    def __init__(self, pai, contas, buscar, titulo="Nova mensagem",
+    def __init__(self, pai, contas, buscar, titulo=n_("Nova mensagem"),
                  com_modo=False):
         """contas: [(conta_id, rotulo)] das contas conectadas; buscar(
         conta_id, texto) -> [(id, nome, telefone)]; com `com_modo`, a janela
         tem a caixa Mostrar e chama buscar(conta_id, texto, modo)."""
-        super().__init__(pai, title=titulo,
+        super().__init__(pai, title=tr(titulo),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.contas, self.buscar = contas, buscar
         self._achados = []
@@ -414,37 +414,37 @@ class DialogoEscolherPessoa(wx.Dialog):
             return ctrl
         self.conta = None
         if len(contas) > 1:
-            self.conta = campo("Pela conta", lambda: wx.Choice(
-                self, choices=[r for _, r in contas], name="Pela conta"))
+            self.conta = campo(tr("Pela conta"), lambda: wx.Choice(
+                self, choices=[r for _, r in contas], name=tr("Pela conta")))
             self.conta.SetSelection(0)
             self.conta.Bind(wx.EVT_CHOICE, lambda e: self._atualizar())
         self.modo = None
         if com_modo:
             from telezapp.nucleo import nova_mensagem as nm
-            self.modo = campo("Mostrar", lambda: wx.Choice(
-                self, choices=[r for _, r in nm.MODOS], name="Mostrar"))
+            self.modo = campo(tr("Mostrar"), lambda: wx.Choice(
+                self, choices=[r for _, r in nm.MODOS], name=tr("Mostrar")))
             self.modo.SetSelection(0)
             self.modo.Bind(wx.EVT_CHOICE, lambda e: self._atualizar())
         self.ordem = None
         if com_modo:
             from telezapp.nucleo import nova_mensagem as nm
             self.ordem = wx.RadioBox(
-                self, label="Ordenar por",
-                choices=[r for _, r in nm.ORDENS], name="Ordenar por",
+                self, label=tr("Ordenar por"),
+                choices=[r for _, r in nm.ORDENS], name=tr("Ordenar por"),
                 majorDimension=1, style=wx.RA_SPECIFY_ROWS)
             lay.Add(self.ordem, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
             self.ordem.Bind(wx.EVT_RADIOBOX, lambda e: self._atualizar())
         self.para = campo(
-            "Para (digite para buscar nos contatos e conversas, ou um "
+            tr("Para (digite para buscar nos contatos e conversas, ou um "
             "telefone no formato internacional, como +55 51 99999 8888 "
-            "(no Brasil, só o DDD e o número também serve), ou @usuário)",
-            lambda: wx.TextCtrl(self, name="Para", size=(420, -1),
+            "(no Brasil, só o DDD e o número também serve), ou @usuário)"),
+            lambda: wx.TextCtrl(self, name=tr("Para"), size=(420, -1),
                                 style=wx.TE_PROCESS_ENTER))
         self.para.Bind(wx.EVT_TEXT, lambda e: self._atualizar())
         self.para.Bind(wx.EVT_TEXT_ENTER, lambda e: self._ao_enter_no_para())
         self.lista = campo(
-            "Encontrados (Enter escolhe)",
-            lambda: wx.ListBox(self, name="Encontrados",
+            tr("Encontrados (Enter escolhe)"),
+            lambda: wx.ListBox(self, name=tr("Encontrados"),
                                size=(420, 160)), 1)
         self.lista.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: self._escolher())
         # Enter na lista aciona o OK: em "Mostrar mais" ele traz mais itens
@@ -480,9 +480,9 @@ class DialogoEscolherPessoa(wx.Dialog):
         itens = [nm.rotulo(n, t) for _, n, t in self._achados]
         resto = len(self._todos) - len(self._achados)
         if resto > 0:
-            itens.append("Mostrar mais (%d de %d mostrados, faltam %d)" % (
+            itens.append(tr("Mostrar mais (%d de %d mostrados, faltam %d)") % (
                 len(self._achados), len(self._todos), resto))
-        self.lista.Set(itens or ["Nada encontrado"])
+        self.lista.Set(itens or [tr("Nada encontrado")])
         if selecionar >= 0 and selecionar < len(itens):
             self.lista.SetSelection(selecionar)
 
@@ -531,7 +531,7 @@ class DialogoEscolherPessoa(wx.Dialog):
         return self._conta_id(), destino, pessoa
 
 
-def dialogo_nova_mensagem(pai, contas, buscar, titulo="Nova mensagem",
+def dialogo_nova_mensagem(pai, contas, buscar, titulo=n_("Nova mensagem"),
                           com_modo=False):
     """(conta_id, destino, pessoa) ou None se cancelar ou deixar sem
     destino. Serve a Nova mensagem e a Nova chamada."""
@@ -550,7 +550,7 @@ def dialogo_nova_mensagem(pai, contas, buscar, titulo="Nova mensagem",
 def dialogo_nova_chamada(pai, contas, buscar, video=False):
     return dialogo_nova_mensagem(
         pai, contas, buscar,
-        "Nova chamada de vídeo" if video else "Nova chamada")
+        tr("Nova chamada de vídeo") if video else tr("Nova chamada"))
 
 
 class DialogoEnviarContatos(wx.Dialog):
@@ -559,29 +559,29 @@ class DialogoEnviarContatos(wx.Dialog):
 
     def __init__(self, pai, itens, destino):
         """itens: [(nome, telefone)]; destino: o nome da conversa."""
-        super().__init__(pai, title="Enviar contatos",
+        super().__init__(pai, title=tr("Enviar contatos"),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.itens = list(itens)
         self.marcados = []
         self._mostrados = []
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(wx.StaticText(self, label=(
-            "Enviar contatos para %s. Digite para buscar e marque com Espaço "
-            "quem vai no envio." % destino)), 0, wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="&Buscar contato (nome ou telefone)"),
+            tr("Enviar contatos para %s. Digite para buscar e marque com Espaço "
+            "quem vai no envio.") % destino)), 0, wx.ALL, 10)
+        lay.Add(wx.StaticText(self, label=tr("&Buscar contato (nome ou telefone)")),
                 0, wx.LEFT | wx.RIGHT, 10)
-        self.busca = wx.TextCtrl(self, name="Buscar contato")
+        self.busca = wx.TextCtrl(self, name=tr("Buscar contato"))
         lay.Add(self.busca, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.StaticText(self, label="Contatos (Espaço marca)"), 0,
+        lay.Add(wx.StaticText(self, label=tr("Contatos (Espaço marca)")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.lista = wx.CheckListBox(self, name="Contatos", size=(460, 260))
+        self.lista = wx.CheckListBox(self, name=tr("Contatos"), size=(460, 260))
         lay.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        self.contagem = wx.StaticText(self, label="Nenhum marcado")
+        self.contagem = wx.StaticText(self, label=tr("Nenhum marcado"))
         lay.Add(self.contagem, 0, wx.ALL, 10)
-        digitar = wx.Button(self, label="&Digitar um contato...")
+        digitar = wx.Button(self, label=tr("&Digitar um contato..."))
         lay.Add(digitar, 0, wx.LEFT | wx.RIGHT, 10)
         botoes = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
-        self.FindWindowById(wx.ID_OK).SetLabel("&Enviar")
+        self.FindWindowById(wx.ID_OK).SetLabel(tr("&Enviar"))
         lay.Add(botoes, 0, wx.ALL | wx.ALIGN_RIGHT, 10)
         self.SetSizerAndFit(lay)
         self.busca.Bind(wx.EVT_TEXT, lambda e: self._preencher())
@@ -606,8 +606,8 @@ class DialogoEnviarContatos(wx.Dialog):
         elif not marcado and contato in self.marcados:
             self.marcados.remove(contato)
         n = len(self.marcados)
-        self.contagem.SetLabel("Nenhum marcado" if not n else
-                               "1 marcado" if n == 1 else "%d marcados" % n)
+        self.contagem.SetLabel(tr("Nenhum marcado") if not n else
+                               tr("1 marcado") if n == 1 else tr("%d marcados") % n)
 
     def _ao_marcar(self, evt):
         i = evt.GetInt()
@@ -620,9 +620,9 @@ class DialogoEnviarContatos(wx.Dialog):
     def _digitar(self):
         """Nome e telefone de quem nao esta na agenda. Vai so neste envio: nao
         entra nos contatos."""
-        dlg = DialogoContato(self, "Digitar um contato", [(None, "Este envio")],
+        dlg = DialogoContato(self, tr("Digitar um contato"), [(None, tr("Este envio"))],
                              travar_conta=True,
-                             rotulo_telefone="Telefone com DDD")
+                             rotulo_telefone=tr("Telefone com DDD"))
         try:
             if dlg.ShowModal() != wx.ID_OK:
                 return
@@ -631,8 +631,8 @@ class DialogoEnviarContatos(wx.Dialog):
             dlg.Destroy()
         telefone = m.normalizar_telefone(tel)
         if not nome or not telefone:
-            wx.MessageBox("Informe o nome e um telefone válido, com DDD.",
-                          "Enviar contatos", wx.OK | wx.ICON_WARNING, self)
+            wx.MessageBox(tr("Informe o nome e um telefone válido, com DDD."),
+                          tr("Enviar contatos"), wx.OK | wx.ICON_WARNING, self)
             return
         contato = (nome, telefone)
         if contato not in self.itens:
@@ -645,7 +645,7 @@ class DialogoEnviarContatos(wx.Dialog):
 
     def _ok(self, evt):
         if not self.marcados:
-            wx.MessageBox("Marque pelo menos um contato.", "Enviar contatos",
+            wx.MessageBox(tr("Marque pelo menos um contato."), tr("Enviar contatos"),
                           wx.OK | wx.ICON_WARNING, self)
             return
         evt.Skip()

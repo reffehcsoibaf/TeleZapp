@@ -19,29 +19,29 @@ class DialogoAtalho(wx.Dialog):
     para escolher a combinacao acionaria o botao em vez de ser lido."""
 
     def __init__(self, pai, funcao, atual, falar=None):
-        super().__init__(pai, title="Atalho de %s" % funcao,
+        super().__init__(pai, title=tr("Atalho de %s") % funcao,
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.falar = falar
         self.escolhida = atual or ""
         self.resultado = None            # combinacao, "" ou REMOVER
         lay = wx.BoxSizer(wx.VERTICAL)
         texto = wx.StaticText(
-            self, label="Com o foco no campo, aperte a combinação de teclas "
-            "que você quer usar para %s. Tab sai do campo." % funcao)
+            self, label=tr("Com o foco no campo, aperte a combinação de teclas "
+            "que você quer usar para %s. Tab sai do campo.") % funcao)
         texto.Wrap(420)
         lay.Add(texto, 0, wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="Combinação"), 0,
+        lay.Add(wx.StaticText(self, label=tr("Combinação")), 0,
                 wx.LEFT | wx.RIGHT, 10)
         self.campo = wx.TextCtrl(self, value=at.exibir(self.escolhida),
-                                 style=wx.TE_READONLY, name="Combinação",
+                                 style=wx.TE_READONLY, name=tr("Combinação"),
                                  size=(420, -1))
         lay.Add(self.campo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        self.aviso = wx.StaticText(self, label="", name="Aviso")
+        self.aviso = wx.StaticText(self, label="", name=tr("Aviso"))
         lay.Add(self.aviso, 0, wx.ALL, 10)
         botoes = wx.BoxSizer(wx.HORIZONTAL)
         self.ok = wx.Button(self, wx.ID_OK, "OK")
-        self.remover = wx.Button(self, wx.ID_ANY, "Remover o atalho")
-        cancelar = wx.Button(self, wx.ID_CANCEL, "Cancelar")
+        self.remover = wx.Button(self, wx.ID_ANY, tr("Remover o atalho"))
+        cancelar = wx.Button(self, wx.ID_CANCEL, tr("Cancelar"))
         self.ok.SetDefault()
         for b in (self.ok, self.remover, cancelar):
             botoes.Add(b, 0, wx.LEFT, 8)

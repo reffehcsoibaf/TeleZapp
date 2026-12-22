@@ -6,6 +6,7 @@ os botões Nova conta, Excluir e Renomear (Tab) e, depois deles, a caixa de
 guardar os dados de cada conta em uma pasta separada, com o campo da pasta.
 Quem muda as contas é a Janela; aqui só fica a tela."""
 import wx
+from telezapp.nucleo.traducao import tr
 
 
 class DialogoContas(wx.Dialog):
@@ -19,28 +20,28 @@ class DialogoContas(wx.Dialog):
 
     def __init__(self, pai, itens, ao_marcar, ao_excluir, ao_renomear,
                  ao_adicionar, dados=None):
-        super().__init__(pai, title="Gerenciar contas",
+        super().__init__(pai, title=tr("Gerenciar contas"),
                          style=wx.DEFAULT_DIALOG_STYLE)
         self._itens, self._ao_marcar = itens, ao_marcar
         self._ao_excluir, self._ao_renomear = ao_excluir, ao_renomear
         self._ao_adicionar = ao_adicionar
         self._ids = []
         lay = wx.BoxSizer(wx.VERTICAL)
-        rotulo = ("Contas. Espaço marca ou desmarca: marcada fica "
+        rotulo = (tr("Contas. Espaço marca ou desmarca: marcada fica "
                   "conectada, desmarcada não conecta (as conversas "
                   "guardadas continuam na tela). Tab leva a Nova conta, "
-                  "Excluir e Renomear.")
+                  "Excluir e Renomear."))
         explicacao = wx.StaticText(self, label=rotulo)
         explicacao.Wrap(440)
         lay.Add(explicacao, 0, wx.ALL, 10)
-        self.lista = wx.CheckListBox(self, choices=[], name="Contas",
+        self.lista = wx.CheckListBox(self, choices=[], name=tr("Contas"),
                                      size=(440, 160))
         lay.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        self.adicionar = wx.Button(self, label="&Nova conta...")
-        self.excluir = wx.Button(self, label="&Excluir...")
-        self.renomear = wx.Button(self, label="&Renomear...")
-        fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        self.adicionar = wx.Button(self, label=tr("&Nova conta..."))
+        self.excluir = wx.Button(self, label=tr("&Excluir..."))
+        self.renomear = wx.Button(self, label=tr("&Renomear..."))
+        fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         for b in (self.adicionar, self.excluir, self.renomear):
             linha.Add(b, 0, wx.RIGHT, 8)
         lay.Add(linha, 0, wx.ALL, 10)
@@ -66,19 +67,19 @@ class DialogoContas(wx.Dialog):
         marcada, o campo da pasta (rotulo antes do campo, para o leitor
         de tela)."""
         self.separar = wx.CheckBox(
-            self, label="&Guardar os dados de cada conta em uma pasta "
-                        "separada", name="Dados de cada conta em pasta "
-                                         "separada")
+            self, label=tr("&Guardar os dados de cada conta em uma pasta "
+                        "separada"), name=tr("Dados de cada conta em pasta "
+                                         "separada"))
         self.separar.SetValue(bool(separar))
         lay.Add(self.separar, 0, wx.LEFT | wx.RIGHT, 10)
         self.rotulo_pasta = wx.StaticText(
-            self, label="Pasta dos dados das &contas (vazia: a pasta "
-                        "padrão do TeleZapp):")
+            self, label=tr("Pasta dos dados das &contas (vazia: a pasta "
+                        "padrão do TeleZapp):"))
         lay.Add(self.rotulo_pasta, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.pasta = wx.TextCtrl(self, value=pasta or "", size=(440, -1),
-                                 name="Pasta dos dados das contas")
+                                 name=tr("Pasta dos dados das contas"))
         lay.Add(self.pasta, 0, wx.LEFT | wx.RIGHT, 10)
-        self.escolher = wx.Button(self, label="Escolher a pas&ta...")
+        self.escolher = wx.Button(self, label=tr("Escolher a pas&ta..."))
         lay.Add(self.escolher, 0, wx.ALL, 10)
         self.Bind(wx.EVT_CHECKBOX, self._mostrou_dados, self.separar)
         self.Bind(wx.EVT_BUTTON, self._clicou_escolher, self.escolher)
@@ -95,7 +96,7 @@ class DialogoContas(wx.Dialog):
         self._mostrar_dados()
 
     def _clicou_escolher(self, evt):
-        dlg = wx.DirDialog(self, "Escolha a pasta dos dados das contas",
+        dlg = wx.DirDialog(self, tr("Escolha a pasta dos dados das contas"),
                            defaultPath=self.pasta.GetValue().strip())
         try:
             if dlg.ShowModal() == wx.ID_OK:

@@ -14,7 +14,7 @@ from telezapp import config
 from telezapp.acessibilidade.fala import bipe
 from telezapp.midia import envio
 from telezapp.nucleo import modelos as m
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger(__name__)
 
@@ -76,7 +76,7 @@ def ler(fala):
     anexos, avisos = [], []
     for caminho, temporario in origens:
         if os.path.isdir(caminho):
-            avisos.append("Pastas não podem ser enviadas.")
+            avisos.append(tr("Pastas não podem ser enviadas."))
             continue
         convertido = _converter_imagem(caminho)
         if convertido:
@@ -89,13 +89,13 @@ def ler(fala):
     sem_conversao = [a.nome for a in anexos if a.sem_conversao]
     if sem_conversao:
         wx.MessageBox(
-            "O TeleZapp não consegue converter %s para um formato que o "
+            tr("O TeleZapp não consegue converter %s para um formato que o "
             "WhatsApp e o Telegram tocam. %s será enviado como documento "
-            "(a pessoa baixa e abre o arquivo)." % (
+            "(a pessoa baixa e abre o arquivo).") % (
                 ", ".join(sem_conversao),
-                "Esse arquivo" if len(sem_conversao) == 1
-                else "Esses arquivos"),
-            "Enviado como documento", wx.OK | wx.ICON_INFORMATION)
+                tr("Esse arquivo") if len(sem_conversao) == 1
+                else tr("Esses arquivos")),
+            tr("Enviado como documento"), wx.OK | wx.ICON_INFORMATION)
     if not anexos:
         bipe("erro")
         fala.falar(" ".join(avisos), interromper=True)
@@ -105,7 +105,7 @@ def ler(fala):
     return anexos
 
 
-def colar(evt, fala, anexos, ao_mudar, tecla="Enter"):
+def colar(evt, fala, anexos, ao_mudar, tecla=n_("Enter")):
     """Tratador de EVT_TEXT_PASTE: midia colada vai para `anexos` (lista) e
     `ao_mudar()` e chamado; texto segue o caminho normal da colagem."""
     try:
@@ -123,7 +123,7 @@ def colar(evt, fala, anexos, ao_mudar, tecla="Enter"):
     ao_mudar()
     nomes = ", ".join(m.NOMES_TIPOS[a.tipo] for a in novos)
     fala.falar(tr("%s colado. Escreva a legenda, se quiser, e aperte %s "
-               "para enviar. Esc remove.") % (nomes.capitalize(), tecla),
+               "para enviar. Esc remove.") % (nomes.capitalize(), tr(tecla)),
                interromper=True)
 
 
@@ -140,4 +140,4 @@ def descartar(anexos):
 
 def descricao(anexos):
     n = len(anexos)
-    return "1 mídia colada" if n == 1 else "%d mídias coladas" % n
+    return tr("1 mídia colada") if n == 1 else tr("%d mídias coladas") % n

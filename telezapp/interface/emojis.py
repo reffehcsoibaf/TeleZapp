@@ -17,7 +17,7 @@ import wx
 from telezapp.interface.marcas import Marcas
 
 from telezapp.nucleo import emojis
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 OUTRO = "outro"
 TIRAR = "tirar"
@@ -27,30 +27,30 @@ class DialogoEmoji(wx.Dialog):
     """Digite parte do nome (joinha, coração, bolo...) e use as setas; Enter
     escolhe."""
 
-    def __init__(self, pai, titulo="Inserir emoji", fala=None, varios=False):
-        super().__init__(pai, title=titulo,
+    def __init__(self, pai, titulo=n_("Inserir emoji"), fala=None, varios=False):
+        super().__init__(pai, title=tr(titulo),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.escolhido = ""
         self.marcas = None
         self._achados = []
         self.fala = fala
         lay = wx.BoxSizer(wx.VERTICAL)
-        lay.Add(wx.StaticText(self, label="&Buscar emoji pelo nome"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Buscar emoji pelo nome")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.busca = wx.TextCtrl(self, name="Buscar emoji pelo nome",
+        self.busca = wx.TextCtrl(self, name=tr("Buscar emoji pelo nome"),
                                  size=(380, -1))
         lay.Add(self.busca, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.StaticText(self, label="&Categoria"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Categoria")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self._categorias = [(None, "Todas")] + emojis.categorias()
-        self.categoria = wx.Choice(self, name="Categoria",
+        self._categorias = [(None, tr("Todas"))] + emojis.categorias()
+        self.categoria = wx.Choice(self, name=tr("Categoria"),
                                    choices=[n for _, n in self._categorias])
         self.categoria.SetSelection(0)
         lay.Add(self.categoria, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.StaticText(self, label="&Emojis"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Emojis")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.lista = wx.ListBox(self, name="Emojis" + (
-            " (Control Espaço marca vários)" if varios else ""),
+        self.lista = wx.ListBox(self, name=tr("Emojis") + (
+            tr(" (Control Espaço marca vários)") if varios else ""),
             size=(380, 260))
         lay.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         if varios:
@@ -61,7 +61,7 @@ class DialogoEmoji(wx.Dialog):
             self.Bind(wx.EVT_CHAR_HOOK, self._hook)
         botoes = wx.BoxSizer(wx.HORIZONTAL)
         ok = wx.Button(self, wx.ID_OK, "OK")
-        cancelar = wx.Button(self, wx.ID_CANCEL, "Cancelar")
+        cancelar = wx.Button(self, wx.ID_CANCEL, tr("Cancelar"))
         ok.SetDefault()
         for b in (ok, cancelar):
             botoes.Add(b, 0, wx.LEFT, 8)
@@ -100,7 +100,7 @@ class DialogoEmoji(wx.Dialog):
         textos = ["%s %s" % (e.simbolo, e.nome) for e in self._achados]
         if self.marcas is not None:
             textos = self.marcas.rotulos(textos, self._achados)
-        self.lista.Set(textos or ["Nenhum emoji achado."])
+        self.lista.Set(textos or [tr("Nenhum emoji achado.")])
         if self._achados:
             self.lista.SetSelection(0)
 
@@ -161,7 +161,7 @@ class DialogoEmoji(wx.Dialog):
         self.EndModal(wx.ID_OK)
 
 
-def escolher_emoji(pai, titulo="Inserir emoji", fala=None, varios=False):
+def escolher_emoji(pai, titulo=n_("Inserir emoji"), fala=None, varios=False):
     """O emoji escolhido na busca completa, ou "" se a pessoa desistiu.
     `fala`, se houver, diz o tom de pele escolhido com as setas. `varios`:
     deixa marcar varios (Control Espaco); o resultado e a juncao deles."""
@@ -178,24 +178,24 @@ class DialogoReacao(wx.Dialog):
     direita passam pelos tons de pele do emoji rapido em foco."""
 
     def __init__(self, pai, atual="", fala=None):
-        super().__init__(pai, title="Reagir", style=wx.DEFAULT_DIALOG_STYLE)
+        super().__init__(pai, title=tr("Reagir"), style=wx.DEFAULT_DIALOG_STYLE)
         self.fala = fala
         self.escolhido = ""
         # (valor, texto): o valor e o emoji, OUTRO ou TIRAR
         self.itens = [(e, "%s %s" % (e, emojis.nome_de(e)))
                       for e in emojis.RAPIDOS]
-        self.itens.append((OUTRO, "Outro emoji..."))
+        self.itens.append((OUTRO, tr("Outro emoji...")))
         if atual:
-            self.itens.append((TIRAR, "Tirar a minha reação (%s)" % atual))
+            self.itens.append((TIRAR, tr("Tirar a minha reação (%s)") % atual))
         lay = wx.BoxSizer(wx.VERTICAL)
-        lay.Add(wx.StaticText(self, label="Escolha a &reação à mensagem."),
+        lay.Add(wx.StaticText(self, label=tr("Escolha a &reação à mensagem.")),
                 0, wx.ALL, 10)
-        self.lista = wx.ListBox(self, name="Reações", size=(340, 190))
+        self.lista = wx.ListBox(self, name=tr("Reações"), size=(340, 190))
         self.lista.Set([t for _, t in self.itens])
         lay.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         botoes = wx.BoxSizer(wx.HORIZONTAL)
         ok = wx.Button(self, wx.ID_OK, "OK")
-        cancelar = wx.Button(self, wx.ID_CANCEL, "Cancelar")
+        cancelar = wx.Button(self, wx.ID_CANCEL, tr("Cancelar"))
         ok.SetDefault()
         for b in (ok, cancelar):
             botoes.Add(b, 0, wx.LEFT, 8)

@@ -8,17 +8,17 @@ import time
 import wx
 
 from telezapp.nucleo import modelos as m
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 # Prazos para encerrar a enquete: (texto, segundos; 0 = sem prazo)
-PRAZOS = (("Sem prazo", 0), ("Em 1 hora", 3600), ("Em 8 horas", 8 * 3600),
-          ("Em 24 horas", 24 * 3600), ("Em 3 dias", 3 * 24 * 3600),
-          ("Em 7 dias", 7 * 24 * 3600))
+PRAZOS = ((n_("Sem prazo"), 0), (n_("Em 1 hora"), 3600), (n_("Em 8 horas"), 8 * 3600),
+          (n_("Em 24 horas"), 24 * 3600), (n_("Em 3 dias"), 3 * 24 * 3600),
+          (n_("Em 7 dias"), 7 * 24 * 3600))
 
 
 class DialogoNovaEnquete(wx.Dialog):
     def __init__(self, pai, servico, fala, avancada=False):
-        super().__init__(pai, title="Nova enquete",
+        super().__init__(pai, title=tr("Nova enquete"),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.servico, self.fala, self.avancada = servico, fala, avancada
         self.minimo, self.maximo = m.LIMITE_OPCOES_ENQUETE.get(
@@ -26,45 +26,45 @@ class DialogoNovaEnquete(wx.Dialog):
         self.opcoes = []
         self.resultado = None       # (pergunta, opcoes, multipla, anonima)
         lay = wx.BoxSizer(wx.VERTICAL)
-        lay.Add(wx.StaticText(self, label="&Pergunta"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Pergunta")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.pergunta = wx.TextCtrl(self, name="Pergunta", size=(460, -1))
+        self.pergunta = wx.TextCtrl(self, name=tr("Pergunta"), size=(460, -1))
         lay.Add(self.pergunta, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.StaticText(self, label="&Nova opção (Enter acrescenta)"),
+        lay.Add(wx.StaticText(self, label=tr("&Nova opção (Enter acrescenta)")),
                 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        self.campo = wx.TextCtrl(self, name="Nova opção",
+        self.campo = wx.TextCtrl(self, name=tr("Nova opção"),
                                  style=wx.TE_PROCESS_ENTER, size=(340, -1))
-        self.b_adicionar = wx.Button(self, wx.ID_ANY, "&Acrescentar")
+        self.b_adicionar = wx.Button(self, wx.ID_ANY, tr("&Acrescentar"))
         linha.Add(self.campo, 1, wx.RIGHT, 6)
         linha.Add(self.b_adicionar, 0)
         lay.Add(linha, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        self.rot_lista = wx.StaticText(self, label="&Opções")
+        self.rot_lista = wx.StaticText(self, label=tr("&Opções"))
         lay.Add(self.rot_lista, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.lista = wx.ListBox(self, name="Opções", size=(460, 140))
+        self.lista = wx.ListBox(self, name=tr("Opções"), size=(460, 140))
         lay.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         edicao = wx.BoxSizer(wx.HORIZONTAL)
-        self.b_remover = wx.Button(self, wx.ID_ANY, "&Remover a opção")
-        self.b_subir = wx.Button(self, wx.ID_ANY, "Mover para &cima")
-        self.b_descer = wx.Button(self, wx.ID_ANY, "Mover para &baixo")
+        self.b_remover = wx.Button(self, wx.ID_ANY, tr("&Remover a opção"))
+        self.b_subir = wx.Button(self, wx.ID_ANY, tr("Mover para &cima"))
+        self.b_descer = wx.Button(self, wx.ID_ANY, tr("Mover para &baixo"))
         for b in (self.b_remover, self.b_subir, self.b_descer):
             edicao.Add(b, 0, wx.RIGHT, 6)
         lay.Add(edicao, 0, wx.ALL, 10)
-        self.multipla = wx.CheckBox(self, label="Permitir &várias respostas",
-                                    name="Permitir várias respostas")
+        self.multipla = wx.CheckBox(self, label=tr("Permitir &várias respostas"),
+                                    name=tr("Permitir várias respostas"))
         lay.Add(self.multipla, 0, wx.LEFT | wx.RIGHT, 10)
-        self.anonima = wx.CheckBox(self, label="Votos a&nônimos",
-                                   name="Votos anônimos")
+        self.anonima = wx.CheckBox(self, label=tr("Votos a&nônimos"),
+                                   name=tr("Votos anônimos"))
         self.anonima.SetValue(True)
         self.anonima.Show(servico == "telegram")
         lay.Add(self.anonima, 0, wx.ALL, 10)
         if avancada:
             self._montar_avancadas(lay)
-        self.aviso = wx.StaticText(self, label="", name="Situação")
+        self.aviso = wx.StaticText(self, label="", name=tr("Situação"))
         lay.Add(self.aviso, 0, wx.LEFT | wx.RIGHT, 10)
         botoes = wx.BoxSizer(wx.HORIZONTAL)
-        self.ok = wx.Button(self, wx.ID_OK, "C&riar")
-        cancelar = wx.Button(self, wx.ID_CANCEL, "Cancelar")
+        self.ok = wx.Button(self, wx.ID_OK, tr("C&riar"))
+        cancelar = wx.Button(self, wx.ID_CANCEL, tr("Cancelar"))
         self.ok.SetDefault()
         for b in (self.ok, cancelar):
             botoes.Add(b, 0, wx.LEFT, 8)
@@ -88,24 +88,24 @@ class DialogoNovaEnquete(wx.Dialog):
         """Recursos experimentais do WhatsApp: quiz, ocultar quem votou,
         opcoes novas dos participantes e prazo."""
         self.quiz = wx.CheckBox(
-            self, label="É um &quiz (uma resposta certa)", name="Quiz")
+            self, label=tr("É um &quiz (uma resposta certa)"), name=tr("Quiz"))
         lay.Add(self.quiz, 0, wx.LEFT | wx.RIGHT, 10)
-        self.rot_certa = wx.StaticText(self, label="Resposta &certa")
+        self.rot_certa = wx.StaticText(self, label=tr("Resposta &certa"))
         lay.Add(self.rot_certa, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.certa = wx.Choice(self, choices=[], name="Resposta certa")
+        self.certa = wx.Choice(self, choices=[], name=tr("Resposta certa"))
         lay.Add(self.certa, 0, wx.LEFT | wx.RIGHT, 10)
         self.oculta = wx.CheckBox(
-            self, label="&Ocultar quem votou", name="Ocultar quem votou")
+            self, label=tr("&Ocultar quem votou"), name=tr("Ocultar quem votou"))
         lay.Add(self.oculta, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.adicionar = wx.CheckBox(
-            self, label="Permitir que os participantes acrescentem &opções "
-            "novas", name="Permitir acrescentar opções")
+            self, label=tr("Permitir que os participantes acrescentem &opções "
+            "novas"), name=tr("Permitir acrescentar opções"))
         lay.Add(self.adicionar, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        lay.Add(wx.StaticText(self, label="&Encerrar a enquete"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Encerrar a enquete")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.prazo = wx.Choice(
-            self, choices=[nome for nome, _s in PRAZOS],
-            name="Encerrar a enquete")
+            self, choices=[tr(nome) for nome, _s in PRAZOS],
+            name=tr("Encerrar a enquete"))
         self.prazo.SetSelection(0)
         lay.Add(self.prazo, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
@@ -114,7 +114,7 @@ class DialogoNovaEnquete(wx.Dialog):
 
     def _atualizar(self):
         self.lista.Set(self.opcoes)
-        self.rot_lista.SetLabel("&Opções (%d de %d a %d)" % (
+        self.rot_lista.SetLabel(tr("&Opções (%d de %d a %d)") % (
             len(self.opcoes), self.minimo, self.maximo))
         tem = bool(self.opcoes)
         self.b_remover.Enable(tem)

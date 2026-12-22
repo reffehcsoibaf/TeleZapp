@@ -382,7 +382,7 @@ OPCOES = (
     Opcao("idioma_programa", "Idioma do programa", "Interface",
           "automatico",
           "O idioma dos textos do TeleZapp. A tradução está sendo feita por "
-          "partes: por enquanto, só o menu principal muda, e o que ainda não "
+          "partes: menus, mensagens e janelas já mudam; o que ainda não "
           "foi traduzido continua em português do Brasil. Automático: "
           "português de Portugal se o Windows estiver nesse idioma; senão, "
           "português do Brasil. Se algo soar errado, avise em Ajuda, "
@@ -1562,6 +1562,7 @@ OPCOES = (
 )
 
 from telezapp.nucleo import aparencia as _aparencia  # noqa: E402
+from telezapp.nucleo.traducao import tr
 if _aparencia.MODO_VISUAL_DISPONIVEL:
     _pos = next(i for i, o in enumerate(OPCOES) if o.chave == "tamanho_letra")
     OPCOES = OPCOES[:_pos] + (OPCAO_MODO_EXIBICAO,) + OPCOES[_pos:]
@@ -1957,9 +1958,10 @@ def buscar_opcoes(texto):
     palavras = _sem_acento(texto).split()
     achadas = []
     for o in OPCOES:
-        escolhas = [str(r) for _, r in o.escolhas or ()]
-        alvo = _sem_acento(" ".join((o.rotulo, o.categoria, o.grupo or "",
-                                     o.descricao, *escolhas)))
+        escolhas = [tr(str(r)) for _, r in o.escolhas or ()]
+        alvo = _sem_acento(" ".join((tr(o.rotulo), tr(o.categoria),
+                                     tr(o.grupo or ""), tr(o.descricao),
+                                     *escolhas)))
         if all(p in alvo for p in palavras):
             achadas.append(o)
     return achadas

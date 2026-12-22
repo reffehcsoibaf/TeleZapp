@@ -16,8 +16,11 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 
 from telezapp import config                                    # noqa: E402
-from telezapp.nucleo import (lista_conversas, lista_mensagens,  # noqa: E402
-                             modelos, traducao)
+from telezapp.nucleo import (aviso_de_nova, encaminhar, limpeza,  # noqa: E402
+                             lista_conversas, lista_mensagens, modelos,
+                             pacotes_de_som, privacidade_conta, traducao)
+from telezapp.nucleo import configuracoes as conf              # noqa: E402
+from telezapp.nucleo.ia import catalogo                        # noqa: E402
 
 # opções cujo rótulo (ou escolhas) vira item do menu principal
 ROTULOS_NO_MENU = ("falar_novas", "falar_novas_outras_conversas",
@@ -94,6 +97,28 @@ def textos_com_tr():
     return achados
 
 
+def textos_de_tabelas():
+    """Tabelas de dados que as janelas traduzem na hora de mostrar."""
+    saida = []
+    for o in list(config.OPCOES) + [config.OPCAO_MODO_EXIBICAO]:
+        saida += [o.rotulo, o.categoria, o.grupo, o.descricao]
+        saida += [r for _, r in o.escolhas or () if isinstance(r, str)]
+    saida += [config.CATEGORIA_EXPERIMENTAL, "Sons", "Atalhos",
+              "Privacidade", "Avançado", conf.CATEGORIA_BUSCA]
+    for lista in (lista_conversas, lista_mensagens, aviso_de_nova):
+        saida += [r for _, r in lista.ITENS]
+        saida += [r for _, r in getattr(lista, "ESCOLHAS_DIGITAR", ())]
+        saida.append(getattr(lista, "ROTULO_SO_QUANDO_MUDA", ""))
+    saida += [r for _, r in pacotes_de_som.eventos()]
+    for campo in privacidade_conta.CAMPOS:
+        saida += [campo.rotulo] + [r for _, r in campo.opcoes]
+    saida += list(privacidade_conta.ROTULOS_TELEGRAM.values())
+    saida += list(catalogo.NOMES_DE_TAREFA.values())
+    saida += [r for _, r in encaminhar.MODOS]
+    saida += [r for r, _ in limpeza.GRUPOS_TIPOS]
+    return [t for t in saida if t]
+
+
 def plurais():
     """[(singular, plural)] de ntr(...) e de _plural(n, um, varios)."""
     achados = []
@@ -117,7 +142,8 @@ def plurais():
 def todos():
     """Sem repetição, na ordem em que aparecem."""
     return list(dict.fromkeys([t for _, t in itens_do_menu()]
-                              + textos_com_tr() + plurais()))
+                              + textos_com_tr() + textos_de_tabelas()
+                              + plurais()))
 
 
 def faltando(idioma):

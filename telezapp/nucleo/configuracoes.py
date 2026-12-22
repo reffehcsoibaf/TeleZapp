@@ -16,6 +16,7 @@ from telezapp.nucleo import pacotes_de_som
 from telezapp.nucleo.ia import catalogo
 from telezapp.nucleo.pacotes_de_som import EstadoDeSons
 from telezapp.nucleo import privacidade_conta as pw
+from telezapp.nucleo.traducao import n_, tr
 
 CATEGORIA_BUSCA = "Resultados da busca"
 # acima disto, a busca mostra um botao so para as funcoes achadas em Atalhos
@@ -39,52 +40,53 @@ def _aviso():
 
 
 def _destinos_da_lista(tipo, titulo, nucleo):
-    ajuda = "Abre a janela %s neste item." % titulo
-    itens = [Destino("%s: %s" % (titulo, r), tipo, c, ajuda)
+    titulo = tr(titulo)
+    ajuda = tr("Abre a janela %s neste item.") % titulo
+    itens = [Destino("%s: %s" % (titulo, tr(r)), tipo, c, ajuda)
              for c, r in nucleo.ITENS]
     if hasattr(nucleo, "ESCOLHAS_DIGITAR"):
         itens.append(Destino(
-            "%s: ao digitar uma letra nesta lista" % titulo, tipo, "digitar",
+            tr("%s: ao digitar uma letra nesta lista") % titulo, tipo, "digitar",
             ajuda, " ".join(r for _, r in nucleo.ESCOLHAS_DIGITAR) +
             " caractere tecla"))
     if hasattr(nucleo, "ROTULO_SO_QUANDO_MUDA"):
-        itens.append(Destino("%s: %s" % (titulo, nucleo.ROTULO_SO_QUANDO_MUDA),
+        itens.append(Destino("%s: %s" % (titulo, tr(nucleo.ROTULO_SO_QUANDO_MUDA)),
                              tipo, "so_muda", ajuda))
     if hasattr(nucleo, "FLAGS"):
         for t in getattr(nucleo, "TIPOS", ("privada",)):
             rotulo = (nucleo.rotulo_tipo(t)
                       if hasattr(nucleo, "rotulo_tipo") else t)
             itens.append(Destino(
-                "%s: modelo — %s" % (titulo, rotulo), tipo, "modelo:%s" % t,
+                tr("%s: modelo — %s") % (titulo, rotulo), tipo, "modelo:%s" % t,
                 ajuda, "texto flag escrever personalizar modelo frase aviso "
                        + rotulo.lower()))
             itens.append(Destino(
-                "%s: inserir flag — %s" % (titulo, rotulo), tipo,
+                tr("%s: inserir flag — %s") % (titulo, rotulo), tipo,
                 "inserir_flag:%s" % t, ajuda,
                 "flags disponíveis " + rotulo.lower()))
             if hasattr(nucleo, "EXEMPLOS"):
                 itens.append(Destino(
-                    "%s: testar notificação — %s" % (titulo, rotulo), tipo,
+                    tr("%s: testar notificação — %s") % (titulo, rotulo), tipo,
                     "testar:%s" % t, ajuda,
                     "ouvir exemplo falso previa testar aviso "
                     + rotulo.lower()))
     itens += [
-        Destino("%s: mudar a ordem das informações" % titulo, tipo, "cima",
+        Destino(tr("%s: mudar a ordem das informações") % titulo, tipo, "cima",
                 ajuda, "mover para cima baixo"),
-        Destino("%s: restaurar o padrão" % titulo, tipo, "padrao", ajuda)]
+        Destino(tr("%s: restaurar o padrão") % titulo, tipo, "padrao", ajuda)]
     return itens
 
 
 def _destinos_da_privacidade():
-    ajuda = "Leva à categoria Privacidade, neste campo da conta."
+    ajuda = tr("Leva à categoria Privacidade, neste campo da conta.")
     itens = []
     for campo in pw.CAMPOS:
         itens.append(Destino(
-            "Privacidade da conta: " + campo.rotulo, "privacidade", campo.nome,
+            tr("Privacidade da conta: ") + tr(campo.rotulo), "privacidade", campo.nome,
             ajuda, " ".join((pw.ROTULOS_TELEGRAM.get(campo.nome, ""),
                              *[r for _, r in campo.opcoes],
                              "whatsapp telegram"))))
-    itens.append(Destino("Privacidade da conta: Quem pode ver meu status",
+    itens.append(Destino(tr("Privacidade da conta: Quem pode ver meu status"),
                          "privacidade", "status", ajuda, "whatsapp"))
     return itens
 
@@ -94,38 +96,39 @@ def _destinos_da_ia():
     for tarefa in catalogo.TAREFAS:
         nomes = [n for _, n in catalogo.provedores_da_tarefa(tarefa)]
         itens.append(Destino(
-            "Inteligência artificial: " + catalogo.NOMES_DE_TAREFA[tarefa],
+            tr("Inteligência artificial: ") + tr(catalogo.NOMES_DE_TAREFA[tarefa]),
             "ia", tarefa,
-            "Leva à lista de provedores desta tarefa.",
+            tr("Leva à lista de provedores desta tarefa."),
             " ".join(nomes) + " provedores ordem tarefa ia"))
     for prov in catalogo.PROVEDORES.values():
         itens.append(Destino(
-            "Inteligência artificial: configurar " + prov.nome,
+            tr("Inteligência artificial: configurar ") + prov.nome,
             "provedor_ia", prov.chave,
-            "Abre a janela deste provedor.",
+            tr("Abre a janela deste provedor."),
             "chave modelo testar obter modelos apagar privacidade provedor "
             "ia"))
     return itens
 
 
 def _destinos_dos_sons(estado):
-    ajuda = "Leva à categoria Sons."
+    ajuda = tr("Leva à categoria Sons.")
     nomes = " ".join(n for _, n in estado.pacotes())
-    itens = [Destino("Sons: pacote de sons", "sons", "", ajuda,
+    itens = [Destino(tr("Sons: pacote de sons"), "sons", "", ajuda,
                      nomes + " novo personalizado excluir")]
     for chave, rotulo in pacotes_de_som.eventos():
         itens.append(Destino(
-            "Sons: " + rotulo, "sons", chave,
+            tr("Sons: ") + tr(rotulo), "sons", chave,
             pacotes_de_som.descricao_do_evento(chave) or ajuda,
             "evento som ouvir procurar ativar desativar"))
     return itens
 
 
 def _destinos_do_codigo():
-    ajuda = "Leva à opção do código secreto, em Privacidade."
-    return [Destino("Privacidade: " + r, "codigo", "", ajuda,
+    ajuda = tr("Leva à opção do código secreto, em Privacidade.")
+    return [Destino(tr("Privacidade: ") + tr(r), "codigo", "", ajuda,
                     "trancadas secreto")
-            for r in ("Código atual", "Novo código", "Repita o novo código")]
+            for r in (n_("Código atual"), n_("Novo código"),
+                      n_("Repita o novo código"))]
 
 
 def aviso_experimental(opcao):
@@ -133,12 +136,12 @@ def aviso_experimental(opcao):
     experimentais (so None se a opcao nao e experimental)."""
     if opcao.categoria != config.CATEGORIA_EXPERIMENTAL:
         return None
-    return ("%s é um recurso experimental.\n\nAinda não sabemos se ele vai "
+    return (tr("%s é um recurso experimental.\n\nAinda não sabemos se ele vai "
             "funcionar bem em todos os computadores e contas. Ele pode "
             "mudar ou sair do TeleZapp nas próximas versões se o "
             "desempenho não for satisfatório.\n\nSe tiver problemas, "
-            "desmarque esta caixa e conte pelo Feedback."
-            % opcao.rotulo)
+            "desmarque esta caixa e conte pelo Feedback.")
+            % tr(opcao.rotulo))
 
 
 # Opcoes que so fazem sentido com um modulo instalado: chave -> modulos, dos
@@ -260,8 +263,8 @@ class ModeloConfiguracoes:
             _destinos_da_lista("lista_mensagens", "Lista de mensagens", lm) +
             _destinos_da_lista("aviso_nova", "Aviso de mensagem nova",
                                _aviso()) +
-            [Destino("Filtros: ativar e criar filtros personalizados",
-                     "filtros", "", "Abre a janela Filtros.",
+            [Destino(tr("Filtros: ativar e criar filtros personalizados"),
+                     "filtros", "", tr("Abre a janela Filtros."),
                      "filtro personalizado conta servico tipo conversa "
                      "novo renomear excluir")] +
             _destinos_dos_sons(self.sons) + _destinos_da_privacidade() +
@@ -282,12 +285,12 @@ class ModeloConfiguracoes:
             texto = " ".join(p for p in self.busca.split()
                              if not config._sem_acento(p).startswith("atalho"))
             return [Destino(
-                "Atalhos: ver as %d funções achadas" % len(achadas),
+                tr("Atalhos: ver as %d funções achadas") % len(achadas),
                 "atalhos_busca", texto,
-                "Leva à categoria Atalhos, com a busca já preenchida.")]
-        return [Destino("Atalhos: %s, %s: %s" % (
-            a.rotulo, a.categoria, tecla or "sem atalho"), "atalhos", a.chave,
-            "Leva à categoria Atalhos, nesta função.")
+                tr("Leva à categoria Atalhos, com a busca já preenchida."))]
+        return [Destino(tr("Atalhos: %s, %s: %s") % (
+            a.rotulo, a.categoria, tecla or tr("sem atalho")), "atalhos", a.chave,
+            tr("Leva à categoria Atalhos, nesta função."))
             for a, tecla in achadas]
 
     def grupos(self, categoria):
@@ -400,8 +403,8 @@ class ModeloConfiguracoes:
             if not (mexeu or not exigir):
                 return ""
             if not cs.confere(c["atual"], guardado):
-                return ("Digite o código atual para mudar o código ou "
-                        "desligar a exigência.")
+                return tr("Digite o código atual para mudar o código ou "
+                          "desligar a exigência.")
             if not exigir:
                 return ""
         else:
@@ -410,9 +413,9 @@ class ModeloConfiguracoes:
             if not (mexeu or "trancadas_exigir_codigo" in self.pendentes):
                 return ""
         if c["novo"] != c["repita"]:
-            return "Os dois códigos novos não são iguais."
+            return tr("Os dois códigos novos não são iguais.")
         if not cs.valido(c["novo"]):
-            return "O código novo deve ter de 4 a 12 números."
+            return tr("O código novo deve ter de 4 a 12 números.")
         return ""
 
     def acao_codigo(self):

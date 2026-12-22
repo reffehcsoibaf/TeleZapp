@@ -20,7 +20,7 @@ from telezapp.nucleo import modelos as m
 from telezapp.nucleo import online as online_nucleo
 from telezapp.nucleo import pacotes_de_som
 from telezapp.nucleo import silenciados
-from telezapp.nucleo.traducao import ntr, tr
+from telezapp.nucleo.traducao import n_, ntr, tr
 
 log = logging.getLogger("telezapp.detalhes")
 
@@ -39,7 +39,7 @@ class DialogoTexto(wx.Dialog):
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.lay = wx.BoxSizer(wx.VERTICAL)
         self.texto = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY, name="Detalhes")
+            self, style=wx.TE_MULTILINE | wx.TE_READONLY, name=tr("Detalhes"))
         self.lay.Add(self.texto, 1, wx.EXPAND | wx.ALL, 10)
         self.linha = wx.WrapSizer(wx.HORIZONTAL)
         self.lay.Add(self.linha, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -72,7 +72,7 @@ class DialogoTexto(wx.Dialog):
             b.Bind(wx.EVT_BUTTON, lambda e, f=funcao: f())
             self.linha.Add(b, 0, wx.RIGHT | wx.TOP, 6)
             self.botoes.append(b)
-        fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         self.linha.Add(fechar, 0, wx.RIGHT | wx.TOP, 6)
         self.botoes.append(fechar)
         self.Layout()
@@ -133,10 +133,10 @@ class DialogoLista(wx.Dialog):
         lay = wx.BoxSizer(wx.VERTICAL)
         self.escolha = None
         if self.filtros:
-            lay.Add(wx.StaticText(self, label="Tipo de conteúdo"), 0,
+            lay.Add(wx.StaticText(self, label=tr("Tipo de conteúdo")), 0,
                     wx.LEFT | wx.RIGHT | wx.TOP, 10)
             self.escolha = wx.Choice(self, choices=[r for _, r in filtros],
-                                     name="Tipo de conteúdo")
+                                     name=tr("Tipo de conteúdo"))
             self.escolha.SetSelection(0)
             self.escolha.Bind(wx.EVT_CHOICE, lambda e: self.recarregar())
             lay.Add(self.escolha, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
@@ -152,7 +152,7 @@ class DialogoLista(wx.Dialog):
             b.Bind(wx.EVT_BUTTON, lambda e, f=funcao: f())
             linha.Add(b, 0, wx.RIGHT, 8)
             self.botoes.append(b)
-        fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         linha.Add(fechar, 0)
         lay.Add(linha, 0, wx.ALIGN_RIGHT | wx.RIGHT | wx.BOTTOM, 10)
         self.SetSizer(lay)
@@ -170,13 +170,13 @@ class DialogoLista(wx.Dialog):
 
     def _rotulo(self, texto, dado):
         marcado = self.chave(dado) in self.marcados
-        return ("Marcado: " + texto) if marcado else texto
+        return (tr("Marcado: ") + texto) if marcado else texto
 
     def recarregar(self, manter=True):
         anterior = self.lista.GetSelection()
         self.itens = self.ao_filtrar(self.chave_do_filtro())
         self.lista.Set([self._rotulo(t, d) for t, d in self.itens]
-                       or ["Nenhum item."])
+                       or [tr("Nenhum item.")])
         if self.itens:
             self.lista.SetSelection(min(max(anterior, 0) if manter else 0,
                                         len(self.itens) - 1))
@@ -198,8 +198,8 @@ class DialogoLista(wx.Dialog):
 
     @staticmethod
     def _contagem(n):
-        return "nenhum marcado" if n == 0 else \
-            "1 marcado" if n == 1 else "%d marcados" % n
+        return tr("nenhum marcado") if n == 0 else \
+            tr("1 marcado") if n == 1 else tr("%d marcados") % n
 
     def alternar_marca(self):
         """Marca ou desmarca o item em foco (e liga o modo de selecao)."""
@@ -325,7 +325,7 @@ class DialogoAdministrar(wx.Dialog):
     """Ferramentas de administrador de um grupo."""
 
     def __init__(self, pai, ctl, dados):
-        super().__init__(pai, title="Administrar grupo", size=(560, 560),
+        super().__init__(pai, title=tr("Administrar grupo"), size=(560, 560),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.ctl = ctl
         lay = wx.BoxSizer(wx.VERTICAL)
@@ -338,24 +338,24 @@ class DialogoAdministrar(wx.Dialog):
                             size=(-1, 90 if multilinha else -1))
             lay.Add(c, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
             return c
-        self.nome = campo("Nome do grupo", dados["nome"])
-        b = wx.Button(self, label="Salvar o &nome")
+        self.nome = campo(tr("Nome do grupo"), dados["nome"])
+        b = wx.Button(self, label=tr("Salvar o &nome"))
         b.Bind(wx.EVT_BUTTON, lambda e: self._acao(
             "nome", self.nome.GetValue().strip()))
         lay.Add(b, 0, wx.ALL, 10)
-        self.descricao = campo("Descrição do grupo", dados["descricao"], True)
-        b = wx.Button(self, label="Salvar a &descrição")
+        self.descricao = campo(tr("Descrição do grupo"), dados["descricao"], True)
+        b = wx.Button(self, label=tr("Salvar a &descrição"))
         b.Bind(wx.EVT_BUTTON, lambda e: self._acao(
             "descricao", self.descricao.GetValue()))
         lay.Add(b, 0, wx.ALL, 10)
         self.anuncio = wx.CheckBox(
-            self, label="Só administradores enviam &mensagens")
+            self, label=tr("Só administradores enviam &mensagens"))
         self.anuncio.SetValue(bool(dados["anuncio"]))
         self.anuncio.Bind(wx.EVT_CHECKBOX, lambda e: self._acao(
             "anuncio", self.anuncio.GetValue()))
         lay.Add(self.anuncio, 0, wx.ALL, 10)
         self.trancado = wx.CheckBox(
-            self, label="Só administradores &editam os dados do grupo")
+            self, label=tr("Só administradores &editam os dados do grupo"))
         self.trancado.SetValue(bool(dados["trancado"]))
         self.trancado.Bind(wx.EVT_CHECKBOX, lambda e: self._acao(
             "trancado", self.trancado.GetValue()))
@@ -364,8 +364,8 @@ class DialogoAdministrar(wx.Dialog):
         self.aprovacao = self.historico = self.quem_adiciona = None
         if ajustes is not None:
             self.aprovacao = wx.CheckBox(
-                self, label="Quem entra pelo convite precisa da "
-                            "apro&vação de um administrador")
+                self, label=tr("Quem entra pelo convite precisa da "
+                            "apro&vação de um administrador"))
             self.aprovacao.SetValue(bool(ajustes.get("aprovacao")))
             self.aprovacao.Bind(wx.EVT_CHECKBOX, lambda e: self._acao(
                 "aprovacao", self.aprovacao.GetValue()))
@@ -374,22 +374,22 @@ class DialogoAdministrar(wx.Dialog):
             self._historicos = []
             opcoes = []
             if not ajustes.get("historico"):
-                opcoes.append("Não informado pelo WhatsApp")
+                opcoes.append(tr("Não informado pelo WhatsApp"))
                 self._historicos.append("")
-            opcoes += ["Todos os membros", "Só administradores"]
+            opcoes += [tr("Todos os membros"), tr("Só administradores")]
             self._historicos += ["todos", "admin"]
             lay.Add(wx.StaticText(
-                self, label="Quem pode adi&cionar membros ao grupo"),
+                self, label=tr("Quem pode adi&cionar membros ao grupo")),
                 0, wx.LEFT | wx.RIGHT, 10)
             self._adicionadores = []
             opcoes_add = []
             if not ajustes.get("adicionar"):
-                opcoes_add.append("Não informado pelo WhatsApp")
+                opcoes_add.append(tr("Não informado pelo WhatsApp"))
                 self._adicionadores.append("")
-            opcoes_add += ["Todos os membros", "Só administradores"]
+            opcoes_add += [tr("Todos os membros"), tr("Só administradores")]
             self._adicionadores += ["todos", "admin"]
             self.quem_adiciona = wx.Choice(
-                self, choices=opcoes_add, name="Quem adiciona membros")
+                self, choices=opcoes_add, name=tr("Quem adiciona membros"))
             self.quem_adiciona.SetSelection(self._adicionadores.index(
                 ajustes.get("adicionar") or ""))
             self.quem_adiciona.Bind(wx.EVT_CHOICE,
@@ -397,38 +397,38 @@ class DialogoAdministrar(wx.Dialog):
             lay.Add(self.quem_adiciona, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM,
                     10)
             lay.Add(wx.StaticText(
-                self, label="Quem pode enviar o &histórico de mensagens a "
-                            "quem entra no grupo"),
+                self, label=tr("Quem pode enviar o &histórico de mensagens a "
+                            "quem entra no grupo")),
                 0, wx.LEFT | wx.RIGHT, 10)
             self.historico = wx.Choice(self, choices=opcoes,
-                                       name="Quem envia o histórico")
+                                       name=tr("Quem envia o histórico"))
             self.historico.SetSelection(
                 self._historicos.index(ajustes.get("historico") or ""))
             self.historico.Bind(wx.EVT_CHOICE, self._historico_escolhido)
             lay.Add(self.historico, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         linha = wx.WrapSizer(wx.HORIZONTAL)
-        botoes = [("&Adicionar participante...", self._adicionar),
-                  ("Adicionar dos &contatos...",
+        botoes = [(tr("&Adicionar participante..."), self._adicionar),
+                  (tr("Adicionar dos &contatos..."),
                    lambda: ctl.adicionar_dos_contatos(self)),
-                  ("&Link de convite e QR Code...",
+                  (tr("&Link de convite e QR Code..."),
                    lambda: ctl.convite(self))]
         if getattr(ctl.prov, "FOTO_DO_GRUPO", False):
-            botoes.append(("Trocar a &foto do grupo...",
+            botoes.append((tr("Trocar a &foto do grupo..."),
                            lambda: ctl.trocar_foto(self)))
         if getattr(ctl.prov, "PEDIDOS_DE_ENTRADA", False):
-            botoes.append(("&Pedidos de entrada...",
+            botoes.append((tr("&Pedidos de entrada..."),
                            lambda: ctl.pedidos(self)))
-        botoes.append(("&Sair do grupo", self._sair))
+        botoes.append((tr("&Sair do grupo"), self._sair))
         for rotulo, funcao in botoes:
             b = wx.Button(self, label=rotulo)
             b.Bind(wx.EVT_BUTTON, lambda e, f=funcao: f())
             linha.Add(b, 0, wx.RIGHT | wx.TOP, 6)
         lay.Add(linha, 0, wx.ALL, 10)
         lay.Add(wx.StaticText(
-            self, label="Para remover, promover ou rebaixar alguém, use o "
-                        "menu de contexto da lista de membros."),
+            self, label=tr("Para remover, promover ou rebaixar alguém, use o "
+                        "menu de contexto da lista de membros.")),
                 0, wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.Button(self, wx.ID_CANCEL, "&Fechar"), 0,
+        lay.Add(wx.Button(self, wx.ID_CANCEL, tr("&Fechar")), 0,
                 wx.ALIGN_RIGHT | wx.ALL, 10)
         self.SetSizer(lay)
         self.SetEscapeId(wx.ID_CANCEL)
@@ -446,21 +446,21 @@ class DialogoAdministrar(wx.Dialog):
 
     def _acao(self, acao, valor=None):
         if acao == "nome" and not valor:
-            wx.MessageBox("O nome não pode ficar vazio.", "Administrar grupo",
+            wx.MessageBox(tr("O nome não pode ficar vazio."), tr("Administrar grupo"),
                           wx.OK | wx.ICON_WARNING, self)
             return
         self.ctl.administrar(acao, valor, self)
 
     def _adicionar(self):
         if getattr(self.ctl.conv, "servico", "") == "telegram":
-            pergunta = ("@usuário da pessoa, ou o telefone com país e DDD "
-                        "(ela precisa ter conta no Telegram):")
+            pergunta = (tr("@usuário da pessoa, ou o telefone com país e DDD "
+                        "(ela precisa ter conta no Telegram):"))
         else:
-            pergunta = ("Telefone da pessoa, com país e DDD, por exemplo "
+            pergunta = (tr("Telefone da pessoa, com país e DDD, por exemplo "
                         "5521999998888 (ela precisa ter WhatsApp). Para "
                         "escolher entre os seus contatos, use o botão "
-                        "\"Adicionar dos contatos\":")
-        dlg = wx.TextEntryDialog(self, pergunta, "Adicionar participante")
+                        "\"Adicionar dos contatos\":"))
+        dlg = wx.TextEntryDialog(self, pergunta, tr("Adicionar participante"))
         try:
             if dlg.ShowModal() == wx.ID_OK and dlg.GetValue().strip():
                 self._acao("adicionar", dlg.GetValue().strip())
@@ -468,7 +468,7 @@ class DialogoAdministrar(wx.Dialog):
             dlg.Destroy()
 
     def _sair(self):
-        r = dialogos.perguntar("confirmar_grupos_e_canais", "Sair deste grupo?", "Sair do grupo",
+        r = dialogos.perguntar("confirmar_grupos_e_canais", tr("Sair deste grupo?"), tr("Sair do grupo"),
                           wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         if r == wx.YES:
             self._acao("sair")
@@ -482,51 +482,52 @@ def _plural(n, um, varios):
 def _onde_buscar_midias(conv):
     """O trecho do aviso que diz de onde vem o que falta."""
     if conv.servico == "whatsapp" and conv.tipo != "canal":
-        return ("O TeleZapp busca nos servidores do WhatsApp e, o que não "
+        return (tr("O TeleZapp busca nos servidores do WhatsApp e, o que não "
                 "estiver mais lá, também no celular. Para isso, deixe o "
                 "WhatsApp aberto e online no celular. Algumas podem não "
                 "estar mais disponíveis em nenhum dos dois; no fim você "
-                "saberá quantas foram.")
-    return ("Algumas podem não estar mais disponíveis para download nos "
-            "servidores %s; no fim você saberá quantas foram."
+                "saberá quantas foram."))
+    return (tr("Algumas podem não estar mais disponíveis para download nos "
+            "servidores %s; no fim você saberá quantas foram.")
             % _servidor(conv))
 
 
 def _servidor(conv):
-    return "do Telegram" if conv.servico == "telegram" else "do WhatsApp"
+    return tr("do Telegram") if conv.servico == "telegram" else tr("do WhatsApp")
 
 
-def resumo_do_lote(lote, servidor="do WhatsApp"):
+def resumo_do_lote(lote, servidor=n_("do WhatsApp")):
     """O que dizer no fim de baixar as midias que faltam."""
     partes = []
     if lote.baixadas:
-        partes.append("Baixei %s." % _plural(
+        partes.append(tr("Baixei %s.") % _plural(
             lote.baixadas, "mídia", "mídias"))
     else:
-        partes.append("Não baixei nenhuma mídia.")
+        partes.append(tr("Não baixei nenhuma mídia."))
     if lote.indisponiveis:
         um = lote.indisponiveis == 1
-        partes.append("%s não %s mais %s para download nos servidores %s."
+        partes.append(tr("%s não %s mais %s para download nos servidores %s.")
                       % (_plural(lote.indisponiveis, "mídia", "mídias"),
-                         "está" if um else "estão",
-                         "disponível" if um else "disponíveis", servidor))
+                         tr("está") if um else tr("estão"),
+                         tr("disponível") if um else tr("disponíveis"),
+                         tr(servidor)))
     fora = getattr(lote, "fora_do_celular", 0)
     if fora:
-        partes.append("%s não %s mais nem no servidor nem no celular." % (
+        partes.append(tr("%s não %s mais nem no servidor nem no celular.") % (
             _plural(fora, "mídia", "mídias"),
-            "está" if fora == 1 else "estão"))
+            tr("está") if fora == 1 else tr("estão")))
     sem_resposta = getattr(lote, "sem_resposta", 0)
     if sem_resposta:
-        partes.append("%s %s, porque o celular parou de responder. Elas podem "
+        partes.append(tr("%s %s, porque o celular parou de responder. Elas podem "
                       "voltar: deixe o WhatsApp aberto no celular e use este "
-                      "botão de novo." % (
+                      "botão de novo.") % (
                           _plural(sem_resposta, "mídia", "mídias"),
-                          "ficou de fora" if sem_resposta == 1
-                          else "ficaram de fora"))
+                          tr("ficou de fora") if sem_resposta == 1
+                          else tr("ficaram de fora")))
     if lote.canceladas:
-        partes.append("%s foi cancelada." % _plural(
+        partes.append(tr("%s foi cancelada.") % _plural(
             lote.canceladas, "mídia", "mídias")
-            if lote.canceladas == 1 else "%s foram canceladas." % _plural(
+            if lote.canceladas == 1 else tr("%s foram canceladas.") % _plural(
                 lote.canceladas, "mídia", "mídias"))
     return " ".join(partes)
 
@@ -543,47 +544,47 @@ class DialogoSomDaConversa(wx.Dialog):
     qualquer um deles."""
 
     def __init__(self, pai, jan, conv):
-        super().__init__(pai, title="Sons de %s" % conv.nome,
+        super().__init__(pai, title=tr("Sons de %s") % conv.nome,
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.jan, self.conv = jan, conv
         self.eventos = eventos_do_som_da_conversa(conv)
         lay = wx.BoxSizer(wx.VERTICAL)
         self.situacao = wx.StaticText(self, label="")
         lay.Add(self.situacao, 0, wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="&Evento:"), 0, wx.LEFT, 10)
+        lay.Add(wx.StaticText(self, label=tr("&Evento:")), 0, wx.LEFT, 10)
         self.cx_evento = wx.Choice(
-            self, name="Evento",
+            self, name=tr("Evento"),
             choices=[rotulo for _, rotulo, _, _ in self.eventos])
         self.cx_evento.SetSelection(0)
         self.cx_evento.Bind(wx.EVT_CHOICE, lambda e: self._mostrar())
         lay.Add(self.cx_evento, 0, wx.EXPAND | wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="&Som deste evento em cada "
-                                          "pacote:"), 0, wx.LEFT, 10)
-        self.cx_escolha = wx.Choice(self, name="Som deste evento")
+        lay.Add(wx.StaticText(self, label=tr("&Som deste evento em cada "
+                                          "pacote:")), 0, wx.LEFT, 10)
+        self.cx_escolha = wx.Choice(self, name=tr("Som deste evento"))
         # a reacao sai do manipulador do evento: acertar a selecao de
         # dentro dele (em _mostrar) travava a navegacao pelas setas
         self.cx_escolha.Bind(wx.EVT_CHOICE,
                              lambda e: wx.CallAfter(self._escolher))
         lay.Add(self.cx_escolha, 0, wx.EXPAND | wx.ALL, 10)
-        lay.Add(wx.StaticText(self, label="&Todos os sons do pacote "
-                                          "escolhido:"), 0, wx.LEFT, 10)
-        self.cx_pacote = wx.Choice(self, name="Todos os sons do pacote")
+        lay.Add(wx.StaticText(self, label=tr("&Todos os sons do pacote "
+                                          "escolhido:")), 0, wx.LEFT, 10)
+        self.cx_pacote = wx.Choice(self, name=tr("Todos os sons do pacote"))
         self.cx_pacote.Bind(wx.EVT_CHOICE,
                             lambda e: wx.CallAfter(self._escolher_pacote))
         lay.Add(self.cx_pacote, 0, wx.EXPAND | wx.ALL, 10)
         linha = wx.WrapSizer(wx.HORIZONTAL)
         self.botoes = {}
         for chave, rotulo, funcao in (
-                ("escolher", "Escolher um &arquivo de som...", self.escolher),
-                ("ouvir", "&Ouvir", self.ouvir),
-                ("remover", "&Voltar ao som padrão deste evento",
+                ("escolher", tr("Escolher um &arquivo de som..."), self.escolher),
+                ("ouvir", tr("&Ouvir"), self.ouvir),
+                ("remover", tr("&Voltar ao som padrão deste evento"),
                  self.remover)):
             b = wx.Button(self, label=rotulo)
             b.Bind(wx.EVT_BUTTON, lambda e, f=funcao: f())
             linha.Add(b, 0, wx.RIGHT | wx.TOP, 6)
             self.botoes[chave] = b
         lay.Add(linha, 0, wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.Button(self, wx.ID_CANCEL, "&Fechar"), 0,
+        lay.Add(wx.Button(self, wx.ID_CANCEL, tr("&Fechar")), 0,
                 wx.ALL | wx.ALIGN_RIGHT, 10)
         self.SetEscapeId(wx.ID_CANCEL)
         self.SetSizerAndFit(lay)
@@ -605,9 +606,9 @@ class DialogoSomDaConversa(wx.Dialog):
     def _mostrar(self):
         rotulo = self._atual()[1]
         if self._arquivo():
-            self.situacao.SetLabel("%s: som próprio desta conversa." % rotulo)
+            self.situacao.SetLabel(tr("%s: som próprio desta conversa.") % rotulo)
         else:
-            self.situacao.SetLabel("%s: o som padrão do pacote." % rotulo)
+            self.situacao.SetLabel(tr("%s: o som padrão do pacote.") % rotulo)
         self.botoes["remover"].Enable(bool(self._arquivo()))
         self._preencher_escolha()
         self._preencher_pacote()
@@ -623,9 +624,9 @@ class DialogoSomDaConversa(wx.Dialog):
 
     def escolher(self):
         dlg = wx.FileDialog(
-            self, "Escolha o som deste evento nesta conversa",
-            wildcard="Sons|*.wav;*.ogg;*.opus;*.mp3;*.flac|"
-                     "Todos os arquivos|*.*",
+            self, tr("Escolha o som deste evento nesta conversa"),
+            wildcard=tr("Sons|*.wav;*.ogg;*.opus;*.mp3;*.flac|"
+                     "Todos os arquivos|*.*"),
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
             if dlg.ShowModal() != wx.ID_OK:
@@ -730,7 +731,7 @@ def eventos_do_som_da_conversa(conv):
     def nome(evento):
         texto = rotulos[evento]
         return texto[:1].upper() + texto[1:]
-    lista = [("nova", "Mensagem recebida (conversa fechada)",
+    lista = [("nova", tr("Mensagem recebida (conversa fechada)"),
               pacotes_de_som.evento_da_conversa(conv), "nova"),
              ("nova_aberta", nome("nova_aberta"), "nova_aberta", "nova")]
     if conv.tipo == "grupo":
@@ -759,10 +760,10 @@ def texto_do_som_da_conversa(cfg, conv):
     """A linha dos detalhes sobre os sons proprios da conversa."""
     n = pacotes_de_som.quantos_sons_da_conversa(cfg, conv.chave)
     if not n:
-        return "Sons: os de %s." % dict(pacotes_de_som.eventos())[
+        return tr("Sons: os de %s.") % dict(pacotes_de_som.eventos())[
             pacotes_de_som.evento_da_conversa(conv)]
-    return "Sons: próprios em %s desta conversa." % (
-        "1 evento" if n == 1 else "%d eventos" % n)
+    return tr("Sons: próprios em %s desta conversa.") % (
+        tr("1 evento") if n == 1 else tr("%d eventos") % n)
 
 
 class ControleDetalhes:
@@ -783,11 +784,11 @@ class ControleDetalhes:
     # --------------------------------------------------------- abertura
     def abrir(self):
         jan, conv = self.jan, self.conv
-        tipo = {"privada": "Detalhes da conversa", "grupo":
-                "Detalhes do grupo", "canal": "Detalhes do canal"}.get(
-                    conv.tipo, "Detalhes da conversa")
+        tipo = {"privada": tr("Detalhes da conversa"), "grupo":
+                tr("Detalhes do grupo"), "canal": tr("Detalhes do canal")}.get(
+                    conv.tipo, tr("Detalhes da conversa"))
         self.dlg = DialogoTexto(jan, "%s: %s" % (tipo, conv.nome))
-        self.dlg.definir(self._linhas_locais() + ["", "Carregando..."],
+        self.dlg.definir(self._linhas_locais() + ["", tr("Carregando...")],
                          self._botoes())
         threading.Thread(target=self._carregar, daemon=True,
                          name="detalhes").start()
@@ -832,7 +833,7 @@ class ControleDetalhes:
             return
         if novo_nome:
             self.conv.nome = novo_nome
-            self.dlg.SetTitle("Detalhes da conversa: %s" % novo_nome)
+            self.dlg.SetTitle(tr("Detalhes da conversa: %s") % novo_nome)
         self.dados = dados
         self.dlg.definir(self._linhas(), self._botoes())
         self.jan.fala.falar(
@@ -844,16 +845,16 @@ class ControleDetalhes:
         conv, jan = self.conv, self.jan
         servico = m.SERVICOS.get(jan.contas.servico(conv.conta_id), "")
         conta = jan.contas.nome(conv.conta_id) if jan.contas else ""
-        tipo = {"privada": "Conversa com uma pessoa", "grupo": "Grupo",
-                "canal": "Canal"}.get(conv.tipo, "Conversa")
-        linhas = ["Nome: %s" % conv.nome, "Tipo: %s" % tipo,
-                  "Conta: %s, %s" % (conta, servico),
+        tipo = {"privada": tr("Conversa com uma pessoa"), "grupo": tr("Grupo"),
+                "canal": tr("Canal")}.get(conv.tipo, tr("Conversa"))
+        linhas = [tr("Nome: %s") % conv.nome, tr("Tipo: %s") % tipo,
+                  tr("Conta: %s, %s") % (conta, servico),
                   texto_do_som_da_conversa(jan.cfg, conv)]
         if self._pode_temporarias():
-            linhas.append("Mensagens temporárias: %s" % m.texto_periodo(
+            linhas.append(tr("Mensagens temporárias: %s") % m.texto_periodo(
                 self._conv_atual().temporaria_s, conv.servico))
         if conv.somente_leitura:
-            linhas.append("Você não pode escrever nesta conversa.")
+            linhas.append(tr("Você não pode escrever nesta conversa."))
         return linhas
 
     def _linhas(self):
@@ -861,70 +862,70 @@ class ControleDetalhes:
         linhas = self._linhas_locais()
         if conv.tipo == "privada":
             salvo = self.jan.banco.nome_de_contato(conv.conta_id, conv.id)
-            linhas.append("Contato salvo no TeleZapp: %s" % (
+            linhas.append(tr("Contato salvo no TeleZapp: %s") % (
                 salvo if salvo else "não"))
-            for chave, rotulo in (("telefone", "Telefone"),
-                                  ("usuario", "Nome de usuário"),
-                                  ("nome_no_perfil", "Nome no perfil"),
-                                  ("recado", "Recado")):
+            for chave, rotulo in (("telefone", tr("Telefone")),
+                                  ("usuario", tr("Nome de usuário")),
+                                  ("nome_no_perfil", tr("Nome no perfil")),
+                                  ("recado", tr("Recado"))):
                 if d.get(chave):
                     linhas.append("%s: %s" % (rotulo, d[chave]))
             if d.get("recado_consultado") and not d.get("recado"):
-                linhas.append("Recado: o WhatsApp não informou (a pessoa não "
-                              "tem recado ou só o mostra a quem ela escolhe).")
+                linhas.append(tr("Recado: o WhatsApp não informou (a pessoa não "
+                              "tem recado ou só o mostra a quem ela escolhe)."))
             if not d:
-                linhas.append("O serviço não informou mais dados desta "
-                              "pessoa agora.")
+                linhas.append(tr("O serviço não informou mais dados desta "
+                              "pessoa agora."))
         elif conv.tipo == "grupo":
             if d:
                 gente = d.get("participantes", [])
                 admins = sum(1 for p in gente if p["admin"])
                 if d.get("nome") and d["nome"] != conv.nome:
-                    linhas.append("Nome atual: %s" % d["nome"])
+                    linhas.append(tr("Nome atual: %s") % d["nome"])
                 if d.get("comunidade"):
-                    linhas.append("Este grupo é uma comunidade.")
+                    linhas.append(tr("Este grupo é uma comunidade."))
                 elif d.get("da_comunidade"):
-                    linhas.append("Este grupo faz parte de uma comunidade.")
+                    linhas.append(tr("Este grupo faz parte de uma comunidade."))
                 if d.get("descricao"):
-                    linhas.append("Descrição: %s" % d["descricao"])
+                    linhas.append(tr("Descrição: %s") % d["descricao"])
                 if d.get("criado_em"):
-                    linhas.append("Criado em: %s" % _quando(d["criado_em"]))
+                    linhas.append(tr("Criado em: %s") % _quando(d["criado_em"]))
                 if d.get("dono"):
-                    linhas.append("Criador: %s" % d["dono"])
-                linhas.append("Membros: %d (%d administrador%s)" % (
+                    linhas.append(tr("Criador: %s") % d["dono"])
+                linhas.append(tr("Membros: %d (%d administrador%s)") % (
                     len(gente), admins, "" if admins == 1 else "es"))
-                linhas.append("Quem envia mensagens: %s" % (
-                    "só administradores" if d.get("anuncio") else "todos"))
-                linhas.append("Quem edita os dados do grupo: %s" % (
-                    "só administradores" if d.get("trancado") else "todos"))
-                linhas.append("Você %s administrador." % (
-                    "é" if d.get("sou_admin") else "não é"))
+                linhas.append(tr("Quem envia mensagens: %s") % (
+                    tr("só administradores") if d.get("anuncio") else "todos"))
+                linhas.append(tr("Quem edita os dados do grupo: %s") % (
+                    tr("só administradores") if d.get("trancado") else "todos"))
+                linhas.append(tr("Você %s administrador.") % (
+                    "é" if d.get("sou_admin") else tr("não é")))
             else:
-                linhas.append("O serviço não informou os dados do grupo "
-                              "agora (conta desconectada?).")
+                linhas.append(tr("O serviço não informou os dados do grupo "
+                              "agora (conta desconectada?)."))
         elif conv.tipo == "canal":
             if d:
                 if d.get("descricao"):
-                    linhas.append("Descrição: %s" % d["descricao"])
-                linhas.append("Seguidores: %d" % d.get("seguidores", 0))
-                linhas.append("Verificado: %s" % (
+                    linhas.append(tr("Descrição: %s") % d["descricao"])
+                linhas.append(tr("Seguidores: %d") % d.get("seguidores", 0))
+                linhas.append(tr("Verificado: %s") % (
                     "sim" if d.get("verificado") else "não"))
                 if d.get("papel"):
-                    linhas.append("Seu papel: %s" % d["papel"])
+                    linhas.append(tr("Seu papel: %s") % d["papel"])
                 if d.get("criado_em"):
-                    linhas.append("Criado em: %s" % _quando(d["criado_em"]))
+                    linhas.append(tr("Criado em: %s") % _quando(d["criado_em"]))
                 if d.get("link"):
-                    linhas.append("Link: %s" % d["link"])
-                linhas.append("Som do canal: %s" % (
+                    linhas.append(tr("Link: %s") % d["link"])
+                linhas.append(tr("Som do canal: %s") % (
                     "silenciado" if d.get("silenciado") else "ligado"))
             else:
-                linhas.append("O serviço não informou os dados do canal "
-                              "agora.")
+                linhas.append(tr("O serviço não informou os dados do canal "
+                              "agora."))
         linhas.append("")
         if self.est is not None:
             linhas += det.linhas_de_uso(self.est)
         else:
-            linhas.append("Calculando o uso de espaço...")
+            linhas.append(tr("Calculando o uso de espaço..."))
         return linhas
 
     # ---------------------------------------------------------- botoes
@@ -944,9 +945,9 @@ class ControleDetalhes:
         periodos = m.periodos_temporarias(
             self.jan.contas.servico(conv.conta_id))
         dlg = wx.SingleChoiceDialog(
-            self.dlg, "Por quanto tempo as mensagens desta conversa ficam "
-            "antes de sumir? As que já existem não mudam.",
-            "Mensagens temporárias de %s" % conv.nome,
+            self.dlg, tr("Por quanto tempo as mensagens desta conversa ficam "
+            "antes de sumir? As que já existem não mudam."),
+            tr("Mensagens temporárias de %s") % conv.nome,
             [r for _, r in periodos])
         atual = [s for s, _ in periodos].index(conv.temporaria_s) \
             if conv.temporaria_s in [s for s, _ in periodos] else 0
@@ -972,79 +973,79 @@ class ControleDetalhes:
         conv, d = self.conv, self.dados or {}
         botoes = []
         if self._pode_temporarias():
-            botoes.append(("Mensagens &temporárias...", self.temporarias))
+            botoes.append((tr("Mensagens &temporárias..."), self.temporarias))
         if conv.tipo == "privada":
-            botoes.append(("&Editar contato", self.editar_contato))
-            botoes.append(("&Mídias", self.midias))
-            botoes.append(("&Baixar as mídias que faltam...",
+            botoes.append((tr("&Editar contato"), self.editar_contato))
+            botoes.append((tr("&Mídias"), self.midias))
+            botoes.append((tr("&Baixar as mídias que faltam..."),
                            self.baixar_faltantes))
             if getattr(self.prov, "FOTO_DO_CONTATO", False):
-                botoes.append(("Ver a &foto do contato", self.ver_foto))
-                botoes.append(("&Descrever a foto do contato",
+                botoes.append((tr("Ver a &foto do contato"), self.ver_foto))
+                botoes.append((tr("&Descrever a foto do contato"),
                                self.descrever_foto))
-            botoes.append(("&Grupos em comum", self.em_comum))
+            botoes.append((tr("&Grupos em comum"), self.em_comum))
             if getattr(self.prov, "PRESENCA_DE_CONTATOS", False):
                 fora = online_nucleo.ignorada(
                     self.jan.cfg.get("online_ignorados"), conv.chave)
-                botoes.append(("Voltar a &rastrear em Contatos online"
+                botoes.append((tr("Voltar a &rastrear em Contatos online")
                                if fora else
-                               "Não &rastrear em Contatos online",
+                               tr("Não &rastrear em Contatos online"),
                                self.alternar_online))
             if getattr(self.prov, "LISTA_GRUPOS_ADMIN", False):
-                botoes.append(("&Adicionar a um grupo...",
+                botoes.append((tr("&Adicionar a um grupo..."),
                                self.adicionar_a_grupo))
         elif conv.tipo == "grupo":
             n = len(d.get("participantes", [])) if d else 0
-            botoes.append(("Ver &membros%s" % (" (%d)" % n if n else ""),
+            botoes.append((tr("Ver &membros%s") % (" (%d)" % n if n else ""),
                            self.membros))
-            botoes.append(("&Mídias", self.midias))
-            botoes.append(("&Baixar as mídias que faltam...",
+            botoes.append((tr("&Mídias"), self.midias))
+            botoes.append((tr("&Baixar as mídias que faltam..."),
                            self.baixar_faltantes))
             if getattr(self.prov, "FOTO_DO_GRUPO", False):
-                botoes.append(("Ver a &foto do grupo", self.ver_foto))
-                botoes.append(("&Descrever a foto do grupo",
+                botoes.append((tr("Ver a &foto do grupo"), self.ver_foto))
+                botoes.append((tr("&Descrever a foto do grupo"),
                                self.descrever_foto))
             if d.get("comunidade") or (d.get("da_comunidade") and
                                        d.get("subgrupos")):
-                botoes.append(("&Grupos da comunidade", self.subgrupos))
+                botoes.append((tr("&Grupos da comunidade"), self.subgrupos))
             if d.get("sou_admin"):
-                botoes.append(("&Administrar grupo", self.administrar_grupo))
+                botoes.append((tr("&Administrar grupo"), self.administrar_grupo))
                 if getattr(self.prov, "PEDIDOS_DE_ENTRADA", False):
-                    botoes.append(("&Pedidos de entrada...", self.pedidos))
+                    botoes.append((tr("&Pedidos de entrada..."), self.pedidos))
         else:
-            botoes.append(("&Mídias", self.midias))
-            botoes.append(("&Baixar as mídias que faltam...",
+            botoes.append((tr("&Mídias"), self.midias))
+            botoes.append((tr("&Baixar as mídias que faltam..."),
                            self.baixar_faltantes))
             if d.get("link"):
-                botoes.append(("Copiar o &link", lambda: self.jan._copiar_texto(
+                botoes.append((tr("Copiar o &link"), lambda: self.jan._copiar_texto(
                     d["link"])))
             if d and not d.get("participa", True):
-                botoes.append(("&Seguir o canal", self.seguir_canal))
+                botoes.append((tr("&Seguir o canal"), self.seguir_canal))
             elif d:
-                botoes.append(("Re&ativar o som do canal"
-                               if d.get("silenciado") else "&Silenciar o canal",
+                botoes.append((tr("Re&ativar o som do canal")
+                               if d.get("silenciado") else tr("&Silenciar o canal"),
                                self.silenciar_canal))
-                botoes.append(("&Deixar de seguir", self.deixar_de_seguir))
+                botoes.append((tr("&Deixar de seguir"), self.deixar_de_seguir))
         if self._pastas_da_conversa() is not None:
-            botoes.append(("Li&stas..." if self.conv.servico == "whatsapp"
-                           else "Pa&stas...", self.pastas_da_conversa))
-        botoes.append(("S&om desta conversa...", self.som_da_conversa))
-        botoes.append(("Mensagens fa&voritas", self.favoritas))
-        botoes.append(("Mensagens fi&xadas", self.fixadas))
+            botoes.append((tr("Li&stas...") if self.conv.servico == "whatsapp"
+                           else tr("Pa&stas..."), self.pastas_da_conversa))
+        botoes.append((tr("S&om desta conversa..."), self.som_da_conversa))
+        botoes.append((tr("Mensagens fa&voritas"), self.favoritas))
+        botoes.append((tr("Mensagens fi&xadas"), self.fixadas))
         if self.conv.tipo == "grupo":
-            botoes.append(("Participantes si&lenciados", self.silenciados))
+            botoes.append((tr("Participantes si&lenciados"), self.silenciados))
         if self.conv.servico == "whatsapp" and                 self.conv.tipo in ("privada", "grupo"):
-            botoes.append(("Des&trancar a conversa"
+            botoes.append((tr("Des&trancar a conversa")
                            if self._conv_atual().trancada
-                           else "Tra&ncar a conversa", self.trancar))
-        botoes.append(("&Limpar a conversa...", self.limpar))
+                           else tr("Tra&ncar a conversa"), self.trancar))
+        botoes.append((tr("&Limpar a conversa..."), self.limpar))
         return botoes
 
     # ------------------------------------------------------------ acoes
     def _atualizar(self):
         """Refaz o texto depois de uma mudanca."""
         self.dados = None
-        self.dlg.definir(self._linhas_locais() + ["", "Carregando..."],
+        self.dlg.definir(self._linhas_locais() + ["", tr("Carregando...")],
                          self._botoes())
         threading.Thread(target=self._carregar, daemon=True,
                          name="detalhes").start()
@@ -1086,7 +1087,7 @@ class ControleDetalhes:
                 try:
                     ok, texto = prov.definir_pasta(conv.id, pid, incluir)
                 except Exception:
-                    ok, texto = False, "Não consegui."
+                    ok, texto = False, tr("Não consegui.")
                 if ok:
                     feitas += 1
                 else:
@@ -1150,7 +1151,7 @@ class ControleDetalhes:
     def editar_contato(self):
         self.jan._salvar_pessoa(self.conv)
         self.jan._renomear_pelos_contatos()
-        self.dlg.SetTitle("Detalhes da conversa: %s" % self.conv.nome)
+        self.dlg.SetTitle(tr("Detalhes da conversa: %s") % self.conv.nome)
         self._atualizar()
 
     def _sub(self, dlg):
@@ -1163,14 +1164,14 @@ class ControleDetalhes:
 
     # ---- midias
     def midias(self):
-        filtros = [(det.TODAS, "Todas")] + list(det.TIPOS_DE_MIDIA)
+        filtros = [(det.TODAS, tr("Todas"))] + list(det.TIPOS_DE_MIDIA)
 
         def filtrar(chave):
             itens = det.midias(self.mensagens, chave or det.TODAS)
             return [(det.rotulo_do_item(x), x) for x in itens]
         dlg = DialogoLista(
-            self.dlg, "Mídias de %s" % self.conv.nome,
-            "Mídias (Menu abre as ações; Control Espaço marca)", filtros,
+            self.dlg, tr("Mídias de %s") % self.conv.nome,
+            tr("Mídias (Menu abre as ações; Control Espaço marca)"), filtros,
             filtrar, self._menu_midia, self._menu_midias_marcadas,
             self._falar)
         self._lista_midias = dlg
@@ -1181,7 +1182,7 @@ class ControleDetalhes:
 
     def _menu_midias_marcadas(self, dados):
         n = len(dados)
-        quantas = "1 mídia" if n == 1 else "%d mídias" % n
+        quantas = tr("1 mídia") if n == 1 else tr("%d mídias") % n
         opcoes = []
         if any(x.tipo in det.BAIXAVEIS_TIPOS for x in dados):
             opcoes.append((tr("Salvar as marcadas numa pasta (%s)...") % quantas,
@@ -1200,7 +1201,7 @@ class ControleDetalhes:
             return
         from telezapp.interface import salvar as ui_salvar
         pasta = ui_salvar.escolher_pasta(
-            self._pai_atual(), "Pasta onde salvar as %d mídias" %
+            self._pai_atual(), tr("Pasta onde salvar as %d mídias") %
             len(arquivos))
         if not pasta:
             return
@@ -1209,18 +1210,18 @@ class ControleDetalhes:
             self._copiar_para(pasta, arquivos)
             return
         if wx.MessageBox(
-                "%d das marcadas ainda não estão neste computador. Baixar "
-                "antes de salvar? (Sem baixar, só as outras %d são salvas.)"
+                tr("%d das marcadas ainda não estão neste computador. Baixar "
+                "antes de salvar? (Sem baixar, só as outras %d são salvas.)")
                 % (len(faltam), len(arquivos) - len(faltam)),
-                "Salvar as mídias", wx.YES_NO | wx.ICON_QUESTION,
+                tr("Salvar as mídias"), wx.YES_NO | wx.ICON_QUESTION,
                 self._pai_atual()) != wx.YES:
             self._copiar_para(pasta, arquivos)
             return
         from telezapp.interface.progresso import JanelaDeProgresso
         lote = []
         barra = JanelaDeProgresso(
-            self._pai_atual(), "Baixando as mídias marcadas",
-            "Baixando para salvar",
+            self._pai_atual(), tr("Baixando as mídias marcadas"),
+            tr("Baixando para salvar"),
             ao_cancelar=lambda: lote and lote[0].cancelar(),
             falar=jan.fala.falar)
         barra.mostrar()
@@ -1272,7 +1273,7 @@ class ControleDetalhes:
     def _apagar_varias(self, dados):
         """Apaga as marcadas com uma pergunta so (como na conversa)."""
         n = len(dados)
-        quantas = "1 mensagem" if n == 1 else "%d mensagens" % n
+        quantas = tr("1 mensagem") if n == 1 else tr("%d mensagens") % n
         if not self.jan._apagar_varias_mensagens(list(dados), quantas):
             return
         ids = {x.id for x in dados}
@@ -1326,17 +1327,17 @@ class ControleDetalhes:
             texto = (tr("Todas as mídias desta conversa já estão neste "
                      "computador."))
             jan.fala.falar(texto, interromper=True)
-            wx.MessageBox(texto, "Baixar as mídias", wx.OK |
+            wx.MessageBox(texto, tr("Baixar as mídias"), wx.OK |
                           wx.ICON_INFORMATION, self.dlg)
             return
         aviso = "\n\n".join((
-            "O TeleZapp vai procurar as %d mídias desta conversa que ainda "
+            tr("O TeleZapp vai procurar as %d mídias desta conversa que ainda "
             "não estão neste computador e baixá-las, da mais nova para a "
-            "mais antiga." % len(faltam),
+            "mais antiga.") % len(faltam),
             _onde_buscar_midias(conv),
-            "Os arquivos ocupam espaço no disco e você pode cancelar a "
-            "qualquer momento. Continuar?"))
-        if wx.MessageBox(aviso, "Baixar as mídias", wx.YES_NO |
+            tr("Os arquivos ocupam espaço no disco e você pode cancelar a "
+            "qualquer momento. Continuar?")))
+        if wx.MessageBox(aviso, tr("Baixar as mídias"), wx.YES_NO |
                          wx.ICON_QUESTION, self.dlg) != wx.YES:
             return
         from telezapp.interface.progresso import JanelaDeProgresso
@@ -1346,7 +1347,7 @@ class ControleDetalhes:
             if lote:
                 lote[0].cancelar()
         barra = JanelaDeProgresso(
-            self.dlg, "Baixando as mídias", "Baixando as mídias da conversa",
+            self.dlg, tr("Baixando as mídias"), tr("Baixando as mídias da conversa"),
             ao_cancelar=cancelar, falar=jan.fala.falar)
         barra.mostrar()
 
@@ -1359,7 +1360,7 @@ class ControleDetalhes:
             texto = resumo_do_lote(resultado, _servidor(conv))
             jan.fala.falar(texto, interromper=True)
             if self.dlg is not None:
-                wx.MessageBox(texto, "Baixar as mídias", wx.OK |
+                wx.MessageBox(texto, tr("Baixar as mídias"), wx.OK |
                               wx.ICON_INFORMATION, self.dlg)
                 self._atualizar()
         self._lote = True            # ja comecou, mesmo que acabe de imediato
@@ -1375,8 +1376,8 @@ class ControleDetalhes:
         if not det.favoritas(self.mensagens):
             self.jan.fala.falar(tr("Nenhuma mensagem favorita nesta conversa."),
                                 interromper=True)
-            wx.MessageBox("Nenhuma mensagem favorita nesta conversa.",
-                          "Mensagens favoritas",
+            wx.MessageBox(tr("Nenhuma mensagem favorita nesta conversa."),
+                          tr("Mensagens favoritas"),
                           wx.OK | wx.ICON_INFORMATION, self.dlg)
             return
 
@@ -1384,8 +1385,8 @@ class ControleDetalhes:
             return [(det.rotulo_do_item(x), x)
                     for x in det.favoritas(self.mensagens)]
         dlg = DialogoLista(
-            self.dlg, "Mensagens favoritas de %s" % self.conv.nome,
-            "Mensagens favoritas (Menu abre as ações; Control Espaço marca)",
+            self.dlg, tr("Mensagens favoritas de %s") % self.conv.nome,
+            tr("Mensagens favoritas (Menu abre as ações; Control Espaço marca)"),
             (), filtrar, self._menu_favorita, self._menu_favoritas_marcadas,
             self._falar)
         self._lista_favoritas = dlg
@@ -1449,7 +1450,7 @@ class ControleDetalhes:
         if not self._pessoas_silenciadas():
             texto = tr("Nenhum participante silenciado neste grupo.")
             self.jan.fala.falar(texto, interromper=True)
-            wx.MessageBox(texto, "Participantes silenciados",
+            wx.MessageBox(texto, tr("Participantes silenciados"),
                           wx.OK | wx.ICON_INFORMATION, self.dlg)
             return
 
@@ -1458,13 +1459,13 @@ class ControleDetalhes:
                            self._pessoas_silenciadas().items()),
                           key=lambda c: c[0].casefold())
         dlg = DialogoLista(
-            self.dlg, "Participantes silenciados de %s" % self.conv.nome,
-            "Participantes silenciados (Enter volta a mostrar as mensagens; "
-            "Control Espaço marca)",
+            self.dlg, tr("Participantes silenciados de %s") % self.conv.nome,
+            tr("Participantes silenciados (Enter volta a mostrar as mensagens; "
+            "Control Espaço marca)"),
             (), itens, lambda id_: [
-                ("Voltar a ver as mensagens",
+                (tr("Voltar a ver as mensagens"),
                  lambda: self._tirar_silencio(id_))],
-            lambda ids: [("Voltar a ver as mensagens das marcadas (%d)" %
+            lambda ids: [(tr("Voltar a ver as mensagens das marcadas (%d)") %
                           len(ids), lambda: self._tirar_silencio_de(ids))],
             self._falar)
         self._lista_silenciados = dlg
@@ -1525,7 +1526,7 @@ class ControleDetalhes:
         if not self._lista_de_fixadas():
             texto = tr("Nenhuma mensagem fixada nesta conversa.")
             self.jan.fala.falar(texto, interromper=True)
-            wx.MessageBox(texto, "Mensagens fixadas",
+            wx.MessageBox(texto, tr("Mensagens fixadas"),
                           wx.OK | wx.ICON_INFORMATION, self.dlg)
             return
 
@@ -1533,8 +1534,8 @@ class ControleDetalhes:
             return [(det.rotulo_do_item(x), x)
                     for x in self._lista_de_fixadas()]
         dlg = DialogoLista(
-            self.dlg, "Mensagens fixadas de %s" % self.conv.nome,
-            "Mensagens fixadas (Menu abre as ações; Control Espaço marca)",
+            self.dlg, tr("Mensagens fixadas de %s") % self.conv.nome,
+            tr("Mensagens fixadas (Menu abre as ações; Control Espaço marca)"),
             (), filtrar, self._menu_fixada, self._menu_fixadas_marcadas,
             self._falar)
         self._lista_fixadas = dlg
@@ -1614,10 +1615,10 @@ class ControleDetalhes:
                 return ", ".join(partes)
             return [(rotulo(p), p) for p in gente]
         dlg = DialogoLista(
-            self.dlg, "Membros de %s" % self.conv.nome,
-            "Membros (Menu abre as ações; Control Espaço marca para copiar)",
+            self.dlg, tr("Membros de %s") % self.conv.nome,
+            tr("Membros (Menu abre as ações; Control Espaço marca para copiar)"),
             (), itens, self._menu_membro, None, self._falar,
-            botoes=[("&Movimentação dos últimos %d dias" % DIAS_DA_MOVIMENTACAO,
+            botoes=[(tr("&Movimentação dos últimos %d dias") % DIAS_DA_MOVIMENTACAO,
                      lambda: self.movimentacao(dlg))])
         self._sub(dlg)
 
@@ -1642,13 +1643,13 @@ class ControleDetalhes:
         busca = getattr(self.prov, "buscar_movimentacao", None)
         botoes = []
         if busca is not None:
-            botoes.append(("&Buscar no celular",
+            botoes.append((tr("&Buscar no celular"),
                            lambda: self._buscar_movimentacao(busca)))
-            botoes.append(("&Atualizar a lista",
+            botoes.append((tr("&Atualizar a lista"),
                            lambda: lista["dlg"].recarregar()))
         itens = self._avisos_da_movimentacao()
-        rotulo = ("Movimentação dos últimos %d dias (do mais novo para o "
-                  "mais antigo; Control Espaço marca para copiar)" %
+        rotulo = (tr("Movimentação dos últimos %d dias (do mais novo para o "
+                  "mais antigo; Control Espaço marca para copiar)") %
                   DIAS_DA_MOVIMENTACAO)
         if not itens:
             self.jan.fala.falar(
@@ -1658,7 +1659,7 @@ class ControleDetalhes:
                 tr("Nenhuma entrada ou saída de membros guardada nos últimos "
                 "%d dias.") % DIAS_DA_MOVIMENTACAO, interromper=True)
         dlg = DialogoLista(
-            pai, "Movimentação dos membros de %s" % self.conv.nome, rotulo,
+            pai, tr("Movimentação dos membros de %s") % self.conv.nome, rotulo,
             (), lambda _: self._avisos_da_movimentacao(), None, None,
             self._falar, botoes=botoes)
         lista["dlg"] = dlg
@@ -1681,7 +1682,7 @@ class ControleDetalhes:
             except Exception:
                 log.error("busca da movimentação:\n%s",
                           traceback.format_exc())
-                erro = "Não consegui pedir ao celular."
+                erro = tr("Não consegui pedir ao celular.")
             if erro:
                 wx.CallAfter(self.jan.fala.falar, erro, True)
         threading.Thread(target=trabalho, daemon=True,
@@ -1697,7 +1698,7 @@ class ControleDetalhes:
                 c = jan._garantir_conversa(conv.conta_id, p["id"], p["nome"])
                 funcao(c)
             return rodar
-        opcoes = [("Iniciar conversa", com_conversa(
+        opcoes = [(tr("Iniciar conversa"), com_conversa(
             lambda c: self._iniciar(c)))]
         for rotulo, funcao in self._opcoes_de_conversa(p):
             opcoes.append((rotulo, funcao))
@@ -1730,8 +1731,8 @@ class ControleDetalhes:
         wx.CallAfter(self._fechar_tudo)
 
     def _remover(self, p):
-        r = dialogos.perguntar("confirmar_remover_pessoas", "Remover %s do grupo?" % p["nome"],
-                          "Remover do grupo",
+        r = dialogos.perguntar("confirmar_remover_pessoas", tr("Remover %s do grupo?") % p["nome"],
+                          tr("Remover do grupo"),
                           wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                           self.dlg)
         if r == wx.YES:
@@ -1743,7 +1744,7 @@ class ControleDetalhes:
             self.jan.fala.falar(tr("Nenhum grupo listado nesta comunidade."))
             return
         self._lista_de_grupos(
-            "Grupos da comunidade", gente,
+            tr("Grupos da comunidade"), gente,
             fora=(self.dados or {}).get("subgrupos_fora", ()),
             comunidade=(self.dados or {}).get("comunidade_id", ""))
 
@@ -1767,11 +1768,11 @@ class ControleDetalhes:
             return
         if not achados:
             self.jan.fala.falar(tr("Nenhum grupo em comum."))
-            wx.MessageBox("Você e %s não têm grupos em comum." %
-                          self.conv.nome, "Grupos em comum",
+            wx.MessageBox(tr("Você e %s não têm grupos em comum.") %
+                          self.conv.nome, tr("Grupos em comum"),
                           wx.OK | wx.ICON_INFORMATION, self.dlg)
             return
-        self._lista_de_grupos("Grupos em comum com %s" % self.conv.nome,
+        self._lista_de_grupos(tr("Grupos em comum com %s") % self.conv.nome,
                               achados)
 
     def _lista_de_grupos(self, titulo, achados, fora=(), comunidade=""):
@@ -1799,8 +1800,8 @@ class ControleDetalhes:
                                   lambda: self._entrar_no_grupo(
                                       comunidade, cid, nome)))
             return opcoes
-        self._sub(DialogoLista(self.dlg, titulo, "Grupos (Menu abre as "
-                               "ações)", (), itens, menu))
+        self._sub(DialogoLista(self.dlg, titulo, tr("Grupos (Menu abre as "
+                               "ações)"), (), itens, menu))
 
     def _entrar_no_grupo(self, comunidade, cid, nome):
         """Pede ao WhatsApp para entrar num grupo da comunidade."""
@@ -1813,15 +1814,15 @@ class ControleDetalhes:
                     nome, resultado or tr("erro desconhecido"))
             else:
                 texto = {
-                    "entrou": "Você entrou no grupo %s." % nome,
-                    "pedido": "Pedido enviado. Um administrador do grupo %s "
-                              "precisa aprovar sua entrada." % nome,
-                    "pendente": "Você já tem um pedido de entrada pendente "
-                                "no grupo %s." % nome}.get(
-                    resultado, "Resposta do WhatsApp: %s." % resultado)
+                    "entrou": tr("Você entrou no grupo %s.") % nome,
+                    "pedido": tr("Pedido enviado. Um administrador do grupo %s "
+                              "precisa aprovar sua entrada.") % nome,
+                    "pendente": tr("Você já tem um pedido de entrada pendente "
+                                "no grupo %s.") % nome}.get(
+                    resultado, tr("Resposta do WhatsApp: %s.") % resultado)
             jan.fala.falar(texto, interromper=True)
             if self.dlg is not None:
-                wx.MessageBox(texto, "Grupo da comunidade",
+                wx.MessageBox(texto, tr("Grupo da comunidade"),
                               wx.OK | wx.ICON_INFORMATION, self.dlg)
 
         def trabalho():
@@ -1857,7 +1858,7 @@ class ControleDetalhes:
             if not resultado or not resultado[0]:
                 texto = resultado[1] if resultado else tr("Não consegui o link.")
                 jan.fala.falar(texto, interromper=True)
-                wx.MessageBox(texto, "Link de convite",
+                wx.MessageBox(texto, tr("Link de convite"),
                               wx.OK | wx.ICON_WARNING, pai or self.dlg)
                 return
             from telezapp.interface.grupo_extras import DialogoConvite
@@ -1905,7 +1906,7 @@ class ControleDetalhes:
         de IA de imagem, na ordem escolhida em Configurações."""
         quem = "grupo" if self.conv.tipo != "privada" else "contato"
         self._foto_em_arquivo(lambda caminho: self.jan._ia_descrever_arquivo(
-            caminho, "Foto do %s %s" % (quem, self.conv.nome)))
+            caminho, tr("Foto do %s %s") % (quem, self.conv.nome)))
 
     def _foto_em_arquivo(self, pronta):
         """Baixa a foto de perfil para a pasta temporaria e chama
@@ -1920,7 +1921,7 @@ class ControleDetalhes:
                 texto = resultado[1] if resultado else tr("Não consegui a foto.")
                 jan.fala.falar(texto, interromper=True)
                 if self.dlg is not None:
-                    wx.MessageBox(texto, "Foto do %s" % quem,
+                    wx.MessageBox(texto, tr("Foto do %s") % quem,
                                   wx.OK | wx.ICON_INFORMATION, self.dlg)
                 return
             from telezapp.nucleo import grupo as ng
@@ -1948,8 +1949,8 @@ class ControleDetalhes:
         from telezapp.interface.perfil import FILTRO_DE_IMAGENS
         from telezapp.nucleo import perfil as np_
         alvo = pai or self.dlg
-        dlg = wx.FileDialog(alvo, "Escolher a foto do grupo",
-                            wildcard=FILTRO_DE_IMAGENS,
+        dlg = wx.FileDialog(alvo, tr("Escolher a foto do grupo"),
+                            wildcard=tr(FILTRO_DE_IMAGENS),
                             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
             if dlg.ShowModal() != wx.ID_OK:
@@ -1960,11 +1961,11 @@ class ControleDetalhes:
         try:
             foto = np_.preparar_foto(caminho)
         except ValueError as e:
-            wx.MessageBox(str(e), "Foto do grupo", wx.OK | wx.ICON_WARNING,
+            wx.MessageBox(str(e), tr("Foto do grupo"), wx.OK | wx.ICON_WARNING,
                           alvo)
             return
-        r = wx.MessageBox("Usar %s como foto do grupo %s?" % (
-            os.path.basename(caminho), self.conv.nome), "Foto do grupo",
+        r = wx.MessageBox(tr("Usar %s como foto do grupo %s?") % (
+            os.path.basename(caminho), self.conv.nome), tr("Foto do grupo"),
             wx.YES_NO | wx.ICON_QUESTION, alvo)
         if r == wx.YES:
             self.administrar("foto", foto, pai)
@@ -1982,13 +1983,13 @@ class ControleDetalhes:
             if not grupos:
                 jan.fala.falar(tr("Você não administra nenhum grupo."),
                                interromper=True)
-                wx.MessageBox("Você não administra nenhum grupo.",
-                              "Adicionar a um grupo",
+                wx.MessageBox(tr("Você não administra nenhum grupo."),
+                              tr("Adicionar a um grupo"),
                               wx.OK | wx.ICON_INFORMATION, self.dlg)
                 return
             dlg = wx.SingleChoiceDialog(
-                self.dlg, "Em qual grupo adicionar %s?" % self.conv.nome,
-                "Adicionar a um grupo", [nome for _, nome in grupos])
+                self.dlg, tr("Em qual grupo adicionar %s?") % self.conv.nome,
+                tr("Adicionar a um grupo"), [nome for _, nome in grupos])
             try:
                 if dlg.ShowModal() != wx.ID_OK:
                     return
@@ -2005,13 +2006,13 @@ class ControleDetalhes:
         pessoa = self.conv.id
 
         def depois(resultado):
-            ok, texto = resultado or (False, "Não consegui adicionar.")
+            ok, texto = resultado or (False, tr("Não consegui adicionar."))
             if ok:
                 texto = tr("%s foi adicionado ao grupo %s.") % (
                     self.conv.nome, nome)
             jan.fala.falar(texto, interromper=True)
             if self.dlg is not None:
-                wx.MessageBox(texto, "Adicionar a um grupo", wx.OK | (
+                wx.MessageBox(texto, tr("Adicionar a um grupo"), wx.OK | (
                     wx.ICON_INFORMATION if ok else wx.ICON_WARNING),
                     self.dlg)
         self._em_segundo_plano(
@@ -2033,9 +2034,9 @@ class ControleDetalhes:
             if not contatos:
                 jan.fala.falar(tr("Não há contatos salvos nesta conta."),
                                interromper=True)
-                wx.MessageBox("Não há contatos salvos nesta conta. Use "
-                              "\"Adicionar participante\" e digite o número.",
-                              "Adicionar participantes",
+                wx.MessageBox(tr("Não há contatos salvos nesta conta. Use "
+                              "\"Adicionar participante\" e digite o número."),
+                              tr("Adicionar participantes"),
                               wx.OK | wx.ICON_INFORMATION, pai)
                 return
             from telezapp.interface.convidar import DialogoConvidar
@@ -2043,8 +2044,8 @@ class ControleDetalhes:
                           for i, n, t in contatos]
             dlg = DialogoConvidar(
                 pai, candidatos, quem_chama=grupo,
-                pergunta="Quem adicionar ao grupo %s",
-                botao="&Adicionar")
+                pergunta=tr("Quem adicionar ao grupo %s"),
+                botao=tr("&Adicionar"))
             try:
                 if dlg.ShowModal() != wx.ID_OK:
                     return
@@ -2074,14 +2075,14 @@ class ControleDetalhes:
                 feitos, falhas = resultado or ([], [])
                 partes = []
                 if feitos:
-                    partes.append("%s adicionado(s) ao grupo." % len(feitos))
+                    partes.append(tr("%s adicionado(s) ao grupo.") % len(feitos))
                 for nome, texto in falhas:
-                    partes.append("%s não foi adicionado: %s" % (
+                    partes.append(tr("%s não foi adicionado: %s") % (
                         nome.split(",")[0], texto))
                 texto = " ".join(partes) or tr("Não consegui adicionar.")
                 jan.fala.falar(texto, interromper=True)
                 if falhas:
-                    wx.MessageBox(texto, "Adicionar participantes",
+                    wx.MessageBox(texto, tr("Adicionar participantes"),
                                   wx.OK | wx.ICON_WARNING, pai)
             self._em_segundo_plano("adicionar-contatos", adicionar, fim)
         self._em_segundo_plano("contatos-do-grupo",
@@ -2106,7 +2107,7 @@ class ControleDetalhes:
                                                         valor)
             except Exception as e:
                 log.error("administrar:\n%s", traceback.format_exc())
-                ok, texto = False, "Erro: %s" % type(e).__name__
+                ok, texto = False, tr("Erro: %s") % type(e).__name__
             wx.CallAfter(self._resultado, acao, ok, texto, pai)
         threading.Thread(target=trabalho, daemon=True,
                          name="administrar").start()
@@ -2116,7 +2117,7 @@ class ControleDetalhes:
         jan.fala.falar(texto, interromper=True)
         alvo = pai or self.dlg
         if not ok:
-            wx.MessageBox(texto, "Administrar grupo",
+            wx.MessageBox(texto, tr("Administrar grupo"),
                           wx.OK | wx.ICON_WARNING, alvo)
         if ok and acao == "sair":
             if pai is not None:
@@ -2134,9 +2135,9 @@ class ControleDetalhes:
         self._canal("silenciar", silenciar)
 
     def seguir_canal(self):
-        r = dialogos.perguntar("confirmar_grupos_e_canais", "Seguir o canal %s? Ele passa a fazer parte das "
-                          "suas conversas no Telegram." % self.conv.nome,
-                          "Seguir o canal",
+        r = dialogos.perguntar("confirmar_grupos_e_canais", tr("Seguir o canal %s? Ele passa a fazer parte das "
+                          "suas conversas no Telegram.") % self.conv.nome,
+                          tr("Seguir o canal"),
                           wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                           self.dlg)
         if r != wx.YES:
@@ -2148,14 +2149,14 @@ class ControleDetalhes:
             try:
                 ok, texto = self.prov.entrar_em_conversa(self.conv.id)
             except Exception as e:
-                ok, texto = False, "Erro: %s" % type(e).__name__
+                ok, texto = False, tr("Erro: %s") % type(e).__name__
             wx.CallAfter(self._resultado_canal, "seguir", ok, texto)
         threading.Thread(target=trabalho, daemon=True,
                          name="canal").start()
 
     def deixar_de_seguir(self):
-        r = dialogos.perguntar("confirmar_grupos_e_canais", "Deixar de seguir o canal %s?" % self.conv.nome,
-                          "Deixar de seguir",
+        r = dialogos.perguntar("confirmar_grupos_e_canais", tr("Deixar de seguir o canal %s?") % self.conv.nome,
+                          tr("Deixar de seguir"),
                           wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                           self.dlg)
         if r == wx.YES:
@@ -2170,7 +2171,7 @@ class ControleDetalhes:
                 ok, texto = self.prov.administrar_canal(self.conv.id, acao,
                                                         valor)
             except Exception as e:
-                ok, texto = False, "Erro: %s" % type(e).__name__
+                ok, texto = False, tr("Erro: %s") % type(e).__name__
             wx.CallAfter(self._resultado_canal, acao, ok, texto)
         threading.Thread(target=trabalho, daemon=True,
                          name="canal").start()
@@ -2180,9 +2181,9 @@ class ControleDetalhes:
         conversa e as mensagens guardadas aqui."""
         jan, conv = self.jan, self.conv
         r = wx.MessageBox(
-            "Você deixou de seguir o canal %s.\n\nApagar a conversa da "
+            tr("Você deixou de seguir o canal %s.\n\nApagar a conversa da "
             "lista e as mensagens guardadas no TeleZapp? Sim apaga; Não "
-            "mantém o canal na lista." % conv.nome, "Canal deixado de seguir",
+            "mantém o canal na lista.") % conv.nome, tr("Canal deixado de seguir"),
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self.dlg)
         if r != wx.YES:
             return
@@ -2193,7 +2194,7 @@ class ControleDetalhes:
     def _resultado_canal(self, acao, ok, texto):
         self.jan.fala.falar(texto, interromper=True)
         if not ok:
-            wx.MessageBox(texto, "Canal", wx.OK | wx.ICON_WARNING, self.dlg)
+            wx.MessageBox(texto, tr("Canal"), wx.OK | wx.ICON_WARNING, self.dlg)
             return
         if acao == "deixar_de_seguir":
             self._manter_ou_apagar_canal()
@@ -2223,7 +2224,7 @@ class ControleRecibos(object):
         for tipo, rotulo, _ in m.ROTULOS_RECIBO:
             n = len(self.por_tipo[tipo])
             if n:
-                saida.append(("%s por %s" % (rotulo, m.texto_pessoas(n)),
+                saida.append((tr("%s por %s") % (rotulo, m.texto_pessoas(n)),
                               lambda dlg, t=tipo: self.lista(t, dlg)))
         return saida
 
@@ -2249,8 +2250,8 @@ class ControleRecibos(object):
         def itens(_):
             return [(self.rotulo(q, d), self.pessoa(q)) for q, d in pessoas]
         lista = DialogoLista(
-            dlg, "%s por %s" % (rotulo, m.texto_pessoas(len(pessoas))),
-            "Quem %s a mensagem (Menu abre as ações)" % verbo, (), itens,
+            dlg, tr("%s por %s") % (rotulo, m.texto_pessoas(len(pessoas))),
+            tr("Quem %s a mensagem (Menu abre as ações)") % verbo, (), itens,
             self._membros._menu_membro)
         self._membros.pai = dlg
         self._membros._sub(lista)

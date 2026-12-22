@@ -20,7 +20,7 @@ from telezapp.midia.reprodutor import (FormatoNaoSuportado, Reprodutor,
                                        formatar_tempo)
 from telezapp.midia import velocidade as vel
 from telezapp.nucleo import modelos as m
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 try:
     import wx.media as wxmedia
@@ -57,11 +57,11 @@ def escolher(tipo, caminho):
 
 
 def descricao(msg, nome_conversa=""):
-    autor = m.meu_nome() if msg.minha else (msg.autor or "Desconhecido")
+    autor = m.meu_nome() if msg.minha else (msg.autor or tr("Desconhecido"))
     partes = ["%s, %s" % (autor, m.hora_legivel(msg.data)),
               m.conteudo(msg)]
     if nome_conversa:
-        partes.insert(0, "Conversa: " + nome_conversa)
+        partes.insert(0, tr("Conversa: ") + nome_conversa)
     return "\n".join(p for p in partes if p)
 
 
@@ -109,13 +109,13 @@ def abrir(pai, msg, caminho, fala, nome_conversa="", cfg=None):
             _documento(pai, msg, caminho, texto, fala)
     except Exception:
         log.exception("erro ao abrir a mídia")
-        wx.MessageBox("Não foi possível abrir esta mídia. Os detalhes estão "
-                      "no log.", NOME, wx.OK | wx.ICON_WARNING, pai)
+        wx.MessageBox(tr("Não foi possível abrir esta mídia. Os detalhes estão "
+                      "no log."), NOME, wx.OK | wx.ICON_WARNING, pai)
 
 
 def salvar_copia(pai, msg, caminho, fala=None):
     direto = salvar.guarda_direto()
-    destino = salvar.escolher(pai, "Salvar a mídia em um arquivo",
+    destino = salvar.escolher(pai, tr("Salvar a mídia em um arquivo"),
                               nome_para_salvar(msg, caminho))
     if not destino:
         return False
@@ -138,12 +138,12 @@ def ver_na_pasta(caminho):
 
 
 def _janela(pai, titulo, descricao_, botoes_extra=(), corpo=None,
-            rotulo="Descrição"):
+            rotulo=n_("Descrição")):
     """Dialogo padrao: texto somente leitura com o foco (o leitor de tela
     fala o conteudo ao abrir), corpo opcional e botoes."""
     dlg = wx.Dialog(pai, title=titulo, size=(700, 520),
                     style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-    caixa = wx.TextCtrl(dlg, value=descricao_, name=rotulo,
+    caixa = wx.TextCtrl(dlg, value=descricao_, name=tr(rotulo),
                         style=wx.TE_MULTILINE | wx.TE_READONLY)
     lay = wx.BoxSizer(wx.VERTICAL)
     lay.Add(caixa, 1, wx.EXPAND | wx.ALL, 8)
@@ -154,7 +154,7 @@ def _janela(pai, titulo, descricao_, botoes_extra=(), corpo=None,
         b = wx.Button(dlg, wx.ID_ANY, rotulo_botao)
         dlg.Bind(wx.EVT_BUTTON, lambda e, a=acao: a(dlg), b)
         linha.Add(b, 0, wx.RIGHT, 8)
-    fechar = wx.Button(dlg, wx.ID_OK, "&Fechar")
+    fechar = wx.Button(dlg, wx.ID_OK, tr("&Fechar"))
     fechar.SetDefault()
     linha.Add(fechar, 0)
     lay.Add(linha, 0, wx.ALL | wx.ALIGN_RIGHT, 8)
@@ -180,18 +180,18 @@ def _carregar_imagem(caminho):
 def _imagem(pai, msg, caminho, texto, fala):
     img = _carregar_imagem(caminho)
     if img is None:
-        _documento(pai, msg, caminho, texto + "\n\nEste formato de imagem "
-                   "não pôde ser mostrado dentro do app.")
+        _documento(pai, msg, caminho, texto + tr("\n\nEste formato de imagem "
+                   "não pôde ser mostrado dentro do app."))
         return
     l, a = img.GetWidth(), img.GetHeight()
-    texto += "\nImagem de %d por %d pixels." % (l, a)
+    texto += tr("\nImagem de %d por %d pixels.") % (l, a)
     escala = min(1.0, 900.0 / l, 560.0 / a)
     if escala < 1.0:
         img = img.Scale(max(1, int(l * escala)), max(1, int(a * escala)),
                         wx.IMAGE_QUALITY_HIGH)
     dlg = _janela(
-        pai, "Imagem", texto, rotulo="Imagem",
-        botoes_extra=(("&Salvar em um arquivo...",
+        pai, tr("Imagem"), texto, rotulo=tr("Imagem"),
+        botoes_extra=((tr("&Salvar em um arquivo..."),
                        lambda d: salvar_copia(d, msg, caminho, fala)),),
         corpo=lambda d: wx.StaticBitmap(d, bitmap=wx.Bitmap(img)))
     dlg.ShowModal()
@@ -206,9 +206,9 @@ def _texto(pai, msg, caminho, texto):
         conteudo = bruto.decode("utf-8")
     except UnicodeDecodeError:
         conteudo = bruto.decode("latin-1")
-    dlg = _janela(pai, "Documento", texto + "\n\n" + conteudo,
-                  rotulo="Texto do documento",
-                  botoes_extra=(("&Salvar em um arquivo...",
+    dlg = _janela(pai, tr("Documento"), texto + "\n\n" + conteudo,
+                  rotulo=tr("Texto do documento"),
+                  botoes_extra=((tr("&Salvar em um arquivo..."),
                                  lambda d: salvar_copia(d, msg, caminho)),))
     dlg.ShowModal()
     dlg.Destroy()
@@ -220,16 +220,16 @@ def _abrir_no_windows(caminho):
 
 
 def _documento(pai, msg, caminho, texto, fala=None):
-    aviso = ("\n\nO TeleZapp não mostra este tipo de arquivo dentro do app. "
+    aviso = (tr("\n\nO TeleZapp não mostra este tipo de arquivo dentro do app. "
              "O botão Abrir com o programa do Windows usa o programa que o "
              "Windows tem para ele; o arquivo continua guardado na pasta do "
-             "TeleZapp.")
+             "TeleZapp."))
     dlg = _janela(
-        pai, "Documento", texto + aviso, rotulo="Documento",
+        pai, tr("Documento"), texto + aviso, rotulo=tr("Documento"),
         botoes_extra=(
-            ("&Abrir com o programa do Windows",
+            (tr("&Abrir com o programa do Windows"),
              lambda d: _abrir_no_windows(caminho)),
-            ("&Salvar em um arquivo...",
+            (tr("&Salvar em um arquivo..."),
              lambda d: salvar_copia(d, msg, caminho, fala))))
     dlg.ShowModal()
     dlg.Destroy()
@@ -318,7 +318,7 @@ class _MotorMediaCtrl:
 def _reproducao(pai, msg, caminho, texto, fala, motor, video, cfg=None):
     """motor: Reprodutor pronto, ou None para usar o MediaCtrl do Windows."""
     estado = {"motor": motor, "ctrl": None}
-    rotulo = "Vídeo" if video else "Áudio"
+    rotulo = tr("Vídeo") if video else tr("Áudio")
 
     def corpo(dlg):
         if motor is not None:
@@ -337,9 +337,9 @@ def _reproducao(pai, msg, caminho, texto, fala, motor, video, cfg=None):
 
     volume_inicial = int(cfg.get("volume_reproducao")) if cfg is not None \
         else 100
-    rotulo_volume = wx.StaticText(dlg, label="Volume")
+    rotulo_volume = wx.StaticText(dlg, label=tr("Volume"))
     volume_ctrl = wx.Slider(dlg, value=volume_inicial, minValue=0,
-                            maxValue=100, name="Volume")
+                            maxValue=100, name=tr("Volume"))
     mo.volume = volume_inicial / 100.0
     linha_volume = wx.BoxSizer(wx.HORIZONTAL)
     linha_volume.Add(rotulo_volume, 0, wx.ALIGN_CENTER | wx.RIGHT, 8)
@@ -355,19 +355,19 @@ def _reproducao(pai, msg, caminho, texto, fala, motor, video, cfg=None):
     dlg.Bind(wx.EVT_SLIDER, volume_mudou, volume_ctrl)
 
     posicao = wx.StaticText(dlg, label="")
-    botao = wx.Button(dlg, wx.ID_ANY, "&Tocar")
+    botao = wx.Button(dlg, wx.ID_ANY, tr("&Tocar"))
     barra = wx.BoxSizer(wx.HORIZONTAL)
     barra.Add(posicao, 1, wx.ALIGN_CENTER | wx.RIGHT, 8)
     barra.Add(botao, 0, wx.RIGHT, 8)
-    for texto_b, delta in (("&Voltar %d s" % PULO_CURTO, -PULO_CURTO),
-                           ("&Avançar %d s" % PULO_CURTO, PULO_CURTO)):
+    for texto_b, delta in ((tr("&Voltar %d s") % PULO_CURTO, -PULO_CURTO),
+                           (tr("&Avançar %d s") % PULO_CURTO, PULO_CURTO)):
         b = wx.Button(dlg, wx.ID_ANY, texto_b)
         dlg.Bind(wx.EVT_BUTTON, lambda e, d=delta: pular(d), b)
         barra.Add(b, 0, wx.RIGHT, 8)
-    inicio = wx.Button(dlg, wx.ID_ANY, "&Início")
+    inicio = wx.Button(dlg, wx.ID_ANY, tr("&Início"))
     dlg.Bind(wx.EVT_BUTTON, lambda e: (mo.ir_para(0), dizer()), inicio)
     barra.Add(inicio, 0, wx.RIGHT, 8)
-    for texto_b, direcao in (("Mais &rápido", +1), ("Mais le&nto", -1)):
+    for texto_b, direcao in ((tr("Mais &rápido"), +1), (tr("Mais le&nto"), -1)):
         b = wx.Button(dlg, wx.ID_ANY, texto_b)
         dlg.Bind(wx.EVT_BUTTON, lambda e, d=direcao: mudar_velocidade(d), b)
         barra.Add(b, 0, wx.RIGHT, 8)
@@ -402,11 +402,11 @@ def _reproducao(pai, msg, caminho, texto, fala, motor, video, cfg=None):
             dizer()
 
     def atualizar_rotulo():
-        botao.SetLabel("&Pausar" if mo.tocando else "&Tocar")
+        botao.SetLabel(tr("&Pausar") if mo.tocando else tr("&Tocar"))
         extra = ""
         if getattr(mo, "velocidade", 1.0) != 1.0:
             extra = ", " + vel.rotulo(mo.velocidade)
-        posicao.SetLabel("%s de %s%s" % (formatar_tempo(mo.posicao),
+        posicao.SetLabel(tr("%s de %s%s") % (formatar_tempo(mo.posicao),
                                          formatar_tempo(mo.duracao), extra))
 
     pausou = [False]
@@ -498,10 +498,10 @@ def _reproducao(pai, msg, caminho, texto, fala, motor, video, cfg=None):
         if ctrl is not None:
             if not ctrl.Load(caminho):
                 wx.MessageBox(
-                    "O Windows não conseguiu reproduzir este arquivo dentro "
+                    tr("O Windows não conseguiu reproduzir este arquivo dentro "
                     "do app (pode faltar o codec). Use Salvar a mídia em um arquivo, no "
                     "menu Mensagem, se quiser abri-lo em outro "
-                    "programa.", NOME, wx.OK | wx.ICON_WARNING, dlg)
+                    "programa."), NOME, wx.OK | wx.ICON_WARNING, dlg)
                 dlg.EndModal(wx.ID_CANCEL)
             mo._aplicar_volume()      # o Load do Windows zera o volume
             return

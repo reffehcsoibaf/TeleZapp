@@ -17,42 +17,42 @@ def contexto(texto, erro, raio=40):
 
 class DialogoOrtografia(wx.Dialog):
     def __init__(self, pai, revisao, falar):
-        super().__init__(pai, title="Verificar ortografia",
+        super().__init__(pai, title=tr("Verificar ortografia"),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.rev = revisao
         self.falar = falar
         lay = wx.BoxSizer(wx.VERTICAL)
-        self.rot_palavra = wx.StaticText(self, label="&Palavra não encontrada")
+        self.rot_palavra = wx.StaticText(self, label=tr("&Palavra não encontrada"))
         lay.Add(self.rot_palavra, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.palavra = wx.TextCtrl(self, style=wx.TE_READONLY,
-                                   name="Palavra não encontrada",
+                                   name=tr("Palavra não encontrada"),
                                    size=(420, -1))
         lay.Add(self.palavra, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.StaticText(self, label="&No texto"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&No texto")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.frase = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE,
-                                 name="No texto", size=(420, 60))
+                                 name=tr("No texto"), size=(420, 60))
         lay.Add(self.frase, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.StaticText(self, label="&Trocar por"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Trocar por")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.troca = wx.TextCtrl(self, name="Trocar por", size=(420, -1))
+        self.troca = wx.TextCtrl(self, name=tr("Trocar por"), size=(420, -1))
         lay.Add(self.troca, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        lay.Add(wx.StaticText(self, label="&Sugestões"), 0,
+        lay.Add(wx.StaticText(self, label=tr("&Sugestões")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.lista = wx.ListBox(self, name="Sugestões", size=(420, 130))
+        self.lista = wx.ListBox(self, name=tr("Sugestões"), size=(420, 130))
         lay.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         grade = wx.WrapSizer(wx.HORIZONTAL)
         self.botoes = {}
-        for chave, rotulo in (("trocar", "&Trocar"),
-                              ("trocar_todas", "Trocar t&odas"),
-                              ("ignorar", "&Ignorar"),
-                              ("ignorar_todas", "Ig&norar todas"),
-                              ("adicionar", "&Adicionar ao dicionário")):
+        for chave, rotulo in (("trocar", tr("&Trocar")),
+                              ("trocar_todas", tr("Trocar t&odas")),
+                              ("ignorar", tr("&Ignorar")),
+                              ("ignorar_todas", tr("Ig&norar todas")),
+                              ("adicionar", tr("&Adicionar ao dicionário"))):
             b = wx.Button(self, label=rotulo)
             b.Bind(wx.EVT_BUTTON, lambda e, k=chave: self._acao(k))
             self.botoes[chave] = b
             grade.Add(b, 0, wx.RIGHT | wx.TOP, 6)
-        fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         grade.Add(fechar, 0, wx.RIGHT | wx.TOP, 6)
         lay.Add(grade, 0, wx.ALL, 10)
         self.botoes["trocar"].SetDefault()
@@ -76,7 +76,7 @@ class DialogoOrtografia(wx.Dialog):
             return
         self.palavra.SetValue(e.palavra)
         self.frase.SetValue(contexto(self.rev.texto, e))
-        self.lista.Set(e.sugestoes or ["Nenhuma sugestão."])
+        self.lista.Set(e.sugestoes or [tr("Nenhuma sugestão.")])
         if e.sugestoes:
             self.lista.SetSelection(0)
         self.troca.SetValue(e.sugestoes[0] if e.sugestoes else "")

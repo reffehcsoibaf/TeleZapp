@@ -8,23 +8,24 @@ Esc cancela. Nao e modal para o resto do programa: e a janela da chamada ou
 a principal que a abre.
 """
 import wx
+from telezapp.nucleo.traducao import n_, tr
 
 
 class DialogoConvidar(wx.Dialog):
-    def __init__(self, pai, candidatos, quem_chama="a chamada",
-                 titulo="Adicionar participantes",
-                 pergunta="Quem convidar para %s", botao="&Convidar"):
+    def __init__(self, pai, candidatos, quem_chama=n_("a chamada"),
+                 titulo=n_("Adicionar participantes"),
+                 pergunta=n_("Quem convidar para %s"), botao=n_("&Convidar")):
         """candidatos: [(endereco, nome)]."""
-        super().__init__(pai, title=titulo,
+        super().__init__(pai, title=tr(titulo),
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.candidatos = list(candidatos)
         self.rotulo = wx.StaticText(
-            self, label=(pergunta % quem_chama) + " (Espaço marca):")
+            self, label=(tr(pergunta) % tr(quem_chama)) + tr(" (Espaço marca):"))
         self.lista = wx.CheckListBox(
-            self, choices=[n or "Participante" for _a, n in self.candidatos],
-            name="Quem convidar")
-        self.b_ok = wx.Button(self, wx.ID_OK, botao)
-        self.b_cancelar = wx.Button(self, wx.ID_CANCEL, "Cance&lar")
+            self, choices=[n or tr("Participante") for _a, n in self.candidatos],
+            name=tr("Quem convidar"))
+        self.b_ok = wx.Button(self, wx.ID_OK, tr(botao))
+        self.b_cancelar = wx.Button(self, wx.ID_CANCEL, tr("Cance&lar"))
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(self.rotulo, 0, wx.ALL, 12)
         lay.Add(self.lista, 1, wx.LEFT | wx.RIGHT | wx.EXPAND, 12)

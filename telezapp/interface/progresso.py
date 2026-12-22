@@ -15,6 +15,7 @@ próprio NVDA. O texto da janela diz só a etapa ("Baixando a versão...",
 cada avanço.
 """
 import wx
+from telezapp.nucleo.traducao import tr
 
 
 class JanelaDeProgresso(wx.Dialog):
@@ -40,11 +41,11 @@ class JanelaDeProgresso(wx.Dialog):
         self.botao = None
         linha = wx.BoxSizer(wx.HORIZONTAL)
         # esconde a janela e o trabalho segue; Ctrl+Shift+O traz de volta
-        self.b_ocultar = wx.Button(self, wx.ID_ANY, "&Ocultar")
+        self.b_ocultar = wx.Button(self, wx.ID_ANY, tr("&Ocultar"))
         self.b_ocultar.Bind(wx.EVT_BUTTON, lambda e: self.ocultar())
         linha.Add(self.b_ocultar, 0, wx.RIGHT, 8)
         if ao_cancelar is not None:
-            self.botao = wx.Button(self, wx.ID_CANCEL, "&Cancelar")
+            self.botao = wx.Button(self, wx.ID_CANCEL, tr("&Cancelar"))
             self.botao.Bind(wx.EVT_BUTTON, lambda e: self.cancelar())
             linha.Add(self.botao, 0)
         lay.Add(linha, 0, wx.ALL | wx.ALIGN_RIGHT, 10)
@@ -104,7 +105,7 @@ class JanelaDeProgresso(wx.Dialog):
         self._cancelada = True
         if self.botao is not None:
             self.botao.Enable(False)
-        self.rotulo.SetLabel("Cancelando...")
+        self.rotulo.SetLabel(tr("Cancelando..."))
         self._ao_cancelar()
 
     def _ao_fechar(self, evt):

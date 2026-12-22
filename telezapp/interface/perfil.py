@@ -10,9 +10,10 @@ import os
 import wx
 
 from telezapp.nucleo import perfil as np_
+from telezapp.nucleo.traducao import n_, tr
 
-FILTRO_DE_IMAGENS = ("Imagens (*.jpg;*.jpeg;*.png;*.bmp;*.webp)|"
-                     "*.jpg;*.jpeg;*.png;*.bmp;*.webp|Todos os arquivos|*.*")
+FILTRO_DE_IMAGENS = (n_("Imagens (*.jpg;*.jpeg;*.png;*.bmp;*.webp)|"
+                     "*.jpg;*.jpeg;*.png;*.bmp;*.webp|Todos os arquivos|*.*"))
 
 
 class DialogoPerfil(wx.Dialog):
@@ -44,18 +45,18 @@ class DialogoPerfil(wx.Dialog):
             if maximo:
                 c.SetMaxLength(maximo)
             return c
-        self.nome = texto("nome", "Nome (até %d caracteres)" % lim["nome"],
+        self.nome = texto("nome", tr("Nome (até %d caracteres)") % lim["nome"],
                           lim["nome"])
         self.sobrenome = None
         if com_sobrenome:
-            self.sobrenome = texto("sobrenome", "Sobrenome (opcional)",
+            self.sobrenome = texto("sobrenome", tr("Sobrenome (opcional)"),
                                    lim["sobrenome"])
         self.recado = texto(
-            "recado", "Recado (%s)" % np_.DICA_DO_RECADO.get(servico, ""),
+            "recado", tr("Recado (%s)") % np_.DICA_DO_RECADO.get(servico, ""),
             lim["recado"])
         self.estado_foto = wx.StaticText(self, label=self._texto_da_foto())
         lay.Add(self.estado_foto, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.botao_foto = wx.Button(self, label="Escolher &foto nova...")
+        self.botao_foto = wx.Button(self, label=tr("Escolher &foto nova..."))
         lay.Add(self.botao_foto, 0, wx.ALL, 10)
         self.botao_foto.Bind(wx.EVT_BUTTON, lambda e: self._escolher_foto())
         lay.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0,
@@ -66,12 +67,12 @@ class DialogoPerfil(wx.Dialog):
 
     def _texto_da_foto(self):
         if self.foto:
-            return "Foto nova escolhida: %s." % (self.nome_da_foto or "imagem")
-        return "A foto atual não muda, a menos que você escolha uma nova."
+            return tr("Foto nova escolhida: %s.") % (self.nome_da_foto or "imagem")
+        return tr("A foto atual não muda, a menos que você escolha uma nova.")
 
     def _escolher_foto(self):
-        dlg = wx.FileDialog(self, "Escolher a foto do perfil",
-                            wildcard=FILTRO_DE_IMAGENS,
+        dlg = wx.FileDialog(self, tr("Escolher a foto do perfil"),
+                            wildcard=tr(FILTRO_DE_IMAGENS),
                             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
             if dlg.ShowModal() != wx.ID_OK:
@@ -82,7 +83,7 @@ class DialogoPerfil(wx.Dialog):
         try:
             self.foto = np_.preparar_foto(caminho)
         except ValueError as e:
-            wx.MessageBox(str(e), "Foto do perfil",
+            wx.MessageBox(str(e), tr("Foto do perfil"),
                           wx.OK | wx.ICON_WARNING, self)
             return
         self.nome_da_foto = os.path.basename(caminho)

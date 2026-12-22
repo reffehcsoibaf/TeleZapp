@@ -13,7 +13,7 @@ from datetime import datetime
 import wx
 
 from telezapp.nucleo import agendamento as ag
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 
 class DialogoAgendar(wx.Dialog):
@@ -22,9 +22,9 @@ class DialogoAgendar(wx.Dialog):
     texto e a legenda e pode ficar vazio."""
 
     def __init__(self, pai, destino, texto="", editar_texto=True,
-                 titulo="Agendar mensagem", agora=None, quando=None,
+                 titulo=n_("Agendar mensagem"), agora=None, quando=None,
                  local=False, resumo="", falar=None, nativa=False):
-        super().__init__(pai, title=titulo,
+        super().__init__(pai, title=tr(titulo),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self._agora = agora or datetime.now
         self._resultado = None
@@ -35,52 +35,52 @@ class DialogoAgendar(wx.Dialog):
             data, hora = quando.strftime("%d/%m/%Y"), quando.strftime("%H:%M")
         lay = wx.BoxSizer(wx.VERTICAL)
         if local and nativa:
-            aviso = ("Agendar para %s. De 10 minutos a 14 dias à frente, o "
+            aviso = (tr("Agendar para %s. De 10 minutos a 14 dias à frente, o "
                      "WhatsApp guarda a mensagem, com ou sem arquivo, e a "
                      "entrega na hora marcada, mesmo com o TeleZapp "
                      "fechado. Para um horário mais próximo, o TeleZapp "
                      "envia na hora, e por isso precisa estar aberto e "
-                     "conectado." % destino)
+                     "conectado.") % destino)
         elif local:
-            aviso = ("Agendar para %s. O WhatsApp não guarda mensagens "
+            aviso = (tr("Agendar para %s. O WhatsApp não guarda mensagens "
                      "agendadas: o TeleZapp envia na hora marcada, e por isso "
                      "precisa estar aberto e conectado nessa hora. Se estiver "
-                     "fechado, ao abrir ele pergunta o que fazer." % destino)
+                     "fechado, ao abrir ele pergunta o que fazer.") % destino)
         else:
-            aviso = ("Agendar para %s. O Telegram guarda a mensagem e a "
-                     "envia na hora marcada, mesmo com o TeleZapp fechado."
+            aviso = (tr("Agendar para %s. O Telegram guarda a mensagem e a "
+                     "envia na hora marcada, mesmo com o TeleZapp fechado.")
                      % destino)
         texto_aviso = wx.StaticText(self, label=aviso)
         texto_aviso.Wrap(460)
         lay.Add(texto_aviso, 0, wx.ALL, 10)
         if resumo:
-            lay.Add(wx.StaticText(self, label="Para agendar: %s." % resumo),
+            lay.Add(wx.StaticText(self, label=tr("Para agendar: %s.") % resumo),
                     0, wx.LEFT | wx.RIGHT, 10)
         lay.Add(wx.StaticText(self, label=(
-            "&Legenda (pode ficar vazia):" if resumo else "&Mensagem:")), 0,
+            tr("&Legenda (pode ficar vazia):") if resumo else tr("&Mensagem:"))), 0,
             wx.LEFT | wx.RIGHT, 10)
-        self.caixa = wx.TextCtrl(self, value=texto, name="Mensagem",
+        self.caixa = wx.TextCtrl(self, value=texto, name=tr("Mensagem"),
                                  style=wx.TE_MULTILINE | wx.TE_READONLY
                                  if not editar_texto else wx.TE_MULTILINE,
                                  size=(460, 110))
         lay.Add(self.caixa, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         lay.Add(wx.StaticText(self, label=(
-            "&Data (setas mudam o dia; ou digite, como 25122026):")), 0,
+            tr("&Data (setas mudam o dia; ou digite, como 25122026):"))), 0,
             wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.data = wx.TextCtrl(self, value=data, name="Data")
+        self.data = wx.TextCtrl(self, value=data, name=tr("Data"))
         self.data.Bind(wx.EVT_KEY_DOWN, self._tecla_da_data)
         lay.Add(self.data, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         lay.Add(wx.StaticText(self, label=(
-            "&Hora (setas mudam o horário; ou digite, como 1430):")), 0,
+            tr("&Hora (setas mudam o horário; ou digite, como 1430):"))), 0,
             wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.hora = wx.TextCtrl(self, value=hora, name="Hora")
+        self.hora = wx.TextCtrl(self, value=hora, name=tr("Hora"))
         self.hora.Bind(wx.EVT_KEY_DOWN, self._tecla_da_hora)
         lay.Add(self.hora, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         botoes = wx.BoxSizer(wx.HORIZONTAL)
-        self.b_ok = wx.Button(self, wx.ID_OK, "&Agendar")
+        self.b_ok = wx.Button(self, wx.ID_OK, tr("&Agendar"))
         self.b_ok.SetDefault()
         botoes.Add(self.b_ok, 0, wx.RIGHT, 6)
-        botoes.Add(wx.Button(self, wx.ID_CANCEL, "&Cancelar"), 0)
+        botoes.Add(wx.Button(self, wx.ID_CANCEL, tr("&Cancelar")), 0)
         lay.Add(botoes, 0, wx.ALL | wx.ALIGN_RIGHT, 10)
         self.SetSizerAndFit(lay)
         self.Bind(wx.EVT_BUTTON, self._ok, id=wx.ID_OK)
@@ -123,14 +123,14 @@ class DialogoAgendar(wx.Dialog):
     def _ok(self, evt):
         texto = self.caixa.GetValue().strip()
         if not texto and not self._resumo:
-            wx.MessageBox("Escreva a mensagem.", "Agendar mensagem",
+            wx.MessageBox(tr("Escreva a mensagem."), tr("Agendar mensagem"),
                           wx.OK | wx.ICON_WARNING, self)
             self.caixa.SetFocus()
             return
         quando, erro = ag.montar(self.data.GetValue(), self.hora.GetValue(),
                                  self._agora())
         if quando is None:
-            wx.MessageBox(erro, "Agendar mensagem", wx.OK | wx.ICON_WARNING,
+            wx.MessageBox(erro, tr("Agendar mensagem"), wx.OK | wx.ICON_WARNING,
                           self)
             self.data.SetFocus()
             return
@@ -148,7 +148,7 @@ class DialogoAgendadas(wx.Dialog):
 
     def __init__(self, pai, destino, carregar, mudar, cancelar, falar=None,
                  agora=None, local=False, nativa=False):
-        super().__init__(pai, title="Mensagens agendadas",
+        super().__init__(pai, title=tr("Mensagens agendadas"),
                          size=(640, 460),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.destino = destino
@@ -162,15 +162,15 @@ class DialogoAgendadas(wx.Dialog):
         self.ocupada = False
         lay = wx.BoxSizer(wx.VERTICAL)
         self.rotulo = wx.StaticText(self, label=(
-            "Mensagens agendadas para %s. Carregando..." % destino))
+            tr("Mensagens agendadas para %s. Carregando...") % destino))
         lay.Add(self.rotulo, 0, wx.ALL, 10)
-        self.lista = wx.ListBox(self, name="Mensagens agendadas")
+        self.lista = wx.ListBox(self, name=tr("Mensagens agendadas"))
         lay.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         # os botoes vem depois da lista: da lista, o Tab chega a eles
         botoes = wx.BoxSizer(wx.HORIZONTAL)
-        self.b_mudar = wx.Button(self, wx.ID_ANY, "&Mudar o horário")
-        self.b_cancelar = wx.Button(self, wx.ID_ANY, "&Cancelar o envio")
-        self.b_fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        self.b_mudar = wx.Button(self, wx.ID_ANY, tr("&Mudar o horário"))
+        self.b_cancelar = wx.Button(self, wx.ID_ANY, tr("&Cancelar o envio"))
+        self.b_fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         for b in (self.b_mudar, self.b_cancelar, self.b_fechar):
             botoes.Add(b, 0, wx.RIGHT, 6)
         lay.Add(botoes, 0, wx.ALL, 10)
@@ -203,7 +203,7 @@ class DialogoAgendadas(wx.Dialog):
             try:
                 itens, erro = list(self.carregar_fn()), ""
             except Exception as e:
-                itens, erro = [], str(e) or "Não consegui carregar."
+                itens, erro = [], str(e) or tr("Não consegui carregar.")
             wx.CallAfter(self._mostrar, itens, erro, avisar, manter)
         threading.Thread(target=trabalho, daemon=True,
                          name="agendadas").start()
@@ -247,7 +247,7 @@ class DialogoAgendadas(wx.Dialog):
         dlg = DialogoAgendar(self, self.destino, x["texto"],
                              editar_texto=False, local=self.local,
                              nativa=self.nativa,
-                             titulo="Mudar o horário da mensagem",
+                             titulo=tr("Mudar o horário da mensagem"),
                              agora=self._agora, quando=x["quando"])
         try:
             if dlg.ShowModal() != wx.ID_OK:
@@ -255,8 +255,8 @@ class DialogoAgendadas(wx.Dialog):
             _, quando = dlg.escolhido()
         finally:
             dlg.Destroy()
-        self._rodar("Mudando o horário.", lambda: self.mudar_fn(x, quando),
-                    "Horário mudado para %s." % ag.descricao(
+        self._rodar(tr("Mudando o horário."), lambda: self.mudar_fn(x, quando),
+                    tr("Horário mudado para %s.") % ag.descricao(
                         quando, self._agora()), x["id"])
 
     def _cancelar(self):
@@ -268,13 +268,13 @@ class DialogoAgendadas(wx.Dialog):
             self.falar(tr("Espere terminar."))
             return
         r = wx.MessageBox(
-            "Cancelar o envio desta mensagem? Ela não será enviada.",
-            "Cancelar o envio", wx.YES_NO | wx.NO_DEFAULT
+            tr("Cancelar o envio desta mensagem? Ela não será enviada."),
+            tr("Cancelar o envio"), wx.YES_NO | wx.NO_DEFAULT
             | wx.ICON_QUESTION, self)
         if r != wx.YES:
             return
-        self._rodar("Cancelando.", lambda: self.cancelar_fn(x),
-                    "Envio cancelado.", None)
+        self._rodar(tr("Cancelando."), lambda: self.cancelar_fn(x),
+                    tr("Envio cancelado."), None)
 
     def _rodar(self, aviso, acao, pronto, manter):
         self.ocupada = True
@@ -285,7 +285,7 @@ class DialogoAgendadas(wx.Dialog):
             try:
                 ok, motivo = acao()
             except Exception:
-                ok, motivo = False, "algo deu errado"
+                ok, motivo = False, tr("algo deu errado")
             wx.CallAfter(self._acabou, ok, motivo, pronto, manter)
         threading.Thread(target=trabalho, daemon=True,
                          name="agendada-acao").start()

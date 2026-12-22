@@ -17,6 +17,7 @@ from telezapp.interface.chamada import VistaVideo
 from telezapp.midia.dispositivos import parecem_o_mesmo
 from telezapp.nucleo import chamadas as ch
 from telezapp.nucleo import chat_de_voz as cv
+from telezapp.nucleo.traducao import tr
 
 
 class DialogoChatDeVoz(wx.Dialog):
@@ -26,7 +27,7 @@ class DialogoChatDeVoz(wx.Dialog):
                  saida_pc="", tela_com_som=True):
         """acoes: dict com sair(), falar(bool mudo), mao(bool), quem(),
         tempo() e trocar(microfone, saida). `falar(texto)` fala sem interromper."""
-        super().__init__(pai, title="Chat de voz",
+        super().__init__(pai, title=tr("Chat de voz"),
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.chat = chat
         self.acoes = acoes
@@ -34,32 +35,32 @@ class DialogoChatDeVoz(wx.Dialog):
         self._ao_fechar_cb = ao_fechar
         self._ao_ocultar = ao_ocultar
         self._ids = []                  # id do participante de cada linha
-        self.situacao = wx.StaticText(self, label="", name="Situação")
-        self.rot_lista = wx.StaticText(self, label="&Participantes:")
-        self.lista = wx.ListBox(self, name="Participantes")
-        self.b_falar = wx.Button(self, wx.ID_ANY, "&Abrir o microfone")
-        self.b_mao = wx.Button(self, wx.ID_ANY, "Levantar a &mão")
-        self.b_camera = wx.Button(self, wx.ID_ANY, "Ligar a &câmera")
-        self.b_tela = wx.Button(self, wx.ID_ANY, "Compartilhar a &tela")
+        self.situacao = wx.StaticText(self, label="", name=tr("Situação"))
+        self.rot_lista = wx.StaticText(self, label=tr("&Participantes:"))
+        self.lista = wx.ListBox(self, name=tr("Participantes"))
+        self.b_falar = wx.Button(self, wx.ID_ANY, tr("&Abrir o microfone"))
+        self.b_mao = wx.Button(self, wx.ID_ANY, tr("Levantar a &mão"))
+        self.b_camera = wx.Button(self, wx.ID_ANY, tr("Ligar a &câmera"))
+        self.b_tela = wx.Button(self, wx.ID_ANY, tr("Compartilhar a &tela"))
         self.b_som_pc = wx.Button(self, wx.ID_ANY,
-                                  "Compartilhar o so&m do computador")
-        self.b_quem = wx.Button(self, wx.ID_ANY, "&Quem está falando")
-        self.b_tempo = wx.Button(self, wx.ID_ANY, "&Tempo no chat de voz")
-        self.b_sair = wx.Button(self, wx.ID_ANY, "&Sair do chat de voz")
-        self.b_fechar = wx.Button(self, wx.ID_ANY, "&Fechar")
-        self.b_ocultar = wx.Button(self, wx.ID_ANY, "&Ocultar a janela")
+                                  tr("Compartilhar o so&m do computador"))
+        self.b_quem = wx.Button(self, wx.ID_ANY, tr("&Quem está falando"))
+        self.b_tempo = wx.Button(self, wx.ID_ANY, tr("&Tempo no chat de voz"))
+        self.b_sair = wx.Button(self, wx.ID_ANY, tr("&Sair do chat de voz"))
+        self.b_fechar = wx.Button(self, wx.ID_ANY, tr("&Fechar"))
+        self.b_ocultar = wx.Button(self, wx.ID_ANY, tr("&Ocultar a janela"))
         self.vista = None               # VistaVideo, criada com o 1o quadro
         self.botoes = {cv.FALAR: self.b_falar, cv.MAO: self.b_mao,
                        cv.SOM_PC: self.b_som_pc, cv.TELA: self.b_tela,
                        cv.CAMERA: self.b_camera, cv.QUEM: self.b_quem, cv.TEMPO: self.b_tempo, cv.SAIR: self.b_sair,
                        cv.FECHAR: self.b_fechar}
         self.microfones, self.saidas = list(microfones), list(saidas)
-        self.rot_mic = wx.StaticText(self, label="Mi&crofone:")
+        self.rot_mic = wx.StaticText(self, label=tr("Mi&crofone:"))
         self.escolha_mic = wx.Choice(self, choices=self.microfones,
-                                     name="Microfone")
-        self.rot_saida = wx.StaticText(self, label="Saída de &som:")
+                                     name=tr("Microfone"))
+        self.rot_saida = wx.StaticText(self, label=tr("Saída de &som:"))
         self.escolha_saida = wx.Choice(self, choices=self.saidas,
-                                       name="Saída de som")
+                                       name=tr("Saída de som"))
         for escolha, lista, nome in ((self.escolha_mic, self.microfones,
                                       microfone),
                                      (self.escolha_saida, self.saidas,
@@ -71,21 +72,21 @@ class DialogoChatDeVoz(wx.Dialog):
 
         self.cameras, self.telas = list(cameras), list(telas)
         self.saidas_pc = list(saidas_pc)
-        self.rot_camera = wx.StaticText(self, label="Câ&mera:")
+        self.rot_camera = wx.StaticText(self, label=tr("Câ&mera:"))
         self.escolha_camera = wx.Choice(self, choices=self.cameras,
-                                        name="Câmera")
-        self.rot_tela = wx.StaticText(self, label="Tela a compartilhar:")
+                                        name=tr("Câmera"))
+        self.rot_tela = wx.StaticText(self, label=tr("Tela a compartilhar:"))
         self.escolha_tela = wx.Choice(self, choices=self.telas,
-                                      name="Tela a compartilhar")
+                                      name=tr("Tela a compartilhar"))
         self.cx_tela_som = wx.CheckBox(
-            self, label="Ao compartilhar a tela, compartilhar também o som "
-                        "do computador")
+            self, label=tr("Ao compartilhar a tela, compartilhar também o som "
+                        "do computador"))
         self.cx_tela_som.SetValue(bool(tela_com_som))
         self.rot_saida_pc = wx.StaticText(
-            self, label="Saída de som do computador a compartilhar:")
+            self, label=tr("Saída de som do computador a compartilhar:"))
         self.escolha_saida_pc = wx.Choice(
             self, choices=self.saidas_pc,
-            name="Saída de som do computador a compartilhar")
+            name=tr("Saída de som do computador a compartilhar"))
         for escolha, lista, nome in (
                 (self.escolha_camera, self.cameras, camera),
                 (self.escolha_tela, self.telas, tela),
@@ -236,8 +237,8 @@ class DialogoChatDeVoz(wx.Dialog):
     def mostrar_quadro(self, largura, altura, rgb):
         """Um quadro de video (camera ou tela) de quem aparece no chat."""
         if self.vista is None:
-            self.vista = VistaVideo(self, "Vídeo de %s" % (
-                self.chat.nome or "chat de voz"))
+            self.vista = VistaVideo(self, tr("Vídeo de %s") % (
+                self.chat.nome or tr("chat de voz")))
             self.lay.Insert(1, self.vista, 0, wx.ALL | wx.ALIGN_CENTER, 12)
             self.Layout()
             self.Fit()

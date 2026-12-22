@@ -8,22 +8,22 @@ import wx
 
 from telezapp import NOME
 from telezapp.nucleo import relatos
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
-TIPOS = (("Relatar um problema", "problema"), ("Sugerir algo", "sugestao"),
-         ("Tirar uma dúvida", "duvida"))
+TIPOS = ((n_("Relatar um problema"), "problema"), (n_("Sugerir algo"), "sugestao"),
+         (n_("Tirar uma dúvida"), "duvida"))
 SOBRE_OS_LOGS = (
-    "O botão Enviar com os logs já anexa os registros do programa; você não "
+    n_("O botão Enviar com os logs já anexa os registros do programa; você não "
     "precisa procurar nenhum arquivo. Eles não guardam o texto das mensagens "
     "e mostram só o fim dos telefones, mas têm nomes de grupos e "
     "identificadores técnicos. Só quem mantém o %s lê o que você envia, e "
-    "tudo é apagado depois de 90 dias. A versão do programa vai junto." % NOME)
+    "tudo é apagado depois de 90 dias. A versão do programa vai junto."))
 
 
-OUTRO_CONTATO = "Escrever outro contato"
+OUTRO_CONTATO = n_("Escrever outro contato")
 
-LOGS_OBRIGATORIOS = ("Para relatar um problema, os logs são obrigatórios: "
-                     "use Enviar com os logs.")
+LOGS_OBRIGATORIOS = (n_("Para relatar um problema, os logs são obrigatórios: "
+                     "use Enviar com os logs."))
 
 
 class DialogoRelato(wx.Dialog):
@@ -32,7 +32,7 @@ class DialogoRelato(wx.Dialog):
         """`contas`: {via: [(rotulo, contato)]} das contas do programa (o
         número do WhatsApp, o @usuario do Telegram). Com elas, a pessoa
         escolhe de qual conta quer a resposta e o contato entra no campo."""
-        super().__init__(pai, title="Feedback do %s" % NOME, size=(620, 620),
+        super().__init__(pai, title=tr("Feedback do %s") % NOME, size=(620, 620),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self._falar = falar or (lambda texto: None)
         self._contas = {v: [(r, t) for r, t in lista if t]
@@ -40,10 +40,10 @@ class DialogoRelato(wx.Dialog):
         self._enviando = False
         lay = wx.BoxSizer(wx.VERTICAL)
 
-        rotulo = "O que você quer fazer?"
+        rotulo = tr("O que você quer fazer?")
         lay.Add(wx.StaticText(self, label=rotulo), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.tipo = wx.Choice(self, choices=[t[0] for t in TIPOS], name=rotulo)
+        self.tipo = wx.Choice(self, choices=[tr(t[0]) for t in TIPOS], name=rotulo)
         self.tipo.SetSelection(0)
         lay.Add(self.tipo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         self.tipo.Bind(wx.EVT_CHOICE, lambda e: self._ao_trocar_tipo(True))
@@ -56,8 +56,8 @@ class DialogoRelato(wx.Dialog):
                     wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
             return controle
 
-        self.nome = texto("Seu nome", nome)
-        rotulo_via = "Retorno via"
+        self.nome = texto(tr("Seu nome"), nome)
+        rotulo_via = tr("Retorno via")
         lay.Add(wx.StaticText(self, label=rotulo_via), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.via = wx.Choice(self, choices=[r for _, r in relatos.VIAS],
@@ -67,31 +67,31 @@ class DialogoRelato(wx.Dialog):
         self.via.SetSelection(chaves.index(via))
         lay.Add(self.via, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         # rotulo antes do campo (ordem real das janelas, para o leitor de tela)
-        rotulo_conta = "Conta do %s para a resposta" % NOME
+        rotulo_conta = tr("Conta do %s para a resposta") % NOME
         self.rotulo_conta = wx.StaticText(self, label=rotulo_conta)
         lay.Add(self.rotulo_conta, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.conta = wx.Choice(
             self, name=rotulo_conta,
-            choices=[OUTRO_CONTATO])
+            choices=[tr(OUTRO_CONTATO)])
         lay.Add(self.conta, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         self.conta.Bind(wx.EVT_CHOICE, lambda e: self._ao_trocar_conta())
         self.rotulo_contato = wx.StaticText(self, label="")
         lay.Add(self.rotulo_contato, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.contato = wx.TextCtrl(self, value=contato, name="Contato")
+        self.contato = wx.TextCtrl(self, value=contato, name=tr("Contato"))
         lay.Add(self.contato, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         self.via.Bind(wx.EVT_CHOICE, lambda e: self._ao_trocar_via())
         self._ao_trocar_via(contato)
         self.descricao = texto(
-            "Descrição (opcional com os logs): o que você fez, o que esperava "
-            "e o que aconteceu", estilo=wx.TE_MULTILINE)
-        self.quando = texto("Quando aconteceu? Dia e hora aproximados")
-        self.sobre = texto("Sobre os logs", SOBRE_OS_LOGS,
+            tr("Descrição (opcional com os logs): o que você fez, o que esperava "
+            "e o que aconteceu"), estilo=wx.TE_MULTILINE)
+        self.quando = texto(tr("Quando aconteceu? Dia e hora aproximados"))
+        self.sobre = texto(tr("Sobre os logs"), tr(SOBRE_OS_LOGS) % NOME,
                            wx.TE_MULTILINE | wx.TE_READONLY)
 
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        self.com_logs = wx.Button(self, label="Enviar &com os logs")
-        self.sem_logs = wx.Button(self, label="Enviar &sem os logs")
-        self.fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        self.com_logs = wx.Button(self, label=tr("Enviar &com os logs"))
+        self.sem_logs = wx.Button(self, label=tr("Enviar &sem os logs"))
+        self.fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         self.com_logs.Bind(wx.EVT_BUTTON, lambda e: self._enviar(True))
         self.sem_logs.Bind(wx.EVT_BUTTON, lambda e: self._enviar(False))
         for botao in (self.com_logs, self.sem_logs, self.fechar):
@@ -113,10 +113,10 @@ class DialogoRelato(wx.Dialog):
         desligado (o Tab passa direto) e a janela diz por que."""
         obrigatorio = relatos.logs_obrigatorios(self._tipo())
         self.sem_logs.Enable(not obrigatorio)
-        self.sobre.SetValue(SOBRE_OS_LOGS + (" " + LOGS_OBRIGATORIOS
+        self.sobre.SetValue(tr(SOBRE_OS_LOGS) % NOME + (" " + tr(LOGS_OBRIGATORIOS)
                                              if obrigatorio else ""))
         if falar and obrigatorio:
-            self._falar(LOGS_OBRIGATORIOS)
+            self._falar(tr(LOGS_OBRIGATORIOS))
 
     def _via(self):
         return relatos.VIAS[max(self.via.GetSelection(), 0)][0]
@@ -130,7 +130,7 @@ class DialogoRelato(wx.Dialog):
         self.rotulo_contato.SetLabel(
             relatos.DICAS[self._via()] + " (obrigatório)")
         contas = self._contas_da_via()
-        self.conta.Set([OUTRO_CONTATO] + ["%s, %s" % c for c in contas])
+        self.conta.Set([tr(OUTRO_CONTATO)] + ["%s, %s" % c for c in contas])
         self.conta.SetSelection(0)
         self.rotulo_conta.Show(bool(contas))
         self.conta.Show(bool(contas))
@@ -181,14 +181,14 @@ class DialogoRelato(wx.Dialog):
         if self._enviando:
             return
         if not com_logs and relatos.logs_obrigatorios(self._tipo()):
-            self._avisar(LOGS_OBRIGATORIOS, wx.ICON_WARNING)
+            self._avisar(tr(LOGS_OBRIGATORIOS), wx.ICON_WARNING)
             return
         faltou = relatos.falta(self.contato.GetValue(),
                                self.descricao.GetValue(), com_logs)
         if faltou:
             frase, controle = {
-                "contato": ("Escreva como falar com você.", self.contato),
-                "descricao": ("Escreva a descrição, ou envie com os logs.",
+                "contato": (tr("Escreva como falar com você."), self.contato),
+                "descricao": (tr("Escreva a descrição, ou envie com os logs."),
                               self.descricao)}[faltou]
             self._avisar(frase, wx.ICON_WARNING)
             controle.SetFocus()
@@ -213,7 +213,7 @@ class DialogoRelato(wx.Dialog):
             except relatos.ErroRelato as e:
                 erro = str(e)
             except Exception:
-                relatos.log.exception("enviar o relato")
+                relatos.log.exception(tr("enviar o relato"))
                 erro = tr("Não consegui enviar o relato.")
             wx.CallAfter(self._terminou, erro)
         threading.Thread(target=trabalho, daemon=True,
@@ -233,7 +233,7 @@ class DialogoRelato(wx.Dialog):
 
     def _avisar(self, texto, icone):
         self._falar(texto)
-        wx.MessageBox(texto, "Feedback do %s" % NOME, wx.OK | icone, self)
+        wx.MessageBox(texto, tr("Feedback do %s") % NOME, wx.OK | icone, self)
 
 
 def mostrar_relato(pai, cfg, falar=None, contas=None):

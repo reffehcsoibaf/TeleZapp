@@ -6,32 +6,33 @@ lista e "Padrão do Windows"."""
 import wx
 
 from telezapp.midia import dispositivos
+from telezapp.nucleo.traducao import tr
 
 
 class DialogoDispositivos(wx.Dialog):
     def __init__(self, pai, microfones, saidas, microfone="", saida="",
                  notificacao=""):
-        super().__init__(pai, title="Dispositivos de som",
+        super().__init__(pai, title=tr("Dispositivos de som"),
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.itens_mic, pos_mic = dispositivos.opcoes(microfones, microfone)
         self.itens_saida, pos_saida = dispositivos.opcoes(saidas, saida)
         self.itens_aviso, pos_aviso = dispositivos.opcoes(saidas, notificacao)
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(wx.StaticText(
-            self, label="Vale para tocar áudios, gravar e chamadas."),
+            self, label=tr("Vale para tocar áudios, gravar e chamadas.")),
             0, wx.ALL, 12)
         # Cada rotulo e criado logo antes da sua caixa: o leitor de tela
         # associa a caixa ao texto que vem imediatamente antes dela, na ordem
         # de criacao (rotulos criados depois das caixas ficavam sem dono).
         self.escolha_saida = self._campo(
-            lay, "Saída de &som (alto-falantes ou fone):",
-            self.itens_saida, pos_saida, "Saída de som")
+            lay, tr("Saída de &som (alto-falantes ou fone):"),
+            self.itens_saida, pos_saida, tr("Saída de som"))
         self.escolha_mic = self._campo(
-            lay, "&Microfone:", self.itens_mic, pos_mic, "Microfone")
+            lay, tr("&Microfone:"), self.itens_mic, pos_mic, tr("Microfone"))
         self.escolha_aviso = self._campo(
-            lay, "Saída dos sons de a&viso do TeleZapp (mensagens novas, "
-                 "toques, bipes):", self.itens_aviso, pos_aviso,
-            "Saída dos sons de aviso")
+            lay, tr("Saída dos sons de a&viso do TeleZapp (mensagens novas, "
+                 "toques, bipes):"), self.itens_aviso, pos_aviso,
+            tr("Saída dos sons de aviso"))
         botoes = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
         if botoes is not None:
             lay.Add(botoes, 0, wx.EXPAND | wx.ALL, 12)

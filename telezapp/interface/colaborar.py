@@ -6,7 +6,7 @@ de tela ler tudo em ordem."""
 import wx
 
 from telezapp import NOME
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 # A chave e publica por natureza (quem paga precisa dela).
 PIX_CHAVE = "51989404175"
@@ -14,24 +14,24 @@ PIX_TIPO = "celular"
 PIX_NOME = "Fabio Scheffer Moraes"
 PIX_BANCO = "Caixa Econômica Federal"
 
-ROTULO_BOTAO = "&Colaborar financeiramente..."
+ROTULO_BOTAO = n_("&Colaborar financeiramente...")
 
 
 def texto_do_pix():
     """O que a janela mostra. Pura, para poder ser testada."""
     return "\n".join([
-        "O %s é gratuito, sem anúncios, e é feito por uma pessoa só. Se ele "
+        tr("O %s é gratuito, sem anúncios, e é feito por uma pessoa só. Se ele "
         "te ajuda e você quiser colaborar financeiramente, qualquer valor é "
         "bem-vindo, por Pix. Colaborar é totalmente opcional e não muda nada "
-        "no programa." % NOME,
+        "no programa.") % NOME,
         "",
-        "Chave Pix (%s): %s" % (PIX_TIPO, PIX_CHAVE),
-        "Nome: %s" % PIX_NOME,
-        "Banco: %s" % PIX_BANCO,
+        tr("Chave Pix (%s): %s") % (PIX_TIPO, PIX_CHAVE),
+        tr("Nome: %s") % PIX_NOME,
+        tr("Banco: %s") % PIX_BANCO,
         "",
-        "Para pagar: no aplicativo do seu banco, escolha Pix, pagar com "
+        tr("Para pagar: no aplicativo do seu banco, escolha Pix, pagar com "
         "chave, e cole a chave com o botão Copiar a chave Pix. Confira que "
-        "o nome que o banco mostra é o acima antes de confirmar.",
+        "o nome que o banco mostra é o acima antes de confirmar."),
     ])
 
 
@@ -49,19 +49,19 @@ def copiar_para_a_area(texto):
 
 class DialogoColaborar(wx.Dialog):
     def __init__(self, pai, fala=None):
-        super().__init__(pai, title="Colaborar financeiramente",
+        super().__init__(pai, title=tr("Colaborar financeiramente"),
                          size=(560, 420),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.fala = fala
-        rotulo = "Como colaborar com o %s" % NOME
+        rotulo = tr("Como colaborar com o %s") % NOME
         lay = wx.BoxSizer(wx.VERTICAL)
         lay.Add(wx.StaticText(self, label=rotulo), 0, wx.ALL, 8)
         self.texto = wx.TextCtrl(self, value=texto_do_pix(), name=rotulo,
                                  style=wx.TE_MULTILINE | wx.TE_READONLY)
         lay.Add(self.texto, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         linha = wx.BoxSizer(wx.HORIZONTAL)
-        self.copiar = wx.Button(self, label="Copiar a chave &Pix")
-        self.fechar = wx.Button(self, wx.ID_CANCEL, "&Fechar")
+        self.copiar = wx.Button(self, label=tr("Copiar a chave &Pix"))
+        self.fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         self.copiar.Bind(wx.EVT_BUTTON, self._copiar)
         linha.Add(self.copiar, 0, wx.RIGHT, 8)
         linha.Add(self.fechar)

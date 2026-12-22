@@ -13,8 +13,8 @@ from telezapp.nucleo.traducao import tr
 
 
 def contagem(n):
-    return "nenhum marcado" if n == 0 else \
-        "1 marcado" if n == 1 else "%d marcados" % n
+    return tr("nenhum marcado") if n == 0 else \
+        tr("1 marcado") if n == 1 else tr("%d marcados") % n
 
 
 class Marcas:
@@ -39,7 +39,7 @@ class Marcas:
         """Os textos da lista com "Marcado: " nos marcados (e guarda os
         dados para as teclas)."""
         self._textos, self._dados = list(textos), list(dados)
-        return [("Marcado: " + t) if self.marcado(d) else t
+        return [(tr("Marcado: ") + t) if self.marcado(d) else t
                 for t, d in zip(self._textos, self._dados)]
 
     def lista_de_marcados(self):
@@ -61,7 +61,7 @@ class Marcas:
     def _redesenhar(self, i):
         if 0 <= i < len(self._dados):
             t, d = self._textos[i], self._dados[i]
-            self.lista.SetString(i, ("Marcado: " + t) if self.marcado(d)
+            self.lista.SetString(i, (tr("Marcado: ") + t) if self.marcado(d)
                                  else t)
 
     def alternar(self):
