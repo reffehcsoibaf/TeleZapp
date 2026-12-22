@@ -346,6 +346,7 @@ Quando alguém reage a uma mensagem, a reação aparece no fim da linha dela, po
 Se a reação for a uma mensagem sua, o TeleZapp também fala quem reagiu, com qual emoji e o começo da mensagem. Essa fala pode ser desligada em Configurações, categoria Avisos, "Falar reações às minhas mensagens".
 
 Para reagir, use Ctrl+Shift+G com a mensagem selecionada ou "Reagir..." no menu de contexto. Escolha um dos emojis da lista curta, "Outro emoji..." para buscar pelo nome ou "Tirar a minha reação".
+Para mudar os emojis da lista curta, use o último item, "Escolher as reações rápidas...", ou o botão "Reações rápidas..." em Configurações, Mensagens. Na janela, Adicionar abre a busca de emojis (Control Espaço marca vários), Delete remove, Alt com seta para cima ou para baixo muda a ordem, as setas para a esquerda e para a direita trocam o tom de pele, e Restaurar as originais volta à lista de fábrica.
 
 No WhatsApp, o que você apaga no celular também é apagado aqui. Para manter uma cópia neste computador, marque "Manter no computador o que eu apagar no WhatsApp do celular", em Configurações, Privacidade.
 

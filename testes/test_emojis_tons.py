@@ -127,8 +127,9 @@ def test_reacao_rapida_com_tom_de_pele():
 
 def test_setas_nao_mexem_em_outro_emoji_nem_em_tirar():
     dlg = ui.DialogoReacao(None, "👍🏽", Fala())
-    assert [v for v, _ in dlg.itens[-2:]] == [ui.OUTRO, ui.TIRAR]
-    for i in (len(dlg.itens) - 2, len(dlg.itens) - 1):
+    assert [v for v, _ in dlg.itens[-3:]] == [ui.OUTRO, ui.TIRAR,
+                                              ui.CONFIGURAR]
+    for i in range(len(dlg.itens) - 3, len(dlg.itens)):
         dlg.lista.SetSelection(i)
         assert not dlg.passo_de_tom(1)
     # ❤️ nao tem tons: a seta passa

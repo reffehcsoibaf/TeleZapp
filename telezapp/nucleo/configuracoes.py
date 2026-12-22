@@ -11,6 +11,7 @@ from telezapp.nucleo import codigo_secreto as cs
 from telezapp.nucleo import filtros_personalizados as fp
 from telezapp.nucleo import lista_conversas as lc
 from telezapp.nucleo import lista_mensagens as lm
+from telezapp.nucleo import emojis
 from telezapp.nucleo import modulos
 from telezapp.nucleo import pacotes_de_som
 from telezapp.nucleo.ia import catalogo
@@ -217,6 +218,7 @@ class ModeloConfiguracoes:
         self.lista_msg_pendente = None   # lista de mensagens, idem
         self.aviso_pendente = None       # aviso de mensagem nova, idem
         self.filtros_pendentes = None    # filtros personalizados, idem
+        self.reacoes_pendentes = None    # reacoes rapidas, idem
 
     # ------------------------------------------------------------ consulta
     def lista_de_categorias(self):
@@ -267,6 +269,10 @@ class ModeloConfiguracoes:
                      "filtros", "", tr("Abre a janela Filtros."),
                      "filtro personalizado conta servico tipo conversa "
                      "novo renomear excluir")] +
+            [Destino(tr("Reações rápidas: escolher os emojis"),
+                     "reacoes_rapidas", "",
+                     tr("Abre a janela Reações rápidas."),
+                     "reagir reacao emoji mensagem")] +
             _destinos_dos_sons(self.sons) + _destinos_da_privacidade() +
             _destinos_do_codigo() + _destinos_da_ia())
             if casa(d.rotulo, d.descricao, d.termos)]
@@ -344,6 +350,7 @@ class ModeloConfiguracoes:
         self.lista_definir(None)
         self.lista_msg_definir(None)
         self.aviso_definir(None)
+        self.reacoes_definir([])
         if self.registro is not None:
             self.atalhos_restaurar_todos()
         self.sons.redefinir()
@@ -572,6 +579,20 @@ class ModeloConfiguracoes:
         else:
             self.lista_msg_pendente = valor
 
+    def reacoes_em_uso(self):
+        """As reacoes rapidas, com o que ainda nao foi aplicado."""
+        if self.reacoes_pendentes is not None:
+            return emojis.rapidos(self.reacoes_pendentes)
+        return emojis.rapidos(self.cfg.get("reacoes_rapidas"))
+
+    def reacoes_definir(self, valor):
+        valor = emojis.normalizar_rapidos(valor)
+        if valor == emojis.normalizar_rapidos(
+                self.cfg.get("reacoes_rapidas")):
+            self.reacoes_pendentes = None
+        else:
+            self.reacoes_pendentes = valor
+
     def aviso_em_uso(self):
         """O que o aviso de mensagem nova diz, com o que ainda nao foi
         aplicado."""
@@ -615,6 +636,8 @@ class ModeloConfiguracoes:
         self.filtros_pendentes = None
         atalhos = self.atalhos_pendentes
         self.atalhos_pendentes = None
+        reacoes = self.reacoes_pendentes
+        self.reacoes_pendentes = None
         lista = self.lista_pendente
         self.lista_pendente = None
         lista_msg = self.lista_msg_pendente
@@ -642,6 +665,9 @@ class ModeloConfiguracoes:
         if sons is not None:
             aplicador("sons_pacotes", sons)
             feitas.append(("sons_pacotes", sons))
+        if reacoes is not None:
+            aplicador("reacoes_rapidas", reacoes)
+            feitas.append(("reacoes_rapidas", reacoes))
         if lista is not None:
             aplicador("lista_conversas", lista)
             feitas.append(("lista_conversas", lista))

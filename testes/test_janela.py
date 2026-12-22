@@ -4941,17 +4941,31 @@ def test_reagir_a_mensagem_e_inserir_emoji(j, monkeypatch):
     j.contas.p.reagir = lambda x, emoji: reagidas.append((x.id, emoji))
     j.estados["t1"] = ev.CONECTADA
     # uma das rapidas
-    monkeypatch.setattr(ui, "escolher_reacao", lambda pai, atual="", fala=None: "👍")
+    monkeypatch.setattr(ui, "escolher_reacao", lambda pai, atual="", fala=None, rapidos=None: "👍")
     j._reagir()
     assert reagidas == [("1", "👍")]
     assert "polegar para cima" in ditas[-1]
+    # "Escolher as reações rápidas" grava a lista e volta à janela Reagir
+    pedidas = []
+
+    def escolher(pai, atual="", fala=None, rapidos=None):
+        pedidas.append(list(rapidos))
+        return ui.CONFIGURAR if len(pedidas) == 1 else "🎉"
+    monkeypatch.setattr(ui, "escolher_reacao", escolher)
+    monkeypatch.setattr(ui, "escolher_reacoes_rapidas",
+                        lambda pai, atuais=None, fala=None: ["🎉"])
+    j._reagir()
+    assert pedidas == [[], ["🎉"]] and reagidas[-1] == ("1", "🎉")
+    assert j.cfg.get("reacoes_rapidas") == ["🎉"]
+    j.cfg.set("reacoes_rapidas", [])
+    reagidas.pop()
     # outro emoji: abre a busca completa
-    monkeypatch.setattr(ui, "escolher_reacao", lambda pai, atual="", fala=None: ui.OUTRO)
+    monkeypatch.setattr(ui, "escolher_reacao", lambda pai, atual="", fala=None, rapidos=None: ui.OUTRO)
     monkeypatch.setattr(ui, "escolher_emoji", lambda pai, titulo="", fala=None, varios=False: "🎂")
     j._reagir()
     assert reagidas[-1] == ("1", "🎂")
     # desistir nao envia
-    monkeypatch.setattr(ui, "escolher_reacao", lambda pai, atual="", fala=None: "")
+    monkeypatch.setattr(ui, "escolher_reacao", lambda pai, atual="", fala=None, rapidos=None: "")
     j._reagir()
     assert len(reagidas) == 2
     # tirar a minha reacao
@@ -4959,7 +4973,7 @@ def test_reagir_a_mensagem_e_inserir_emoji(j, monkeypatch):
     m.atualizar_extras(x, reacoes=[{"id": "eu", "quem": "Você",
                                     "emoji": "🎂", "minha": True}])
     monkeypatch.setattr(ui, "escolher_reacao",
-                        lambda pai, atual="", fala=None: ui.TIRAR)
+                        lambda pai, atual="", fala=None, rapidos=None: ui.TIRAR)
     j._reagir()
     assert reagidas[-1] == ("1", "") and "removida" in ditas[-1]
     # servico que nao reage

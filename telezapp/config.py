@@ -2011,6 +2011,7 @@ PADROES.update({
     #                                nucleo/filtros_personalizados.py
     "filtro_personalizado": "",       # o filtro escolhido na tela principal
     "sons_de_conversa": {},  # "conta|conversa" -> arquivo em sons/conversas
+    "reacoes_rapidas": [],   # emojis da janela Reagir; vazio = os originais
     "ordem_das_fixadas": [],  # "conta|conversa" na ordem em que as fixadas ficam
     "ia_ordem": {},          # tarefa -> provedores ligados, na ordem de tentativa
     "ia_bots_nas_listas": False,   # os bots ja foram para as listas (migracao)

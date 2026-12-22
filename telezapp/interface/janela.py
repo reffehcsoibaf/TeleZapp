@@ -12373,6 +12373,14 @@ class Janela(wx.Frame):
         self.caixa.SetFocus()
         self.caixa.SetInsertionPointEnd()
 
+    def _mudar_reacoes_rapidas(self):
+        novas = ui_emojis.escolher_reacoes_rapidas(
+            self, self.cfg.get("reacoes_rapidas"), self.fala)
+        if novas is None:
+            return
+        self._aplicar_opcao("reacoes_rapidas", novas)
+        self.cfg.salvar()
+
     def _reagir(self, x=None):
         """Reage a mensagem selecionada: uma lista curta de emojis, com
         "Outro emoji..." para a busca completa e "Tirar a minha reação"."""
@@ -12395,7 +12403,12 @@ class Janela(wx.Frame):
             self.fala.falar(tr("A conta não está conectada."), interromper=True)
             return
         atual = m.minha_reacao(x)
-        escolha = ui_emojis.escolher_reacao(self, atual, self.fala)
+        while True:
+            escolha = ui_emojis.escolher_reacao(
+                self, atual, self.fala, self.cfg.get("reacoes_rapidas"))
+            if escolha != ui_emojis.CONFIGURAR:
+                break
+            self._mudar_reacoes_rapidas()      # e volta a janela Reagir
         if escolha == ui_emojis.OUTRO:
             escolha = ui_emojis.escolher_emoji(self, tr("Reagir com outro emoji"),
                                             self.fala)
@@ -15662,6 +15675,9 @@ class Janela(wx.Frame):
         elif chave == "aviso_nova":
             from telezapp.nucleo import aviso_de_nova as an
             self.cfg.set(chave, an.normalizar(valor))
+        elif chave == "reacoes_rapidas":
+            from telezapp.nucleo import emojis
+            self.cfg.set(chave, emojis.normalizar_rapidos(valor))
         elif chave == "lista_mensagens":
             self.cfg.set(chave, lista_msg_nucleo.normalizar(valor))
             self._sincronizar_menu_da_lista_msgs()

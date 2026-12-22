@@ -12190,6 +12190,54 @@ msgid_plural "Meus contatos, exceto %d pessoas"
 msgstr[0] "Os meus contactos, exceto %d pessoa"
 msgstr[1] "Os meus contactos, exceto %d pessoas"
 
+msgid "Reações rápidas..."
+msgstr "Reações rápidas..."
+
+msgid "Adicionar reação rápida"
+msgstr "Adicionar reação rápida"
+
+msgid "Reações originais restauradas."
+msgstr "Reações originais repostas."
+
+msgid "Escolher as reações rápidas..."
+msgstr "Escolher as reações rápidas..."
+
+msgid "Reações rápidas"
+msgstr "Reações rápidas"
+
+msgid "A&dicionar..."
+msgstr "A&dicionar..."
+
+msgid "Restaurar as &originais"
+msgstr "Repor as &originais"
+
+msgid "Já está na lista."
+msgstr "Já está na lista."
+
+msgid "A lista precisa de pelo menos um emoji."
+msgstr "A lista precisa de pelo menos um emoji."
+
+msgid "%s removido."
+msgstr "%s removido."
+
+msgid "%s: posição %d de %d."
+msgstr "%s: posição %d de %d."
+
+msgid "&Emojis da janela Reagir, na ordem em que aparecem."
+msgstr "&Emojis da janela Reagir, pela ordem em que aparecem."
+
+msgid "Já é o primeiro."
+msgstr "Já é o primeiro."
+
+msgid "Já é o último."
+msgstr "Já é o último."
+
+msgid "Reações rápidas: escolher os emojis"
+msgstr "Reações rápidas: escolher os emojis"
+
+msgid "Abre a janela Reações rápidas."
+msgstr "Abre a janela Reações rápidas."
+
 msgid "Instruções personalizadas para descrições (opcional)"
 msgstr "Instruções personalizadas para descrições (opcional)"
 

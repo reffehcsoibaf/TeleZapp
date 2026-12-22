@@ -9,6 +9,7 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 
 ## Próxima versão (ainda sem número)
 
+- **Reações rápidas à escolha** (`reacoes_rapidas`, vazio = as seis originais): janela "Reações rápidas" (adicionar, remover, mover, restaurar; setas trocam o tom de pele), aberta pelo último item da janela Reagir ou por Configurações, Mensagens (e pela busca das Configurações). Vale para WhatsApp e Telegram e vai no backup.
 - **Instruções personalizadas para descrições** (opção `ia_instrucoes_descricao`, Inteligência artificial, "Instruções personalizadas para descrições (opcional)", campo multilinha, vazio por padrão, teto de 8.000 letras): o texto de quem usa é acrescentado ao pedido de descrição, depois das instruções do aplicativo e do idioma escolhido, valendo para imagem, figurinha, vídeo/audiodescrição e PDF em todos os provedores com chave (`prompts.instrucoes(..., personalizadas=...)` atravessando `servico.executar*`), Muse e Meta AI (pedidos de `prompts.pedidos_muse`/`pedidos_meta_ai` ganham o texto nos gêneros de descrição). Não vale para transcrição de áudio, resumo, tradução, correção nem redação. Bots do Telegram/WhatsApp não recebem texto de pedido do TeleZapp, então neles nada muda. Pedido do Paulo Lamas, que queria dar as próprias instruções de audiodescrição sem elas virarem regra do programa. Novo tipo de opção `texto_longo` em `config.Opcao`, renderizado multilinha nas Configurações.
 
 ## 2026.12.21.0

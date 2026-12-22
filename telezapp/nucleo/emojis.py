@@ -21,6 +21,22 @@ from telezapp.nucleo import traducao
 # Os mais usados para reagir, na ordem do WhatsApp
 RAPIDOS = ("👍", "❤️", "😂", "😮", "😢", "🙏")
 
+def rapidos(guardados=None):
+    """Os emojis das reacoes rapidas, na ordem da pessoa. `guardados` e o que
+    esta na configuracao: vazio (ou estragado), os originais."""
+    if not isinstance(guardados, (list, tuple)):
+        return RAPIDOS
+    bons = tuple(dict.fromkeys(
+        e for e in guardados if isinstance(e, str) and e.strip()))
+    return bons or RAPIDOS
+
+
+def normalizar_rapidos(valor):
+    """O que guardar: [] quando e a lista original."""
+    lista = rapidos(valor)
+    return [] if lista == RAPIDOS else list(lista)
+
+
 # Palavras que as pessoas digitam e que nao estao nos nomes oficiais
 SINONIMOS = {
     "👍": "joinha curtir curti gostei ok positivo",
@@ -173,6 +189,12 @@ def passo_de_tom(simbolo, delta):
         if e.simbolo == simbolo:
             return familia[(i + delta) % len(familia)]
     return None
+
+
+def separar(texto):
+    """Os emojis de um texto formado so por emojis, um a um."""
+    import emoji
+    return [a["emoji"] for a in emoji.emoji_list(texto or "")]
 
 
 def nome_de(simbolo):

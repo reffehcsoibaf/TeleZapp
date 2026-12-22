@@ -106,7 +106,7 @@ EXTRAS = ("ia_ordem", "ia_modelos", "ia_url_personalizada",
           "sons_de_conversa",
           "atalhos", "lista_conversas", "lista_mensagens", "aviso_nova",
           "participantes_silenciados", "filtros_personalizados",
-          "online_ignorados")
+          "online_ignorados", "reacoes_rapidas")
 
 
 def opcoes_do_backup(dados, partes=None):
@@ -230,6 +230,10 @@ def opcoes_validas(lidas, partes=None):
             p: [e for e in v if isinstance(e, str)]
             for p, v in desativados.items()
             if isinstance(p, str) and isinstance(v, list)}
+    reacoes = lidas.get("reacoes_rapidas")
+    if isinstance(reacoes, list):
+        from telezapp.nucleo import emojis
+        boas["reacoes_rapidas"] = emojis.normalizar_rapidos(reacoes)
     if partes is not None:
         boas = {c: v for c, v in boas.items() if parte_da_opcao(c) in partes}
     return boas

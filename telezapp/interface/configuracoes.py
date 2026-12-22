@@ -239,6 +239,7 @@ class DialogoConfiguracoes(wx.Dialog):
             self._criar_botao_filtros()
         if categoria == "Mensagens" and not self.modelo.busca.strip():
             self._criar_botao_lista_mensagens()
+            self._criar_botao_reacoes()
         if categoria == "Mídias" and not self.modelo.busca.strip() \
                 and self.dispositivos is not None:
             self._criar_botao_dispositivos()
@@ -373,11 +374,13 @@ class DialogoConfiguracoes(wx.Dialog):
         """Janelas das listas abrem por cima dos resultados, para seguir
         neles depois; o resto fica numa categoria, e a busca sai da frente."""
         if destino.tipo in ("lista_conversas", "lista_mensagens",
-                            "aviso_nova", "filtros"):
+                            "aviso_nova", "filtros", "reacoes_rapidas"):
             if destino.tipo == "lista_conversas":
                 self._abrir_lista_conversas(destino.alvo)
             elif destino.tipo == "filtros":
                 self._abrir_filtros()
+            elif destino.tipo == "reacoes_rapidas":
+                self._abrir_reacoes()
             elif destino.tipo == "aviso_nova":
                 self._abrir_aviso_nova(destino.alvo)
             else:
@@ -972,6 +975,23 @@ class DialogoConfiguracoes(wx.Dialog):
         b.Bind(wx.EVT_BUTTON, lambda e: self._abrir_lista_mensagens())
         self.lay_painel.Add(b, 0, wx.ALL, 8)
         self.controles["lista_mensagens"] = b
+
+    def _criar_botao_reacoes(self):
+        """Botao que abre a escolha dos emojis da janela Reagir."""
+        b = wx.Button(self.painel, label=tr("Reações rápidas..."))
+        b.Bind(wx.EVT_BUTTON, lambda e: self._abrir_reacoes())
+        self.lay_painel.Add(b, 0, wx.ALL, 8)
+        self.controles["reacoes_rapidas"] = b
+
+    def _abrir_reacoes(self):
+        from telezapp.interface.emojis import escolher_reacoes_rapidas
+        novas = escolher_reacoes_rapidas(
+            self, self.modelo.reacoes_em_uso(), self.fala)
+        if novas is not None:
+            self.modelo.reacoes_definir(novas)
+        b = self.controles.get("reacoes_rapidas")
+        if b:
+            b.SetFocus()
 
     def _abrir_lista_mensagens(self, foco=None):
         from telezapp.interface.lista_conversas import DialogoListaConversas
