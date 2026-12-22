@@ -8,11 +8,13 @@ respostas. Aqui ficam so as regras, sem wxPython e sem rede: que pessoas
 verificar, o registro de quem esta online e os textos falados.
 """
 
+from telezapp.nucleo.traducao import n_, ntr, tr
+
 ORIGENS = (
-    ("conversas", "Pessoas com quem tenho conversa iniciada"),
-    ("salvos", "Só os meus contatos salvos"),
-    ("grupos", "Só as pessoas dos meus grupos"),
-    ("tudo", "Tudo: conversas e pessoas dos grupos"),
+    ("conversas", n_("Pessoas com quem tenho conversa iniciada")),
+    ("salvos", n_("Só os meus contatos salvos")),
+    ("grupos", n_("Só as pessoas dos meus grupos")),
+    ("tudo", n_("Tudo: conversas e pessoas dos grupos")),
 )
 ORIGEM_PADRAO = "conversas"
 
@@ -21,9 +23,9 @@ QUANTIDADES = (30, 50, 100, 150, 200, 300, 500, 0)
 QUANTIDADE_PADRAO = 50
 
 AVISOS = (
-    ("nao", "Não avisar"),
-    ("aberta", "Só da conversa aberta"),
-    ("todas", "De todas as pessoas verificadas"),
+    ("nao", n_("Não avisar")),
+    ("aberta", n_("Só da conversa aberta")),
+    ("todas", n_("De todas as pessoas verificadas")),
 )
 AVISO_PADRAO = "nao"
 
@@ -127,7 +129,7 @@ def escolher_de_grupos(candidatos, ja_na_lista, quantidade):
 
 def nome_do_contato(nome, grupo=""):
     """Como a pessoa aparece: de um grupo, diz de qual."""
-    return "%s (do grupo %s)" % (nome, grupo) if grupo else nome
+    return tr("%s (do grupo %s)") % (nome, grupo) if grupo else nome
 
 
 VALIDADE_ULTIMA_S = 1800     # por quanto tempo a resposta guardada vale
@@ -200,27 +202,26 @@ def deve_avisar_saida(modo, anterior, aberta):
 
 
 def texto_aviso(nome):
-    return "%s ficou online." % nome
+    return tr("%s ficou online.") % nome
 
 
 def texto_aviso_saida(nome):
-    return "%s saiu do online." % nome
+    return tr("%s saiu do online.") % nome
 
 
 def texto_resumo(n):
     if n <= 0:
-        return "Lista atualizada: ninguém online"
-    if n == 1:
-        return "Lista atualizada: 1 contato online"
-    return "Lista atualizada: %d contatos online" % n
+        return tr("Lista atualizada: ninguém online")
+    return ntr("Lista atualizada: %d contato online",
+               "Lista atualizada: %d contatos online", n) % n
 
 
 def titulo_da_aba(n):
-    return "Contatos online (%d)" % n
+    return tr("Contatos online (%d)") % n
 
 
 def texto_progresso(porcentagem):
-    return "Verificando: %d por cento" % porcentagem
+    return tr("Verificando: %d por cento") % porcentagem
 
 
 def marcos(antes, depois, total):
@@ -233,6 +234,6 @@ def marcos(antes, depois, total):
 
 
 def texto_fantasma():
-    return ("Só dá para ver quem está online se você também aparecer online. "
-            "Desligue o modo fantasma, ou \"Mostrar status de presença\", nas "
-            "Configurações.")
+    return tr("Só dá para ver quem está online se você também aparecer online. "
+              "Desligue o modo fantasma, ou \"Mostrar status de presença\", nas "
+              "Configurações.")

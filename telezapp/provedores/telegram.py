@@ -26,7 +26,7 @@ from telezapp.provedores.base import (PEDIR_CODIGO, PEDIR_SENHA,
                                       PEDIR_TELEFONE, DownloadCancelado,
                                       ErroBloqueio, ErroMidia, ErroPerfil,
                                       ErroPrivacidade, Provedor)
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.telegram")
 
@@ -4363,7 +4363,7 @@ class ProvedorTelegram(Provedor):
                                quando=estado.was_online.timestamp())
         if isinstance(estado, tipos.UserStatusRecently):
             return ev.Presenca(self.conta.id, conversa_id, "offline",
-                               aprox="recentemente")
+                               aprox=n_("recentemente"))
         if isinstance(estado, tipos.UserStatusLastWeek):
             return ev.Presenca(self.conta.id, conversa_id, "offline",
                                aprox="na última semana")
@@ -4522,7 +4522,7 @@ class ProvedorTelegram(Provedor):
                 return
             elif evento.recently:
                 self.barramento.publicar(ev.Presenca(
-                    self.conta.id, cid, "offline", aprox="recentemente"))
+                    self.conta.id, cid, "offline", aprox=n_("recentemente")))
                 return
             elif evento.within_weeks:
                 self.barramento.publicar(ev.Presenca(

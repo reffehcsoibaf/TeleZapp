@@ -1018,7 +1018,7 @@ class Janela(wx.Frame):
         m_ir.AppendSubMenu(self._menu_contas, tr("&Conta"))
         m_tipos = wx.Menu()
         for valor, rotulo in m.FILTROS_TIPO:
-            item(m_tipos, "tipo_" + valor, rotulo)
+            item(m_tipos, "tipo_" + valor, tr(rotulo))
         m_ir.AppendSubMenu(m_tipos, tr("&Tipo de conversa"))
         item(m_ir, "ir_respondida", tr("Ir para a mensagem respondi&da"))
         item(m_ir, "ir_citacao_proxima",
@@ -2239,7 +2239,7 @@ class Janela(wx.Frame):
             acoes[0] = (tr("Pausar") if self.audio[1].tocando else tr("Continuar"),
                         acoes[0][1])
         if acoes:
-            acoes.append((tr("Copiar ") + m.NOMES_TIPOS[x.tipo],
+            acoes.append((tr("Copiar ") + tr(m.NOMES_TIPOS[x.tipo]),
                           lambda: self._copiar_conteudo(x, "midia", "")))
         return acoes + self._opcoes_ia(x)[:1]
 
@@ -3658,7 +3658,7 @@ class Janela(wx.Frame):
             self.cfg.get("lista_conversas"), chave)
         if ativado is None:
             self._sincronizar_menu_da_lista()     # o item volta marcado
-            self.fala.falar(lista_conv_nucleo.MENSAGEM_DO_MINIMO,
+            self.fala.falar(tr(lista_conv_nucleo.MENSAGEM_DO_MINIMO),
                             interromper=True)
             return
         self._aplicar_opcao("lista_conversas", novo)
@@ -3708,7 +3708,7 @@ class Janela(wx.Frame):
             self.cfg.get("lista_mensagens"), chave)
         if ativado is None:
             self._sincronizar_menu_da_lista_msgs()   # o item volta marcado
-            self.fala.falar(lista_msg_nucleo.MENSAGEM_DO_MINIMO,
+            self.fala.falar(tr(lista_msg_nucleo.MENSAGEM_DO_MINIMO),
                             interromper=True)
             return
         self._aplicar_opcao("lista_mensagens", novo)
@@ -5660,12 +5660,12 @@ class Janela(wx.Frame):
             cid = None
         self._conta_pasta = cid
         self._pastas_ids = {i: c for i, _n, c in pastas}
-        opcoes = [(pastas_nucleo.TODAS, pastas_nucleo.ROTULO_TODAS.get(
-            servico, "Todas"))] + [(i, n) for i, n, _c in pastas]             if pastas else []
+        opcoes = [(pastas_nucleo.TODAS, tr(pastas_nucleo.ROTULO_TODAS.get(
+            servico, n_("Todas"))))] + [(i, n) for i, n, _c in pastas]             if pastas else []
         valores = [v for v, _ in opcoes]
         salvo = (self.cfg.get("filtro_pasta") or {}).get(cid, "")             if cid else ""
         self.filtro_pasta = salvo if salvo in valores else ""
-        rotulo = pastas_nucleo.ROTULOS.get(servico, "Pasta")
+        rotulo = tr(pastas_nucleo.ROTULOS.get(servico, n_("Pasta")))
         if opcoes != self._opcoes_pasta:
             self._opcoes_pasta = opcoes
             self.cx_pasta.Set([r for _, r in opcoes])
@@ -5872,7 +5872,7 @@ class Janela(wx.Frame):
         if falar:
             nome = (self._filtro_pers_atual()["nome"]
                     if self._filtro_pers_vale()
-                    else dict(m.FILTROS_TIPO)[self.filtro_tipo])
+                    else tr(dict(m.FILTROS_TIPO)[self.filtro_tipo]))
             self.fala.falar("%s, %s" % (nome, self._resumo_filtro()),
                             interromper=True)
 
@@ -9604,7 +9604,7 @@ class Janela(wx.Frame):
         resumo = ""
         if anexos:
             from collections import Counter
-            tipos = Counter(m.NOMES_TIPOS.get(a.tipo, "mídia")
+            tipos = Counter(tr(m.NOMES_TIPOS.get(a.tipo, n_("mídia")))
                             for a in anexos)
             resumo = ", ".join("%d %s" % (n, t) if n > 1 else t
                                for t, n in tipos.items())
@@ -10739,7 +10739,8 @@ class Janela(wx.Frame):
         if auto:
             conv = self.indice.get((x.conta_id, x.conversa_id))
             aberta = self.atual == (x.conta_id, x.conversa_id)
-            onde = "" if aberta or conv is None else " em " + conv.nome
+            onde = "" if aberta or conv is None \
+                else tr(" em %s") % conv.nome
             aviso = "%s%s: %s" % (m.rotulo_da_ia(x).capitalize(), onde, texto)
             self.SetStatusText(aviso[:150])
             if not (conv is not None and self._conversa_muda(conv, aberta)):
@@ -14678,7 +14679,7 @@ class Janela(wx.Frame):
             self.caixa.Clear()
         self._preencher_mensagens()
         if anexo.tipo != m.VOZ or self.cfg.get("falar_voz_enviada"):
-            texto = tr("Enviando %s, %s.") % (m.NOMES_TIPOS[anexo.tipo],
+            texto = tr("Enviando %s, %s.") % (tr(m.NOMES_TIPOS[anexo.tipo]),
                                           m.tamanho_legivel(anexo.tamanho))
             if anexo.aviso:
                 texto += " " + anexo.aviso
@@ -14818,7 +14819,7 @@ class Janela(wx.Frame):
         self.midias.baixar(x)
         tam = (", " + m.tamanho_legivel(x.tamanho)) if x.tamanho else ""
         self.fala.falar(tr("Baixando %s%s. Esc cancela.") % (
-            m.NOMES_TIPOS.get(x.tipo, "mídia"), tam), interromper=True)
+            tr(m.NOMES_TIPOS.get(x.tipo, n_("mídia"))), tam), interromper=True)
 
     def _cancelar_download(self):
         if self.abrindo is not None and self.midias is not None and \

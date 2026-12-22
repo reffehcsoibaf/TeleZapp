@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from telezapp.midia import armazem
 from telezapp.nucleo import modelos as m, publicar_status as ps
+from telezapp.nucleo.traducao import tr
 
 
 @dataclass
@@ -83,7 +84,7 @@ def _preparar(msg, caminho_da_midia):
     if msg.tipo in MIDIAS:
         caminho = caminho_da_midia(msg)
         if not caminho or not os.path.isfile(caminho):
-            return None, "%s ainda não baixado(a)" % m.NOMES_TIPOS[msg.tipo]
+            return None, tr("%s ainda não baixado(a)") % tr(m.NOMES_TIPOS[msg.tipo])
         return Item("arquivo", msg.texto if msg.tipo not in (
             m.VOZ, m.AUDIO, m.FIGURINHA) else "", caminho, msg.tipo,
             armazem.nome_para_copiar(msg, caminho)), ""

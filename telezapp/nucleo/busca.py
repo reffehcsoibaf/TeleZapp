@@ -17,37 +17,38 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import n_, tr
 
 # Situacao da conversa (todas as marcadas precisam valer)
 SITUACOES = (
-    ("arquivada", "Arquivada"),
-    ("fixada", "Fixada"),
-    ("silenciada", "Silenciada"),
-    ("nao_lida", "Com mensagens não lidas"),
-    ("trancada", "Trancada no celular"),
-    ("temporaria", "Com mensagens temporárias"),
-    ("somente_leitura", "Somente leitura"),
+    ("arquivada", n_("Arquivada")),
+    ("fixada", n_("Fixada")),
+    ("silenciada", n_("Silenciada")),
+    ("nao_lida", n_("Com mensagens não lidas")),
+    ("trancada", n_("Trancada no celular")),
+    ("temporaria", n_("Com mensagens temporárias")),
+    ("somente_leitura", n_("Somente leitura")),
 )
 
 # Tipo de conversa
 TIPOS_DE_CONVERSA = (
-    ("privada", "Conversa com uma pessoa"),
-    ("grupo", "Grupo"),
-    ("canal", "Canal"),
+    ("privada", n_("Conversa com uma pessoa")),
+    ("grupo", n_("Grupo")),
+    ("canal", n_("Canal")),
 )
 
 # Tipo de conteudo da mensagem (basta uma das marcadas)
 TIPOS_DE_MENSAGEM = (
-    (m.TEXTO, "Texto"),
-    (m.FOTO, "Foto"),
-    (m.VIDEO, "Vídeo"),
-    (m.VOZ, "Mensagem de voz"),
-    (m.AUDIO, "Áudio"),
-    (m.DOCUMENTO, "Documento"),
-    (m.FIGURINHA, "Figurinha"),
-    ("enquete", "Enquete"),
-    ("chamada", "Chamada"),
-    (m.OUTRO, "Outros"),
+    (m.TEXTO, n_("Texto")),
+    (m.FOTO, n_("Foto")),
+    (m.VIDEO, n_("Vídeo")),
+    (m.VOZ, n_("Mensagem de voz")),
+    (m.AUDIO, n_("Áudio")),
+    (m.DOCUMENTO, n_("Documento")),
+    (m.FIGURINHA, n_("Figurinha")),
+    ("enquete", n_("Enquete")),
+    ("chamada", n_("Chamada")),
+    (m.OUTRO, n_("Outros")),
 )
 
 # A linha que uma chamada deixa na conversa (nucleo.chamadas) e uma mensagem
@@ -62,30 +63,30 @@ def e_chamada(x):
 
 # Caracteristicas da mensagem (todas as marcadas precisam valer)
 CARACTERISTICAS = (
-    ("favorita", "Favorita"),
-    ("com_midia", "Com foto, vídeo, áudio, voz, documento ou figurinha"),
-    ("com_link", "Com link"),
-    ("com_mencao", "Com menção"),
-    ("resposta", "É resposta a outra mensagem"),
-    ("com_reacao", "Com reações"),
-    ("cita_voce", "Cita ou responde a você"),
-    ("editada", "Editada"),
-    ("encaminhada", "Encaminhada"),
-    ("apagada", "Apagada pelo remetente"),
-    ("ouvida", "Áudio ou voz já ouvido"),
-    ("nao_ouvida", "Áudio ou voz ainda não ouvido"),
-    ("com_botoes", "Com botões"),
-    ("temporaria", "Mensagem temporária"),
-    ("com_ia", "Com transcrição ou descrição feita por IA"),
+    ("favorita", n_("Favorita")),
+    ("com_midia", n_("Com foto, vídeo, áudio, voz, documento ou figurinha")),
+    ("com_link", n_("Com link")),
+    ("com_mencao", n_("Com menção")),
+    ("resposta", n_("É resposta a outra mensagem")),
+    ("com_reacao", n_("Com reações")),
+    ("cita_voce", n_("Cita ou responde a você")),
+    ("editada", n_("Editada")),
+    ("encaminhada", n_("Encaminhada")),
+    ("apagada", n_("Apagada pelo remetente")),
+    ("ouvida", n_("Áudio ou voz já ouvido")),
+    ("nao_ouvida", n_("Áudio ou voz ainda não ouvido")),
+    ("com_botoes", n_("Com botões")),
+    ("temporaria", n_("Mensagem temporária")),
+    ("com_ia", n_("Com transcrição ou descrição feita por IA")),
 )
 
 # Estado de uma mensagem que eu enviei
 ESTADOS_DE_ENVIO = (
-    (m.ENVIADA, "Enviada"),
-    (m.ENTREGUE, "Entregue"),
-    (m.LIDA, "Lida"),
-    (m.REPRODUZIDA, "Ouvida pela outra pessoa"),
-    (m.FALHOU, "Falhou"),
+    (m.ENVIADA, n_("Enviada")),
+    (m.ENTREGUE, n_("Entregue")),
+    (m.LIDA, n_("Lida")),
+    (m.REPRODUZIDA, n_("Ouvida pela outra pessoa")),
+    (m.FALHOU, n_("Falhou")),
 )
 
 _MIDIAS = (m.FOTO, m.VIDEO, m.VOZ, m.AUDIO, m.DOCUMENTO, m.FIGURINHA)
@@ -138,55 +139,55 @@ class Criterios:
         nomes = dict(SITUACOES)
         partes = []
         if self.termo.strip():
-            partes.append(("frase " if self.frase_exata else "") +
-                          "“%s”" % self.termo.strip())
+            partes.append((tr("frase “%s”") if self.frase_exata
+                           else "“%s”") % self.termo.strip())
         if self.servicos:
-            partes.append("serviço " + " ou ".join(
+            partes.append(tr("serviço %s") % tr(" ou ").join(
                 m.SERVICOS.get(s, s) for s in sorted(self.servicos)))
         if self.contas:
-            partes.append("conta " + " ou ".join(
+            partes.append(tr("conta %s") % tr(" ou ").join(
                 nome_de_conta(c) for c in sorted(self.contas)))
         if self.tipos_de_conversa:
             rot = dict(TIPOS_DE_CONVERSA)
-            partes.append(" ou ".join(
-                rot.get(t, t).lower() for t in sorted(self.tipos_de_conversa)))
+            partes.append(tr(" ou ").join(
+                tr(rot.get(t, t)).lower() for t in sorted(self.tipos_de_conversa)))
         for s in sorted(self.situacoes):
-            partes.append("conversa " + nomes.get(s, s).lower())
+            partes.append(tr("conversa %s") % tr(nomes.get(s, s)).lower())
         if self.conversa_contem.strip():
-            partes.append("conversa com “%s” no nome" %
+            partes.append(tr("conversa com “%s” no nome") %
                           self.conversa_contem.strip())
         if self.tipos_de_mensagem:
             rot = dict(TIPOS_DE_MENSAGEM)
-            partes.append(" ou ".join(
-                rot.get(t, t).lower() for t in sorted(self.tipos_de_mensagem)))
+            partes.append(tr(" ou ").join(
+                tr(rot.get(t, t)).lower() for t in sorted(self.tipos_de_mensagem)))
         rot = dict(CARACTERISTICAS)
         for c in sorted(self.caracteristicas):
-            partes.append(rot.get(c, c).lower())
+            partes.append(tr(rot.get(c, c)).lower())
         if self.minha is True:
-            partes.append("enviadas por você")
+            partes.append(tr("enviadas por você"))
         elif self.minha is False:
-            partes.append("enviadas por outras pessoas")
+            partes.append(tr("enviadas por outras pessoas"))
         if self.autor_contem.strip():
-            partes.append("de quem tem “%s” no nome" %
+            partes.append(tr("de quem tem “%s” no nome") %
                           self.autor_contem.strip())
         if self.data_de is not None:
-            partes.append("a partir de " + _dia(self.data_de))
+            partes.append(tr("a partir de %s") % _dia(self.data_de))
         if self.data_ate is not None:
-            partes.append("até " + _dia(self.data_ate))
+            partes.append(tr("até %s") % _dia(self.data_ate))
         if self.segundos_min is not None:
-            partes.append("com pelo menos %d s" % self.segundos_min)
+            partes.append(tr("com pelo menos %d s") % self.segundos_min)
         if self.segundos_max is not None:
-            partes.append("com no máximo %d s" % self.segundos_max)
+            partes.append(tr("com no máximo %d s") % self.segundos_max)
         if self.tamanho_min is not None:
-            partes.append("com pelo menos " + m.tamanho_legivel(
+            partes.append(tr("com pelo menos %s") % m.tamanho_legivel(
                 self.tamanho_min))
         if self.tamanho_max is not None:
-            partes.append("com no máximo " + m.tamanho_legivel(
+            partes.append(tr("com no máximo %s") % m.tamanho_legivel(
                 self.tamanho_max))
         rot = dict(ESTADOS_DE_ENVIO)
         for e in sorted(self.estados_de_envio):
-            partes.append("minha mensagem " + rot.get(e, e).lower())
-        return ", ".join(partes) if partes else "sem critérios"
+            partes.append(tr("minha mensagem %s") % tr(rot.get(e, e)).lower())
+        return ", ".join(partes) if partes else tr("sem critérios")
 
 
 def _dia(ts):

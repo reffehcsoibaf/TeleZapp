@@ -13,6 +13,7 @@ Uma flag sem valor (ou a conversa na conversa aberta) é omitida da frase,
 como era antes do modelo editável.
 """
 import re
+from telezapp.nucleo.traducao import n_, tr
 
 ITENS = (
     ("inicio", "As palavras \"Nova mensagem\""),
@@ -45,9 +46,9 @@ _LIGACOES = re.compile(r"(?<!\w)(?:em|de|na|no|com|por|para)\s*(?=[.,;:]|$)")
 TIPOS = ("privada", "grupo", "canal")
 TIPO_PADRAO = "privada"
 ROTULOS_TIPO = {
-    "privada": "Conversas individuais",
-    "grupo": "Grupos",
-    "canal": "Canais",
+    "privada": n_("Conversas individuais"),
+    "grupo": n_("Grupos"),
+    "canal": n_("Canais"),
 }
 # Dados ficticios para o botao de teste, um por tipo de conversa. Nao vem
 # de conta nem de mensagem nenhuma: serve so para ouvir o modelo montado.
@@ -59,8 +60,8 @@ EXEMPLOS = {
     "canal": {"conversa": "Canal de atualizações do TeleZapp",
               "servico": "Telegram", "autor": "TeleZapp"},
 }
-EXEMPLO_COMUM = {"conta": "Minha conta", "hora": "10:00",
-                 "conteudo": "Mensagem de teste"}
+EXEMPLO_COMUM = {"conta": n_("Minha conta"), "hora": "10:00",
+                 "conteudo": n_("Mensagem de teste")}
 # O som de notificação falsa imita o de uma mensagem real do mesmo tipo.
 EVENTOS_EXEMPLO = {"privada": "nova_pessoal", "grupo": "nova_grupo",
                    "canal": "nova_canal"}
@@ -72,7 +73,7 @@ def normalizar_tipo(tipo):
 
 
 def rotulo_tipo(tipo):
-    return ROTULOS_TIPO[normalizar_tipo(tipo)]
+    return tr(ROTULOS_TIPO[normalizar_tipo(tipo)])
 
 
 def _bloco_padrao():
@@ -224,9 +225,9 @@ def mover(valor, chave, delta, tipo=TIPO_PADRAO):
 
 
 def texto_do_item(valor, chave, tipo=TIPO_PADRAO):
-    estado = "desativado" if chave in bloco(valor, tipo)["ocultos"] \
-        else "ativado"
-    return "%s: %s" % (ROTULOS[chave], estado)
+    estado = tr("desativado") if chave in bloco(valor, tipo)["ocultos"] \
+        else tr("ativado")
+    return "%s: %s" % (tr(ROTULOS[chave]), estado)
 
 
 def _limpar(texto):
@@ -269,7 +270,9 @@ def exemplo_de_aviso(valor, tipo=TIPO_PADRAO):
     """Frase que seria falada numa notificação falsa daquele tipo, com os
     dados de EXEMPLOS. Modelo vazio continua sem dizer nada."""
     tipo = normalizar_tipo(tipo)
-    partes = {"inicio": "Nova mensagem"}
+    partes = {"inicio": tr("Nova mensagem")}
     partes.update(EXEMPLO_COMUM)
     partes.update(EXEMPLOS[tipo])
+    partes["conta"] = tr(partes["conta"])
+    partes["conteudo"] = tr(partes["conteudo"])
     return montar(valor, partes, aberta=False, tipo=tipo)

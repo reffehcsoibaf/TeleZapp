@@ -8,6 +8,7 @@ diz ao abrir: com um leitor de tela ligado, o modo para leitor de tela.
 """
 import ctypes
 import logging
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.aparencia")
 
@@ -92,9 +93,9 @@ def rotulo_do_dia(ts, agora=None):
     hoje = time.localtime(agora)
     ontem = time.localtime(agora - 86400)
     if (dia.tm_year, dia.tm_yday) == (hoje.tm_year, hoje.tm_yday):
-        return "Hoje"
+        return tr("Hoje")
     if (dia.tm_year, dia.tm_yday) == (ontem.tm_year, ontem.tm_yday):
-        return "Ontem"
+        return tr("Ontem")
     return time.strftime("%d/%m/%Y", dia)
 
 

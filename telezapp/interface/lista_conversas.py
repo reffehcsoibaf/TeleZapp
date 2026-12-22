@@ -148,7 +148,7 @@ class DialogoListaConversas(wx.Dialog):
             return
         novo, ativado = self.lc.alternar(self.ler(), chave)
         if ativado is None:
-            self._dizer(self.lc.MENSAGEM_DO_MINIMO)
+            self._dizer(tr(self.lc.MENSAGEM_DO_MINIMO))
             return
         self.gravar(novo)
         self._mostrar_modelo(novo)

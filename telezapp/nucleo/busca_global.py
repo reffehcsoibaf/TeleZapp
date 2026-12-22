@@ -13,30 +13,31 @@ respostas numa lista só:
   não segue (o Telegram limita quantas buscas assim se fazem por dia).
 """
 from dataclasses import dataclass, field
+from telezapp.nucleo.traducao import n_, ntr, tr
 
 
 # o que procurar
 MODOS = (
-    ("tudo", "Tudo: conversas, canais, grupos, mensagens e posts públicos"),
-    ("chats", "Só pessoas, bots, grupos e canais"),
-    ("mensagens", "Só mensagens das minhas conversas"),
-    ("posts", "Só posts públicos de canais"),
+    ("tudo", n_("Tudo: conversas, canais, grupos, mensagens e posts públicos")),
+    ("chats", n_("Só pessoas, bots, grupos e canais")),
+    ("mensagens", n_("Só mensagens das minhas conversas")),
+    ("posts", n_("Só posts públicos de canais")),
 )
 
 # tipo de conteudo das mensagens: (chave, rotulo, filtro do Telegram)
 FILTROS = (
-    ("qualquer", "Qualquer tipo", ""),
-    ("fotos", "Fotos", "InputMessagesFilterPhotos"),
-    ("videos", "Vídeos", "InputMessagesFilterVideo"),
-    ("arquivos", "Arquivos", "InputMessagesFilterDocument"),
-    ("musica", "Músicas", "InputMessagesFilterMusic"),
-    ("voz", "Mensagens de voz", "InputMessagesFilterVoice"),
-    ("links", "Links", "InputMessagesFilterUrl"),
-    ("gifs", "GIFs", "InputMessagesFilterGif"),
+    ("qualquer", n_("Qualquer tipo"), ""),
+    ("fotos", n_("Fotos"), "InputMessagesFilterPhotos"),
+    ("videos", n_("Vídeos"), "InputMessagesFilterVideo"),
+    ("arquivos", n_("Arquivos"), "InputMessagesFilterDocument"),
+    ("musica", n_("Músicas"), "InputMessagesFilterMusic"),
+    ("voz", n_("Mensagens de voz"), "InputMessagesFilterVoice"),
+    ("links", n_("Links"), "InputMessagesFilterUrl"),
+    ("gifs", n_("GIFs"), "InputMessagesFilterGif"),
 )
 
-ROTULO_DO_TIPO = {"privada": "Pessoa", "bot": "Bot", "grupo": "Grupo",
-                  "canal": "Canal"}
+ROTULO_DO_TIPO = {"privada": n_("Pessoa"), "bot": n_("Bot"), "grupo": n_("Grupo"),
+                  "canal": n_("Canal")}
 
 
 def filtro_do_telegram(chave):
@@ -68,15 +69,18 @@ class ResultadoChat:
 
     def texto_da_lista(self, nome_de_conta=None):
         c = self.conversa
-        partes = [ROTULO_DO_TIPO.get(self.tipo, "Conversa") + ": " + c.nome]
+        partes = [tr(ROTULO_DO_TIPO.get(self.tipo, n_("Conversa"))) + ": "
+                  + c.nome]
         if self.usuario:
             partes.append("@" + self.usuario.lstrip("@"))
         if self.membros:
-            unidade = "inscritos" if c.tipo == "canal" else "membros"
-            partes.append("%d %s" % (self.membros, unidade))
-        partes.append("na sua lista" if self.participa else "você não participa")
+            unidade = tr("%d inscritos") if c.tipo == "canal" \
+                else tr("%d membros")
+            partes.append(unidade % self.membros)
+        partes.append(tr("na sua lista") if self.participa
+                      else tr("você não participa"))
         if nome_de_conta:
-            partes.append("conta " + nome_de_conta(c.conta_id))
+            partes.append(tr("conta %s") % nome_de_conta(c.conta_id))
         return ", ".join(partes)
 
 
@@ -106,7 +110,7 @@ def linhas(resultado, termo, nome_de_conta=None):
         for x, conv in achadas:
             a = busca.achado_do_servidor(x, conv, termo)
             texto = a.texto_da_lista(nome_de_conta)
-            saida.append((tipo, a, ("Post público: " + texto)
+            saida.append((tipo, a, (tr("Post público: %s") % texto)
                           if tipo == "post" else texto))
     return saida
 
@@ -114,11 +118,12 @@ def linhas(resultado, termo, nome_de_conta=None):
 def resumo(n_chats, n_mensagens, n_posts):
     """'3 conversas, 10 mensagens' para falar ao terminar."""
     partes = []
-    for n, um, varios in ((n_chats, "conversa", "conversas"),
-                          (n_mensagens, "mensagem", "mensagens"),
-                          (n_posts, "post público", "posts públicos")):
+    for n, forma in (
+            (n_chats, ntr("%d conversa", "%d conversas", n_chats)),
+            (n_mensagens, ntr("%d mensagem", "%d mensagens", n_mensagens)),
+            (n_posts, ntr("%d post público", "%d posts públicos", n_posts))):
         if n:
-            partes.append("%d %s" % (n, um if n == 1 else varios))
+            partes.append(forma % n)
     return ", ".join(partes)
 
 

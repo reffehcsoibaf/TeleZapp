@@ -10,6 +10,8 @@ ativado. Substitui a antiga opcao `estilo` ("Como cada mensagem e lida"):
 `do_estilo` converte o que a pessoa tinha.
 """
 
+from telezapp.nucleo.traducao import n_, tr
+
 ITENS = (
     ("autor", "Nome de quem enviou"),
     ("hora", "Hora ou data da mensagem"),
@@ -32,11 +34,11 @@ CONTEUDO = ("conteudo", "marcas", "links", "previa", "ia", "reacoes",
 # da linha, como sempre; ligando o item, ele entra na posicao escolhida.
 PADRAO = {"ordem": list(CHAVES), "ocultos": ["thread"],
           "autor_so_quando_muda": False}
-MENSAGEM_DO_MINIMO = "Pelo menos um item precisa ficar ativado."
+MENSAGEM_DO_MINIMO = n_("Pelo menos um item precisa ficar ativado.")
 ESCOLHAS_DIGITAR = (("pular", "Pular para o item que começa com a letra"),
                     ("campo", "Ir direto para o campo de escrever a mensagem"))
-ROTULO_SO_QUANDO_MUDA = ("Mostrar o nome de quem enviou só quando muda "
-                         "(some também a repetição seguida)")
+ROTULO_SO_QUANDO_MUDA = n_("Mostrar o nome de quem enviou só quando muda "
+                           "(some também a repetição seguida)")
 
 
 def normalizar(valor):
@@ -148,5 +150,5 @@ def mover(valor, chave, delta):
 def texto_do_item(valor, chave):
     """"Conteúdo: ativado" para a lista da janela."""
     lay = normalizar(valor)
-    return "%s: %s" % (ROTULOS[chave], "desativado"
-                       if chave in lay["ocultos"] else "ativado")
+    return "%s: %s" % (tr(ROTULOS[chave]), tr("desativado")
+                       if chave in lay["ocultos"] else tr("ativado"))

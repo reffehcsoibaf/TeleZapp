@@ -81,7 +81,8 @@ class DialogoNovoFiltro(wx.Dialog):
         editado (None para um novo)."""
         super().__init__(pai, title=tr("Editar filtro") if filtro else
                          tr("Novo filtro"), style=wx.DEFAULT_DIALOG_STYLE)
-        self._contas, self._tipos = list(contas), list(tipos)
+        self._contas = list(contas)
+        self._tipos = [(v, tr(r)) for v, r in tipos]
         self._filtros = filtros
         self._editando = filtro
         filtro = filtro or {}

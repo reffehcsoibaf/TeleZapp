@@ -9,6 +9,8 @@ mensagem original nao esta na lista (ficou fora da janela carregada ou foi
 limpa) continua aparecendo solta, como qualquer outra.
 """
 
+from telezapp.nucleo.traducao import ntr, tr
+
 
 def raiz_de(x, porid):
     """Id da mensagem que abre a thread de `x` (o proprio id de `x` se ela
@@ -135,16 +137,16 @@ def contar_nao_lidas(msgs, ids, mapa=None):
 def rotulo(n, nao_lidas=0, setas=True):
     """O trecho que a linha da raiz ganha: '3 respostas, 2 nao lidas, seta
     direita abre a thread' (ou Enter, sem a navegacao por setas)."""
-    texto = "%d %s" % (n, "resposta" if n == 1 else "respostas")
+    texto = ntr("%d resposta", "%d respostas", n) % n
     if nao_lidas:
-        texto += ", %d %s" % (nao_lidas, "não lida" if nao_lidas == 1
-                              else "não lidas")
-    return texto + (", seta direita abre a thread" if setas
-                    else ", Enter abre a thread")
+        texto += ", " + ntr("%d não lida", "%d não lidas",
+                            nao_lidas) % nao_lidas
+    return texto + (tr(", seta direita abre a thread") if setas
+                    else tr(", Enter abre a thread"))
 
 
 def rotulo_item(n, nao_lidas=0, setas=True):
     """O item "thread" da lista de mensagens, na posicao que a pessoa
     escolheu: 'thread com 3 respostas, 2 nao lidas, seta direita abre a
     thread'. Substitui o sufixo no fim da linha, sem perder nada dele."""
-    return "thread com " + rotulo(n, nao_lidas, setas)
+    return tr("thread com %s") % rotulo(n, nao_lidas, setas)

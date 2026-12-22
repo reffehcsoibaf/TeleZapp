@@ -3358,13 +3358,13 @@ msgid "Enter"
 msgstr "Enter"
 
 msgid "1 mídia colada"
-msgstr "1 multimédia colada"
+msgstr "1 ficheiro multimédia colado"
 
 msgid "Enviado como documento"
 msgstr "Enviado como documento"
 
 msgid "%d mídias coladas"
-msgstr "%d multimédia coladas"
+msgstr "%d ficheiros multimédia colados"
 
 msgid "Pastas não podem ser enviadas."
 msgstr "Pastas não podem ser enviadas."
@@ -4021,10 +4021,10 @@ msgid "Mídias (Menu abre as ações; Control Espaço marca)"
 msgstr "Multimédia (Menu abre as ações; Control Espaço marca)"
 
 msgid "1 mídia"
-msgstr "1 multimédia"
+msgstr "1 ficheiro multimédia"
 
 msgid "Baixando as mídias marcadas"
-msgstr "A transferir a multimédia marcadas"
+msgstr "A transferir a multimédia marcada"
 
 msgid "Baixando para salvar"
 msgstr "A transferir para guardar"
@@ -4171,10 +4171,10 @@ msgid "Mídias de %s"
 msgstr "Multimédia de %s"
 
 msgid "%d mídias"
-msgstr "%d multimédia"
+msgstr "%d ficheiros multimédia"
 
 msgid "Pasta onde salvar as %d mídias"
-msgstr "Pasta onde guardar as %d multimédia"
+msgstr "Pasta onde guardar os %d ficheiros multimédia"
 
 msgid "Salvar as mídias"
 msgstr "Guardar a multimédia"
@@ -4336,7 +4336,7 @@ msgid "&Mídias"
 msgstr "&Multimédia"
 
 msgid "&Baixar as mídias que faltam..."
-msgstr "&Transferir a multimédia que faltam..."
+msgstr "&Transferir a multimédia que falta..."
 
 msgid "&Grupos em comum"
 msgstr "&Grupos em comum"
@@ -4348,7 +4348,7 @@ msgid "%d das marcadas ainda não estão neste computador. Baixar antes de salva
 msgstr "%d das marcadas ainda não estão neste computador. Transferir antes de guardar? (Sem transferir, só as outras %d são guardas.)"
 
 msgid "O TeleZapp vai procurar as %d mídias desta conversa que ainda não estão neste computador e baixá-las, da mais nova para a mais antiga."
-msgstr "O TeleZapp vai procurar as %d multimédia desta conversa que ainda não estão neste computador e transferi-las, da mais nova para a mais antiga."
+msgstr "O TeleZapp vai procurar os %d ficheiros multimédia desta conversa que ainda não estão neste computador e transferi-los, do mais novo para o mais antigo."
 
 msgid "&Buscar no celular"
 msgstr "&Pesquisar no telemóvel"
@@ -5227,7 +5227,7 @@ msgid "Assuntos (%d de %d)"
 msgstr "Assuntos (%d de %d)"
 
 msgid "O %s é um aplicativo para conversar pelo WhatsApp e pelo Telegram na mesma janela, feito para quem usa leitor de tela: mensagens, mídias, chamadas, status e histórias, várias contas e inteligência artificial opcional para transcrever e descrever.\n\nVersão %s. Software experimental: use por sua conta e risco. Não é um produto oficial do WhatsApp nem do Telegram.\n\nInstalar copia o programa para este computador e cria os atalhos. Uma cópia portátil leva o programa e os seus dados numa pasta, por exemplo para um pendrive."
-msgstr "O %s é uma aplicação para conversar pelo WhatsApp e pelo Telegram na mesma janela, feito para quem usa leitor de ecrã: mensagens, multimédia, chamadas, estado e histórias, várias contas e inteligência artificial opcional para transcrever e descrever.\n\nVersão %s. Software experimental: use por sua conta e risco. Não é um produto oficial do WhatsApp nem do Telegram.\n\nInstalar copia o programa para este computador e cria os atalhos. Uma cópia portátil leva o programa e os seus dados numa pasta, por exemplo para um pendrive."
+msgstr "O %s é uma aplicação para conversar pelo WhatsApp e pelo Telegram na mesma janela, feita para quem usa leitor de ecrã: mensagens, multimédia, chamadas, estado e histórias, várias contas e inteligência artificial opcional para transcrever e descrever.\n\nVersão %s. Software experimental: use por sua conta e risco. Não é um produto oficial do WhatsApp nem do Telegram.\n\nInstalar copia o programa para este computador e cria os atalhos. Uma cópia portátil leva o programa e os seus dados numa pasta, por exemplo para um pendrive."
 
 msgid "Você também pode usar sem instalar."
 msgstr "Você também pode usar sem instalar."
@@ -5245,7 +5245,7 @@ msgid "As contas e os dados continuam guardados, e você pode instalar os módul
 msgstr "As contas e os dados continuam guardados, e você pode instalar os módulos de novo quando quiser. Continuar?"
 
 msgid "Apagar também os dados dos módulos removidos?\n\nSeriam apagadas %d conta(s): %s. Isso inclui a sessão (a conta sai do aparelho conectado), as conversas, as mensagens, as mídias guardadas e as configurações dessas contas.\n\nNÃO dá para desfazer. Os dados compartilhados pelos dois serviços não são apagados.\n\nSim apaga; Não mantém os dados, e as contas aparecem como \"módulo não instalado\" até você instalar o módulo de novo."
-msgstr "Apagar também os dados dos módulos removidos?\n\nSeriam apagadas %d conta(s): %s. Isso inclui a sessão (a conta sai do aparelho ligado), as conversas, as mensagens, a multimédia guardadas e as definições dessas contas.\n\nNÃO dá para desfazer. Os dados partilhados pelos dois serviços não são apagados.\n\nSim apaga; Não mantém os dados, e as contas aparecem como \"módulo não instalado\" até você instalar o módulo de novo."
+msgstr "Apagar também os dados dos módulos removidos?\n\nSeriam apagadas %d conta(s): %s. Isso inclui a sessão (a conta sai do aparelho ligado), as conversas, as mensagens, a multimédia guardada e as definições dessas contas.\n\nNÃO dá para desfazer. Os dados partilhados pelos dois serviços não são apagados.\n\nSim apaga; Não mantém os dados, e as contas aparecem como \"módulo não instalado\" até você instalar o módulo de novo."
 
 msgid "Aguarde..."
 msgstr "Aguarde..."
@@ -6427,7 +6427,7 @@ msgid "Não consegui salvar o perfil."
 msgstr "Não consegui guardar o perfil."
 
 msgid "Conversa salva: %d mensagens e %d mídias em %s."
-msgstr "Conversa guardada: %d mensagens e %d multimédia em %s."
+msgstr "Conversa guardada: %d mensagens e %d ficheiros multimédia em %s."
 
 msgid "o serviço não conseguiu informar"
 msgstr "o serviço não conseguiu informar"
@@ -6493,13 +6493,13 @@ msgid "Copiar "
 msgstr "Copiar "
 
 msgid "enviando %d mídias"
-msgstr "a enviar %d multimédia"
+msgstr "a enviar %d ficheiros multimédia"
 
 msgid "baixando mídia %d%%"
 msgstr "a transferir multimédia %d%%"
 
 msgid "baixando %d mídias"
-msgstr "a transferir %d multimédia"
+msgstr "a transferir %d ficheiros multimédia"
 
 msgid "Nome da conta"
 msgstr "Nome da conta"
@@ -6754,7 +6754,7 @@ msgid "Dias"
 msgstr "Dias"
 
 msgid "Só as mídias baixadas (as mensagens ficam)"
-msgstr "Só a multimédia transferidas (as mensagens ficam)"
+msgstr "Só a multimédia transferida (as mensagens ficam)"
 
 msgid "Mensagens, com as mídias delas"
 msgstr "Mensagens, com a multimédia delas"
@@ -8263,7 +8263,7 @@ msgid "Download de mídias"
 msgstr "Transferência de multimédia"
 
 msgid "Quando um download que você pediu, ou o envio de um arquivo grande, demora mais de um segundo, abre uma janela com uma barra de progresso. O leitor de tela acompanha a barra (o NVDA toca bipes que sobem do grave ao agudo conforme ela avança). O TeleZapp não fala nem escreve a porcentagem: quem decide se a barra fala, bipa, os dois ou fica quieta é a configuração de barras de progresso do próprio leitor de tela (no NVDA, Configurações, Apresentação de objetos). No download a janela tem o botão Cancelar (Esc também cancela). Com a janela aberta, a fala do avanço (Porcentagem falada no download) fica quieta. Desmarcada, o avanço só aparece no título, na barra de situação e na fala. Atualizar, instalar e fazer backup sempre mostram a barra."
-msgstr "Quando uma transferência que você pediu, ou o envio de um ficheiro grande, demora mais de um segundo, abre uma janela com uma barra de progresso. O leitor de ecrã acompanha a barra (o NVDA toca bips que sobem do grave ao agudo conforme ela avança). O TeleZapp não fala nem escreve a percentagem: quem decide se a barra fala, bipa, os dois ou fica quieta é a definição de barras de progresso do próprio leitor de ecrã (no NVDA, Definições, Apresentação de objetos). Na transferência a janela tem o botão Cancelar (Esc também cancela). Com a janela aberta, a fala do avanço (Percentagem falada no transferência) fica quieta. Desmarcada, o avanço só aparece no título, na barra de situação e na fala. Atualizar, instalar e fazer backup sempre mostram a barra."
+msgstr "Quando uma transferência que você pediu, ou o envio de um ficheiro grande, demora mais de um segundo, abre uma janela com uma barra de progresso. O leitor de ecrã acompanha a barra (o NVDA toca bips que sobem do grave ao agudo conforme ela avança). O TeleZapp não fala nem escreve a percentagem: quem decide se a barra fala, bipa, os dois ou fica quieta é a definição de barras de progresso do próprio leitor de ecrã (no NVDA, Definições, Apresentação de objetos). Na transferência a janela tem o botão Cancelar (Esc também cancela). Com a janela aberta, a fala do avanço (Percentagem falada na transferência) fica quieta. Desmarcada, o avanço só aparece no título, na barra de situação e na fala. Atualizar, instalar e fazer backup sempre mostram a barra."
 
 msgid "Ao tocar um áudio ou mensagem de voz"
 msgstr "Ao tocar um áudio ou mensagem de voz"
@@ -8617,7 +8617,7 @@ msgid "Falar o avanço do download"
 msgstr "Falar o avanço da transferência"
 
 msgid "De quanto em quanto o avanço de um download pedido por você, ou de um arquivo que você envia, é falado (por exemplo, 10 por cento, 20 por cento). No WhatsApp o avanço só existe com a DLL do neonize que o TeleZapp usa; com a oficial, a mídia vai e vem inteira de uma vez, sem porcentagens no meio. A barra de situação e o título da janela mostram o avanço mesmo com a fala desligada."
-msgstr "De quanto em quanto o avanço de uma transferência pedido por você, ou de um ficheiro que você envia, é falado (por exemplo, 10 por cento, 20 por cento). No WhatsApp o avanço só existe com a DLL do neonize que o TeleZapp usa; com a oficial, a multimédia vai e vem inteira de uma vez, sem percentagens no meio. A barra de situação e o título da janela mostram o avanço mesmo com a fala desligada."
+msgstr "De quanto em quanto o avanço de uma transferência pedida por você, ou de um ficheiro que você envia, é falado (por exemplo, 10 por cento, 20 por cento). No WhatsApp o avanço só existe com a DLL do neonize que o TeleZapp usa; com a oficial, a multimédia vai e vem inteira de uma vez, sem percentagens no meio. A barra de situação e o título da janela mostram o avanço mesmo com a fala desligada."
 
 msgid "A cada 25%"
 msgstr "A cada 25%"
@@ -8818,7 +8818,7 @@ msgid "Perguntar antes de limpar uma conversa"
 msgstr "Perguntar antes de limpar uma conversa"
 
 msgid "Ao limpar uma conversa (o item Limpar a conversa do menu Conversas ou a opção de limpar ao apagar um grupo), ou várias marcadas, o TeleZapp pergunta antes e, quando dá para limpar também no celular, se é aqui e no celular ou só aqui. Desmarcada, limpa na hora, aqui e também no celular quando a conta está conectada e deixa (o lembrete de abrir o WhatsApp no celular continua, se estiver marcado abaixo). A conversa continua na lista; as mensagens e as mídias dela é que saem."
-msgstr "Ao limpar uma conversa (o item Limpar a conversa do menu Conversas ou a opção de limpar ao apagar um grupo), ou várias marcadas, o TeleZapp pergunta antes e, quando dá para limpar também no telemóvel, se é aqui e no telemóvel ou só aqui. Desmarcada, limpa na hora, aqui e também no telemóvel quando a conta está ligada e deixa (o lembrete de abrir o WhatsApp no telemóvel continua, se estiver marcado abaixo). A conversa continua na lista; as mensagens e a multimédia dela é que sai."
+msgstr "Ao limpar uma conversa (o item Limpar a conversa do menu Conversas ou a opção de limpar ao apagar um grupo), ou várias marcadas, o TeleZapp pergunta antes e, quando dá para limpar também no telemóvel, se é aqui e no telemóvel ou só aqui. Desmarcada, limpa na hora, aqui e também no telemóvel quando a conta está ligada e deixa (o lembrete de abrir o WhatsApp no telemóvel continua, se estiver marcado abaixo). A conversa continua na lista; as mensagens e a multimédia dela é que saem."
 
 msgid "Lembrar de abrir o WhatsApp no celular antes de apagar lá"
 msgstr "Lembrar de abrir o WhatsApp no telemóvel antes de apagar lá"
@@ -9224,3 +9224,793 @@ msgstr "Contacto sem conversa possível: "
 
 msgid "Busca no robô"
 msgstr "Pesquisa no robô"
+
+# ===== linhas das listas e avisos =====
+
+msgid " em %s"
+msgstr " em %s"
+
+msgid "Hoje"
+msgstr "Hoje"
+
+msgid "Ontem"
+msgstr "Ontem"
+
+msgid "Conversas individuais"
+msgstr "Conversas individuais"
+
+msgid "Minha conta"
+msgstr "A minha conta"
+
+msgid "Mensagem de teste"
+msgstr "Mensagem de teste"
+
+msgid "Arquivada"
+msgstr "Arquivada"
+
+msgid "Fixada"
+msgstr "Afixada"
+
+msgid "Silenciada"
+msgstr "Silenciada"
+
+msgid "Com mensagens não lidas"
+msgstr "Com mensagens não lidas"
+
+msgid "Trancada no celular"
+msgstr "Bloqueada no telemóvel"
+
+msgid "Com mensagens temporárias"
+msgstr "Com mensagens temporárias"
+
+msgid "Somente leitura"
+msgstr "Só de leitura"
+
+msgid "Foto"
+msgstr "Foto"
+
+msgid "Mensagem de voz"
+msgstr "Mensagem de voz"
+
+msgid "Figurinha"
+msgstr "Autocolante"
+
+msgid "Outros"
+msgstr "Outros"
+
+msgid "Favorita"
+msgstr "Favorita"
+
+msgid "Com foto, vídeo, áudio, voz, documento ou figurinha"
+msgstr "Com foto, vídeo, áudio, voz, documento ou autocolante"
+
+msgid "Com link"
+msgstr "Com ligação"
+
+msgid "Com menção"
+msgstr "Com menção"
+
+msgid "É resposta a outra mensagem"
+msgstr "É resposta a outra mensagem"
+
+msgid "Com reações"
+msgstr "Com reações"
+
+msgid "Cita ou responde a você"
+msgstr "Cita ou responde a si"
+
+msgid "Editada"
+msgstr "Editada"
+
+msgid "Encaminhada"
+msgstr "Reencaminhada"
+
+msgid "Apagada pelo remetente"
+msgstr "Eliminada pelo remetente"
+
+msgid "Áudio ou voz já ouvido"
+msgstr "Áudio ou voz já ouvido"
+
+msgid "Áudio ou voz ainda não ouvido"
+msgstr "Áudio ou voz ainda não ouvido"
+
+msgid "Com botões"
+msgstr "Com botões"
+
+msgid "Mensagem temporária"
+msgstr "Mensagem temporária"
+
+msgid "Com transcrição ou descrição feita por IA"
+msgstr "Com transcrição ou descrição feita por IA"
+
+msgid "Enviada"
+msgstr "Enviada"
+
+msgid "Entregue"
+msgstr "Entregue"
+
+msgid "Lida"
+msgstr "Lida"
+
+msgid "Ouvida pela outra pessoa"
+msgstr "Ouvida pela outra pessoa"
+
+msgid "Falhou"
+msgstr "Falhou"
+
+msgid "sem critérios"
+msgstr "sem critérios"
+
+msgid "enviadas por você"
+msgstr "enviadas por si"
+
+msgid "serviço %s"
+msgstr "serviço %s"
+
+msgid "conta %s"
+msgstr "conta %s"
+
+msgid "conversa %s"
+msgstr "conversa %s"
+
+msgid "conversa com “%s” no nome"
+msgstr "conversa com “%s” no nome"
+
+msgid "enviadas por outras pessoas"
+msgstr "enviadas por outras pessoas"
+
+msgid "de quem tem “%s” no nome"
+msgstr "de quem tem “%s” no nome"
+
+msgid "a partir de %s"
+msgstr "a partir de %s"
+
+msgid "até %s"
+msgstr "até %s"
+
+msgid "com pelo menos %d s"
+msgstr "com pelo menos %d s"
+
+msgid "com no máximo %d s"
+msgstr "com no máximo %d s"
+
+msgid "com pelo menos %s"
+msgstr "com pelo menos %s"
+
+msgid "com no máximo %s"
+msgstr "com no máximo %s"
+
+msgid "minha mensagem %s"
+msgstr "a minha mensagem %s"
+
+msgid "frase “%s”"
+msgstr "frase “%s”"
+
+msgid " ou "
+msgstr " ou "
+
+msgid "Bot"
+msgstr "Bot"
+
+msgid "Tudo: conversas, canais, grupos, mensagens e posts públicos"
+msgstr "Tudo: conversas, canais, grupos, mensagens e publicações públicas"
+
+msgid "Só pessoas, bots, grupos e canais"
+msgstr "Só pessoas, bots, grupos e canais"
+
+msgid "Só mensagens das minhas conversas"
+msgstr "Só mensagens das minhas conversas"
+
+msgid "Só posts públicos de canais"
+msgstr "Só publicações públicas de canais"
+
+msgid "Qualquer tipo"
+msgstr "Qualquer tipo"
+
+msgid "Fotos"
+msgstr "Fotos"
+
+msgid "Vídeos"
+msgstr "Vídeos"
+
+msgid "Arquivos"
+msgstr "Ficheiros"
+
+msgid "Músicas"
+msgstr "Músicas"
+
+msgid "Mensagens de voz"
+msgstr "Mensagens de voz"
+
+msgid "Links"
+msgstr "Ligações"
+
+msgid "GIFs"
+msgstr "GIFs"
+
+msgid "%d inscritos"
+msgstr "%d subscritores"
+
+msgid "%d membros"
+msgstr "%d membros"
+
+msgid "na sua lista"
+msgstr "na sua lista"
+
+msgid "você não participa"
+msgstr "não participa"
+
+msgid "Post público: %s"
+msgstr "Publicação pública: %s"
+
+msgid "Mensagens guardadas: %d."
+msgstr "Mensagens guardadas: %d."
+
+msgid "Espaço no TeleZapp: %s (mídias baixadas %s, texto %s)."
+msgstr "Espaço no TeleZapp: %s (multimédia transferida %s, texto %s)."
+
+msgid "Nenhum pedido de entrada esperando."
+msgstr "Nenhum pedido de entrada à espera."
+
+msgid "Pessoa sem nome"
+msgstr "Pessoa sem nome"
+
+msgid "pediu em %s"
+msgstr "pediu em %s"
+
+msgid "Pelo menos um item precisa ficar ativado."
+msgstr "Pelo menos um item tem de ficar ativado."
+
+msgid "comunidade"
+msgstr "comunidade"
+
+msgid "status"
+msgstr "estado"
+
+msgid "%s e %s reagiram"
+msgstr "%s e %s reagiram"
+
+msgid "mais %d"
+msgstr "mais %d"
+
+msgid "silenciada"
+msgstr "silenciada"
+
+msgid "Documentos"
+msgstr "Documentos"
+
+msgid "Figurinhas"
+msgstr "Autocolantes"
+
+msgid "Áudios"
+msgstr "Áudios"
+
+msgid "Você"
+msgstr "Você"
+
+msgid "texto"
+msgstr "texto"
+
+msgid "foto"
+msgstr "foto"
+
+msgid "mensagem de voz"
+msgstr "mensagem de voz"
+
+msgid "áudio"
+msgstr "áudio"
+
+msgid "documento"
+msgstr "documento"
+
+msgid "figurinha"
+msgstr "autocolante"
+
+msgid "mensagem sem suporte ainda"
+msgstr "mensagem ainda não suportada"
+
+msgid "mensagem ainda não recebida"
+msgstr "mensagem ainda não recebida"
+
+msgid "aviso de entrada ou saída"
+msgstr "aviso de entrada ou saída"
+
+msgid "enviando"
+msgstr "a enviar"
+
+msgid "enviada"
+msgstr "enviada"
+
+msgid "entregue"
+msgstr "entregue"
+
+msgid "falhou"
+msgstr "falhou"
+
+msgid "reproduzida"
+msgstr "reproduzida"
+
+msgid "Autor e hora primeiro"
+msgstr "Autor e hora primeiro"
+
+msgid "Conteúdo primeiro"
+msgstr "Conteúdo primeiro"
+
+msgid "Autor só quando muda"
+msgstr "Autor só quando muda"
+
+msgid "localização em tempo real"
+msgstr "localização em tempo real"
+
+msgid "localização"
+msgstr "localização"
+
+msgid "enquete"
+msgstr "sondagem"
+
+msgid "convite de grupo"
+msgstr "convite para grupo"
+
+msgid "evento"
+msgstr "evento"
+
+msgid "produto"
+msgstr "produto"
+
+msgid "contatos"
+msgstr "contactos"
+
+msgid "outro conteúdo"
+msgstr "outro conteúdo"
+
+msgid "desligadas"
+msgstr "desligadas"
+
+msgid "Desligadas"
+msgstr "Desligadas"
+
+msgid "7 dias"
+msgstr "7 dias"
+
+msgid "90 dias"
+msgstr "90 dias"
+
+msgid "1 dia"
+msgstr "1 dia"
+
+msgid "1 mês"
+msgstr "1 mês"
+
+msgid "temporária"
+msgstr "temporária"
+
+msgid "temporária, já passou do prazo"
+msgstr "temporária, já passou o prazo"
+
+msgid "temporária, some %s"
+msgstr "temporária, desaparece %s"
+
+msgid "em %s"
+msgstr "em %s"
+
+msgid "nenhum voto"
+msgstr "nenhum voto"
+
+msgid "Escreva a pergunta."
+msgstr "Escreva a pergunta."
+
+msgid "As opções não podem se repetir."
+msgstr "As opções não podem repetir-se."
+
+msgid "online"
+msgstr "online"
+
+msgid "ouvida"
+msgstr "ouvida"
+
+msgid "mensagem ainda não recebida: o WhatsApp não entregou o conteúdo, ela pode chegar depois"
+msgstr "mensagem ainda não recebida: o WhatsApp não entregou o conteúdo, pode chegar mais tarde"
+
+msgid "Próximo áudio."
+msgstr "Próximo áudio."
+
+msgid "transcrição"
+msgstr "transcrição"
+
+msgid "em resposta a uma mensagem mais antiga"
+msgstr "em resposta a uma mensagem mais antiga"
+
+msgid "ontem às %s"
+msgstr "ontem às %s"
+
+msgid "hoje às %s"
+msgstr "hoje às %s"
+
+msgid "em %s às %s"
+msgstr "em %s às %s"
+
+msgid "Quiz: tem uma resposta certa"
+msgstr "Quiz: tem uma resposta certa"
+
+msgid "Anônima: ninguém vê quem votou"
+msgstr "Anónima: ninguém vê quem votou"
+
+msgid "Dá para acrescentar opções"
+msgstr "É possível acrescentar opções"
+
+msgid "As opções têm imagem"
+msgstr "As opções têm imagem"
+
+msgid "quiz encerrada"
+msgstr "questionário encerrado"
+
+msgid "quiz"
+msgstr "quiz"
+
+msgid "enquete encerrada"
+msgstr "sondagem encerrada"
+
+msgid ", seu voto"
+msgstr ", o seu voto"
+
+msgid ", resposta certa"
+msgstr ", resposta certa"
+
+msgid "A pergunta pode ter até %d letras."
+msgstr "A pergunta pode ter até %d letras."
+
+msgid "Acrescente pelo menos %d opções."
+msgstr "Acrescente pelo menos %d opções."
+
+msgid "Cada opção deve ter de 1 a %d letras."
+msgstr "Cada opção deve ter de 1 a %d letras."
+
+msgid "%d reações"
+msgstr "%d reações"
+
+msgid "%s e %s"
+msgstr "%s e %s"
+
+msgid "ontem %s"
+msgstr "ontem %s"
+
+msgid "visto por último %s"
+msgstr "visto pela última vez %s"
+
+msgid "recentemente"
+msgstr "recentemente"
+
+msgid "%s está %s"
+msgstr "%s está %s"
+
+msgid "digitando"
+msgstr "a escrever"
+
+msgid "gravando áudio"
+msgstr "a gravar áudio"
+
+msgid "enviando arquivo"
+msgstr "a enviar um ficheiro"
+
+msgid "legenda: %s"
+msgstr "legenda: %s"
+
+msgid "Tocando %s"
+msgstr "A reproduzir %s"
+
+msgid "sua %s"
+msgstr "a sua %s"
+
+msgid "seu %s"
+msgstr "o seu %s"
+
+msgid "a %s"
+msgstr "a %s"
+
+msgid "Enviado por você"
+msgstr "Enviado por si"
+
+msgid "De %s"
+msgstr "De %s"
+
+msgid "Participante final %s"
+msgstr "Participante terminado em %s"
+
+msgid "prévia do link: %s"
+msgstr "pré-visualização da ligação: %s"
+
+msgid "texto do PDF"
+msgstr "texto do PDF"
+
+msgid "descrição"
+msgstr "descrição"
+
+msgid "… (o menu mostra tudo)"
+msgstr "… (o menu mostra tudo)"
+
+msgid " (Enter para ver e votar)"
+msgstr " (Enter para ver e votar)"
+
+msgid "(encaminhada)"
+msgstr "(reencaminhada)"
+
+msgid "(editada)"
+msgstr "(editada)"
+
+msgid "(apagada pelo autor)"
+msgstr "(eliminada pelo autor)"
+
+msgid "(favorita)"
+msgstr "(favorita)"
+
+msgid "(fixada)"
+msgstr "(afixada)"
+
+msgid "(temporária)"
+msgstr "(temporária)"
+
+msgid "com %s"
+msgstr "com %s"
+
+msgid "reações: %s"
+msgstr "reações: %s"
+
+msgid "em resposta a %s: \"%s\""
+msgstr "em resposta a %s: \"%s\""
+
+msgid "em resposta a %s"
+msgstr "em resposta a %s"
+
+msgid "Botão: %s"
+msgstr "Botão: %s"
+
+msgid "Copiar texto"
+msgstr "Copiar texto"
+
+msgid "Copiar legenda"
+msgstr "Copiar legenda"
+
+msgid "Copiar %s"
+msgstr "Copiar %s"
+
+msgid "Copiar link"
+msgstr "Copiar ligação"
+
+msgid "Conversa: %s"
+msgstr "Conversa: %s"
+
+msgid "De: %s"
+msgstr "De: %s"
+
+msgid "Data: %s"
+msgstr "Data: %s"
+
+msgid "Encaminhada: sim"
+msgstr "Reencaminhada: sim"
+
+msgid "Editada: sim"
+msgstr "Editada: sim"
+
+msgid "Apagada pelo autor: sim"
+msgstr "Eliminada pelo autor: sim"
+
+msgid "Mensagem %s"
+msgstr "Mensagem %s"
+
+msgid "Reação: %s de %s"
+msgstr "Reação: %s de %s"
+
+msgid "Prévia do link: %s"
+msgstr "Pré-visualização da ligação: %s"
+
+msgid "Descrição da prévia: %s"
+msgstr "Descrição da pré-visualização: %s"
+
+msgid "Endereço da prévia: %s"
+msgstr "Endereço da pré-visualização: %s"
+
+msgid "Arquivo: %s"
+msgstr "Ficheiro: %s"
+
+msgid "Tamanho: %s"
+msgstr "Tamanho: %s"
+
+msgid "Duração: %s"
+msgstr "Duração: %s"
+
+msgid "Estado: %s"
+msgstr "Estado: %s"
+
+msgid "Mídia: %s"
+msgstr "Multimédia: %s"
+
+msgid "Enviada em: %s"
+msgstr "Enviada em: %s"
+
+msgid "Recebida"
+msgstr "Recebida"
+
+msgid "Aberta"
+msgstr "Aberta"
+
+msgid "Reproduzida"
+msgstr "Reproduzida"
+
+msgid "recebeu"
+msgstr "recebeu"
+
+msgid "abriu"
+msgstr "abriu"
+
+msgid "reproduziu"
+msgstr "reproduziu"
+
+msgid "%s a %s em %s"
+msgstr "%s a %s em %s"
+
+msgid "Texto completo:"
+msgstr "Texto completo:"
+
+msgid "Encerra em %s às %s"
+msgstr "Encerra em %s às %s"
+
+msgid "seu voto: %s"
+msgstr "o seu voto: %s"
+
+msgid "áudio da figurinha"
+msgstr "áudio do autocolante"
+
+msgid "Só dá para ver quem está online se você também aparecer online. Desligue o modo fantasma, ou \"Mostrar status de presença\", nas Configurações."
+msgstr "Só é possível ver quem está online se também aparecer online. Desligue o modo fantasma, ou \"Mostrar estado de presença\", nas Definições."
+
+msgid "%s ficou online."
+msgstr "%s ficou online."
+
+msgid "%s saiu do online."
+msgstr "%s deixou de estar online."
+
+msgid "Lista atualizada: ninguém online"
+msgstr "Lista atualizada: ninguém online"
+
+msgid "Contatos online (%d)"
+msgstr "Contactos online (%d)"
+
+msgid "Verificando: %d por cento"
+msgstr "A verificar: %d por cento"
+
+msgid "%s (do grupo %s)"
+msgstr "%s (do grupo %s)"
+
+msgid "Lista"
+msgstr "Lista"
+
+msgid "Todas as pastas"
+msgstr "Todas as pastas"
+
+msgid "Todas as listas"
+msgstr "Todas as listas"
+
+msgid "thread com %s"
+msgstr "thread com %s"
+
+msgid ", seta direita abre a thread"
+msgstr ", seta para a direita abre a thread"
+
+msgid ", Enter abre a thread"
+msgstr ", Enter abre a thread"
+
+msgid "%d conversa"
+msgid_plural "%d conversas"
+msgstr[0] "%d conversa"
+msgstr[1] "%d conversas"
+
+msgid "%d mensagem"
+msgid_plural "%d mensagens"
+msgstr[0] "%d mensagem"
+msgstr[1] "%d mensagens"
+
+msgid "%d post público"
+msgid_plural "%d posts públicos"
+msgstr[0] "%d publicação pública"
+msgstr[1] "%d publicações públicas"
+
+msgid " (%d baixada, %s)"
+msgid_plural " (%d baixadas, %s)"
+msgstr[0] " (%d transferida, %s)"
+msgstr[1] " (%d transferidas, %s)"
+
+msgid "%d pedido de entrada esperando."
+msgid_plural "%d pedidos de entrada esperando."
+msgstr[0] "%d pedido de entrada à espera."
+msgstr[1] "%d pedidos de entrada à espera."
+
+msgid "%d não lida"
+msgid_plural "%d não lidas"
+msgstr[0] "%d não lida"
+msgstr[1] "%d não lidas"
+
+msgid "%d reação nova à sua mensagem"
+msgid_plural "%d reações novas às suas mensagens"
+msgstr[0] "%d reação nova à sua mensagem"
+msgstr[1] "%d reações novas às suas mensagens"
+
+msgid "%d não visto"
+msgid_plural "%d não vistos"
+msgstr[0] "%d não visto"
+msgstr[1] "%d não vistos"
+
+msgid "%d segundo"
+msgid_plural "%d segundos"
+msgstr[0] "%d segundo"
+msgstr[1] "%d segundos"
+
+msgid "%d minuto"
+msgid_plural "%d minutos"
+msgstr[0] "%d minuto"
+msgstr[1] "%d minutos"
+
+msgid "Início das mensagens não lidas: %d mensagem"
+msgid_plural "Início das mensagens não lidas: %d mensagens"
+msgstr[0] "Início das mensagens não lidas: %d mensagem"
+msgstr[1] "Início das mensagens não lidas: %d mensagens"
+
+msgid "%d pessoa"
+msgid_plural "%d pessoas"
+msgstr[0] "%d pessoa"
+msgstr[1] "%d pessoas"
+
+msgid "%d dia"
+msgid_plural "%d dias"
+msgstr[0] "%d dia"
+msgstr[1] "%d dias"
+
+msgid "%d hora"
+msgid_plural "%d horas"
+msgstr[0] "%d hora"
+msgstr[1] "%d horas"
+
+msgid "%d opção"
+msgid_plural "%d opções"
+msgstr[0] "%d opção"
+msgstr[1] "%d opções"
+
+msgid "%d voto"
+msgid_plural "%d votos"
+msgstr[0] "%d voto"
+msgstr[1] "%d votos"
+
+msgid "com %d link (Tab)"
+msgid_plural "com %d links (Tab)"
+msgstr[0] "com %d ligação (Tab)"
+msgstr[1] "com %d ligações (Tab)"
+
+msgid "com %d opção (Tab)"
+msgid_plural "com %d opções (Tab)"
+msgstr[0] "com %d opção (Tab)"
+msgstr[1] "com %d opções (Tab)"
+
+msgid "com %d botão (Tab)"
+msgid_plural "com %d botões (Tab)"
+msgstr[0] "com %d botão (Tab)"
+msgstr[1] "com %d botões (Tab)"
+
+msgid "(%d comentário)"
+msgid_plural "(%d comentários)"
+msgstr[0] "(%d comentário)"
+msgstr[1] "(%d comentários)"
+
+msgid "Lista atualizada: %d contato online"
+msgid_plural "Lista atualizada: %d contatos online"
+msgstr[0] "Lista atualizada: %d contacto online"
+msgstr[1] "Lista atualizada: %d contactos online"
+
+msgid "%d resposta"
+msgid_plural "%d respostas"
+msgstr[0] "%d resposta"
+msgstr[1] "%d respostas"
+
+msgid "mídia"
+msgstr "multimédia"
+
+msgid "%s ainda não baixado(a)"
+msgstr "%s ainda não transferido(a)"

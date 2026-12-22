@@ -6,13 +6,14 @@ import os
 import re
 
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import n_, ntr, tr
 
 # (chave, rotulo no plural) na ordem em que o filtro oferece
 TIPOS_DE_MIDIA = (
-    ("foto", "Fotos"), ("video", "Vídeos"), ("link", "Links"),
-    ("documento", "Documentos"), ("figurinha", "Figurinhas"),
-    ("contato", "Contatos"), ("voz", "Mensagens de voz"),
-    ("audio", "Áudios"))
+    ("foto", n_("Fotos")), ("video", n_("Vídeos")), ("link", n_("Links")),
+    ("documento", n_("Documentos")), ("figurinha", n_("Figurinhas")),
+    ("contato", n_("Contatos")), ("voz", n_("Mensagens de voz")),
+    ("audio", n_("Áudios")))
 NOMES_DE_MIDIA = dict(TIPOS_DE_MIDIA)
 TODAS = "todas"
 
@@ -103,19 +104,19 @@ def estatisticas(mensagens, registros_de_midia):
 def linhas_de_uso(est):
     """Texto do que a conversa guarda: mensagens, midias por tipo e espaco."""
     n = est["mensagens"]
-    linhas = ["Mensagens guardadas: %d." % n]
+    linhas = [tr("Mensagens guardadas: %d.") % n]
     for chave, rotulo in TIPOS_DE_MIDIA:
         q = est["por_tipo"].get(chave, 0)
         if not q:
             continue
-        linha = "%s: %d" % (rotulo, q)
+        linha = "%s: %d" % (tr(rotulo), q)
         if chave in est["baixadas"] and est["baixadas"][chave][0]:
             b = est["baixadas"][chave]
-            linha += " (%d baixad%s, %s)" % (
-                b[0], "a" if b[0] == 1 else "as", m.tamanho_legivel(b[1]))
+            linha += ntr(" (%d baixada, %s)", " (%d baixadas, %s)", b[0]) % (
+                b[0], m.tamanho_legivel(b[1]))
         linhas.append(linha + ".")
     total = est["bytes_midias"] + est["bytes_texto"]
-    linhas.append("Espaço no TeleZapp: %s (mídias baixadas %s, texto %s)." % (
+    linhas.append(tr("Espaço no TeleZapp: %s (mídias baixadas %s, texto %s).") % (
         m.tamanho_legivel(total), m.tamanho_legivel(est["bytes_midias"]),
         m.tamanho_legivel(est["bytes_texto"])))
     return linhas

@@ -121,7 +121,7 @@ def colar(evt, fala, anexos, ao_mudar, tecla=n_("Enter")):
     # o que a pessoa escrever antes ou depois da colagem vira legenda
     anexos.extend(novos)
     ao_mudar()
-    nomes = ", ".join(m.NOMES_TIPOS[a.tipo] for a in novos)
+    nomes = ", ".join(tr(m.NOMES_TIPOS[a.tipo]) for a in novos)
     fala.falar(tr("%s colado. Escreva a legenda, se quiser, e aperte %s "
                "para enviar. Esc remove.") % (nomes.capitalize(), tr(tecla)),
                interromper=True)

@@ -8,6 +8,7 @@ ficam de fora], "digitar": "campo" (so se a pessoa escolheu)}. Sempre sobra
 pelo menos um item ativado.
 """
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import n_, ntr, tr
 
 ITENS = (
     ("nome", "Nome da conversa"),
@@ -27,7 +28,7 @@ ROTULOS = dict(ITENS)
 PADRAO = {"ordem": list(CHAVES),
           "ocultos": ["tipo", "autor", "previa", "estado", "reacoes", "quem_reagiu"]}
 TAMANHO_DA_PREVIA = 80
-MENSAGEM_DO_MINIMO = "Pelo menos um item precisa ficar ativado."
+MENSAGEM_DO_MINIMO = n_("Pelo menos um item precisa ficar ativado.")
 ESCOLHAS_DIGITAR = (("pular", "Pular para o item que começa com a letra"),
                     ("campo", "Ir direto para o campo de busca"))
 
@@ -130,8 +131,8 @@ def mover(valor, chave, delta):
 def texto_do_item(valor, chave):
     """"Nome da conversa: ativado" para a lista da janela."""
     lay = normalizar(valor)
-    return "%s: %s" % (ROTULOS[chave], "desativado"
-                       if chave in lay["ocultos"] else "ativado")
+    return "%s: %s" % (tr(ROTULOS[chave]), tr("desativado")
+                       if chave in lay["ocultos"] else tr("ativado"))
 
 
 def autor_da_mensagem(msg, grupo=False, quem=""):
@@ -165,25 +166,26 @@ def estado_da_mensagem(msg):
         return ""
     if not m.conteudo(msg, com_estado=False).strip():
         return ""
-    return msg.estado
+    return tr(msg.estado)
 
 
 def texto_do_tipo(c):
     """"grupo", "canal", "comunidade" ou "status"; vazio numa conversa com uma
     pessoa (ali nao ha o que dizer)."""
     if c.comunidade:
-        return "comunidade"
-    return {"grupo": "grupo", "canal": "canal",
-            "status": "status"}.get(c.tipo, "")
+        return tr("comunidade")
+    tipo = {"grupo": n_("grupo"), "canal": n_("canal"),
+            "status": n_("status")}.get(c.tipo)
+    return tr(tipo) if tipo else ""
 
 
 def _nao_lidas(c):
     if c.nao_lidas <= 0:
         return ""
     if c.tipo == "status":
-        return "1 não visto" if c.nao_lidas == 1 \
-            else "%d não vistos" % c.nao_lidas
-    return "1 não lida" if c.nao_lidas == 1 else "%d não lidas" % c.nao_lidas
+        return ntr("%d não visto", "%d não vistos",
+                   c.nao_lidas) % c.nao_lidas
+    return ntr("%d não lida", "%d não lidas", c.nao_lidas) % c.nao_lidas
 
 
 def texto_das_reacoes(n):
@@ -191,8 +193,8 @@ def texto_das_reacoes(n):
     vistas (vazio se n for 0)."""
     if n <= 0:
         return ""
-    return "1 reação nova à sua mensagem" if n == 1 \
-        else "%d reações novas às suas mensagens" % n
+    return ntr("%d reação nova à sua mensagem",
+               "%d reações novas às suas mensagens", n) % n
 
 
 def texto_de_quem_reagiu(pessoas, maximo=3):
@@ -202,11 +204,11 @@ def texto_de_quem_reagiu(pessoas, maximo=3):
     if not pessoas:
         return ""
     if len(pessoas) == 1:
-        return "%s reagiu com %s" % pessoas[0]
+        return tr("%s reagiu com %s") % pessoas[0]
     nomes = ["%s (%s)" % p for p in pessoas[:maximo]]
     if len(pessoas) > maximo:
-        nomes.append("mais %d" % (len(pessoas) - maximo))
-    return "%s e %s reagiram" % (", ".join(nomes[:-1]), nomes[-1])
+        nomes.append(tr("mais %d") % (len(pessoas) - maximo))
+    return tr("%s e %s reagiram") % (", ".join(nomes[:-1]), nomes[-1])
 
 
 def rotulo(c, valor=None, previa="", reacoes=0, quem_reagiu=(), autor="",
@@ -234,8 +236,8 @@ def rotulo(c, valor=None, previa="", reacoes=0, quem_reagiu=(), autor="",
                  "quem_reagiu": texto_de_quem_reagiu(quem_reagiu)}[chave]
         if texto:
             partes.append((chave, texto))
-    marcas = (["fixada"] if c.fixada else []) + (
-        ["silenciada"] if c.silenciada() else []) + (
+    marcas = ([tr("fixada")] if c.fixada else []) + (
+        [tr("silenciada")] if c.silenciada() else []) + (
         [voz] if voz else [])
     if marcas:
         # depois do servico; sem ele, do nome; sem os dois, no comeco

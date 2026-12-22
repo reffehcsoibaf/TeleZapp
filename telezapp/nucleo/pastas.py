@@ -13,11 +13,13 @@ A caixa so aparece quando o filtro de contas aponta para uma conta so (uma
 conta escolhida ou um servico que tem uma unica conta): pastas de contas
 diferentes nao se misturam."""
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import n_
 
 # o que cada servico chama de seu agrupamento
-ROTULOS = {"telegram": "Pasta", "whatsapp": "Lista"}
+ROTULOS = {"telegram": n_("Pasta"), "whatsapp": n_("Lista")}
 TODAS = ""          # valor da primeira opcao: sem filtrar por pasta
-ROTULO_TODAS = {"telegram": "Todas as pastas", "whatsapp": "Todas as listas"}
+ROTULO_TODAS = {"telegram": n_("Todas as pastas"),
+                "whatsapp": n_("Todas as listas")}
 
 
 def conta_unica(filtro_conta, contas):

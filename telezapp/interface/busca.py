@@ -209,7 +209,7 @@ class DialogoBusca(wx.Dialog):
         rotulo)]."""
         caixa = wx.CheckBox(self._painel, label=rotulo)
         rot = wx.StaticText(self._painel, label=nome + ":")
-        lista = wx.CheckListBox(self._painel, choices=[r for _, r in itens],
+        lista = wx.CheckListBox(self._painel, choices=[tr(r) for _, r in itens],
                                 name=nome, size=(300, 110))
         lista.valores = [v for v, _ in itens]
         self._soma(caixa, rot, lista)

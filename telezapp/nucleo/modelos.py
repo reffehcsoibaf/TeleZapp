@@ -11,6 +11,7 @@ import unicodedata
 from dataclasses import dataclass
 
 from telezapp.nucleo import lista_mensagens
+from telezapp.nucleo.traducao import n_, ntr, tr
 
 SERVICOS = {"telegram": "Telegram", "whatsapp": "WhatsApp"}
 
@@ -24,16 +25,17 @@ AGUARDANDO = "aguardando"
 # Aviso do grupo de que alguem entrou ou saiu: vem pronto em `texto`
 AVISO_MEMBROS = "aviso_membros"
 NOMES_TIPOS = {
-    TEXTO: "texto", FOTO: "foto", VIDEO: "vídeo", VOZ: "mensagem de voz",
-    AUDIO: "áudio", DOCUMENTO: "documento", FIGURINHA: "figurinha",
-    OUTRO: "mensagem sem suporte ainda",
-    AGUARDANDO: "mensagem ainda não recebida",
-    AVISO_MEMBROS: "aviso de entrada ou saída",
+    TEXTO: n_("texto"), FOTO: n_("foto"), VIDEO: n_("vídeo"), VOZ: n_("mensagem de voz"),
+    AUDIO: n_("áudio"), DOCUMENTO: n_("documento"), FIGURINHA: n_("figurinha"),
+    OUTRO: n_("mensagem sem suporte ainda"),
+    AGUARDANDO: n_("mensagem ainda não recebida"),
+    AVISO_MEMBROS: n_("aviso de entrada ou saída"),
 }
 
 # Estados de uma mensagem enviada
 ENVIANDO, ENVIADA, ENTREGUE, LIDA, FALHOU, REPRODUZIDA = (
-    "enviando", "enviada", "entregue", "lida", "falhou", "reproduzida")
+    n_("enviando"), n_("enviada"), n_("entregue"), n_("lida"), n_("falhou"),
+    n_("reproduzida"))
 # ordem de avanco: um estado nunca volta para um anterior (reproduzida: voz,
 # audio ou video que a outra pessoa tocou)
 ORDEM_ESTADOS = {ENVIANDO: 0, ENVIADA: 1, ENTREGUE: 2, LIDA: 3,
@@ -44,9 +46,9 @@ ESTILO_AUTOR_PRIMEIRO = 1
 ESTILO_CONTEUDO_PRIMEIRO = 2
 ESTILO_AUTOR_SO_QUANDO_MUDA = 3
 NOMES_ESTILOS = {
-    ESTILO_AUTOR_PRIMEIRO: "Autor e hora primeiro",
-    ESTILO_CONTEUDO_PRIMEIRO: "Conteúdo primeiro",
-    ESTILO_AUTOR_SO_QUANDO_MUDA: "Autor só quando muda",
+    ESTILO_AUTOR_PRIMEIRO: n_("Autor e hora primeiro"),
+    ESTILO_CONTEUDO_PRIMEIRO: n_("Conteúdo primeiro"),
+    ESTILO_AUTOR_SO_QUANDO_MUDA: n_("Autor só quando muda"),
 }
 
 
@@ -138,10 +140,10 @@ class Mensagem:
 # ------------------------------------------------- mensagens temporarias
 # Periodos que cada servico oferece, em segundos (0 = desligadas).
 PERIODOS_TEMPORARIAS = {
-    "whatsapp": ((0, "Desligadas"), (86400, "24 horas"),
-                 (604800, "7 dias"), (7776000, "90 dias")),
-    "telegram": ((0, "Desligadas"), (86400, "1 dia"), (604800, "1 semana"),
-                 (2678400, "1 mês")),
+    "whatsapp": ((0, n_("Desligadas")), (86400, n_("24 horas")),
+                 (604800, n_("7 dias")), (7776000, n_("90 dias"))),
+    "telegram": ((0, n_("Desligadas")), (86400, n_("1 dia")), (604800, n_("1 semana")),
+                 (2678400, n_("1 mês"))),
 }
 
 
@@ -150,22 +152,22 @@ def texto_periodo(segundos, servico=None):
     dias"; 2678400 -> "1 mês"... Sem servico, vale o nome do WhatsApp."""
     s = int(segundos or 0)
     if s <= 0:
-        return "desligadas"
+        return tr("desligadas")
     proprios = PERIODOS_TEMPORARIAS.get(servico, ())[1:]
     for valor, rotulo in (proprios + PERIODOS_TEMPORARIAS["whatsapp"][1:] +
                           PERIODOS_TEMPORARIAS["telegram"][1:]):
         if s == valor:
-            return rotulo
+            return tr(rotulo)
     if s % 86400 == 0:
         d = s // 86400
-        return "1 dia" if d == 1 else "%d dias" % d
+        return ntr("%d dia", "%d dias", d) % d
     if s % 3600 == 0:
         h = s // 3600
-        return "1 hora" if h == 1 else "%d horas" % h
+        return ntr("%d hora", "%d horas", h) % h
     if s % 60 == 0:
         mi = s // 60
-        return "1 minuto" if mi == 1 else "%d minutos" % mi
-    return "%d segundos" % s
+        return ntr("%d minuto", "%d minutos", mi) % mi
+    return ntr("%d segundo", "%d segundos", s) % s
 
 
 def periodos_temporarias(servico):
@@ -179,20 +181,25 @@ def texto_temporaria(msg, agora=None):
         return ""
     quando = hora_legivel(msg.expira, agora)
     if not quando:
-        return "temporária"
-    if quando.startswith("ontem "):
-        quando = "ontem às " + quando[6:]
-    elif len(quando) == 5:
-        quando = "hoje às " + quando
-    elif len(quando) > 5 and quando[2] == "/" and " " in quando:
-        dia, hm = quando.split(" ", 1)
-        quando = "em %s às %s" % (dia, hm)
-    else:
-        quando = "em " + quando
+        return tr("temporária")
+    quando = _quando_por_extenso(quando)
     agora = time.time() if agora is None else agora
     if msg.expira <= agora:
-        return "temporária, já passou do prazo"
-    return "temporária, some " + quando
+        return tr("temporária, já passou do prazo")
+    return tr("temporária, some %s") % quando
+
+
+def _quando_por_extenso(h):
+    """O que hora_legivel deu, como entra numa frase: "hoje às 08:10",
+    "ontem às 08:10", "em 12/10 às 08:10"."""
+    ontem = tr("ontem %s").split("%s")[0]
+    if h.startswith(ontem):
+        return tr("ontem às %s") % h[len(ontem):]
+    if len(h) == 5:
+        return tr("hoje às %s") % h
+    if len(h) > 5 and h[2] == "/" and " " in h:
+        return tr("em %s às %s") % tuple(h.split(" ", 1))
+    return tr("em %s") % h
 
 
 def expira_em(data, segundos):
@@ -469,16 +476,17 @@ def descricao_da_enquete(enq):
     """Frases curtas sobre como a enquete funciona (vazio numa comum)."""
     partes = []
     if enq["quiz"]:
-        partes.append("Quiz: tem uma resposta certa")
+        partes.append(tr("Quiz: tem uma resposta certa"))
     if enq["anonima"]:
-        partes.append("Anônima: ninguém vê quem votou")
+        partes.append(tr("Anônima: ninguém vê quem votou"))
     if enq["permite_adicionar"]:
-        partes.append("Dá para acrescentar opções")
+        partes.append(tr("Dá para acrescentar opções"))
     if enq["com_imagens"]:
-        partes.append("As opções têm imagem")
+        partes.append(tr("As opções têm imagem"))
     if enq["encerra_em"] and not enq["encerrada"]:
-        partes.append("Encerra em " + time.strftime(
-            "%d/%m às %H:%M", time.localtime(enq["encerra_em"])))
+        quando = time.localtime(enq["encerra_em"])
+        partes.append(tr("Encerra em %s às %s") % (
+            time.strftime("%d/%m", quando), time.strftime("%H:%M", quando)))
     return partes
 
 
@@ -537,16 +545,21 @@ def resumo_enquete(msg):
         return ""
     n = len(enq["opcoes"])
     votantes = votantes_da_enquete(enq)
-    partes = [("quiz" if enq["quiz"] else "enquete") +
-              (" encerrada" if enq["encerrada"] else "") + ": " +
-              enq["pergunta"],
-              "%d opções" % n,
-              "nenhum voto" if votantes == 0 else
-              "1 voto" if votantes == 1 else "%d votos" % votantes]
+    if enq["quiz"]:
+        tipo = tr("quiz encerrada") if enq["encerrada"] else tr("quiz")
+    else:
+        tipo = tr("enquete encerrada") if enq["encerrada"] else tr("enquete")
+    partes = [tipo + ": " + enq["pergunta"],
+              ntr("%d opção", "%d opções", n) % n,
+              _texto_votos(votantes)]
     if enq["meus"]:
-        partes.append("seu voto: " + ", ".join(
+        partes.append(tr("seu voto: %s") % ", ".join(
             enq["opcoes"][i] for i in enq["meus"]))
     return ", ".join(partes)
+
+
+def _texto_votos(n):
+    return ntr("%d voto", "%d votos", n) % n if n else tr("nenhum voto")
 
 
 def linhas_da_enquete(enq):
@@ -557,12 +570,11 @@ def linhas_da_enquete(enq):
     for i, opcao in enumerate(enq["opcoes"]):
         n = cont[i]
         pct = int(round(100.0 * n / votantes)) if votantes else 0
-        extra = ", seu voto" if i in enq["meus"] else ""
+        extra = tr(", seu voto") if i in enq["meus"] else ""
         if mostrar_resposta_certa(enq) and enq["correta"] == i:
-            extra += ", resposta certa"
+            extra += tr(", resposta certa")
         linhas.append("%s: %s (%d%%)%s" % (
-            opcao, "nenhum voto" if n == 0 else "1 voto" if n == 1
-            else "%d votos" % n, pct, extra))
+            opcao, _texto_votos(n), pct, extra))
     return linhas
 
 
@@ -576,17 +588,17 @@ def erro_da_enquete(servico, pergunta, opcoes):
     minimo, maximo = LIMITE_OPCOES_ENQUETE.get(servico, (2, 10))
     pergunta = (pergunta or "").strip()
     if not pergunta:
-        return "Escreva a pergunta."
+        return tr("Escreva a pergunta.")
     if len(pergunta) > MAX_PERGUNTA_ENQUETE:
-        return "A pergunta pode ter até %d letras." % MAX_PERGUNTA_ENQUETE
+        return tr("A pergunta pode ter até %d letras.") % MAX_PERGUNTA_ENQUETE
     if len(opcoes) < minimo:
-        return "Acrescente pelo menos %d opções." % minimo
+        return tr("Acrescente pelo menos %d opções.") % minimo
     if len(opcoes) > maximo:
-        return "O limite é de %d opções." % maximo
+        return tr("O limite é de %d opções.") % maximo
     if len({o.strip().lower() for o in opcoes}) != len(opcoes):
-        return "As opções não podem se repetir."
+        return tr("As opções não podem se repetir.")
     if any(not o.strip() or len(o) > MAX_OPCAO_ENQUETE for o in opcoes):
-        return "Cada opção deve ter de 1 a %d letras." % MAX_OPCAO_ENQUETE
+        return tr("Cada opção deve ter de 1 a %d letras.") % MAX_OPCAO_ENQUETE
     return ""
 
 
@@ -595,7 +607,7 @@ def pode_marcar_mais(enq, escolhidas):
     return len(escolhidas) < enq["maximo"]
 
 
-VOCE = "Você"            # como as reacoes e os votos guardam a pessoa
+VOCE = n_("Você")        # como as reacoes e os votos guardam a pessoa
 _meu_nome = VOCE
 
 
@@ -606,7 +618,7 @@ def definir_meu_nome(nome):
 
 
 def meu_nome():
-    return _meu_nome
+    return tr(VOCE) if _meu_nome == VOCE else _meu_nome
 
 
 _ocultar_telefone = False
@@ -629,7 +641,7 @@ def nome_visivel(nome):
 
 def nome_a_mostrar(quem):
     """O nome guardado numa reacao ou num voto, pronto para aparecer."""
-    return _meu_nome if quem == VOCE else quem
+    return meu_nome() if quem == VOCE else quem
 
 
 def fixada_agora(msg, agora=None):
@@ -655,8 +667,8 @@ def resumo_reacoes(msg, maximo=3):
     if not reacoes:
         return ""
     if len(reacoes) > maximo:
-        return "%d reações" % len(reacoes)
-    return ", ".join("%s de %s" % (r.get("emoji", ""),
+        return tr("%d reações") % len(reacoes)
+    return ", ".join(tr("%s de %s") % (r.get("emoji", ""),
                                    nome_a_mostrar(r.get("quem", "")))
                      for r in reacoes)
 
@@ -673,11 +685,11 @@ def tamanho_legivel(n):
 def duracao_legivel(seg):
     seg = int(round(seg))
     if seg < 60:
-        return "1 segundo" if seg == 1 else "%d segundos" % seg
+        return ntr("%d segundo", "%d segundos", seg) % seg
     m, s = divmod(seg, 60)
-    txt = "%d minuto%s" % (m, "" if m == 1 else "s")
+    txt = ntr("%d minuto", "%d minutos", m) % m
     if s:
-        txt += " e %d segundo%s" % (s, "" if s == 1 else "s")
+        txt = tr("%s e %s") % (txt, ntr("%d segundo", "%d segundos", s) % s)
     return txt
 
 
@@ -696,7 +708,7 @@ def hora_legivel(ts, agora=None):
         return hm
     ontem = time.localtime(agora - 86400)
     if (t.tm_year, t.tm_yday) == (ontem.tm_year, ontem.tm_yday):
-        return "ontem " + hm
+        return tr("ontem %s") % hm
     if t.tm_year == a.tm_year:
         return time.strftime("%d/%m ", t) + hm
     return time.strftime("%d/%m/%Y", t)
@@ -708,32 +720,23 @@ def texto_visto_por_ultimo(quando, aprox="", agora=None):
     se o servico nao informa (a pessoa escondeu)."""
     h = hora_legivel(quando, agora) if quando else ""
     if h:
-        if h.startswith("ontem "):
-            h = "ontem às " + h[6:]
-        elif len(h) == 5:
-            h = "hoje às " + h
-        elif len(h) > 5 and h[2] == "/" and " " in h:
-            dia, hm = h.split(" ", 1)
-            h = "em %s às %s" % (dia, hm)
-        else:
-            h = "em " + h
-        return "visto por último " + h
+        return tr("visto por último %s") % _quando_por_extenso(h)
     if aprox:
-        return "visto por último " + aprox
+        return tr("visto por último %s") % tr(aprox)
     return ""
 
 
 def texto_presenca(estado, quando=0.0, aprox="", quem="", agora=None):
     """O status da pessoa para o titulo da janela; "" se nao ha o que dizer."""
     if estado == "online":
-        return "online"
+        return tr("online")
     if estado == "offline":
         return texto_visto_por_ultimo(quando, aprox, agora)
-    acao = {"digitando": "digitando", "gravando": "gravando áudio",
-            "enviando": "enviando arquivo"}.get(estado)
+    acao = {"digitando": n_("digitando"), "gravando": n_("gravando áudio"),
+            "enviando": n_("enviando arquivo")}.get(estado)
     if acao is None:
         return ""
-    return "%s está %s" % (quem, acao) if quem else acao
+    return tr("%s está %s") % (quem, tr(acao)) if quem else tr(acao)
 
 
 def _partes(*itens):
@@ -771,36 +774,36 @@ def conteudo(m, com_estado=True):
     (nao entra em citacoes)."""
     extras = extras_de(m)
     if extras["apagada"]:
-        return "mensagem apagada"
-    ouvida = "ouvida" if com_estado and extras["ouvida"] and \
+        return tr("mensagem apagada")
+    ouvida = tr("ouvida") if com_estado and extras["ouvida"] and \
         not m.minha else ""
     texto = texto_visivel(m)
-    legenda = ("legenda: " + texto) if texto else ""
+    legenda = (tr("legenda: %s") % texto) if texto else ""
     dur = duracao_legivel(m.segundos) if m.segundos else ""
     tam = tamanho_legivel(m.tamanho) if m.tamanho else ""
     if m.tipo in (TEXTO, AVISO_MEMBROS):
         return texto
     if m.tipo == FOTO:
-        return _partes("foto", legenda)
+        return _partes(tr("foto"), legenda)
     if m.tipo == VIDEO:
-        return _partes("vídeo", dur, tam, legenda)
+        return _partes(tr("vídeo"), dur, tam, legenda)
     if m.tipo == VOZ:
-        return _partes("mensagem de voz", dur, ouvida, legenda)
+        return _partes(tr("mensagem de voz"), dur, ouvida, legenda)
     if m.tipo == AUDIO:
-        return _partes("áudio", m.nome_arquivo, dur, tam, ouvida, legenda)
+        return _partes(tr("áudio"), m.nome_arquivo, dur, tam, ouvida, legenda)
     if m.tipo == DOCUMENTO:
-        return _partes("documento", m.nome_arquivo, tam, legenda)
+        return _partes(tr("documento"), m.nome_arquivo, tam, legenda)
     if m.tipo == FIGURINHA:
         # figurinha com audio (25/11): m.segundos vem do audio embutido
-        return _partes("figurinha", dur, m.texto)
+        return _partes(tr("figurinha"), dur, m.texto)
     if m.tipo == AGUARDANDO:
-        return ("mensagem ainda não recebida: o WhatsApp não entregou o "
-                "conteúdo, ela pode chegar depois")
+        return tr("mensagem ainda não recebida: o WhatsApp não entregou o "
+                  "conteúdo, ela pode chegar depois")
     if m.texto and not m.texto.startswith("tipo do WhatsApp"):
         # contato, enquete, local, convite, evento, produto...: o TeleZapp
         # entende e descreve; so o que ele nao reconhece diz "sem suporte"
         return m.texto
-    return _partes(NOMES_TIPOS[OUTRO], m.texto)
+    return _partes(tr(NOMES_TIPOS[OUTRO]), m.texto)
 
 
 def _juntar(cont, resto):
@@ -832,20 +835,22 @@ def anuncio_reproducao(msg, velocidade="", proximo=False,
     ('1,5x'), dito so quando nao e a normal; `proximo`: veio da sequencia.
     `detalhado` falso: nada (texto vazio); o proprio audio e o aviso."""
     if not detalhado:
-        return "Próximo áudio." if proximo else ""
-    coisa = {VOZ: "mensagem de voz", AUDIO: "áudio", VIDEO: "vídeo",
-             FIGURINHA: "áudio da figurinha"}.get(msg.tipo, "áudio")
+        return tr("Próximo áudio.") if proximo else ""
+    coisa = tr({VOZ: n_("mensagem de voz"), AUDIO: n_("áudio"),
+                VIDEO: n_("vídeo"),
+                FIGURINHA: n_("áudio da figurinha")}.get(msg.tipo,
+                                                         n_("áudio")))
     if msg.minha:
-        o_que = "sua " + coisa if msg.tipo == VOZ else "seu " + coisa
+        o_que = (tr("sua %s") if msg.tipo == VOZ else tr("seu %s")) % coisa
     else:
-        o_que = coisa + (" de " + msg.autor if msg.autor else "")
-    partes = ["Tocando " + o_que]
+        o_que = tr("%s de %s") % (coisa, msg.autor) if msg.autor else coisa
+    partes = [tr("Tocando %s") % o_que]
     if msg.segundos:
         partes.append(duracao_legivel(msg.segundos))
     if velocidade:
-        partes.append("a " + velocidade)
+        partes.append(tr("a %s") % velocidade)
     texto = ", ".join(partes) + "."
-    return ("Próximo áudio. " + texto) if proximo else texto
+    return (tr("Próximo áudio.") + " " + texto) if proximo else texto
 
 
 def anuncio_sequencia(msg, velocidade="", proximo=True, tipo=True,
@@ -854,28 +859,29 @@ def anuncio_sequencia(msg, velocidade="", proximo=True, tipo=True,
     opcoes da pessoa. Tudo ligado = 'Próximo áudio. Tocando mensagem de voz
     de Ana, 12 segundos, a 1,5x.'; tudo desligado = nada (texto vazio).
     `velocidade`: rotulo ('1,5x'), vazio na velocidade normal."""
-    coisa = {VOZ: "mensagem de voz", AUDIO: "áudio",
-             VIDEO: "vídeo"}.get(msg.tipo, "áudio")
+    coisa = tr({VOZ: n_("mensagem de voz"), AUDIO: n_("áudio"),
+                VIDEO: n_("vídeo")}.get(msg.tipo, n_("áudio")))
     partes = []
     if tipo and quem and msg.minha:
-        partes.append("Tocando " + ("sua " if msg.tipo == VOZ else "seu ")
-                      + coisa)
+        minha = tr("sua %s") if msg.tipo == VOZ else tr("seu %s")
+        partes.append(tr("Tocando %s") % (minha % coisa))
     elif tipo and quem:
-        partes.append("Tocando " + coisa
-                      + (" de " + msg.autor if msg.autor else ""))
+        partes.append(tr("Tocando %s") % (
+            tr("%s de %s") % (coisa, msg.autor) if msg.autor else coisa))
     elif tipo:
-        partes.append("Tocando " + coisa)
+        partes.append(tr("Tocando %s") % coisa)
     elif quem:
-        partes.append("Enviado por você" if msg.minha else
-                      ("De " + msg.autor if msg.autor else ""))
+        partes.append(tr("Enviado por você") if msg.minha else
+                      (tr("De %s") % msg.autor if msg.autor else ""))
     if duracao and msg.segundos:
         partes.append(duracao_legivel(msg.segundos))
     if mostrar_velocidade and velocidade:
-        partes.append("a " + velocidade)
+        partes.append(tr("a %s") % velocidade)
     partes = [p for p in partes if p]
     corpo = ", ".join(partes) + "." if partes else ""
     if proximo:
-        return "Próximo áudio. " + corpo if corpo else "Próximo áudio."
+        proximo_ = tr("Próximo áudio.")
+        return proximo_ + " " + corpo if corpo else proximo_
     return corpo
 
 
@@ -944,8 +950,8 @@ def quem_enviou(msg, conv=None, nome_do_remetente=None):
     if dominio == "lid" and usuario:
         # endereco interno do WhatsApp: nao diz nada a quem ouve, mas o fim
         # separa uma pessoa da outra no grupo
-        return "Participante final %s" % usuario[-4:]
-    return _telefone_do_endereco(msg.remetente) or "Desconhecido"
+        return tr("Participante final %s") % usuario[-4:]
+    return _telefone_do_endereco(msg.remetente) or tr("Desconhecido")
 
 
 # Quantas letras do texto da IA a linha da mensagem traz (0 = tudo): uma para
@@ -987,7 +993,7 @@ def trecho_da_previa(msg):
     texto = ". ".join(p.rstrip(".") for p in partes if p)
     if len(texto) > LIMITE_PREVIA:
         texto = texto[:LIMITE_PREVIA].rstrip() + "…"
-    return "prévia do link: " + texto if texto else ""
+    return tr("prévia do link: %s") % texto if texto else ""
 
 
 def _previa_na_frente_do_texto(m):
@@ -1027,8 +1033,8 @@ def rotulo_da_ia(msg):
     ia = extras_de(msg)["ia"]
     if not ia.get("texto"):
         return ""
-    return "transcrição" if ia.get("genero") == "audio" else (
-        "texto do PDF" if ia.get("genero") == "pdf" else "descrição")
+    return tr("transcrição") if ia.get("genero") == "audio" else (
+        tr("texto do PDF") if ia.get("genero") == "pdf" else tr("descrição"))
 
 
 def trecho_da_ia(msg):
@@ -1041,7 +1047,7 @@ def trecho_da_ia(msg):
     limite = LIMITE_IA_NA_LINHA["descricao" if ia.get("genero") in (
         "imagem", "figurinha", "video") else "transcricao"]
     if limite and len(texto) > limite:
-        texto = texto[:limite].rstrip() + "… (o menu mostra tudo)"
+        texto = texto[:limite].rstrip() + tr("… (o menu mostra tudo)")
     return "%s: %s" % (rotulo, texto)
 
 
@@ -1084,7 +1090,7 @@ def _formatar(m, estilo, anterior=None, agora=None, respondida=None,
     def bloco_conteudo():
         cont = conteudo(m).replace(chr(13), " ").replace(chr(10), " ")
         if enquete_de(m):
-            cont = resumo_enquete(m) + " (Enter para ver e votar)"
+            cont = resumo_enquete(m) + tr(" (Enter para ver e votar)")
         if previa_na_frente:
             cont = _juntar(trecho_da_previa(m), cont)
         return cont
@@ -1092,53 +1098,57 @@ def _formatar(m, estilo, anterior=None, agora=None, respondida=None,
     def bloco_marcas():
         texto = ""
         if extras_de(m)["encaminhada"]:
-            texto = _juntar(texto, "(encaminhada)")
+            texto = _juntar(texto, tr("(encaminhada)"))
         if extras_de(m)["editada"]:
-            texto = _juntar(texto, "(editada)")
+            texto = _juntar(texto, tr("(editada)"))
         if extras_de(m)["apagada_pelo_autor"]:
-            texto = _juntar(texto, "(apagada pelo autor)")
+            texto = _juntar(texto, tr("(apagada pelo autor)"))
         if extras_de(m)["favorita"]:
-            texto = _juntar(texto, "(favorita)")
+            texto = _juntar(texto, tr("(favorita)"))
         if fixada_agora(m):
-            texto = _juntar(texto, "(fixada)")
+            texto = _juntar(texto, tr("(fixada)"))
         n_coment = extras_de(m)["comentarios"]
         if n_coment:
-            texto = _juntar(texto, "(%d comentário%s)" % (
-                n_coment, "" if n_coment == 1 else "s"))
+            texto = _juntar(texto, ntr(
+                "(%d comentário)", "(%d comentários)", n_coment) % n_coment)
         if getattr(m, "expira", 0):
-            texto = _juntar(texto, "(temporária)")
+            texto = _juntar(texto, tr("(temporária)"))
         return texto
 
     def bloco_links():
         texto = ""
         n_links = len(itens_de_link(m))
         if n_links:
-            texto = "com %d %s (Tab)" % (
-                n_links, "link" if n_links == 1 else "links")
+            texto = ntr("com %d link (Tab)", "com %d links (Tab)",
+                        n_links) % n_links
         acoes = extras_de(m)["acoes"]
         if acoes:
             so_opcoes = all(a.get("tipo") == "lista" for a in acoes)
-            texto = _juntar(texto, "com %d %s (Tab)" % (
-                len(acoes), ("opção" if len(acoes) == 1 else "opções")
-                if so_opcoes else ("botão" if len(acoes) == 1 else "botões")))
+            n = len(acoes)
+            forma = ntr("com %d opção (Tab)", "com %d opções (Tab)", n) \
+                if so_opcoes else \
+                ntr("com %d botão (Tab)", "com %d botões (Tab)", n)
+            texto = _juntar(texto, forma % n)
         return texto
 
     def bloco_reacoes():
         reacoes = resumo_reacoes(m)
         if not reacoes:
             return ""
-        return "reações: " + reacoes if " de " in reacoes else "com " + reacoes
+        if len(extras_de(m)["reacoes"]) > 3:
+            return tr("com %s") % reacoes       # só a contagem
+        return tr("reações: %s") % reacoes
 
     def bloco_resposta():
         if not m.resposta_a:
             return ""
         if isinstance(respondida, Mensagem):
-            de = "você" if respondida.minha else (
-                respondida.autor or "mensagem")
-            return 'em resposta a %s: "%s"' % (de, citacao(respondida))
+            de = tr("você") if respondida.minha else (
+                respondida.autor or tr("mensagem"))
+            return tr('em resposta a %s: "%s"') % (de, citacao(respondida))
         if respondida:
-            return "em resposta a %s" % respondida
-        return "em resposta a uma mensagem mais antiga"
+            return tr("em resposta a %s") % respondida
+        return tr("em resposta a uma mensagem mais antiga")
 
     blocos = {"conteudo": bloco_conteudo, "marcas": bloco_marcas,
               "links": bloco_links,
@@ -1154,7 +1164,7 @@ def _formatar(m, estilo, anterior=None, agora=None, respondida=None,
                 or anterior.autor != m.autor):
             return ""
         return meu_nome() if m.minha else nome_visivel(
-            m.autor or quem or "Desconhecido")
+            m.autor or quem or tr("Desconhecido"))
 
     blocos.update({
         # o texto vem pronto de quem sabe das threads (nucleo/threads.py);
@@ -1162,7 +1172,7 @@ def _formatar(m, estilo, anterior=None, agora=None, respondida=None,
         "thread": lambda: thread or "",
         "autor": bloco_autor,
         "hora": lambda: hora_legivel(m.data, agora),
-        "estado": lambda: m.estado if (m.minha and m.estado) else ""})
+        "estado": lambda: tr(m.estado) if (m.minha and m.estado) else ""})
     partes = [(chave, blocos[chave]()) for chave in itens if chave in blocos]
     partes = [(chave, texto) for chave, texto in partes if texto]
     # quem enviou e a hora no comeco formam o cabecalho "Ana, 10:00: ..."; o
@@ -1179,19 +1189,19 @@ def _formatar(m, estilo, anterior=None, agora=None, respondida=None,
     return cabeca or resto
 
 
-FILTROS_TIPO = (("todas", "Todas as conversas"),
-                ("nao_lidas", "Não lidas"),
-                ("citacoes", "Menções e respostas"),
-                ("pessoais", "Individuais"),
-                ("online", "Contatos online"),
-                ("grupos", "Grupos"),
-                ("canais", "Canais"),
-                ("fixadas", "Fixadas"),
-                ("favoritas", "Com mensagens favoritas"),
-                ("silenciadas", "Silenciadas"),
-                ("arquivadas", "Arquivadas"),
-                ("status", "Status e histórias"),
-                ("trancadas", "Trancadas no celular"))
+FILTROS_TIPO = (("todas", n_("Todas as conversas")),
+                ("nao_lidas", n_("Não lidas")),
+                ("citacoes", n_("Menções e respostas")),
+                ("pessoais", n_("Individuais")),
+                ("online", n_("Contatos online")),
+                ("grupos", n_("Grupos")),
+                ("canais", n_("Canais")),
+                ("fixadas", n_("Fixadas")),
+                ("favoritas", n_("Com mensagens favoritas")),
+                ("silenciadas", n_("Silenciadas")),
+                ("arquivadas", n_("Arquivadas")),
+                ("status", n_("Status e histórias")),
+                ("trancadas", n_("Trancadas no celular")))
 CONTA_TODAS = "todas"
 
 
@@ -1213,7 +1223,7 @@ def casa_busca(nome, busca):
     acentos)? Busca vazia casa com tudo."""
     alvo = _sem_acento(nome or "")
     return all(p in alvo for p in _sem_acento(busca or "").split())
-ROTULO_TODAS_AS_CONTAS = "Todas as contas"
+ROTULO_TODAS_AS_CONTAS = n_("Todas as contas")
 
 
 def passa_filtro(c, tipo="todas", conta=CONTA_TODAS, busca="",
@@ -1271,7 +1281,7 @@ def opcoes_de_conta(contas):
     """[(valor, rotulo)] do filtro de conta. contas: [(id, servico, nome)].
     Todas as contas, os servicos que tem conta e, para o servico com mais de
     uma conta, cada conta."""
-    opcoes = [(CONTA_TODAS, ROTULO_TODAS_AS_CONTAS)]
+    opcoes = [(CONTA_TODAS, tr(ROTULO_TODAS_AS_CONTAS))]
     for servico, nome_servico in SERVICOS.items():
         do_servico = [c for c in contas if c[1] == servico]
         if not do_servico:
@@ -1325,11 +1335,11 @@ def itens_de_link(m):
             vistos.add(url)
             itens.append((rotulo, url))
     for url, texto in extras["links"]:
-        juntar("Link: " + (texto or url), url)
+        juntar(tr("Link: %s") % (texto or url), url)
     for url, texto in extrair_links(m.texto):
-        juntar("Link: " + (texto or url), url)
+        juntar(tr("Link: %s") % (texto or url), url)
     for rotulo, url in extras["botoes"]:
-        juntar("Botão: " + (rotulo or url), url)
+        juntar(tr("Botão: %s") % (rotulo or url), url)
     return itens
 
 
@@ -1342,25 +1352,27 @@ def conteudos_copiaveis(msg, maximo_links=12):
     suporte), sobra o texto falado da mensagem."""
     itens = []
     if extras_de(msg)["apagada"]:
-        return [("texto", "Copiar texto", conteudo(msg))]
+        return [("texto", tr("Copiar texto"), conteudo(msg))]
     ia = extras_de(msg)["ia"].get("texto")
     midia = msg.tipo in (FOTO, VIDEO, VOZ, AUDIO, DOCUMENTO, FIGURINHA)
     if msg.texto and msg.tipo != FIGURINHA:
-        itens.append(("texto", "Copiar legenda" if midia else "Copiar texto",
+        itens.append(("texto", tr("Copiar legenda") if midia
+                      else tr("Copiar texto"),
                       msg.texto))
     if midia:
-        itens.append(("midia", "Copiar " + NOMES_TIPOS[msg.tipo], ""))
+        itens.append(("midia",
+                      tr("Copiar %s") % tr(NOMES_TIPOS[msg.tipo]), ""))
     if ia:
-        itens.append(("texto", "Copiar " + rotulo_da_ia(msg), ia))
+        itens.append(("texto", tr("Copiar %s") % rotulo_da_ia(msg), ia))
     links = itens_de_link(msg)[:maximo_links]
     url_previa = (extras_de(msg)["previa"] or {}).get("url", "")
     if url_previa.lower().startswith(("http://", "https://")) and             url_previa not in [u for _, u in links]:
-        links.append(("Link: " + url_previa, url_previa))   # so na previa
+        links.append((tr("Link: %s") % url_previa, url_previa))   # so na previa
     for rotulo, url in links:
-        itens.append(("link", "Copiar link" if len(links) == 1
-                      else "Copiar " + rotulo, url))
+        itens.append(("link", tr("Copiar link") if len(links) == 1
+                      else tr("Copiar %s") % rotulo, url))
     if not itens:
-        itens.append(("texto", "Copiar texto", conteudo(msg)))
+        itens.append(("texto", tr("Copiar texto"), conteudo(msg)))
     return itens
 
 
@@ -1370,8 +1382,8 @@ def tem_links(m):
 
 
 def texto_marcador(n):
-    return "Início das mensagens não lidas: %d %s" % (
-        n, "mensagem" if n == 1 else "mensagens")
+    return ntr("Início das mensagens não lidas: %d mensagem",
+               "Início das mensagens não lidas: %d mensagens", n) % n
 
 
 def _quem_legivel(quem):
@@ -1379,14 +1391,14 @@ def _quem_legivel(quem):
     if quem.endswith("@s.whatsapp.net"):
         return "+" + quem.split("@")[0]
     if "@" in quem:
-        return "Contato sem nome"
+        return tr("Contato sem nome")
     return quem
 
 
 # O que cada recibo quer dizer para quem enviou: recebeu, abriu, reproduziu
-ROTULOS_RECIBO = (("entregue", "Recebida", "recebeu"),
-                  ("lida", "Aberta", "abriu"),
-                  ("ouvida", "Reproduzida", "reproduziu"))
+ROTULOS_RECIBO = (("entregue", n_("Recebida"), n_("recebeu")),
+                  ("lida", n_("Aberta"), n_("abriu")),
+                  ("ouvida", n_("Reproduzida"), n_("reproduziu")))
 
 
 def pessoas_por_recibo(recibos):
@@ -1402,16 +1414,16 @@ def pessoas_por_recibo(recibos):
 
 
 def texto_pessoas(n):
-    return "1 pessoa" if n == 1 else "%d pessoas" % n
+    return ntr("%d pessoa", "%d pessoas", n) % n
 
 
 # Como comeca o texto do que o TeleZapp entende, mas guarda como OUTRO; a mais
 # longa antes da que comeca igual
 _TIPOS_PELO_TEXTO = (
-    ("localização em tempo real", "localização em tempo real"),
-    ("localização", "localização"), ("enquete", "enquete"),
-    ("contato", "contato"), ("convite para o grupo", "convite de grupo"),
-    ("evento", "evento"), ("produto", "produto"))
+    ("localização em tempo real", n_("localização em tempo real")),
+    ("localização", n_("localização")), ("enquete", n_("enquete")),
+    ("contato", n_("contato")), ("convite para o grupo", n_("convite de grupo")),
+    ("evento", n_("evento")), ("produto", n_("produto")))
 
 
 def nome_do_tipo(m):
@@ -1419,78 +1431,80 @@ def nome_do_tipo(m):
     TeleZapp nao reconhece diz "sem suporte"."""
     if m.tipo != OUTRO or not m.texto or \
             m.texto.startswith("tipo do WhatsApp"):
-        return NOMES_TIPOS.get(m.tipo, m.tipo)
+        return tr(NOMES_TIPOS.get(m.tipo, m.tipo))
     for inicio, nome in _TIPOS_PELO_TEXTO:
         if m.texto.startswith(inicio):
-            return nome
+            return tr(nome)
     if re.match(r"\d+ contatos", m.texto):
-        return "contatos"
-    return "outro conteúdo"     # chamada, por exemplo: o texto ja diz o que e
+        return tr("contatos")
+    return tr("outro conteúdo")     # chamada, por exemplo: o texto ja diz o que e
 
 
 def detalhes(m, nome_conversa, agora=None, recibos=None, nomes=None,
              midia=None, grupo=False, contagens=True):
     linhas = [
-        "Conversa: %s" % nome_conversa,
-        "De: %s" % (meu_nome() if m.minha else (m.autor or "Desconhecido")),
-        "Data: %s" % (time.strftime("%d/%m/%Y %H:%M", time.localtime(m.data))
+        tr("Conversa: %s") % nome_conversa,
+        tr("De: %s") % (meu_nome() if m.minha
+                        else (m.autor or tr("Desconhecido"))),
+        tr("Data: %s") % (time.strftime("%d/%m/%Y %H:%M", time.localtime(m.data))
                       if m.data else "-"),
-        "Tipo: %s" % nome_do_tipo(m),
+        tr("Tipo: %s") % nome_do_tipo(m),
     ]
     extras_m = extras_de(m)
     if extras_m["encaminhada"]:
-        linhas.append("Encaminhada: sim")
+        linhas.append(tr("Encaminhada: sim"))
     if extras_m["editada"]:
-        linhas.append("Editada: sim")
+        linhas.append(tr("Editada: sim"))
     if extras_m["apagada"]:
-        linhas.append("Apagada pelo autor: sim")
+        linhas.append(tr("Apagada pelo autor: sim"))
     temp = texto_temporaria(m, agora)
     if temp:
-        linhas.append("Mensagem " + temp)
+        linhas.append(tr("Mensagem %s") % temp)
     for r in extras_m["reacoes"]:
-        linhas.append("Reação: %s de %s" % (r.get("emoji", ""),
+        linhas.append(tr("Reação: %s de %s") % (r.get("emoji", ""),
                                             nome_a_mostrar(r.get("quem", ""))))
     previa = extras_m["previa"]
     if previa:
-        linhas.append("Prévia do link: %s" % " - ".join(
+        linhas.append(tr("Prévia do link: %s") % " - ".join(
             p for p in (previa.get("titulo"), previa.get("site")) if p))
         if previa.get("descricao"):
-            linhas.append("Descrição da prévia: %s" % previa["descricao"])
+            linhas.append(tr("Descrição da prévia: %s") % previa["descricao"])
         if previa.get("url"):
-            linhas.append("Endereço da prévia: %s" % previa["url"])
+            linhas.append(tr("Endereço da prévia: %s") % previa["url"])
     if m.nome_arquivo:
-        linhas.append("Arquivo: %s" % m.nome_arquivo)
+        linhas.append(tr("Arquivo: %s") % m.nome_arquivo)
     if m.tamanho:
-        linhas.append("Tamanho: %s" % tamanho_legivel(m.tamanho))
+        linhas.append(tr("Tamanho: %s") % tamanho_legivel(m.tamanho))
     if m.segundos:
-        linhas.append("Duração: %s" % duracao_legivel(m.segundos))
+        linhas.append(tr("Duração: %s") % duracao_legivel(m.segundos))
     if m.minha and m.estado:
-        linhas.append("Estado: %s" % m.estado)
+        linhas.append(tr("Estado: %s") % tr(m.estado))
     if midia:
-        linhas.append("Mídia: %s" % midia)
+        linhas.append(tr("Mídia: %s") % midia)
     if m.minha and grupo:
         # grupo: so o resumo; quem e quando fica nas listas dos botoes
-        linhas.append("Enviada em: %s" % (time.strftime(
+        linhas.append(tr("Enviada em: %s") % (time.strftime(
             "%d/%m/%Y %H:%M:%S", time.localtime(m.data)) if m.data else "-"))
         por_tipo = pessoas_por_recibo(recibos)
         for tipo, rotulo, _ in ROTULOS_RECIBO:
             n = len(por_tipo[tipo])
             if contagens and (n or tipo != "ouvida" or
                               m.tipo in (VOZ, AUDIO, VIDEO)):
-                linhas.append("%s por %s" % (rotulo, texto_pessoas(n)))
+                linhas.append(tr("%s por %s") % (tr(rotulo),
+                                                texto_pessoas(n)))
     elif m.minha and recibos:
         nomes = nomes or {}
-        rotulos = {"entregue": "Entregue", "lida": "Lida",
-                   "ouvida": "Reproduzida"}
+        rotulos = {"entregue": tr("Entregue"), "lida": tr("Lida"),
+                   "ouvida": tr("Reproduzida")}
         linhas.append("")
         for quem, tipo, data in recibos:
-            linhas.append("%s a %s em %s" % (
+            linhas.append(tr("%s a %s em %s") % (
                 rotulos.get(tipo, tipo),
                 nomes.get(quem) or _quem_legivel(quem),
                 time.strftime("%d/%m/%Y %H:%M:%S", time.localtime(data))
                 if data else "-"))
     if m.texto:
-        linhas += ["", "Texto completo:", m.texto]
+        linhas += ["", tr("Texto completo:"), m.texto]
     return "\n".join(linhas)
 
 

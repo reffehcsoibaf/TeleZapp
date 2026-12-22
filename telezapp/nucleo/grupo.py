@@ -8,11 +8,12 @@ import os
 import re
 import tempfile
 import time
+from telezapp.nucleo.traducao import ntr, tr
 
 
 def rotulo_do_pedido(p):
     """A linha de um pedido de entrada na lista: nome, telefone e quando."""
-    partes = [p.get("nome") or p.get("telefone") or "Pessoa sem nome"]
+    partes = [p.get("nome") or p.get("telefone") or tr("Pessoa sem nome")]
     if p.get("telefone") and p["telefone"] != partes[0]:
         partes.append(p["telefone"])
     quando = float(p.get("quando") or 0)
@@ -20,7 +21,7 @@ def rotulo_do_pedido(p):
         quando /= 1000
     if quando > 0:
         try:
-            partes.append("pediu em " + time.strftime(
+            partes.append(tr("pediu em %s") % time.strftime(
                 "%d/%m/%Y %H:%M", time.localtime(quando)))
         except (OSError, OverflowError, ValueError):
             pass                # data fora do possivel: lista sem a data
@@ -29,8 +30,9 @@ def rotulo_do_pedido(p):
 
 def resumo_dos_pedidos(n):
     if n == 0:
-        return "Nenhum pedido de entrada esperando."
-    return "%d pedido%s de entrada esperando." % (n, "" if n == 1 else "s")
+        return tr("Nenhum pedido de entrada esperando.")
+    return ntr("%d pedido de entrada esperando.",
+               "%d pedidos de entrada esperando.", n) % n
 
 
 def png_do_qr(texto, escala=10):

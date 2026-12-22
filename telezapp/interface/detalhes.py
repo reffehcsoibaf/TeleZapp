@@ -948,7 +948,7 @@ class ControleDetalhes:
             self.dlg, tr("Por quanto tempo as mensagens desta conversa ficam "
             "antes de sumir? As que já existem não mudam."),
             tr("Mensagens temporárias de %s") % conv.nome,
-            [r for _, r in periodos])
+            [tr(r) for _, r in periodos])
         atual = [s for s, _ in periodos].index(conv.temporaria_s) \
             if conv.temporaria_s in [s for s, _ in periodos] else 0
         dlg.SetSelection(atual)
@@ -1164,7 +1164,8 @@ class ControleDetalhes:
 
     # ---- midias
     def midias(self):
-        filtros = [(det.TODAS, tr("Todas"))] + list(det.TIPOS_DE_MIDIA)
+        filtros = [(det.TODAS, tr("Todas"))] + [
+            (k, tr(r)) for k, r in det.TIPOS_DE_MIDIA]
 
         def filtrar(chave):
             itens = det.midias(self.mensagens, chave or det.TODAS)
@@ -2224,7 +2225,7 @@ class ControleRecibos(object):
         for tipo, rotulo, _ in m.ROTULOS_RECIBO:
             n = len(self.por_tipo[tipo])
             if n:
-                saida.append((tr("%s por %s") % (rotulo, m.texto_pessoas(n)),
+                saida.append((tr("%s por %s") % (tr(rotulo), m.texto_pessoas(n)),
                               lambda dlg, t=tipo: self.lista(t, dlg)))
         return saida
 
@@ -2243,8 +2244,8 @@ class ControleRecibos(object):
         return ", ".join(partes)
 
     def lista(self, tipo, dlg):
-        rotulo = next(r for t, r, _ in m.ROTULOS_RECIBO if t == tipo)
-        verbo = next(v for t, _, v in m.ROTULOS_RECIBO if t == tipo)
+        rotulo = tr(next(r for t, r, _ in m.ROTULOS_RECIBO if t == tipo))
+        verbo = tr(next(v for t, _, v in m.ROTULOS_RECIBO if t == tipo))
         pessoas = self.por_tipo[tipo]
 
         def itens(_):

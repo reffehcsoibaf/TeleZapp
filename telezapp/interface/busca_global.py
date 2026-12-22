@@ -67,13 +67,13 @@ class DialogoBuscaGlobal(wx.Dialog):
         lay.Add(self.termo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         lay.Add(wx.StaticText(self, label=tr("&Procurar em:")), 0,
                 wx.LEFT | wx.RIGHT, 8)
-        self.modo = wx.Choice(self, choices=[r for _, r in bg.MODOS],
+        self.modo = wx.Choice(self, choices=[tr(r) for _, r in bg.MODOS],
                               name=tr("Procurar em"))
         self.modo.SetSelection(0)
         lay.Add(self.modo, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         lay.Add(wx.StaticText(self, label=tr("Tipo de &conteúdo das "
                               "mensagens:")), 0, wx.LEFT | wx.RIGHT, 8)
-        self.filtro = wx.Choice(self, choices=[r for _, r, _ in bg.FILTROS],
+        self.filtro = wx.Choice(self, choices=[tr(r) for _, r, _ in bg.FILTROS],
                                 name=tr("Tipo de conteúdo das mensagens"))
         self.filtro.SetSelection(0)
         lay.Add(self.filtro, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
