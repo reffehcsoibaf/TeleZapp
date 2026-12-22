@@ -316,6 +316,7 @@ class Opcao:
     som: str = ""            # evento de som (ver EVENTOS_SOM): "" = outra opcao
     grupo: str = ""          # botao da categoria que abre estas opcoes juntas
     texto: bool = False      # texto digitado
+    texto_longo: bool = False  # texto de varias linhas (campo maior)
     pasta: bool = False      # o texto e uma pasta: ganha o botao de escolher
     # so vale quando o TeleZapp abre de novo: ao dar OK nas configuracoes
     # com uma destas mudada, ele oferece reiniciar
@@ -1688,6 +1689,19 @@ def _opcoes_de_ia():
               "artificial", "medio", "Quanto o provedor escreve ao descrever "
               "imagens, figurinhas e vídeos. Transcrições e PDFs sempre "
               "saem completos.", tuple(catalogo.PERFIS)),
+        Opcao("ia_instrucoes_descricao",
+              "Instruções personalizadas para descrições (opcional)",
+              "Inteligência artificial", "",
+              "Instruções suas, acrescentadas ao pedido de descrição "
+              "enviado ao provedor: valem para descrever imagens, "
+              "figurinhas e vídeos (incluindo a audiodescrição) e para "
+              "converter PDF em texto acessível, em todos os provedores, "
+              "incluindo o Muse e a Meta AI. Não valem para "
+              "transcrição de áudio, resumo, tradução nem redação de "
+              "texto. Vazio, as descrições saem como sempre. Exemplo: "
+              "descreva as cores e a posição de cada elemento, sem "
+              "inventar nada.",
+              texto=True, texto_longo=True),
         Opcao("ia_tom", "Tom ao redigir com a IA", "Inteligência "
               "artificial", "natural", "O tom da mensagem que a IA escreve "
               "em Mensagem, Inteligência artificial, Redigir a mensagem. "

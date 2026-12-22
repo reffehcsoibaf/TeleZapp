@@ -216,7 +216,8 @@ def _erro_http(codigo, detalhe=""):
 
 
 def executar(genero, caminho, provedor, chave, modelo, perfil="medio",
-             enviar=enviar_pela_rede, mime=None, idioma=prompts.IDIOMA):
+             enviar=enviar_pela_rede, mime=None, idioma=prompts.IDIOMA,
+             personalizadas=""):
     """Transcreve ou descreve o arquivo. `modelo` e um nome ou uma lista, em
     ordem: se um nao existe mais ou o limite de uso dele acabou, tenta o
     proximo. Devolve o Resultado."""
@@ -237,11 +238,13 @@ def executar(genero, caminho, provedor, chave, modelo, perfil="medio",
         quadros = len(tempos)
         midia = Midia("imagem", "image/jpeg", jpeg, "quadros.jpg")
         instrucoes = prompts.instrucoes("video", perfil, idioma=idioma,
-                                        quadros=quadros)
+                                        quadros=quadros,
+                                        personalizadas=personalizadas)
         pergunta = prompts.primeira_pergunta("video", quadros)
     else:
         midia = carregar_midia(caminho, genero, mime, provedor)
-        instrucoes = prompts.instrucoes(genero, perfil, idioma=idioma)
+        instrucoes = prompts.instrucoes(genero, perfil, idioma=idioma,
+                                        personalizadas=personalizadas)
         pergunta = prompts.primeira_pergunta(genero)
     nome_no_gemini = ""
     if midia.tamanho and not midia.uri:
@@ -318,7 +321,7 @@ def _video_inteiro(provedor, caminho):
 def executar_em_ordem(genero, caminho, ordem, chave_de, modelos, perfil,
                       enviar=enviar_pela_rede, ao_tentar=None,
                       ordem_audio=(), meta=None, externos=None,
-                      idioma=prompts.IDIOMA):
+                      idioma=prompts.IDIOMA, personalizadas=""):
     """Tenta os provedores na ordem em que a pessoa os organizou, ate um
     funcionar. `chave_de(provedor)` devolve a chave ("" = sem chave, pula).
     `modelos` e o dicionario ia_modelos. Devolve o Resultado; se nenhum
@@ -332,7 +335,7 @@ def executar_em_ordem(genero, caminho, ordem, chave_de, modelos, perfil,
     if meta is not None:
         try:
             r = executar_meta(genero, caminho, perfil, meta,
-                              idioma=idioma)
+                              idioma=idioma, personalizadas=personalizadas)
         except ErroIA as e:
             log.info("Meta AI falhou (%s); seguindo a ordem dos provedores",
                      e.codigo)
@@ -342,11 +345,13 @@ def executar_em_ordem(genero, caminho, ordem, chave_de, modelos, perfil,
     if r is None and externos:
         r = _em_ordem_com_externos(genero, caminho, ordem, chave_de, modelos,
                                    perfil, enviar, ao_tentar, externos,
-                                   falhas, idioma=idioma)
+                                   falhas, idioma=idioma,
+                                   personalizadas=personalizadas)
     elif r is None:
         r = _executar_em_ordem(genero, caminho, ordem, chave_de, modelos,
                                perfil, enviar, ao_tentar, falhas=falhas,
-                               idioma=idioma)
+                               idioma=idioma,
+                               personalizadas=personalizadas)
     r.falhas = tuple(falhas)
     log.info("%s respondeu (%s)%s", r.provedor, genero,
              "; falharam antes: " + "; ".join(falhas) if falhas else "")
@@ -366,7 +371,7 @@ def _falha(nome, erro):
 
 def _em_ordem_com_externos(genero, caminho, ordem, chave_de, modelos, perfil,
                            enviar, ao_tentar, externos, falhas=None,
-                           idioma=prompts.IDIOMA):
+                           idioma=prompts.IDIOMA, personalizadas=""):
     """A ordem com os externos no meio: os provedores seguidos viram um
     trecho, tentado por `_executar_em_ordem`; cada externo e tentado na sua
     vez. A falha de um (que valha tentar outro) passa ao proximo."""
@@ -380,7 +385,8 @@ def _em_ordem_com_externos(genero, caminho, ordem, chave_de, modelos, perfil,
             try:
                 return _executar_em_ordem(genero, caminho, trecho, chave_de,
                                           modelos, perfil, enviar, ao_tentar,
-                                          falhas=falhas, idioma=idioma)
+                                          falhas=falhas, idioma=idioma,
+                                          personalizadas=personalizadas)
             except ErroIA as e:
                 if e.codigo not in PROXIMO_PROVEDOR:
                     raise
@@ -392,7 +398,8 @@ def _em_ordem_com_externos(genero, caminho, ordem, chave_de, modelos, perfil,
         nome = getattr(executor, "nome", item)
         try:
             return executar_meta(genero, caminho, perfil, executor,
-                                 idioma=idioma)
+                                 idioma=idioma,
+                                 personalizadas=personalizadas)
         except ErroIA as e:
             log.info("%s falhou (%s); seguindo a ordem", nome, e.codigo)
             ultimo = ErroIA(e.codigo, e.texto)
@@ -408,7 +415,7 @@ def _em_ordem_com_externos(genero, caminho, ordem, chave_de, modelos, perfil,
 
 
 def executar_meta(genero, caminho, perfil, meta, mime=None,
-                  idioma=prompts.IDIOMA):
+                  idioma=prompts.IDIOMA, personalizadas=""):
     """Como `executar`, mas pela Meta AI (sem chave nem modelo): `meta`
     recebe a midia, as instrucoes e a pergunta e devolve o texto. Video vai
     por quadros, numa imagem so."""
@@ -421,18 +428,21 @@ def executar_meta(genero, caminho, perfil, meta, mime=None,
     if genero == "video" and getattr(meta, "video_inteiro", False):
         # um bot que recebe o video como ele e
         midia = carregar_midia(caminho, "video", mime, provedor_limite)
-        instrucoes = prompts.instrucoes("video", perfil, idioma=idioma)
+        instrucoes = prompts.instrucoes("video", perfil, idioma=idioma,
+                                        personalizadas=personalizadas)
         pergunta = prompts.primeira_pergunta("video")
     elif genero == "video":
         jpeg, tempos = quadros_de_video.grade_de_quadros(caminho, perfil)
         quadros = len(tempos)
         midia = Midia("imagem", "image/jpeg", jpeg, "quadros.jpg")
         instrucoes = prompts.instrucoes("video", perfil, idioma=idioma,
-                                        quadros=quadros)
+                                        quadros=quadros,
+                                        personalizadas=personalizadas)
         pergunta = prompts.primeira_pergunta("video", quadros)
     else:
         midia = carregar_midia(caminho, genero, mime, provedor_limite)
-        instrucoes = prompts.instrucoes(genero, perfil, idioma=idioma)
+        instrucoes = prompts.instrucoes(genero, perfil, idioma=idioma,
+                                        personalizadas=personalizadas)
         pergunta = prompts.primeira_pergunta(genero)
     texto = meta(midia, instrucoes, pergunta)
     if not (texto or "").strip():
@@ -455,7 +465,7 @@ def _fala_do_video(caminho, ordem_audio, chave_de, modelos, perfil, enviar):
 
 def _executar_em_ordem(genero, caminho, ordem, chave_de, modelos, perfil,
                        enviar, ao_tentar, mime=None, falhas=None,
-                       idioma=prompts.IDIOMA):
+                       idioma=prompts.IDIOMA, personalizadas=""):
     ultimo = None
     tentados = 0
     for provedor in ordem:
@@ -470,7 +480,8 @@ def _executar_em_ordem(genero, caminho, ordem, chave_de, modelos, perfil,
         try:
             return executar(genero, caminho, provedor, chave,
                             cat.cadeia_de_modelos(provedor, modelos), perfil,
-                            enviar, mime, idioma=idioma)
+                            enviar, mime, idioma=idioma,
+                            personalizadas=personalizadas)
         except ErroIA as e:
             if e.codigo not in PROXIMO_PROVEDOR:
                 raise

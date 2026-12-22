@@ -121,14 +121,38 @@ PEDIDOS_META_AI = {
 }
 
 
-def pedidos_muse(codigo):
+# Generos em que as instrucoes personalizadas de quem usa entram: as
+# descricoes. Audio (transcricao) fica de fora, como resumo, traducao,
+# correcao e redacao (instrucoes_de_texto nao as recebe).
+GENEROS_DE_DESCRICAO = ("imagem", "figurinha", "video", "pdf", "quadros")
+
+
+def _com_personalizadas(pedidos, personalizadas):
+    """Copia dos pedidos com as instrucoes personalizadas acrescentadas
+    aos de descricao, depois do pedido do aplicativo. Vazio: os pedidos
+    como sempre foram."""
+    texto = (personalizadas or "").strip()
+    if not texto:
+        return pedidos
+    saida = dict(pedidos)
+    for genero in GENEROS_DE_DESCRICAO:
+        if genero in saida:
+            saida[genero] = (saida[genero] + "\n\nInstruções "
+                             "personalizadas de quem usa:\n" + texto)
+    return saida
+
+
+def pedidos_muse(codigo, personalizadas=""):
     """Os pedidos ao Muse no idioma do aplicativo."""
-    return PEDIDOS_MUSE.get(codigo, PEDIDOS_MUSE["pt-BR"])
+    return _com_personalizadas(
+        PEDIDOS_MUSE.get(codigo, PEDIDOS_MUSE["pt-BR"]), personalizadas)
 
 
-def pedidos_meta_ai(codigo):
+def pedidos_meta_ai(codigo, personalizadas=""):
     """Os pedidos a Meta AI no idioma do aplicativo."""
-    return PEDIDOS_META_AI.get(codigo, PEDIDOS_META_AI["pt-BR"])
+    return _com_personalizadas(
+        PEDIDOS_META_AI.get(codigo, PEDIDOS_META_AI["pt-BR"]),
+        personalizadas)
 
 _TAMANHO = {"curto": "A short paragraph",
             "medio": "Two or three concise paragraphs",
@@ -143,9 +167,25 @@ _ASSUNTO = {"imagem": "a photo", "figurinha": "a sticker",
             "video": "a video"}
 
 
-def instrucoes(genero, perfil="medio", idioma=IDIOMA, quadros=0):
+def _nota_personalizada(personalizadas):
+    """As instrucoes de quem usa, para depois das do aplicativo."""
+    texto = (personalizadas or "").strip()
+    if not texto:
+        return ""
+    return ("\n\nAdditional instructions from the user for this "
+            "description; follow them as far as they do not conflict "
+            "with the instructions above:\n" + texto)
+
+
+def instrucoes(genero, perfil="medio", idioma=IDIOMA, quadros=0,
+               personalizadas=""):
     """Instrucao de sistema para o genero de midia. `quadros` > 0: a imagem
-    e uma grade com quadros de um video."""
+    e uma grade com quadros de um video. `personalizadas` sao as instrucoes
+    de quem usa (opcao ia_instrucoes_descricao): entram so nas descricoes
+    (imagem, figurinha, video, PDF), depois das do aplicativo; na
+    transcricao de audio, nunca."""
+    if genero == "audio":
+        personalizadas = ""
     if quadros:
         return (
             "You describe a video for a blind reader from a contact sheet: "
@@ -160,7 +200,8 @@ def instrucoes(genero, perfil="medio", idioma=IDIOMA, quadros=0):
             "identities, ethnicity, medical conditions or other sensitive "
             "attributes. " % (quadros, idioma,
                               _TAMANHO.get(perfil, "A concise description"))
-            + _nota_da_variante(idioma) + _NAO_CONFIE)
+            + _nota_da_variante(idioma) + _NAO_CONFIE
+            + _nota_personalizada(personalizadas))
     if genero == "audio":
         return (
             "You transcribe a voice message for a deaf or hard-of-hearing "
@@ -180,7 +221,7 @@ def instrucoes(genero, perfil="medio", idioma=IDIOMA, quadros=0):
             "reading out any numbers or labels it contains. Mark page "
             "changes with a line 'Page N'. Do not skip pages, summarize or "
             "invent content. " % idioma + _nota_da_variante(idioma)
-            + _NAO_CONFIE)
+            + _NAO_CONFIE + _nota_personalizada(personalizadas))
     comprimento = _TAMANHO.get(perfil, "A concise description")
     video = (" Describe what happens over time, in order, and mention "
              "speech or on-screen text if you can make it out. If you "
@@ -195,7 +236,8 @@ def instrucoes(genero, perfil="medio", idioma=IDIOMA, quadros=0):
         "invent identities, ethnicity, medical conditions or other "
         "sensitive attributes. " % (_ASSUNTO.get(genero, "a photo"), idioma,
                                      comprimento, video)
-        + _nota_da_variante(idioma) + _NAO_CONFIE)
+        + _nota_da_variante(idioma) + _NAO_CONFIE
+        + _nota_personalizada(personalizadas))
 
 
 def primeira_pergunta(genero, quadros=0):

@@ -7,6 +7,10 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
+## Próxima versão (ainda sem número)
+
+- **Instruções personalizadas para descrições** (opção `ia_instrucoes_descricao`, Inteligência artificial, "Instruções personalizadas para descrições (opcional)", campo multilinha, vazio por padrão, teto de 8.000 letras): o texto de quem usa é acrescentado ao pedido de descrição, depois das instruções do aplicativo e do idioma escolhido, valendo para imagem, figurinha, vídeo/audiodescrição e PDF em todos os provedores com chave (`prompts.instrucoes(..., personalizadas=...)` atravessando `servico.executar*`), Muse e Meta AI (pedidos de `prompts.pedidos_muse`/`pedidos_meta_ai` ganham o texto nos gêneros de descrição). Não vale para transcrição de áudio, resumo, tradução, correção nem redação. Bots do Telegram/WhatsApp não recebem texto de pedido do TeleZapp, então neles nada muda. Pedido do Paulo Lamas, que queria dar as próprias instruções de audiodescrição sem elas virarem regra do programa. Novo tipo de opção `texto_longo` em `config.Opcao`, renderizado multilinha nas Configurações.
+
 ## 2026.12.21.0
 
 - **WhatsApp recusava o conector (405, "componente de conexão está desatualizada")**: o número da versão do WhatsApp Web vem embutido no whatsmeow. A DLL agora o busca em web.whatsapp.com antes de conectar (validade de 1 h, prazo de 5 s) e, na recusa 405, busca de novo e reconecta; o aviso só aparece se não houver número maior. Se a consulta falhar, vale o embutido (atualizado para 2.3000.1059353698).

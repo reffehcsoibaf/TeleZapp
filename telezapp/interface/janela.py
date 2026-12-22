@@ -10681,7 +10681,9 @@ class Janela(wx.Frame):
                         genero, caminho, total, chaves.get, modelos,
                         perfil, ordem_audio=com_chave_audio,
                         externos=externos,
-                        idioma=self._idioma_ia()), None
+                        idioma=self._idioma_ia(),
+                        personalizadas=self.cfg.get(
+                            "ia_instrucoes_descricao") or ""), None
             except ErroIA as e:
                 r, erro = None, e.texto
             except Exception:
@@ -10750,7 +10752,9 @@ class Janela(wx.Frame):
                 r, erro = servico_ia.executar_em_ordem(
                     genero, caminho, total, chaves.get, modelos,
                     perfil, externos=externos,
-                    idioma=self._idioma_ia()), None
+                    idioma=self._idioma_ia(),
+                    personalizadas=self.cfg.get(
+                        "ia_instrucoes_descricao") or ""), None
             except ErroIA as e:
                 r, erro = None, e.texto
             except Exception:
@@ -11677,10 +11681,14 @@ class Janela(wx.Frame):
         return prompts_ia.nome_do_idioma(self.cfg.get("idioma"))
 
     def _pedidos_meta_ai(self):
-        return prompts_ia.pedidos_meta_ai(self.cfg.get("idioma"))
+        return prompts_ia.pedidos_meta_ai(
+            self.cfg.get("idioma"),
+            self.cfg.get("ia_instrucoes_descricao") or "")
 
     def _pedidos_muse(self):
-        return prompts_ia.pedidos_muse(self.cfg.get("idioma"))
+        return prompts_ia.pedidos_muse(
+            self.cfg.get("idioma"),
+            self.cfg.get("ia_instrucoes_descricao") or "")
 
     @seguro
     def _ia_tem(self, provedor):

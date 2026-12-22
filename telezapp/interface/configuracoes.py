@@ -825,10 +825,18 @@ class DialogoConfiguracoes(wx.Dialog):
         elif o.texto:
             self.lay_painel.Add(wx.StaticText(p, label=tr(o.rotulo) + ":"), 0,
                                 wx.LEFT | wx.RIGHT | wx.TOP, 8)
-            c = wx.TextCtrl(p, value=str(self.modelo.valor(o.chave) or ""),
-                            name=tr(o.rotulo), size=(320, -1))
-            if not o.pasta:
-                c.SetMaxLength(60)
+            if o.texto_longo:
+                c = wx.TextCtrl(p, value=str(self.modelo.valor(o.chave)
+                                             or ""),
+                                name=tr(o.rotulo), size=(420, 120),
+                                style=wx.TE_MULTILINE)
+                c.SetMaxLength(8000)
+            else:
+                c = wx.TextCtrl(p, value=str(self.modelo.valor(o.chave)
+                                             or ""),
+                                name=tr(o.rotulo), size=(320, -1))
+                if not o.pasta:
+                    c.SetMaxLength(60)
             c.Bind(wx.EVT_TEXT, lambda e, o=o, c=c: self._ao_digitar(o, c))
         elif o.escolhas:
             escolhas = self.modelo.escolhas(o)
@@ -1724,9 +1732,16 @@ class DialogoGrupoOpcoes(wx.Dialog):
                 # rotulo antes do campo (ordem que o leitor de tela segue)
                 lay.Add(wx.StaticText(self, label=tr(o.rotulo) + ":"), 0,
                         wx.LEFT | wx.RIGHT | wx.TOP, 8)
-                c = wx.TextCtrl(self, value=str(pai.modelo.valor(o.chave)
-                                                or ""),
-                                name=tr(o.rotulo), size=(420, -1))
+                if o.texto_longo:
+                    c = wx.TextCtrl(self, value=str(pai.modelo.valor(
+                                        o.chave) or ""),
+                                    name=tr(o.rotulo), size=(420, 120),
+                                    style=wx.TE_MULTILINE)
+                    c.SetMaxLength(8000)
+                else:
+                    c = wx.TextCtrl(self, value=str(pai.modelo.valor(
+                                        o.chave) or ""),
+                                    name=tr(o.rotulo), size=(420, -1))
                 c.Bind(wx.EVT_TEXT, lambda e, o=o, c=c:
                        pai.modelo.definir(o.chave, c.GetValue().strip()))
                 c.Bind(wx.EVT_SET_FOCUS,

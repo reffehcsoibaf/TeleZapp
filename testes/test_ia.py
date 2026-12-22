@@ -701,7 +701,7 @@ def test_externos_ficam_no_meio_da_ordem_dos_provedores(tmp_path,
         return "texto do outro"
     outro.nome = "Bot do Telegram"
 
-    def exec_(genero, caminho, provedor, chave, modelo, perfil, enviar, mime, idioma=None):
+    def exec_(genero, caminho, provedor, chave, modelo, perfil, enviar, mime, idioma=None, personalizadas=""):
         chamados.append(provedor)
         raise ErroIA("limite", "acabou")
     monkeypatch.setattr(servico, "executar", exec_)
@@ -1052,3 +1052,85 @@ def test_botao_do_idioma_de_portugal_nao_pega_o_do_brasil():
     assert cat.botao_do_idioma([["Português"]], pt) is None
     assert cat.botao_do_idioma(
         [["Português"]], "Brazilian Portuguese") == (0, 0)
+
+
+def test_instrucoes_personalizadas_so_nas_descricoes():
+    from telezapp import config
+    opcao = {o.chave: o for o in config.OPCOES}["ia_instrucoes_descricao"]
+    assert opcao.categoria == "Inteligência artificial"
+    assert opcao.padrao == "" and opcao.texto and opcao.texto_longo
+    minhas = "Descreva as cores e a posição de cada elemento."
+    # vazio (ou só espaços): o pedido fica como sempre foi
+    for genero in ("imagem", "figurinha", "video", "pdf", "audio"):
+        assert prompts.instrucoes(genero, personalizadas="") == \
+            prompts.instrucoes(genero)
+        assert prompts.instrucoes(genero, personalizadas="  \n ") == \
+            prompts.instrucoes(genero)
+    assert prompts.pedidos_muse("pt-BR", "") == prompts.pedidos_muse("pt-BR")
+    assert prompts.pedidos_meta_ai("pt-BR", " ") == \
+        prompts.pedidos_meta_ai("pt-BR")
+    # preenchido: entra depois das instruções do aplicativo, nas descrições
+    for genero in ("imagem", "figurinha", "video", "pdf"):
+        texto = prompts.instrucoes(genero, personalizadas=minhas)
+        assert texto.endswith(minhas)
+        assert texto.startswith(prompts.instrucoes(genero))
+    assert prompts.instrucoes("video", quadros=4,
+                              personalizadas=minhas).endswith(minhas)
+    # transcrição de áudio nunca leva as instruções personalizadas
+    assert minhas not in prompts.instrucoes("audio", personalizadas=minhas)
+    # Muse e Meta AI: descrições levam, áudio não
+    muse = prompts.pedidos_muse("pt-PT", minhas)
+    for genero in ("imagem", "figurinha", "video", "pdf"):
+        assert muse[genero].endswith(minhas)
+        assert muse[genero].startswith(prompts.pedidos_muse("pt-PT")[genero])
+    assert muse["audio"] == prompts.pedidos_muse("pt-PT")["audio"]
+    meta = prompts.pedidos_meta_ai("pt-BR", minhas)
+    for genero in ("imagem", "figurinha", "quadros"):
+        assert meta[genero].endswith(minhas)
+    assert meta["audio"] == prompts.pedidos_meta_ai("pt-BR")["audio"]
+    # resumo, tradução, correção e redação não recebem o campo: a função
+    # de texto nem tem o parâmetro
+    import inspect
+    assert "personalizadas" not in inspect.signature(
+        prompts.instrucoes_de_texto).parameters
+    for op in (prompts.RESUMIR_MENSAGEM, prompts.RESUMIR_CONVERSA,
+               prompts.TRADUZIR, prompts.CORRIGIR, prompts.REDIGIR):
+        assert minhas not in prompts.instrucoes_de_texto(op)
+
+
+def test_instrucoes_personalizadas_chegam_ao_provedor(tmp_path):
+    # pelo serviço, com um provedor de mentira: a instrução de sistema da
+    # descrição leva o texto; a da transcrição, não
+    img = tmp_path / "foto.jpg"
+    img.write_bytes(b"\xff\xd8\xff" + b"x" * 100)
+    aud = tmp_path / "voz.ogg"
+    aud.write_bytes(b"OggS" + b"x" * 100)
+    vistos = []
+
+    def enviar(pedido):
+        vistos.append(str(pedido.json) + str(pedido.corpo))
+        if pedido.url.endswith("/audio/transcriptions"):
+            return {"text": "pronto"}
+        return {"output": [{"type": "message", "content": [
+            {"type": "output_text", "text": "pronto"}]}]}
+
+    minhas = "Nomeie cada pessoa da esquerda para a direita."
+    servico.executar_em_ordem(
+        "imagem", str(img), ["openai"], lambda p: "chave", {}, "medio",
+        enviar=enviar, personalizadas=minhas)
+    assert minhas in vistos[-1]
+    servico.executar_em_ordem(
+        "audio", str(aud), ["openai"], lambda p: "chave", {}, "medio",
+        enviar=enviar, personalizadas=minhas)
+    assert minhas not in vistos[-1]
+    # e o externo (Meta AI/Muse) recebe a instrução já com o texto
+    recebidas = []
+
+    def meta(midia, instrucoes, pergunta):
+        recebidas.append(instrucoes)
+        return "descrição"
+
+    servico.executar_em_ordem(
+        "imagem", str(img), [], lambda p: "", {}, "medio",
+        meta=meta, personalizadas=minhas)
+    assert recebidas and recebidas[0].endswith(minhas)
