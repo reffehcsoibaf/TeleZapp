@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Fábio Scheffer Moraes
+"""Tradução dos textos do programa.
+
+O texto em português do Brasil, escrito no código, é a chave. Cada outro
+idioma é um arquivo .po em telezapp/idiomas; o que não estiver nele aparece
+em português do Brasil. O .po é lido direto, sem passo de compilação.
+
+A função se chama tr (e não _) porque o código usa _ para descartar valores.
+Textos definidos no nível do módulo (config.OPCOES, por exemplo) são
+traduzidos na hora de mostrar, não na hora de definir: o idioma só é
+escolhido depois que as configurações são lidas.
+"""
+import ast
+import logging
+import os
+
+log = logging.getLogger("telezapp")
+
+PADRAO = "pt-BR"
+AUTOMATICO = "automatico"
+IDIOMAS = (("pt-BR", "Português (Brasil)"), ("pt-PT", "Português (Portugal)"))
+PASTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
+    __file__))), "idiomas")
+
+_catalogo = {}
+_idioma = PADRAO
+
+
+def ler_po(caminho):
+    """{msgid: msgstr} de um .po (sem msgctxt). Nos textos com plural, a
+    chave é (singular, plural) e o valor, a lista de formas. Entradas sem
+    tradução ficam de fora."""
+    catalogo = {}
+    partes = {}
+    atual = None
+
+    def guardar():
+        texto = {nome: "".join(p) for nome, p in partes.items()}
+        chave = texto.get("msgid")
+        if chave and "msgid_plural" in texto:
+            formas = [texto.get("msgstr[0]"), texto.get("msgstr[1]")]
+            if all(formas):
+                catalogo[(chave, texto["msgid_plural"])] = formas
+        elif chave and texto.get("msgstr"):
+            catalogo[chave] = texto["msgstr"]
+        partes.clear()
+
+    with open(caminho, encoding="utf-8-sig") as f:
+        for linha in f:
+            linha = linha.strip()
+            if not linha or linha.startswith("#"):
+                continue
+            if not linha.startswith('"'):
+                nome, _, linha = linha.partition(" ")
+                if nome == "msgid":
+                    guardar()
+                atual = nome
+            if atual is None or not linha.startswith('"'):
+                raise ValueError("linha inválida no .po: %r" % linha)
+            partes.setdefault(atual, []).append(ast.literal_eval(linha))
+    guardar()
+    return catalogo
+
+
+def idioma_do_windows():
+    """"pt-PT" se o Windows está em português de Portugal; senão o padrão."""
+    try:
+        import ctypes
+        codigo = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+    except Exception:
+        return PADRAO
+    return "pt-PT" if codigo == 0x0816 else PADRAO
+
+
+def definir(escolha):
+    """Carrega o idioma escolhido nas configurações e devolve o que passou a
+    valer. Um arquivo com defeito não impede o programa de abrir."""
+    global _catalogo, _idioma
+    idioma = idioma_do_windows() if escolha == AUTOMATICO else escolha
+    _catalogo, _idioma = {}, PADRAO
+    if idioma == PADRAO or idioma not in dict(IDIOMAS):
+        return _idioma
+    try:
+        _catalogo = ler_po(os.path.join(PASTA, idioma.replace("-", "_")
+                                        + ".po"))
+        _idioma = idioma
+    except (OSError, ValueError, SyntaxError):
+        log.exception("não consegui ler o idioma %s", idioma)
+    return _idioma
+
+
+def atual():
+    return _idioma
+
+
+def tr(texto):
+    return _catalogo.get(texto, texto)
+
+
+def n_(texto):
+    """Só marca um texto de constante para tradução; quem mostra
+    chama tr() na hora."""
+    return texto
+
+
+def ntr(singular, plural, n):
+    """O texto certo para a quantidade n, já traduzido (ainda sem o número).
+    Os quatro idiomas previstos usam o singular só para 1."""
+    formas = _catalogo.get((singular, plural), (singular, plural))
+    return formas[0] if n == 1 else formas[1]

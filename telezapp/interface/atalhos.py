@@ -7,6 +7,7 @@ import wx
 
 from telezapp.interface import teclas
 from telezapp.nucleo import atalhos as at
+from telezapp.nucleo.traducao import tr
 
 REMOVER = "remover"
 
@@ -75,7 +76,7 @@ class DialogoAtalho(wx.Dialog):
         motivo = at.problema(canon)
         if motivo:
             self.aviso.SetLabel(motivo)
-            self._dizer("%s não serve. %s" % (at.texto_falado(canon), motivo))
+            self._dizer(tr("%s não serve. %s") % (at.texto_falado(canon), motivo))
             return
         self.escolhida = canon
         self.campo.SetValue(at.exibir(canon))

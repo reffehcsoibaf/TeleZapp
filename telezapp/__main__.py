@@ -288,6 +288,13 @@ def main():
                           args.exc_type, args.exc_value, args.exc_traceback)))
     threading.excepthook = erro_em_thread
     descrever_ambiente(log)
+    # o idioma vem antes de qualquer janela
+    try:
+        from telezapp.nucleo import traducao
+        log.info("idioma do programa: %s", traducao.definir(
+            config.Config().get("idioma_programa")))
+    except Exception:
+        log.exception("não consegui escolher o idioma")
     prioridade = None
     try:
         from telezapp.midia import prioridade

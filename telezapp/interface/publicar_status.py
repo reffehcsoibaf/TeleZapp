@@ -8,6 +8,7 @@ import wx
 from telezapp.interface.emojis import escolher_emoji
 from telezapp.interface.teclas import combinacao_do_evento
 from telezapp.nucleo import emojis, publicar_status as ps
+from telezapp.nucleo.traducao import tr
 
 
 class DialogoPublicarStatus(wx.Dialog):
@@ -104,7 +105,7 @@ class DialogoPublicarStatus(wx.Dialog):
             return
         self.texto.WriteText(simbolo)
         if self.fala is not None:
-            self.fala.falar("Emoji inserido: %s." % emojis.nome_de(simbolo),
+            self.fala.falar(tr("Emoji inserido: %s.") % emojis.nome_de(simbolo),
                             interromper=True)
 
     def _servico(self):

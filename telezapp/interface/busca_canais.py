@@ -15,6 +15,7 @@ import wx
 
 from telezapp.interface import dialogos
 from telezapp.nucleo import canais_whatsapp as cw
+from telezapp.nucleo.traducao import tr
 
 
 # quantas paginas sem canal novo seguidas a janela atravessa sozinha
@@ -118,7 +119,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
 
     def buscar(self):
         if self.ocupada:
-            self.falar("Já estou buscando.")
+            self.falar(tr("Já estou buscando."))
             return
         texto = self.termo.GetValue().strip()
         categoria = cw.CATEGORIAS[max(self.categoria.GetSelection(), 0)][0]
@@ -130,17 +131,17 @@ class DialogoBuscaDeCanais(wx.Dialog):
         """A pagina seguinte da ultima busca, acrescentada a lista (a
         selecao fica onde esta)."""
         if self.ocupada:
-            self.falar("Já estou buscando.")
+            self.falar(tr("Já estou buscando."))
             return
         if self._pedido is None:
-            self.falar("Faça uma busca antes.")
+            self.falar(tr("Faça uma busca antes."))
             return
         if self.fim:
-            self.falar("Não há mais canais.")
+            self.falar(tr("Não há mais canais."))
             return
         if not self.proximo:
-            self.falar("O WhatsApp não informou a próxima página desta "
-                       "lista.")
+            self.falar(tr("O WhatsApp não informou a próxima página desta "
+                       "lista."))
             return
         self._pedir(self.proximo, "Buscando mais canais.", True)
 
@@ -214,13 +215,13 @@ class DialogoBuscaDeCanais(wx.Dialog):
             self.fim = not self.proximo
             if novos:
                 self.lista.SetSelection(primeiro)
-                resumo = "%d canais a mais, %d no total." % (
+                resumo = tr("%d canais a mais, %d no total.") % (
                     len(novos), len(self.canais)) if len(novos) > 1 else \
-                    "1 canal a mais, %d no total." % len(self.canais)
+                    tr("1 canal a mais, %d no total.") % len(self.canais)
             else:
-                resumo = "O WhatsApp não tem mais canais."
+                resumo = tr("O WhatsApp não tem mais canais.")
         if self.proximo:
-            resumo += " Há mais: Alt M, ou o botão Ver mais depois da lista."
+            resumo += tr(" Há mais: Alt M, ou o botão Ver mais depois da lista.")
         self.rotulo.SetLabel("Resultados: " + resumo)
         self.falar(resumo)
         self._ajustar_botoes()
@@ -254,13 +255,13 @@ class DialogoBuscaDeCanais(wx.Dialog):
     def _seguir(self):
         c = self._atual()
         if c is None:
-            self.falar("Escolha um canal.")
+            self.falar(tr("Escolha um canal."))
             return
         if c.seguindo:
-            self.falar("Você já segue este canal.")
+            self.falar(tr("Você já segue este canal."))
             return
         if self.ocupada:
-            self.falar("Espere a busca terminar.")
+            self.falar(tr("Espere a busca terminar."))
             return
         r = dialogos.perguntar(
             "confirmar_grupos_e_canais",
@@ -271,7 +272,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
             return
         self.ocupada = True
         self.b_seguir.Enable(False)
-        self.falar("Seguindo.")
+        self.falar(tr("Seguindo."))
         conta_id = self._conta_escolhida()
 
         def trabalho():
@@ -300,7 +301,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
     def _copiar_link(self):
         c = self._atual()
         if c is None or not c.link:
-            self.falar("Este canal não tem link.")
+            self.falar(tr("Este canal não tem link."))
             return
         if wx.TheClipboard.Open():
             try:
@@ -308,21 +309,21 @@ class DialogoBuscaDeCanais(wx.Dialog):
                 wx.TheClipboard.Flush()    # continua ali depois de fechar o app
             finally:
                 wx.TheClipboard.Close()
-            self.falar("Link copiado.")
+            self.falar(tr("Link copiado."))
         else:
-            self.falar("Não consegui usar a área de transferência.")
+            self.falar(tr("Não consegui usar a área de transferência."))
 
     def _ver_publicacoes(self):
         c = self._atual()
         if c is None:
-            self.falar("Escolha um canal.")
+            self.falar(tr("Escolha um canal."))
             return
         if self.ocupada:
-            self.falar("Espere a busca terminar.")
+            self.falar(tr("Espere a busca terminar."))
             return
         self.ocupada = True
         self._ajustar_botoes()
-        self.falar("Lendo as publicações.")
+        self.falar(tr("Lendo as publicações."))
         conta_id = self._conta_escolhida()
 
         def trabalho():
@@ -344,7 +345,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
         if erro:
             self.falar(erro)
             return
-        self.falar("Publicações prontas.")
+        self.falar(tr("Publicações prontas."))
         indice = self.lista.GetSelection()
         dialogos.mostrar_texto(
             self, "Publicações de %s" % (canal.nome or "canal"), texto,

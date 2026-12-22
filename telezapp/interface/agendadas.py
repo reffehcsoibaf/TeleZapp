@@ -13,6 +13,7 @@ from datetime import datetime
 import wx
 
 from telezapp.nucleo import agendamento as ag
+from telezapp.nucleo.traducao import tr
 
 
 class DialogoAgendar(wx.Dialog):
@@ -219,11 +220,11 @@ class DialogoAgendadas(wx.Dialog):
         if erro:
             frase = erro
         elif not itens:
-            frase = "Nenhuma mensagem agendada para %s." % self.destino
+            frase = tr("Nenhuma mensagem agendada para %s.") % self.destino
         elif len(itens) == 1:
-            frase = "1 mensagem agendada para %s." % self.destino
+            frase = tr("1 mensagem agendada para %s.") % self.destino
         else:
-            frase = "%d mensagens agendadas para %s." % (len(itens),
+            frase = tr("%d mensagens agendadas para %s.") % (len(itens),
                                                           self.destino)
         self.rotulo.SetLabel(frase)
         if itens:
@@ -238,10 +239,10 @@ class DialogoAgendadas(wx.Dialog):
     def _mudar(self):
         x = self._atual()
         if x is None:
-            self.falar("Escolha uma mensagem.")
+            self.falar(tr("Escolha uma mensagem."))
             return
         if self.ocupada:
-            self.falar("Espere terminar.")
+            self.falar(tr("Espere terminar."))
             return
         dlg = DialogoAgendar(self, self.destino, x["texto"],
                              editar_texto=False, local=self.local,
@@ -261,10 +262,10 @@ class DialogoAgendadas(wx.Dialog):
     def _cancelar(self):
         x = self._atual()
         if x is None:
-            self.falar("Escolha uma mensagem.")
+            self.falar(tr("Escolha uma mensagem."))
             return
         if self.ocupada:
-            self.falar("Espere terminar.")
+            self.falar(tr("Espere terminar."))
             return
         r = wx.MessageBox(
             "Cancelar o envio desta mensagem? Ela não será enviada.",
@@ -298,4 +299,4 @@ class DialogoAgendadas(wx.Dialog):
         else:
             self.ocupada = False
             self._ajustar()
-            self.falar("Não consegui: %s." % motivo)
+            self.falar(tr("Não consegui: %s.") % motivo)

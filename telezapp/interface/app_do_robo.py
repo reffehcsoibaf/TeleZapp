@@ -18,6 +18,7 @@ from telezapp import NOME, config
 from telezapp.nucleo import links_externos as links
 from telezapp.nucleo import ponte_web_app as ponte
 from telezapp.nucleo import recursos_windows as recursos
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.app_do_robo")
 
@@ -105,7 +106,7 @@ class JanelaAppDoRobo(wx.Frame):
         b.Show(visivel)
         self._painel.Layout()
         if mudou and chave in ("principal", "secundario"):
-            self._falar("Botão disponível: %s." % (texto or self.ROTULOS[chave]))
+            self._falar(tr("Botão disponível: %s.") % (texto or self.ROTULOS[chave]))
 
     def fechar(self):
         self.Close()
@@ -226,7 +227,7 @@ class JanelaAppDoRobo(wx.Frame):
                     return
                 caminho = abrir.GetPath()
         else:
-            self._falar("Aponte a câmera para o código.")
+            self._falar(tr("Aponte a câmera para o código."))
 
         def trabalho():
             from telezapp.midia import qr
@@ -245,7 +246,7 @@ class JanelaAppDoRobo(wx.Frame):
         if lido:
             self.responder("qr_text_received", {"data": lido})
         else:
-            self._falar("Não encontrei um código QR.")
+            self._falar(tr("Não encontrei um código QR."))
         self.responder("scan_qr_popup_closed")
 
     def pagar(self, slug):
@@ -302,7 +303,7 @@ class JanelaAppDoRobo(wx.Frame):
         if not self._biometria_liberada:
             self.responder("biometry_auth_requested", {"status": "failed"})
             return
-        self._falar("Confirme com a biometria na janela do Windows.")
+        self._falar(tr("Confirme com a biometria na janela do Windows."))
 
         def pronto(r):
             if r == "ausente":
@@ -416,9 +417,9 @@ class JanelaAppDoRobo(wx.Frame):
             self._abrir(url)
 
     def _ao_carregar(self, evt):
-        self._falar("Aplicativo carregado: %s." % self.titulo)
+        self._falar(tr("Aplicativo carregado: %s.") % self.titulo)
         self.web.SetFocus()
 
     def _ao_erro(self, evt):
         log.warning("o aplicativo não carregou: %s", evt.GetString())
-        self._falar("O aplicativo não carregou.")
+        self._falar(tr("O aplicativo não carregou."))

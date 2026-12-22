@@ -7,7 +7,8 @@ RAIZ = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
 
 datas = [(os.path.join(RAIZ, "telezapp", "ajuda"), "telezapp/ajuda"),
          (os.path.join(RAIZ, "telezapp", "sons"), "telezapp/sons"),
-         (os.path.join(RAIZ, "telezapp", "imagens"), "telezapp/imagens")]
+         (os.path.join(RAIZ, "telezapp", "imagens"), "telezapp/imagens"),
+         (os.path.join(RAIZ, "telezapp", "idiomas"), "telezapp/idiomas")]
 ICONE = os.path.join(RAIZ, "telezapp", "imagens", "telezapp.ico")
 binaries = []
 hiddenimports = []

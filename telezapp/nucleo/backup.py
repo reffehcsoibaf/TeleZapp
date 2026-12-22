@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 import pyzipper
 
 from telezapp import VERSAO, config
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.backup")
 

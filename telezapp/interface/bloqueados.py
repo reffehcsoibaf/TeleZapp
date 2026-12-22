@@ -14,6 +14,7 @@ import wx
 from telezapp.interface import dialogos
 from telezapp.nucleo import modelos as m
 from telezapp.provedores.base import ErroBloqueio
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.bloqueados")
 
@@ -84,7 +85,7 @@ def alternar(pai, prov, conversa_id, nome, falar, depois=lambda: None):
                          "Não consegui ver se a pessoa está bloqueada.")
             return
         wx.CallAfter(perguntar, ja)
-    falar("Verificando se %s está bloqueado." % nome)
+    falar(tr("Verificando se %s está bloqueado.") % nome)
     threading.Thread(target=ver, daemon=True, name="ver-bloqueio").start()
 
 
@@ -191,10 +192,10 @@ class GerenciadorBloqueados(wx.Dialog):
                 if escolher and (c[0], c[1]) == escolher:
                     i = k
             self.lista.SetSelection(i)
-        resumo = ("%d contato%s bloqueado%s." % (
+        resumo = (tr("%d contato%s bloqueado%s.") % (
             len(self._itens), "" if len(self._itens) == 1 else "s",
             "" if len(self._itens) == 1 else "s")
-            if self._itens else "Nenhum contato bloqueado.")
+            if self._itens else tr("Nenhum contato bloqueado."))
         if avisos:
             resumo += " " + " ".join(avisos)
         self.estado.SetLabel(resumo)
@@ -217,7 +218,7 @@ class GerenciadorBloqueados(wx.Dialog):
         prov = self.contas.provedor(conta_id)
         if prov is None:
             return
-        self.falar("Desbloqueando %s." % nome)
+        self.falar(tr("Desbloqueando %s.") % nome)
         mudar_bloqueio(prov, id_, nome, False, self._mudou)
 
     def _desbloquear_varios(self, escolhidos):
@@ -227,7 +228,7 @@ class GerenciadorBloqueados(wx.Dialog):
                          wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                          self) != wx.YES:
             return
-        self.falar("Desbloqueando %d contatos." % len(escolhidos))
+        self.falar(tr("Desbloqueando %d contatos.") % len(escolhidos))
 
         def trabalho():
             feitos = 0
@@ -258,7 +259,7 @@ class GerenciadorBloqueados(wx.Dialog):
                          wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                          self) != wx.YES:
             return
-        self.falar("Bloqueando %s." % nome)
+        self.falar(tr("Bloqueando %s.") % nome)
         mudar_bloqueio(prov, id_, nome, True,
                        lambda ok, texto: self._mudou(ok, texto, (conta_id,
                                                                   id_)))

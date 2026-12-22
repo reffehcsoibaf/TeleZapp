@@ -13,6 +13,7 @@ import wx
 from telezapp.interface import dialogos
 from telezapp.nucleo import limpeza
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import tr
 
 TIPOS = (("", ()),) + limpeza.GRUPOS_TIPOS
 TODOS = "Todos"
@@ -136,7 +137,7 @@ class DialogoLimpeza(wx.Dialog):
         sel = limpeza.selecionar(self.banco, self.filtros())
         msgs = sel.o_que == limpeza.MENSAGENS
         if not sel.quantidade:
-            texto = "Nada passa pelos filtros."
+            texto = tr("Nada passa pelos filtros.")
             self.falar(texto)
             wx.MessageBox(texto, "Limpar mídias e mensagens",
                           wx.OK | wx.ICON_INFORMATION, self)
@@ -162,16 +163,16 @@ class DialogoLimpeza(wx.Dialog):
         log.info("limpeza: apagados aqui %d, falhas %d, no celular: %s",
                  feitos, falhas, "sim" if celular else "não")
         if msgs:
-            texto = "%d %s" % (feitos, "mensagem apagada" if feitos == 1
-                               else "mensagens apagadas")
+            texto = "%d %s" % (feitos, tr("mensagem apagada") if feitos == 1
+                               else tr("mensagens apagadas"))
         else:
-            texto = "%d %s" % (feitos, "arquivo apagado" if feitos == 1
-                               else "arquivos apagados")
+            texto = "%d %s" % (feitos, tr("arquivo apagado") if feitos == 1
+                               else tr("arquivos apagados"))
         if liberados:
-            texto += ", %s liberados" % m.tamanho_legivel(liberados)
+            texto += tr(", %s liberados") % m.tamanho_legivel(liberados)
         texto += "."
         if falhas:
-            texto += " %d não puderam ser apagados (talvez em uso)." % falhas
+            texto += tr(" %d não puderam ser apagados (talvez em uso).") % falhas
         self.ao_limpar(sel)
         if celular:
             texto += " " + self.no_celular[1](sel)

@@ -20,6 +20,7 @@ from telezapp.nucleo import modelos as m
 from telezapp.nucleo import online as online_nucleo
 from telezapp.nucleo import pacotes_de_som
 from telezapp.nucleo import silenciados
+from telezapp.nucleo.traducao import ntr, tr
 
 log = logging.getLogger("telezapp.detalhes")
 
@@ -213,7 +214,7 @@ class DialogoLista(wx.Dialog):
         else:
             self.marcados.pop(self.chave(dado), None)
         self._redesenhar_item(i)
-        self.falar("%s, %s." % ("Marcado" if marcado else "Desmarcado",
+        self.falar("%s, %s." % (tr("Marcado") if marcado else tr("Desmarcado"),
                                 self._contagem(len(self.marcados))))
 
     def marcar_todos(self):
@@ -244,7 +245,7 @@ class DialogoLista(wx.Dialog):
         self.marcados = {}
         for i in range(len(self.itens)):
             self._redesenhar_item(i)
-        self.falar("Seleção desfeita.")
+        self.falar(tr("Seleção desfeita."))
 
     def copiar_marcados(self):
         """Copia o texto dos itens marcados, um por linha."""
@@ -256,16 +257,16 @@ class DialogoLista(wx.Dialog):
                 wx.TheClipboard.Flush()    # continua ali depois de fechar o app
             finally:
                 wx.TheClipboard.Close()
-            self.falar("1 item copiado." if len(linhas) == 1 else
-                       "%d itens copiados." % len(linhas))
+            self.falar(tr("1 item copiado.") if len(linhas) == 1 else
+                       tr("%d itens copiados.") % len(linhas))
 
     def _opcoes(self):
         if self.marcados:
             dados = self.dados_marcados()
             opcoes = list(self.ao_menu_varios(dados)) \
                 if self.ao_menu_varios is not None else []
-            opcoes.append(("Copiar os marcados", self.copiar_marcados))
-            opcoes.append(("Desfazer a seleção", self.sair_da_selecao))
+            opcoes.append((tr("Copiar os marcados"), self.copiar_marcados))
+            opcoes.append((tr("Desfazer a seleção"), self.sair_da_selecao))
             return opcoes
         dado = self._dado()
         if dado is None or self.ao_menu is None:
@@ -475,7 +476,7 @@ class DialogoAdministrar(wx.Dialog):
 
 # ------------------------------------------------------------ controle
 def _plural(n, um, varios):
-    return "%d %s" % (n, um if n == 1 else varios)
+    return "%d %s" % (n, ntr(um, varios, n))
 
 
 def _onde_buscar_midias(conv):
@@ -700,13 +701,13 @@ class DialogoSomDaConversa(wx.Dialog):
                 self.jan.cfg, self.conv.chave, origem, self._atual()[0])
         except OSError as e:
             log.warning("som da conversa não copiado: %r", e)
-            self.jan.fala.falar("Não consegui copiar este arquivo de som.",
+            self.jan.fala.falar(tr("Não consegui copiar este arquivo de som."),
                                 interromper=True)
             return
         self._mostrar()          # tambem marca o som escolhido na lista
         if anunciar:
             self.jan.fala.falar(
-                "Som escolhido: %s." % os.path.basename(origem),
+                tr("Som escolhido: %s.") % os.path.basename(origem),
                 interromper=True)
         self.ouvir()
         if focar:
@@ -716,7 +717,7 @@ class DialogoSomDaConversa(wx.Dialog):
         pacotes_de_som.remover_som_da_conversa(
             self.jan.cfg, self.conv.chave, self._atual()[0])
         self._mostrar()
-        self.jan.fala.falar("Este evento voltou ao som padrão do pacote.",
+        self.jan.fala.falar(tr("Este evento voltou ao som padrão do pacote."),
                             interromper=True)
         self.cx_escolha.SetFocus()
 
@@ -835,8 +836,8 @@ class ControleDetalhes:
         self.dados = dados
         self.dlg.definir(self._linhas(), self._botoes())
         self.jan.fala.falar(
-            "Nome encontrado: %s. Detalhes carregados." % novo_nome
-            if novo_nome else "Detalhes carregados.")
+            tr("Nome encontrado: %s. Detalhes carregados.") % novo_nome
+            if novo_nome else tr("Detalhes carregados."))
 
     # ---------------------------------------------------------- textos
     def _linhas_locais(self):
@@ -959,7 +960,7 @@ class ControleDetalhes:
         if segundos == conv.temporaria_s:
             return
         self.prov.definir_temporaria(conv.id, segundos)
-        self.jan.fala.falar("Mudando as mensagens temporárias.",
+        self.jan.fala.falar(tr("Mudando as mensagens temporárias."),
                             interromper=True)
         wx.CallLater(2500, self._depois_de_temporarias)
 
@@ -1077,7 +1078,7 @@ class ControleDetalhes:
         if not mudancas:
             return
         jan, conv, prov = self.jan, self.conv, self.prov
-        jan.fala.falar("Atualizando.", interromper=True)
+        jan.fala.falar(tr("Atualizando."), interromper=True)
 
         def trabalho():
             falhas, feitas = [], 0
@@ -1090,7 +1091,7 @@ class ControleDetalhes:
                     feitas += 1
                 else:
                     falhas.append("%s: %s" % (nome, texto))
-            resumo = ("%d mudança%s feita%s." % (
+            resumo = (tr("%d mudança%s feita%s.") % (
                 feitas, "" if feitas == 1 else "s",
                 "" if feitas == 1 else "s")) if feitas else ""
             if falhas:
@@ -1125,10 +1126,10 @@ class ControleDetalhes:
             jan._online_set = frozenset(jan.online.online())
             if jan._online_atual():
                 jan._refazer_lista_online()
-        jan.fala.falar("%s não será mais rastreado em Contatos online." %
+        jan.fala.falar(tr("%s não será mais rastreado em Contatos online.") %
                        self.conv.nome if fora else
-                       "%s voltou a ser rastreado em Contatos online. Vale "
-                       "na próxima verificação." % self.conv.nome,
+                       tr("%s voltou a ser rastreado em Contatos online. Vale "
+                       "na próxima verificação.") % self.conv.nome,
                        interromper=True)
         self.dlg.definir(self._linhas() if self.dados is not None
                          else self._linhas_locais(), self._botoes())
@@ -1183,9 +1184,9 @@ class ControleDetalhes:
         quantas = "1 mídia" if n == 1 else "%d mídias" % n
         opcoes = []
         if any(x.tipo in det.BAIXAVEIS_TIPOS for x in dados):
-            opcoes.append(("Salvar as marcadas numa pasta (%s)..." % quantas,
+            opcoes.append((tr("Salvar as marcadas numa pasta (%s)...") % quantas,
                            lambda: self.salvar_varias(dados)))
-        opcoes.append(("Apagar as marcadas (%s)..." % quantas,
+        opcoes.append((tr("Apagar as marcadas (%s)...") % quantas,
                        lambda: self._apagar_varias(dados)))
         return opcoes
 
@@ -1195,7 +1196,7 @@ class ControleDetalhes:
         jan = self.jan
         arquivos = [x for x in dados if x.tipo in det.BAIXAVEIS_TIPOS]
         if not arquivos or jan.midias is None:
-            self._falar("Nenhuma das marcadas tem arquivo para salvar.")
+            self._falar(tr("Nenhuma das marcadas tem arquivo para salvar."))
             return
         from telezapp.interface import salvar as ui_salvar
         pasta = ui_salvar.escolher_pasta(
@@ -1260,12 +1261,12 @@ class ControleDetalhes:
             except OSError:
                 log.exception("salvar uma das mídias marcadas")
                 faltaram += 1
-        texto = ("Nenhuma mídia salva." if not salvos else
-                 "1 mídia salva em %s." % pasta if salvos == 1 else
-                 "%d mídias salvas em %s." % (salvos, pasta))
+        texto = (tr("Nenhuma mídia salva.") if not salvos else
+                 tr("1 mídia salva em %s.") % pasta if salvos == 1 else
+                 tr("%d mídias salvas em %s.") % (salvos, pasta))
         if faltaram:
-            texto += " %d não foram salvas (não estão neste computador ou " \
-                     "deram erro)." % faltaram
+            texto += tr(" %d não foram salvas (não estão neste computador ou " \
+                     "deram erro).") % faltaram
         self._falar(texto)
 
     def _apagar_varias(self, dados):
@@ -1292,21 +1293,21 @@ class ControleDetalhes:
         opcoes = []
         classes = det.classes(x)
         if x.tipo in det.BAIXAVEIS_TIPOS:
-            opcoes.append(("Abrir", lambda: jan._abrir_midia(True, x)))
+            opcoes.append((tr("Abrir"), lambda: jan._abrir_midia(True, x)))
         elif "link" in classes:
             url = (m.itens_de_link(x) or [("", "")])[0][1]
             if url:
-                opcoes.append(("Abrir o link", lambda: jan._abrir_endereco(
+                opcoes.append((tr("Abrir o link"), lambda: jan._abrir_endereco(
                     url)))
         elif "contato" in classes:
-            opcoes.append(("Ver o contato", lambda: jan._mostrar_texto(x)))
+            opcoes.append((tr("Ver o contato"), lambda: jan._mostrar_texto(x)))
         if x.tipo in det.BAIXAVEIS_TIPOS:
-            opcoes.append(("Salvar em um arquivo...", lambda: jan._salvar_copia_de(x)))
+            opcoes.append((tr("Salvar em um arquivo..."), lambda: jan._salvar_copia_de(x)))
         for tipo, rotulo, valor in m.conteudos_copiaveis(x):
             opcoes.append((rotulo, lambda t=tipo, v=valor:
                            jan._copiar_conteudo(x, t, v)))
-        opcoes.append(("Apagar...", lambda: self._apagar(x)))
-        opcoes.append(("Ver na conversa", lambda: self._ver(x)))
+        opcoes.append((tr("Apagar..."), lambda: self._apagar(x)))
+        opcoes.append((tr("Ver na conversa"), lambda: self._ver(x)))
         return opcoes
 
     # ---- baixar as midias que faltam
@@ -1317,13 +1318,13 @@ class ControleDetalhes:
         if jan.midias is None:
             return
         if self._lote is not None:
-            jan.fala.falar("Já estou baixando as mídias desta conversa.",
+            jan.fala.falar(tr("Já estou baixando as mídias desta conversa."),
                            interromper=True)
             return
         faltam = jan.midias.faltantes(self.mensagens)
         if not faltam:
-            texto = ("Todas as mídias desta conversa já estão neste "
-                     "computador.")
+            texto = (tr("Todas as mídias desta conversa já estão neste "
+                     "computador."))
             jan.fala.falar(texto, interromper=True)
             wx.MessageBox(texto, "Baixar as mídias", wx.OK |
                           wx.ICON_INFORMATION, self.dlg)
@@ -1372,7 +1373,7 @@ class ControleDetalhes:
         """Lista as mensagens favoritas da conversa, da mais nova para a
         mais antiga."""
         if not det.favoritas(self.mensagens):
-            self.jan.fala.falar("Nenhuma mensagem favorita nesta conversa.",
+            self.jan.fala.falar(tr("Nenhuma mensagem favorita nesta conversa."),
                                 interromper=True)
             wx.MessageBox("Nenhuma mensagem favorita nesta conversa.",
                           "Mensagens favoritas",
@@ -1391,8 +1392,8 @@ class ControleDetalhes:
         self._sub(dlg)
 
     def _menu_favorita(self, x):
-        opcoes = [("Ver na conversa", lambda: self._ver(x)),
-                  ("Desfavoritar", lambda: self._desfavoritar(x))]
+        opcoes = [(tr("Ver na conversa"), lambda: self._ver(x)),
+                  (tr("Desfavoritar"), lambda: self._desfavoritar(x))]
         for tipo, rotulo, valor in m.conteudos_copiaveis(x):
             opcoes.append((rotulo, lambda t=tipo, v=valor:
                            self.jan._copiar_conteudo(x, t, v)))
@@ -1400,7 +1401,7 @@ class ControleDetalhes:
 
     def _menu_favoritas_marcadas(self, dados):
         n = len(dados)
-        return [("Desfavoritar as marcadas (%d)" % n,
+        return [(tr("Desfavoritar as marcadas (%d)") % n,
                  lambda: self._em_lote(dados, self._desfavoritar,
                                        "_lista_favoritas",
                                        "desfavoritadas"))]
@@ -1418,8 +1419,8 @@ class ControleDetalhes:
         except RuntimeError:
             pass
         n = len(dados)
-        self._falar("%s %s." % ("1 mensagem" if n == 1
-                                else "%d mensagens" % n, verbo
+        self._falar("%s %s." % (tr("1 mensagem") if n == 1
+                                else tr("%d mensagens") % n, verbo
                                 if n > 1 else verbo[:-1]))
 
     def _desfavoritar(self, x):
@@ -1446,7 +1447,7 @@ class ControleDetalhes:
 
     def silenciados(self):
         if not self._pessoas_silenciadas():
-            texto = "Nenhum participante silenciado neste grupo."
+            texto = tr("Nenhum participante silenciado neste grupo.")
             self.jan.fala.falar(texto, interromper=True)
             wx.MessageBox(texto, "Participantes silenciados",
                           wx.OK | wx.ICON_INFORMATION, self.dlg)
@@ -1487,7 +1488,7 @@ class ControleDetalhes:
                              self.jan.cfg.get("participantes_silenciados"),
                              self.conv.conta_id, self.conv.id, id_))
         self.jan._silenciados_mudaram(self.conv.chave)
-        self.jan.fala.falar("As mensagens de %s voltam a aparecer." % nome,
+        self.jan.fala.falar(tr("As mensagens de %s voltam a aparecer.") % nome,
                             interromper=True)
         try:
             self._lista_silenciados.recarregar()
@@ -1502,7 +1503,7 @@ class ControleDetalhes:
         if ler is None:
             self._mostrar_fixadas(None)
             return
-        self.jan.fala.falar("Buscando as mensagens fixadas.", interromper=True)
+        self.jan.fala.falar(tr("Buscando as mensagens fixadas."), interromper=True)
 
         def trabalhar():
             try:
@@ -1522,7 +1523,7 @@ class ControleDetalhes:
                                                   self.conv.id, 10 ** 9)
         self._fixadas_fora = {x.id: x for x in fora or ()}
         if not self._lista_de_fixadas():
-            texto = "Nenhuma mensagem fixada nesta conversa."
+            texto = tr("Nenhuma mensagem fixada nesta conversa.")
             self.jan.fala.falar(texto, interromper=True)
             wx.MessageBox(texto, "Mensagens fixadas",
                           wx.OK | wx.ICON_INFORMATION, self.dlg)
@@ -1544,16 +1545,16 @@ class ControleDetalhes:
                            list(self._fixadas_fora.values()))
 
     def _menu_fixada(self, x):
-        opcoes = [("Desafixar", lambda: self._desafixar(x))]
+        opcoes = [(tr("Desafixar"), lambda: self._desafixar(x))]
         if x.id not in self._fixadas_fora:   # antiga demais: nao esta na lista
-            opcoes.insert(0, ("Ver na conversa", lambda: self._ver(x)))
+            opcoes.insert(0, (tr("Ver na conversa"), lambda: self._ver(x)))
         for tipo, rotulo, valor in m.conteudos_copiaveis(x):
             opcoes.append((rotulo, lambda t=tipo, v=valor:
                            self.jan._copiar_conteudo(x, t, v)))
         return opcoes
 
     def _menu_fixadas_marcadas(self, dados):
-        return [("Desafixar as marcadas (%d)" % len(dados),
+        return [(tr("Desafixar as marcadas (%d)") % len(dados),
                  lambda: self._em_lote(dados, self._desafixar,
                                        "_lista_fixadas", "desafixadas"))]
 
@@ -1594,7 +1595,7 @@ class ControleDetalhes:
     def membros(self):
         gente = (self.dados or {}).get("participantes", [])
         if not gente:
-            self.jan.fala.falar("Não há lista de membros agora.")
+            self.jan.fala.falar(tr("Não há lista de membros agora."))
             return
 
         def itens(_):
@@ -1651,11 +1652,11 @@ class ControleDetalhes:
                   DIAS_DA_MOVIMENTACAO)
         if not itens:
             self.jan.fala.falar(
-                "Nenhuma entrada ou saída de membros guardada nos últimos "
-                "%d dias. Use Buscar no celular." % DIAS_DA_MOVIMENTACAO
+                tr("Nenhuma entrada ou saída de membros guardada nos últimos "
+                "%d dias. Use Buscar no celular.") % DIAS_DA_MOVIMENTACAO
                 if botoes else
-                "Nenhuma entrada ou saída de membros guardada nos últimos "
-                "%d dias." % DIAS_DA_MOVIMENTACAO, interromper=True)
+                tr("Nenhuma entrada ou saída de membros guardada nos últimos "
+                "%d dias.") % DIAS_DA_MOVIMENTACAO, interromper=True)
         dlg = DialogoLista(
             pai, "Movimentação dos membros de %s" % self.conv.nome, rotulo,
             (), lambda _: self._avisos_da_movimentacao(), None, None,
@@ -1670,9 +1671,9 @@ class ControleDetalhes:
         """Pede ao celular o historico do grupo, fora da janela; o fim vem
         como um aviso falado."""
         self.jan.fala.falar(
-            "Buscando no celular os últimos %d dias. Pode demorar alguns "
+            tr("Buscando no celular os últimos %d dias. Pode demorar alguns "
             "minutos; avisarei quando terminar. Depois, use Atualizar a "
-            "lista." % DIAS_DA_MOVIMENTACAO, interromper=True)
+            "lista.") % DIAS_DA_MOVIMENTACAO, interromper=True)
 
         def trabalho():
             try:
@@ -1703,12 +1704,12 @@ class ControleDetalhes:
         d = self.dados or {}
         if d.get("sou_admin") and not p.get("dono"):
             if p.get("admin"):
-                opcoes.append(("Tirar de administrador", lambda:
+                opcoes.append((tr("Tirar de administrador"), lambda:
                                self.administrar("rebaixar", p["id"], None)))
             else:
-                opcoes.append(("Promover a administrador", lambda:
+                opcoes.append((tr("Promover a administrador"), lambda:
                                self.administrar("promover", p["id"], None)))
-            opcoes.append(("Remover do grupo...", lambda:
+            opcoes.append((tr("Remover do grupo..."), lambda:
                            self._remover(p)))
         return opcoes
 
@@ -1719,7 +1720,7 @@ class ControleDetalhes:
         existente = jan.indice.get(chave)
         if existente is None:
             # sem conversa ainda: so o que nao depende dela
-            return [("Salvar como contato...", lambda: jan._salvar_pessoa(
+            return [(tr("Salvar como contato..."), lambda: jan._salvar_pessoa(
                 jan._garantir_conversa(conv.conta_id, p["id"], p["nome"])))]
         return [(r, f) for r, f in jan._opcoes_da_conversa(
             existente, com_abrir=False, com_detalhes=True)]
@@ -1739,7 +1740,7 @@ class ControleDetalhes:
     def subgrupos(self):
         gente = (self.dados or {}).get("subgrupos", [])
         if not gente:
-            self.jan.fala.falar("Nenhum grupo listado nesta comunidade.")
+            self.jan.fala.falar(tr("Nenhum grupo listado nesta comunidade."))
             return
         self._lista_de_grupos(
             "Grupos da comunidade", gente,
@@ -1747,7 +1748,7 @@ class ControleDetalhes:
             comunidade=(self.dados or {}).get("comunidade_id", ""))
 
     def em_comum(self):
-        self.jan.fala.falar("Procurando grupos em comum...",
+        self.jan.fala.falar(tr("Procurando grupos em comum..."),
                             interromper=True)
 
         def trabalho():
@@ -1765,7 +1766,7 @@ class ControleDetalhes:
         if self.dlg is None:
             return
         if not achados:
-            self.jan.fala.falar("Nenhum grupo em comum.")
+            self.jan.fala.falar(tr("Nenhum grupo em comum."))
             wx.MessageBox("Você e %s não têm grupos em comum." %
                           self.conv.nome, "Grupos em comum",
                           wx.OK | wx.ICON_INFORMATION, self.dlg)
@@ -1794,7 +1795,7 @@ class ControleDetalhes:
             opcoes = jan._opcoes_da_conversa(conv, com_abrir=True,
                                              com_detalhes=True)
             if comunidade and cid in fora and prov is not None:
-                opcoes.insert(0, ("Entrar neste grupo da comunidade",
+                opcoes.insert(0, (tr("Entrar neste grupo da comunidade"),
                                   lambda: self._entrar_no_grupo(
                                       comunidade, cid, nome)))
             return opcoes
@@ -1804,12 +1805,12 @@ class ControleDetalhes:
     def _entrar_no_grupo(self, comunidade, cid, nome):
         """Pede ao WhatsApp para entrar num grupo da comunidade."""
         jan = self.jan
-        jan.fala.falar("Entrando no grupo...", interromper=True)
+        jan.fala.falar(tr("Entrando no grupo..."), interromper=True)
 
         def depois(resultado):
             if resultado is None or isinstance(resultado, Exception):
-                texto = "Não consegui entrar no grupo %s: %s" % (
-                    nome, resultado or "erro desconhecido")
+                texto = tr("Não consegui entrar no grupo %s: %s") % (
+                    nome, resultado or tr("erro desconhecido"))
             else:
                 texto = {
                     "entrou": "Você entrou no grupo %s." % nome,
@@ -1848,13 +1849,13 @@ class ControleDetalhes:
     def convite(self, pai=None):
         """Link de convite do grupo, com QR Code."""
         jan = self.jan
-        jan.fala.falar("Pedindo o link de convite...", interromper=True)
+        jan.fala.falar(tr("Pedindo o link de convite..."), interromper=True)
 
         def depois(resultado):
             if self.dlg is None:
                 return
             if not resultado or not resultado[0]:
-                texto = resultado[1] if resultado else "Não consegui o link."
+                texto = resultado[1] if resultado else tr("Não consegui o link.")
                 jan.fala.falar(texto, interromper=True)
                 wx.MessageBox(texto, "Link de convite",
                               wx.OK | wx.ICON_WARNING, pai or self.dlg)
@@ -1893,10 +1894,10 @@ class ControleDetalhes:
                 os.startfile(caminho)
             except OSError:
                 log.error("foto de perfil:\n%s", traceback.format_exc())
-                self.jan.fala.falar("Não consegui abrir a foto.",
+                self.jan.fala.falar(tr("Não consegui abrir a foto."),
                                     interromper=True)
                 return
-            self.jan.fala.falar("Foto aberta.", interromper=True)
+            self.jan.fala.falar(tr("Foto aberta."), interromper=True)
         self._foto_em_arquivo(abrir)
 
     def descrever_foto(self):
@@ -1911,12 +1912,12 @@ class ControleDetalhes:
         `pronta(caminho)` na janela; se nao der, diz por que."""
         jan = self.jan
         grupo = self.conv.tipo != "privada"
-        quem = "grupo" if grupo else "contato"
-        jan.fala.falar("Baixando a foto do %s..." % quem, interromper=True)
+        quem = tr("grupo") if grupo else tr("contato")
+        jan.fala.falar(tr("Baixando a foto do %s...") % quem, interromper=True)
 
         def depois(resultado):
             if not resultado or not resultado[0]:
-                texto = resultado[1] if resultado else "Não consegui a foto."
+                texto = resultado[1] if resultado else tr("Não consegui a foto.")
                 jan.fala.falar(texto, interromper=True)
                 if self.dlg is not None:
                     wx.MessageBox(texto, "Foto do %s" % quem,
@@ -1933,7 +1934,7 @@ class ControleDetalhes:
                     f.write(resultado[1])
             except OSError:
                 log.error("foto de perfil:\n%s", traceback.format_exc())
-                jan.fala.falar("Não consegui guardar a foto.",
+                jan.fala.falar(tr("Não consegui guardar a foto."),
                                interromper=True)
                 return
             pronta(caminho)
@@ -1972,14 +1973,14 @@ class ControleDetalhes:
         """Da conversa com uma pessoa: escolhe um grupo que a conta
         administra e a adiciona nele."""
         jan = self.jan
-        jan.fala.falar("Procurando os grupos que você administra...",
+        jan.fala.falar(tr("Procurando os grupos que você administra..."),
                        interromper=True)
 
         def depois(grupos):
             if self.dlg is None:
                 return
             if not grupos:
-                jan.fala.falar("Você não administra nenhum grupo.",
+                jan.fala.falar(tr("Você não administra nenhum grupo."),
                                interromper=True)
                 wx.MessageBox("Você não administra nenhum grupo.",
                               "Adicionar a um grupo",
@@ -2000,13 +2001,13 @@ class ControleDetalhes:
 
     def _adicionar_em(self, cid, nome):
         jan = self.jan
-        jan.fala.falar("Adicionando ao grupo...", interromper=True)
+        jan.fala.falar(tr("Adicionando ao grupo..."), interromper=True)
         pessoa = self.conv.id
 
         def depois(resultado):
             ok, texto = resultado or (False, "Não consegui adicionar.")
             if ok:
-                texto = "%s foi adicionado ao grupo %s." % (
+                texto = tr("%s foi adicionado ao grupo %s.") % (
                     self.conv.nome, nome)
             jan.fala.falar(texto, interromper=True)
             if self.dlg is not None:
@@ -2021,16 +2022,16 @@ class ControleDetalhes:
         """Escolher, entre os contatos da conta, quem adicionar a este grupo."""
         jan = self.jan
         if self.prov is None:
-            jan.fala.falar("A conta não está disponível.")
+            jan.fala.falar(tr("A conta não está disponível."))
             return
-        jan.fala.falar("Lendo os contatos...", interromper=True)
+        jan.fala.falar(tr("Lendo os contatos..."), interromper=True)
         cid, grupo = self.conv.id, self.conv.nome
         telegram = self.conv.servico == "telegram"
 
         def escolher(contatos):
             contatos = sorted(contatos or [], key=lambda c: c[1].lower())
             if not contatos:
-                jan.fala.falar("Não há contatos salvos nesta conta.",
+                jan.fala.falar(tr("Não há contatos salvos nesta conta."),
                                interromper=True)
                 wx.MessageBox("Não há contatos salvos nesta conta. Use "
                               "\"Adicionar participante\" e digite o número.",
@@ -2051,9 +2052,9 @@ class ControleDetalhes:
             finally:
                 dlg.Destroy()
             if not marcados:
-                jan.fala.falar("Ninguém foi marcado.", interromper=True)
+                jan.fala.falar(tr("Ninguém foi marcado."), interromper=True)
                 return
-            jan.fala.falar("Adicionando ao grupo...", interromper=True)
+            jan.fala.falar(tr("Adicionando ao grupo..."), interromper=True)
 
             def adicionar():
                 feitos, falhas = [], []
@@ -2077,7 +2078,7 @@ class ControleDetalhes:
                 for nome, texto in falhas:
                     partes.append("%s não foi adicionado: %s" % (
                         nome.split(",")[0], texto))
-                texto = " ".join(partes) or "Não consegui adicionar."
+                texto = " ".join(partes) or tr("Não consegui adicionar.")
                 jan.fala.falar(texto, interromper=True)
                 if falhas:
                     wx.MessageBox(texto, "Adicionar participantes",
@@ -2095,9 +2096,9 @@ class ControleDetalhes:
     def administrar(self, acao, valor, pai=None):
         jan = self.jan
         if self.prov is None:
-            jan.fala.falar("A conta não está disponível.")
+            jan.fala.falar(tr("A conta não está disponível."))
             return
-        jan.fala.falar("Enviando ao serviço...", interromper=True)
+        jan.fala.falar(tr("Enviando ao serviço..."), interromper=True)
 
         def trabalho():
             try:
@@ -2141,7 +2142,7 @@ class ControleDetalhes:
         if r != wx.YES:
             return
         jan = self.jan
-        jan.fala.falar("Enviando ao serviço...", interromper=True)
+        jan.fala.falar(tr("Enviando ao serviço..."), interromper=True)
 
         def trabalho():
             try:
@@ -2162,7 +2163,7 @@ class ControleDetalhes:
 
     def _canal(self, acao, valor):
         jan = self.jan
-        jan.fala.falar("Enviando ao serviço...", interromper=True)
+        jan.fala.falar(tr("Enviando ao serviço..."), interromper=True)
 
         def trabalho():
             try:
@@ -2187,7 +2188,7 @@ class ControleDetalhes:
             return
         if conv.chave in jan.indice:
             jan._remover_conversa_local(conv)
-        jan.fala.falar("Conversa apagada da lista.", interromper=True)
+        jan.fala.falar(tr("Conversa apagada da lista."), interromper=True)
 
     def _resultado_canal(self, acao, ok, texto):
         self.jan.fala.falar(texto, interromper=True)

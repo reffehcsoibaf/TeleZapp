@@ -17,6 +17,7 @@ import wx
 from telezapp.interface.marcas import Marcas
 
 from telezapp.nucleo import emojis
+from telezapp.nucleo.traducao import tr
 
 OUTRO = "outro"
 TIRAR = "tirar"
@@ -88,8 +89,8 @@ class DialogoEmoji(wx.Dialog):
             n = len(self._achados)
             self.fala.falar("%s, %s." % (
                 self._categorias[self.categoria.GetSelection()][1],
-                "nenhum emoji" if not n else "1 emoji" if n == 1
-                else "%d emojis" % n), interromper=True)
+                tr("nenhum emoji") if not n else tr("1 emoji") if n == 1
+                else tr("%d emojis") % n), interromper=True)
 
     def _preencher(self):
         # sem texto numa categoria, todos os dela (sem o corte da busca)

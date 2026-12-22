@@ -17,6 +17,7 @@ from telezapp.midia.gravador import (LONGA_PARA_CODIFICAR_NA_HORA,
 from telezapp.midia.reprodutor import (FormatoNaoSuportado, Reprodutor,
                                        formatar_tempo)
 from telezapp.provedores.base import PEDIR_CODIGO, PEDIR_SENHA, PEDIR_TELEFONE
+from telezapp.nucleo.traducao import tr
 
 TEXTOS_LOGIN = {
     PEDIR_TELEFONE: (
@@ -481,9 +482,9 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
             if ligado and not g.microfone_disponivel:
                 c_microfone.SetValue(False)
                 ligado = False
-                fala.falar("Não achei um microfone.", interromper=True)
+                fala.falar(tr("Não achei um microfone."), interromper=True)
                 return
-        fala.falar("Microfone ligado." if ligado else "Microfone desligado.",
+        fala.falar(tr("Microfone ligado.") if ligado else tr("Microfone desligado."),
                    interromper=True)
 
     def comecar(_e=None):
@@ -504,14 +505,14 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
         if c_microfone is not None:
             if not g.microfone_disponivel:
                 c_microfone.SetValue(False)
-                aviso_mic = (" Não achei um microfone: gravando só o som do "
-                             "computador.")
+                aviso_mic = (tr(" Não achei um microfone: gravando só o som do "
+                             "computador."))
             else:
                 g.microfone_ligado = c_microfone.GetValue()
         situacao.SetLabel("Gravando: 0:00")
         mostrar("gravando")
         atualizar_titulo()
-        fala.falar("Gravando." + aviso_mic, interromper=True)
+        fala.falar(tr("Gravando.") + aviso_mic, interromper=True)
         temporizador.Start(500)
         return True
 
@@ -521,7 +522,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
             return
         if est["fase"] == "gravando":
             g.pausar()
-            texto = "Pausado em %s." % formatar_tempo(g.decorrido)
+            texto = tr("Pausado em %s.") % formatar_tempo(g.decorrido)
             situacao.SetLabel(texto)
             mostrar("pausada")
             atualizar_titulo()
@@ -531,7 +532,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
             situacao.SetLabel("Gravando: %s" % formatar_tempo(g.decorrido))
             mostrar("gravando")
             atualizar_titulo()
-            fala.falar("Gravando.", interromper=True)
+            fala.falar(tr("Gravando."), interromper=True)
 
     def parar(_e=None):
         g = est["gravador"]
@@ -553,7 +554,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
         # gravacao longa: a conversao para Ogg/Opus leva alguns segundos e
         # roda em segundo plano, com a janela livre
         bipe("gravacao_parada")
-        texto = "Preparando a gravação de %s..." % formatar_tempo(g.decorrido)
+        texto = tr("Preparando a gravação de %s...") % formatar_tempo(g.decorrido)
         situacao.SetLabel(texto)
         mostrar("preparando")
         if falar_preparando:
@@ -582,12 +583,12 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
         if com_bipe:
             bipe("gravacao_parada")
         r = est["gravacao"]
-        texto = "Gravação pronta: %s." % formatar_tempo(r.segundos)
+        texto = tr("Gravação pronta: %s.") % formatar_tempo(r.segundos)
         if r.silenciosa:
-            texto += (" Atenção: saiu quase em silêncio. Confira se o "
-                      "microfone ou o som estavam ligados.")
+            texto += (tr(" Atenção: saiu quase em silêncio. Confira se o "
+                      "microfone ou o som estavam ligados."))
         elif g.estourou_limite:
-            texto += " A gravação chegou ao limite de tempo."
+            texto += tr(" A gravação chegou ao limite de tempo.")
         situacao.SetLabel(texto)
         mostrar("pronta")
         fala.falar(texto, interromper=True)
@@ -612,7 +613,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
             est["player"].tocar()
         except (FormatoNaoSuportado, Exception):
             est["player"] = None
-            fala.falar("Não consegui tocar a gravação.", interromper=True)
+            fala.falar(tr("Não consegui tocar a gravação."), interromper=True)
             return
         b_ouvir.SetLabel("Parar de &ouvir")
         temporizador.Start(500)
@@ -624,7 +625,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
             est["gravacao"] = None
         situacao.SetLabel("Pronto para gravar.")
         mostrar("inicio")
-        fala.falar("Pronto para gravar de novo.", interromper=True)
+        fala.falar(tr("Pronto para gravar de novo."), interromper=True)
 
     def descartar(_e=None):
         temporizador.Stop()
@@ -1328,7 +1329,7 @@ class DialogoPareamento(wx.Dialog):
             if self.codigo_gerado:
                 # depois de pedir um codigo o QR antigo pode nao valer mais
                 # (o WhatsApp troca a chave): recomeca a conexao
-                self.falar("Pedindo um QR Code novo ao WhatsApp.")
+                self.falar(tr("Pedindo um QR Code novo ao WhatsApp."))
                 self.reiniciar()
             # o QR Code ja abre em tela cheia, esperando o QR se preciso
             self._tela_cheia(esperar=True)
@@ -1362,7 +1363,7 @@ class DialogoPareamento(wx.Dialog):
         self.codigo_gerado = True
         self.botao_gerar.Disable()
         self.codigo.SetValue("Gerando o código...")
-        self.falar("Conexão refeita. Gerando o código.")
+        self.falar(tr("Conexão refeita. Gerando o código."))
 
     def _gerar(self):
         from telezapp.nucleo.modelos import normalizar_telefone
@@ -1377,7 +1378,7 @@ class DialogoPareamento(wx.Dialog):
         self.codigo_gerado = True
         self.botao_gerar.Disable()
         self.codigo.SetValue("Gerando o código...")
-        self.falar("Gerando o código. Aguarde.")
+        self.falar(tr("Gerando o código. Aguarde."))
         self.gerar_codigo(numero)
 
     def mostrar_codigo(self, codigo, erro=""):
@@ -1412,12 +1413,12 @@ class DialogoPareamento(wx.Dialog):
         self.Fit()
         if self.pagina == "qr":
             self.som("pronto" if primeiro else "atualizado")
-            self.falar("QR Code pronto." if primeiro
-                       else "QR Code atualizado.")
+            self.falar(tr("QR Code pronto.") if primeiro
+                       else tr("QR Code atualizado."))
 
     def _tela_cheia(self, esperar=False):
         if not self.qr_atual and not esperar:
-            self.falar("O QR Code ainda não chegou. Aguarde.")
+            self.falar(tr("O QR Code ainda não chegou. Aguarde."))
             return
         if self.tela_cheia:
             self.tela_cheia.Raise()

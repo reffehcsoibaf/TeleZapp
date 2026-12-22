@@ -21,6 +21,7 @@ from telezapp.nucleo import pacotes_de_som
 from telezapp.nucleo.configuracoes import (CATEGORIA_BUSCA,
                                            ModeloConfiguracoes,
                                            aviso_experimental)
+from telezapp.nucleo.traducao import tr
 
 
 def avisar_experimental(dono, opcao):
@@ -601,7 +602,7 @@ class DialogoConfiguracoes(wx.Dialog):
         ativado = self.modelo.sons.alternar(self.modelo.sons.ativo, evento)
         self._sons_atualizar_item(evento, i)
         if self.fala is not None:
-            self.fala.falar("ativado" if ativado else "desativado",
+            self.fala.falar(tr("ativado") if ativado else tr("desativado"),
                             interromper=True)
 
     def _sons_ouvir(self):
@@ -629,8 +630,8 @@ class DialogoConfiguracoes(wx.Dialog):
         est.escolher(est.ativo, evento, origem)
         self._sons_atualizar_item(evento, i)
         if self.fala is not None:
-            self.fala.falar("Som escolhido: %s. Aplique para importar para "
-                            "o pacote." % os.path.basename(origem),
+            self.fala.falar(tr("Som escolhido: %s. Aplique para importar para "
+                            "o pacote.") % os.path.basename(origem),
                             interromper=True)
 
     def _sons_novo(self):
@@ -749,8 +750,8 @@ class DialogoConfiguracoes(wx.Dialog):
         if b is not None:
             b.SetFocus()
         if self.fala is not None:
-            self.fala.falar("Padrões de fábrica marcados. Clique em OK ou "
-                            "Aplicar para valer; Cancelar desfaz.",
+            self.fala.falar(tr("Padrões de fábrica marcados. Clique em OK ou "
+                            "Aplicar para valer; Cancelar desfaz."),
                             interromper=True)
 
     def _criar_botao_grupo(self, categoria, grupo):
@@ -1225,7 +1226,7 @@ class DialogoConfiguracoes(wx.Dialog):
         self._priv_cache[conta_id] = lido
         self._priv_aplicar(conta_id, lido)
         if self.fala is not None:
-            self.fala.falar("Privacidade da conta carregada.")
+            self.fala.falar(tr("Privacidade da conta carregada."))
 
     def _priv_aplicar(self, conta_id, lido):
         from telezapp.nucleo import privacidade_conta as pw
@@ -1444,7 +1445,7 @@ class DialogoConfiguracoes(wx.Dialog):
         wx.MessageBox(texto, "Configurações", wx.OK | wx.ICON_INFORMATION,
                       dona or self)
         if self.fala is not None:
-            self.fala.falar("Frase ligada.", interromper=True)
+            self.fala.falar(tr("Frase ligada."), interromper=True)
 
     def _desligar_frase(self, st, dona=None):
         if wx.MessageBox(
@@ -1466,7 +1467,7 @@ class DialogoConfiguracoes(wx.Dialog):
         wx.MessageBox(texto, "Configurações", wx.OK | wx.ICON_INFORMATION,
                       dona or self)
         if self.fala is not None:
-            self.fala.falar("Frase desligada.", interromper=True)
+            self.fala.falar(tr("Frase desligada."), interromper=True)
 
     def _perguntar_apagar_sites(self, dona=None):
         """Ao desligar o que o navegador lembra: apagar o que ja foi guardado?"""
@@ -1483,7 +1484,7 @@ class DialogoConfiguracoes(wx.Dialog):
                 wx.YES_NO | wx.ICON_QUESTION, dona or self) == wx.YES:
             sites_navegador.SitesDoNavegador(arquivo).apagar_tudo()
             if self.fala is not None:
-                self.fala.falar("Dados dos sites apagados.", interromper=True)
+                self.fala.falar(tr("Dados dos sites apagados."), interromper=True)
 
     # ------------------------------------------------------------ botoes
     def _aplicar(self):
@@ -1848,7 +1849,7 @@ class DialogoProvedorIA(wx.Dialog):
         self.campo.ChangeValue("")
         self._atualizar()
         if self.fala is not None:
-            self.fala.falar("A chave será apagada quando você aplicar.",
+            self.fala.falar(tr("A chave será apagada quando você aplicar."),
                             interromper=True)
 
     def _falar(self, texto):
@@ -1856,7 +1857,7 @@ class DialogoProvedorIA(wx.Dialog):
             self.fala.falar(texto, interromper=True)
 
     def _testar(self):
-        self._falar("Testando a conexão...")
+        self._falar(tr("Testando a conexão..."))
         chave, modelo = self.campo.GetValue(), self._modelo_do_combo()
         extra = (self.campo_url.GetValue(),) if self.personalizado else ()
 
@@ -1868,7 +1869,7 @@ class DialogoProvedorIA(wx.Dialog):
                          name="testar-ia").start()
 
     def _obter_modelos(self):
-        self._falar("Obtendo a lista de modelos...")
+        self._falar(tr("Obtendo a lista de modelos..."))
         chave = self.campo.GetValue()
         extra = (self.campo_url.GetValue(),) if self.personalizado else ()
 
@@ -1889,9 +1890,9 @@ class DialogoProvedorIA(wx.Dialog):
         self.combo.Set(([] if self.personalizado else [self.AUTOMATICO])
                        + resultado)
         self.combo.SetValue(atual)
-        self._falar("%d modelos encontrados. Abra a caixa e escolha um%s." % (
+        self._falar(tr("%d modelos encontrados. Abra a caixa e escolha um%s.") % (
             len(resultado), "" if self.personalizado
-            else ", ou deixe em automático"))
+            else tr(", ou deixe em automático")))
         self.combo.SetFocus()
 
     def _mostrar(self, titulo, ok, texto):

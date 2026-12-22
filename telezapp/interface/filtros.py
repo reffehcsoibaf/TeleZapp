@@ -10,6 +10,7 @@ import wx
 
 from telezapp.nucleo import filtros_personalizados as fp
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import tr
 
 AJUDA_CONTEM = ("Marque o que o filtro mostra. Dentro de cada lista basta "
                 "uma das opções marcadas; entre as duas listas, as duas "
@@ -333,14 +334,14 @@ class DialogoFiltros(wx.Dialog):
         self._mostrar()
         if self.ativar.GetValue():
             n = len(self._valor()["lista"])
-            self._dizer("Filtros personalizados ativados." + (
-                "" if n else " Crie o primeiro filtro em Novo filtro."))
+            self._dizer(tr("Filtros personalizados ativados.") + (
+                "" if n else tr(" Crie o primeiro filtro em Novo filtro.")))
             if n:
                 self.lista.SetFocus()
             else:
                 self.novo.SetFocus()
         else:
-            self._dizer("Filtros personalizados desativados.")
+            self._dizer(tr("Filtros personalizados desativados."))
 
     def novo_filtro(self):
         lista = self._valor()["lista"]
@@ -354,7 +355,7 @@ class DialogoFiltros(wx.Dialog):
         lista = lista + [filtro]
         self._guardar(lista=lista)
         self._preencher(len(lista) - 1)
-        self._dizer("Filtro %s criado." % filtro["nome"])
+        self._dizer(tr("Filtro %s criado.") % filtro["nome"])
         self.lista.SetFocus()
         return True
 
@@ -373,7 +374,7 @@ class DialogoFiltros(wx.Dialog):
         lista = [novo if f["id"] == filtro["id"] else f for f in lista]
         self._guardar(lista=lista)
         self._preencher(i)
-        self._dizer("Filtro %s alterado." % novo["nome"])
+        self._dizer(tr("Filtro %s alterado.") % novo["nome"])
         self.lista.SetFocus()
         return True
 
@@ -397,7 +398,7 @@ class DialogoFiltros(wx.Dialog):
                  for f in lista]
         self._guardar(lista=lista)
         self._preencher(i)
-        self._dizer("Filtro renomeado para %s." % nome)
+        self._dizer(tr("Filtro renomeado para %s.") % nome)
         self.lista.SetFocus()
         return True
 
@@ -412,6 +413,6 @@ class DialogoFiltros(wx.Dialog):
         lista = [f for f in self._valor()["lista"] if f["id"] != filtro["id"]]
         self._guardar(lista=lista)
         self._preencher(i)
-        self._dizer("Filtro %s excluído." % filtro["nome"])
+        self._dizer(tr("Filtro %s excluído.") % filtro["nome"])
         (self.lista if lista else self.novo).SetFocus()
         return True

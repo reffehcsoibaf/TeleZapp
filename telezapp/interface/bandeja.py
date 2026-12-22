@@ -6,6 +6,7 @@ mostra a janela; o menu do icone tem Abrir e Sair."""
 import os
 
 import wx
+from telezapp.nucleo.traducao import tr
 
 try:
     import wx.adv as _adv
@@ -60,8 +61,8 @@ if _adv is not None:
 
         def CreatePopupMenu(self):
             menu = wx.Menu()
-            abrir = menu.Append(wx.ID_ANY, "&Abrir o TeleZapp")
-            sair = menu.Append(wx.ID_ANY, "&Sair")
+            abrir = menu.Append(wx.ID_ANY, tr("&Abrir o TeleZapp"))
+            sair = menu.Append(wx.ID_ANY, tr("&Sair"))
             menu.Bind(wx.EVT_MENU,
                       lambda e: self.janela._mostrar_da_bandeja(), abrir)
             menu.Bind(wx.EVT_MENU, lambda e: self.janela._sair(), sair)

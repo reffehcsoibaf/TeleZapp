@@ -10,6 +10,7 @@ guardar o valor.
 import wx
 
 from telezapp.nucleo import lista_conversas as lc
+from telezapp.nucleo.traducao import tr
 
 
 class DialogoListaConversas(wx.Dialog):
@@ -153,7 +154,7 @@ class DialogoListaConversas(wx.Dialog):
         self._mostrar_modelo(novo)
         i = self.lista.GetSelection()
         self.preencher(i)
-        self._dizer("ativado" if ativado else "desativado")
+        self._dizer(tr("ativado") if ativado else tr("desativado"))
 
     def mover(self, delta):
         chave = self.chave()
@@ -161,20 +162,20 @@ class DialogoListaConversas(wx.Dialog):
             return
         novo, posicao = self.lc.mover(self.ler(), chave, delta)
         if posicao == self.lista.GetSelection():
-            self._dizer("Já é o primeiro item." if delta < 0
-                        else "Já é o último item.")
+            self._dizer(tr("Já é o primeiro item.") if delta < 0
+                        else tr("Já é o último item."))
             return
         self.gravar(novo)
         self.preencher(posicao)
-        self._dizer("%s, posição %d de %d." % (
+        self._dizer(tr("%s, posição %d de %d.") % (
             self.lc.ROTULOS[chave], posicao + 1, len(self.lc.CHAVES)))
         self.lista.SetFocus()
 
     def mudar_so_quando_muda(self):
         ligado = bool(self.so_muda.GetValue())
         self.gravar(self.lc.definir_so_quando_muda(self.ler(), ligado))
-        self._dizer("Nome de quem enviou só quando muda: %s." % (
-            "ativado" if ligado else "desativado"))
+        self._dizer(tr("Nome de quem enviou só quando muda: %s.") % (
+            tr("ativado") if ligado else tr("desativado")))
 
     def _mostrar_digitar(self):
         if self.digitar is None:
@@ -238,7 +239,7 @@ class DialogoListaConversas(wx.Dialog):
         self._mostrar_modelo(self.ler())
         self._mostrar_digitar()
         self.preencher(0)
-        self._dizer("%s no padrão." % self.titulo)
+        self._dizer(tr("%s no padrão.") % self.titulo)
         self.lista.SetFocus()
 
 
@@ -330,7 +331,7 @@ class BlocoAviso:
         self.gravar(novo)
         self._mostrar_modelo(novo)
         self.preencher(self.lista.GetSelection())
-        self._dizer("ativado" if ativado else "desativado")
+        self._dizer(tr("ativado") if ativado else tr("desativado"))
 
     def mover(self, delta):
         chave = self.chave()
@@ -338,12 +339,12 @@ class BlocoAviso:
             return
         novo, pos = self.lc.mover(self.ler(), chave, delta, self.tipo)
         if pos == self.lista.GetSelection():
-            self._dizer("Já é o primeiro item." if delta < 0
-                        else "Já é o último item.")
+            self._dizer(tr("Já é o primeiro item.") if delta < 0
+                        else tr("Já é o último item."))
             return
         self.gravar(novo)
         self.preencher(pos)
-        self._dizer("%s, posição %d de %d." % (
+        self._dizer(tr("%s, posição %d de %d.") % (
             self.lc.ROTULOS[chave], pos + 1, len(self.lc.CHAVES)))
         self.lista.SetFocus()
 
@@ -392,7 +393,7 @@ class BlocoAviso:
         if self.tocar is not None:
             self.tocar(self.tipo)
         frase = self.lc.exemplo_de_aviso(self.ler(), self.tipo)
-        self._dizer(frase or "Modelo vazio: nenhum aviso falado neste bloco.")
+        self._dizer(frase or tr("Modelo vazio: nenhum aviso falado neste bloco."))
 
     def restaurar(self):
         novo = self.lc.definir_bloco(
@@ -400,7 +401,7 @@ class BlocoAviso:
         self.gravar(novo)
         self._mostrar_modelo(novo)
         self.preencher(0)
-        self._dizer("%s no padrão." % self.lc.rotulo_tipo(self.tipo))
+        self._dizer(tr("%s no padrão.") % self.lc.rotulo_tipo(self.tipo))
         self.lista.SetFocus()
 
 

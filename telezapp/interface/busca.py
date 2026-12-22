@@ -16,6 +16,7 @@ import wx
 from telezapp.nucleo import busca
 from telezapp.nucleo import modelos as m
 from telezapp.nucleo import modulos
+from telezapp.nucleo.traducao import tr
 
 LIMITE_DE_RESULTADOS = 500
 
@@ -341,7 +342,7 @@ class DialogoBusca(wx.Dialog):
         self.lista.Set(self.marcas.rotulos([], []))
         self.b_ver.Enable(False)
         self.rotulo_resultados.SetLabel("Resultados: ainda não buscou.")
-        self.falar("Critérios limpos.")
+        self.falar(tr("Critérios limpos."))
         self.cb_termo.SetFocus()
 
     # ------------------------------------------------------- busca
@@ -355,7 +356,7 @@ class DialogoBusca(wx.Dialog):
         c = self.coletar()
         self.criterios = c
         if c.vazio():
-            self.falar("Marque ao menos um critério para buscar.")
+            self.falar(tr("Marque ao menos um critério para buscar."))
             return
         self.achados = busca.buscar(self.banco, c)
         nomes = dict(self.contas)
@@ -365,11 +366,11 @@ class DialogoBusca(wx.Dialog):
         self.lista.Set(self.marcas.rotulos(self.textos, self.achados))
         n = len(self.achados)
         if n == 0:
-            texto = "Nada encontrado."
+            texto = tr("Nada encontrado.")
         else:
             texto = "%d %s%s." % (
-                n, "resultado" if n == 1 else "resultados",
-                " (o máximo; refine a busca)" if n >= c.limite else "")
+                n, tr("resultado") if n == 1 else tr("resultados"),
+                tr(" (o máximo; refine a busca)") if n >= c.limite else "")
             self.lista.SetSelection(0)
         self.rotulo_resultados.SetLabel("Resultados: " + texto)
         self.b_ver.Enable(n > 0)
@@ -394,8 +395,8 @@ class DialogoBusca(wx.Dialog):
                 wx.TheClipboard.Flush()    # continua ali depois de fechar o app
             finally:
                 wx.TheClipboard.Close()
-            self.falar("1 resultado copiado." if len(linhas) == 1
-                       else "%d resultados copiados." % len(linhas))
+            self.falar(tr("1 resultado copiado.") if len(linhas) == 1
+                       else tr("%d resultados copiados.") % len(linhas))
 
     def _tecla_da_lista(self, evt):
         if self.marcas.tecla(evt):
@@ -413,7 +414,7 @@ class DialogoBusca(wx.Dialog):
     def _ver(self):
         achado = self._escolhido()
         if achado is None:
-            self.falar("Escolha um resultado.")
+            self.falar(tr("Escolha um resultado."))
             return
         self.escolhido = achado
         self.EndModal(wx.ID_OK)

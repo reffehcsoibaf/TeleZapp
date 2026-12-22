@@ -8,6 +8,7 @@ import time
 import wx
 
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import tr
 
 # Prazos para encerrar a enquete: (texto, segundos; 0 = sem prazo)
 PRAZOS = (("Sem prazo", 0), ("Em 1 hora", 3600), ("Em 8 horas", 8 * 3600),
@@ -142,20 +143,20 @@ class DialogoNovaEnquete(wx.Dialog):
         if not texto:
             return
         if len(self.opcoes) >= self.maximo:
-            self._dizer("O limite é de %d opções." % self.maximo)
+            self._dizer(tr("O limite é de %d opções.") % self.maximo)
             return
         if len(texto) > m.MAX_OPCAO_ENQUETE:
-            self._dizer("Cada opção pode ter até %d letras." %
+            self._dizer(tr("Cada opção pode ter até %d letras.") %
                         m.MAX_OPCAO_ENQUETE)
             return
         if texto.lower() in [o.lower() for o in self.opcoes]:
-            self._dizer("Essa opção já está na lista.")
+            self._dizer(tr("Essa opção já está na lista."))
             return
         self.opcoes.append(texto)
         self.campo.Clear()
         self._atualizar()
         self.lista.SetSelection(len(self.opcoes) - 1)
-        self._dizer("Opção %d acrescentada." % len(self.opcoes))
+        self._dizer(tr("Opção %d acrescentada.") % len(self.opcoes))
         self.campo.SetFocus()
 
     def _remover(self):
@@ -165,7 +166,7 @@ class DialogoNovaEnquete(wx.Dialog):
             self._atualizar()
             if self.opcoes:
                 self.lista.SetSelection(min(i, len(self.opcoes) - 1))
-            self._dizer("Opção removida: %s." % nome)
+            self._dizer(tr("Opção removida: %s.") % nome)
 
     def _mover(self, passo):
         i = self.lista.GetSelection()
@@ -174,7 +175,7 @@ class DialogoNovaEnquete(wx.Dialog):
             self.opcoes[i], self.opcoes[j] = self.opcoes[j], self.opcoes[i]
             self._atualizar()
             self.lista.SetSelection(j)
-            self._dizer("Opção %d." % (j + 1))
+            self._dizer(tr("Opção %d.") % (j + 1))
 
     def _avancadas(self):
         """So o que foi escolhido (vazio numa enquete comum)."""

@@ -16,6 +16,7 @@ import wx.html2 as webview
 
 from telezapp import NOME, config
 from telezapp.nucleo import ponte_flows as ponte
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.flows")
 
@@ -96,13 +97,13 @@ class JanelaFormulario(wx.Frame):
         if self and not self._pagina_falou and not self._concluido:
             log.warning("formulário: a página não falou com o TeleZapp em %d "
                         "s", ESPERA_DA_PAGINA_MS // 1000)
-            self._falar("O formulário não abriu. Use o celular para "
-                        "preenchê-lo.")
+            self._falar(tr("O formulário não abriu. Use o celular para "
+                        "preenchê-lo."))
 
     def _ao_erro(self, evento):
         log.warning("formulário: erro de carregamento: %s",
                     evento.GetString()[:200])
-        self._falar("Não consegui carregar o formulário.")
+        self._falar(tr("Não consegui carregar o formulário."))
 
     def _ao_nova_janela(self, evento):
         evento.Veto()

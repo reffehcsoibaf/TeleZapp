@@ -8,6 +8,7 @@ import wx
 
 from telezapp import NOME
 from telezapp.nucleo import relatos
+from telezapp.nucleo.traducao import tr
 
 TIPOS = (("Relatar um problema", "problema"), ("Sugerir algo", "sugestao"),
          ("Tirar uma dúvida", "duvida"))
@@ -163,8 +164,8 @@ class DialogoRelato(wx.Dialog):
         elif any(self.contato.GetValue() == t for _, t in contas):
             self.contato.SetValue("")
         if falar and n >= 0:
-            self._falar("Contato: %s" % self.contato.GetValue()
-                        if n > 0 else "Escreva o contato.")
+            self._falar(tr("Contato: %s") % self.contato.GetValue()
+                        if n > 0 else tr("Escreva o contato."))
 
     def _ao_fechar(self, evento):
         if not self._enviando:
@@ -203,7 +204,7 @@ class DialogoRelato(wx.Dialog):
                  self.quando.GetValue(), com_logs)
         self._enviando = True
         self._botoes(False)
-        self._falar("Enviando.")
+        self._falar(tr("Enviando."))
 
         def trabalho():
             try:
@@ -213,7 +214,7 @@ class DialogoRelato(wx.Dialog):
                 erro = str(e)
             except Exception:
                 relatos.log.exception("enviar o relato")
-                erro = "Não consegui enviar o relato."
+                erro = tr("Não consegui enviar o relato.")
             wx.CallAfter(self._terminou, erro)
         threading.Thread(target=trabalho, daemon=True,
                          name="enviar-relato").start()
@@ -226,8 +227,8 @@ class DialogoRelato(wx.Dialog):
             self._avisar(erro, wx.ICON_WARNING)
             self.com_logs.SetFocus()
             return
-        self._avisar("Enviado. Obrigado! A resposta vai pela forma de contato "
-                     "que você escreveu.", wx.ICON_INFORMATION)
+        self._avisar(tr("Enviado. Obrigado! A resposta vai pela forma de contato "
+                     "que você escreveu."), wx.ICON_INFORMATION)
         self.EndModal(wx.ID_OK)
 
     def _avisar(self, texto, icone):

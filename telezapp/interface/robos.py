@@ -16,6 +16,7 @@ from telezapp.acessibilidade.fala import bipe
 from telezapp.interface import dialogos
 from telezapp.nucleo import recursos_windows as recursos
 from telezapp.nucleo import robos as nucleo
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.robos")
 
@@ -49,7 +50,7 @@ def _sim(j, pergunta, padrao_nao=False):
 
 def _enviado(j, ok, falha="O Telegram não aceitou."):
     if ok:
-        j.fala.falar("Enviado.", interromper=True)
+        j.fala.falar(tr("Enviado."), interromper=True)
     else:
         _falhou(j, falha)
 
@@ -86,7 +87,7 @@ def enviar_localizacao(j, prov, conversa_id, titulo=""):
     Sem localizador, avisa e deixa digitar o lugar."""
     conv = j.indice.get((prov.conta.id, conversa_id))
     nome = conv.nome if conv is not None else "esta conversa"
-    j.fala.falar("Buscando a localização...", interromper=True)
+    j.fala.falar(tr("Buscando a localização..."), interromper=True)
 
     def pronto(r):
         if r["situacao"] == "ok":
@@ -96,7 +97,7 @@ def enviar_localizacao(j, prov, conversa_id, titulo=""):
                     True):
                 prov.enviar_localizacao(conversa_id, r["latitude"],
                                         r["longitude"])
-                j.fala.falar("Enviando a localização.", interromper=True)
+                j.fala.falar(tr("Enviando a localização."), interromper=True)
             return
         j.fala.falar(recursos.LOCAL_BLOQUEADO if r["situacao"] == "negado"
                      else recursos.LOCAL_AUSENTE, interromper=True)
@@ -131,7 +132,7 @@ def _local_digitado(j, prov, conversa_id, titulo=""):
         _falhou(j, "Isso não parece latitude e longitude.")
         return
     prov.enviar_localizacao(conversa_id, *coordenadas)
-    j.fala.falar("Enviando a localização.", interromper=True)
+    j.fala.falar(tr("Enviando a localização."), interromper=True)
 
 
 def enquete(j, x, acao, prov):
@@ -368,11 +369,11 @@ def _concluir(j, prov, formulario, credenciais, fim):
 def _pagamento_feito(j, prov, r, fim):
     if r.get("verificar"):
         dialogos.abrir_link(r["verificar"])
-        j.fala.falar("O pagamento pede uma verificação; siga na página aberta.",
+        j.fala.falar(tr("O pagamento pede uma verificação; siga na página aberta."),
                      interromper=True)
         fim("pending")
     elif r.get("ok"):
-        j.fala.falar("Pagamento feito.", interromper=True)
+        j.fala.falar(tr("Pagamento feito."), interromper=True)
         fim("paid")
     else:
         _falhou(j, "O pagamento não foi feito.")

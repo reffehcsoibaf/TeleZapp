@@ -12,6 +12,7 @@ Fluxo de uma chamada:
 """
 import time
 from dataclasses import dataclass, field
+from telezapp.nucleo.traducao import n_, tr
 
 CHAMANDO = "chamando"          # eu liguei e o outro lado ainda nao atendeu
 TOCANDO = "tocando"            # estao me ligando
@@ -62,9 +63,9 @@ def deve_recusar_por_inatividade(estado, entrante, parado_s,
 
 def rotulo_participante(nome, estado):
     """A linha da lista de quem esta na chamada em grupo."""
-    nome = nome or "Participante"
+    nome = nome or tr("Participante")
     return "%s, %s" % (nome, {
-        CONECTADO: "na chamada", CONVIDADO: "convidado, ainda não entrou",
+        CONECTADO: tr("na chamada"), CONVIDADO: tr("convidado, ainda não entrou"),
         TOCANDO_PARA: "chamando"}.get(estado, "convidado"))
 
 
@@ -78,7 +79,7 @@ def texto_dos_participantes(c):
     if not c.grupo:
         return ""
     n = conectados(c)
-    return "%d %s na chamada." % (n, "pessoa" if n == 1 else "pessoas")
+    return tr("%d %s na chamada.") % (n, tr("pessoa") if n == 1 else tr("pessoas"))
 
 
 # Passando disso, os avisos de quem entra e sai ficam calados
@@ -93,32 +94,31 @@ def fala_da_lista(antes, depois):
         return {jid: nome for jid, nome, estado in lista
                 if estado == CONECTADO}
     antes, depois = conectados_de(antes), conectados_de(depois)
-    entraram = [depois[j] or "Alguém" for j in depois if j not in antes]
-    sairam = [antes[j] or "Alguém" for j in antes if j not in depois]
+    entraram = [depois[j] or tr("Alguém") for j in depois if j not in antes]
+    sairam = [antes[j] or tr("Alguém") for j in antes if j not in depois]
     partes = []
     if entraram:
-        partes.append("%s entrou na chamada." % ", ".join(entraram)
+        partes.append(tr("%s entrou na chamada.") % ", ".join(entraram)
                       if len(entraram) == 1 else
-                      "%s entraram na chamada." % ", ".join(entraram))
+                      tr("%s entraram na chamada.") % ", ".join(entraram))
     if sairam:
-        partes.append("%s saiu da chamada." % ", ".join(sairam)
+        partes.append(tr("%s saiu da chamada.") % ", ".join(sairam)
                       if len(sairam) == 1 else
-                      "%s saíram da chamada." % ", ".join(sairam))
+                      tr("%s saíram da chamada.") % ", ".join(sairam))
     return " ".join(partes)
 
 
 def fala_dos_convites(resultados):
     """O que falar depois de convidar. `resultados`: [(nome, estado)]."""
-    ok = [n or "Participante" for n, e in resultados
+    ok = [n or tr("Participante") for n, e in resultados
           if e in ("invited", "rang")]
-    falhou = [n or "Participante" for n, e in resultados if e == "failed"]
+    falhou = [n or tr("Participante") for n, e in resultados if e == "failed"]
     partes = []
     if ok:
-        partes.append("%s %s." % (
-            "Convidei" if len(ok) == 1 else "Convidei", ", ".join(ok)))
+        partes.append(tr("Convidei %s.") % ", ".join(ok))
     if falhou:
-        partes.append("Não consegui convidar %s." % ", ".join(falhou))
-    return " ".join(partes) or "Não consegui convidar ninguém."
+        partes.append(tr("Não consegui convidar %s.") % ", ".join(falhou))
+    return " ".join(partes) or tr("Não consegui convidar ninguém.")
 
 
 def formatar_duracao(segundos):
@@ -136,13 +136,13 @@ def falar_duracao(segundos):
     mi, se = divmod(resto, 60)
     partes = []
     if h:
-        partes.append("%d %s" % (h, "hora" if h == 1 else "horas"))
+        partes.append("%d %s" % (h, tr("hora") if h == 1 else tr("horas")))
     if mi:
-        partes.append("%d %s" % (mi, "minuto" if mi == 1 else "minutos"))
+        partes.append("%d %s" % (mi, tr("minuto") if mi == 1 else tr("minutos")))
     if se or not partes:
-        partes.append("%d %s" % (se, "segundo" if se == 1 else "segundos"))
-    return " e ".join(partes) if len(partes) < 3 else \
-        ", ".join(partes[:-1]) + " e " + partes[-1]
+        partes.append("%d %s" % (se, tr("segundo") if se == 1 else tr("segundos")))
+    return tr(" e ").join(partes) if len(partes) < 3 else \
+        ", ".join(partes[:-1]) + tr(" e ") + partes[-1]
 
 
 @dataclass
@@ -230,39 +230,39 @@ class Apresentacao:
 
 
 def _quem(nome):
-    return nome or "contato"
+    return nome or tr("contato")
 
 
 def rotulo_camera(c):
     """O botao da camera: liga/desliga a nossa; numa chamada so de voz,
     ligar pede ao outro lado para passar a video."""
     if c.camera:
-        return "Desligar a &câmera"
-    return "Ligar a &câmera" if c.video else         "Passar para &vídeo (ligar a câmera)"
+        return tr("Desligar a &câmera")
+    return tr("Ligar a &câmera") if c.video else         tr("Passar para &vídeo (ligar a câmera)")
 
 
 def rotulo_tela(c):
-    return "Parar de compartilhar a &tela" if c.tela \
-        else "Compartilhar a &tela"
+    return tr("Parar de compartilhar a &tela") if c.tela \
+        else tr("Compartilhar a &tela")
 
 
 def rotulo_som_pc(c):
-    return "Parar de compartilhar o so&m do computador" if c.som_pc \
-        else "Compartilhar o so&m do computador"
+    return tr("Parar de compartilhar o so&m do computador") if c.som_pc \
+        else tr("Compartilhar o so&m do computador")
 
 
 def rotulo_gravar(c):
-    return "Parar de &gravar a chamada" if c.gravando \
-        else "&Gravar a chamada"
+    return tr("Parar de &gravar a chamada") if c.gravando \
+        else tr("&Gravar a chamada")
 
 
 def fala_gravacao(gravando):
-    return "Gravando a chamada." if gravando else "Gravação da chamada parada."
+    return tr("Gravando a chamada.") if gravando else tr("Gravação da chamada parada.")
 
 
 def fala_gravacao_salva(caminho):
-    return "Gravação salva em %s." % caminho if caminho \
-        else "A chamada não tinha som para gravar."
+    return tr("Gravação salva em %s.") % caminho if caminho \
+        else tr("A chamada não tinha som para gravar.")
 
 
 def fala_compartilhamento(antes, depois):
@@ -273,33 +273,33 @@ def fala_compartilhamento(antes, depois):
     if (tela0, som0) == (tela1, som1):
         return ""
     if tela1 and som1 and not tela0 and not som0:
-        return "Compartilhando a tela e o som do computador."
+        return tr("Compartilhando a tela e o som do computador.")
     partes = []
     if tela1 != tela0:
-        partes.append("Compartilhando a tela." if tela1
-                      else "Você parou de compartilhar a tela.")
+        partes.append(tr("Compartilhando a tela.") if tela1
+                      else tr("Você parou de compartilhar a tela."))
     if som1 != som0:
-        partes.append("Compartilhando o som do computador." if som1
-                      else "Você parou de compartilhar o som do "
-                           "computador.")
+        partes.append(tr("Compartilhando o som do computador.") if som1
+                      else tr("Você parou de compartilhar o som do "
+                           "computador."))
     return " ".join(partes)
 
 
 def texto_do_compartilhamento(c):
     """O que a chamada esta compartilhando, para a janela e o leitor."""
     if c.tela and c.som_pc:
-        return "Você está compartilhando a tela e o som do computador."
+        return tr("Você está compartilhando a tela e o som do computador.")
     if c.tela:
-        return "Você está compartilhando a tela."
+        return tr("Você está compartilhando a tela.")
     if c.som_pc:
-        return "Você está compartilhando o som do computador."
+        return tr("Você está compartilhando o som do computador.")
     return ""
 
 
 def fala_camera(camera, video):
     if camera:
-        return "Câmera ligada."
-    return "Câmera desligada." if video else "Câmera desligada."
+        return tr("Câmera ligada.")
+    return tr("Câmera desligada.") if video else tr("Câmera desligada.")
 
 
 def fala_do_video(antes, depois, nome):
@@ -310,13 +310,13 @@ def fala_do_video(antes, depois, nome):
     video1, camera1, remoto1 = depois
     partes = []
     if video1 and not video0:
-        partes.append("A chamada passou para vídeo.")
+        partes.append(tr("A chamada passou para vídeo."))
     if camera1 != camera0:
-        partes.append("Sua câmera foi ligada." if camera1
-                      else "Sua câmera foi desligada.")
+        partes.append(tr("Sua câmera foi ligada.") if camera1
+                      else tr("Sua câmera foi desligada."))
     if remoto1 != remoto0:
-        partes.append("%s ligou a câmera." % quem if remoto1
-                      else "%s desligou a câmera." % quem)
+        partes.append(tr("%s ligou a câmera.") % quem if remoto1
+                      else tr("%s desligou a câmera.") % quem)
     return " ".join(partes)
 
 
@@ -324,12 +324,12 @@ def texto_do_video(c):
     """O que o video da chamada esta fazendo, para a janela e o leitor."""
     if not c.video:
         return ""
-    partes = ["Chamada de vídeo."]
-    partes.append("Sua câmera está %s." % ("ligada" if c.camera
-                                          else "desligada"))
-    partes.append("%s %s vídeo." % (
-        _quem(c.nome), "está mandando" if c.video_remoto
-        else "não está mandando"))
+    partes = [tr("Chamada de vídeo.")]
+    partes.append(tr("Sua câmera está %s.") % (tr("ligada") if c.camera
+                                          else tr("desligada")))
+    partes.append(tr("%s %s vídeo.") % (
+        _quem(c.nome), tr("está mandando") if c.video_remoto
+        else tr("não está mandando")))
     return " ".join(partes)
 
 
@@ -337,68 +337,68 @@ def texto_encerramento(c):
     """O que aconteceu, em uma frase, para falar e mostrar."""
     quem = _quem(c.nome)
     if c.motivo == RECUSADA:
-        return ("Chamada recusada." if c.entrante
-                else "%s recusou a chamada." % quem)
+        return (tr("Chamada recusada.") if c.entrante
+                else tr("%s recusou a chamada.") % quem)
     if c.motivo == CANCELADA:
-        return "Chamada cancelada."
+        return tr("Chamada cancelada.")
     if c.motivo == PERDIDA:
-        return "Chamada perdida de %s." % quem
+        return tr("Chamada perdida de %s.") % quem
     if c.motivo == OCUPADO:
-        return "%s está ocupado em outra chamada." % quem
+        return tr("%s está ocupado em outra chamada.") % quem
     if c.motivo == SEM_RESPOSTA:
-        return "%s não atendeu." % quem
+        return tr("%s não atendeu.") % quem
     if c.motivo == FALHA:
-        return c.erro or "A chamada falhou."
-    return "Chamada encerrada."
+        return c.erro or tr("A chamada falhou.")
+    return tr("Chamada encerrada.")
 
 
 def apresentar(c):
     """O que mostrar e falar para o estado atual da chamada `c`."""
     quem = _quem(c.nome)
     if c.estado == TOCANDO:
-        de = ("Chamada de vídeo em grupo: %s" if c.grupo else
-              "Chamada de vídeo de %s") if c.video else (
-            "Chamada em grupo: %s" if c.grupo else "Chamada de %s")
+        de = (tr("Chamada de vídeo em grupo: %s") if c.grupo else
+              tr("Chamada de vídeo de %s")) if c.video else (
+            tr("Chamada em grupo: %s") if c.grupo else tr("Chamada de %s"))
         return Apresentacao(
             de % quem,
-            ("%s está ligando para você por vídeo." if c.video
-             else "%s está ligando para você.") % quem,
-            de % quem + ". Enter atende, Escape recusa.",
+            (tr("%s está ligando para você por vídeo.") if c.video
+             else tr("%s está ligando para você.")) % quem,
+            de % quem + tr(". Enter atende, Escape recusa."),
             (ATENDER, ATENDER_GRAVAR, RECUSAR) if c.suporta_gravar
             else (ATENDER, RECUSAR), ATENDER, "toque")
     if c.estado == CHAMANDO:
-        por_video = " por vídeo" if c.video else ""
+        por_video = tr(" por vídeo") if c.video else ""
         if c.grupo:
             return Apresentacao(
-                "Chamando o grupo %s" % quem,
-                "Chamando o grupo %s. Esperando entrarem." % quem,
-                "Chamando o grupo %s." % quem,
+                tr("Chamando o grupo %s") % quem,
+                tr("Chamando o grupo %s. Esperando entrarem.") % quem,
+                tr("Chamando o grupo %s.") % quem,
                 (DESLIGAR,), DESLIGAR, "chamando")
         return Apresentacao(
-            "Chamando %s%s" % (quem, por_video),
-            "Chamando %s%s. Esperando atender." % (quem, por_video),
-            "Chamando %s%s." % (quem, por_video),
+            tr("Chamando %s%s") % (quem, por_video),
+            tr("Chamando %s%s. Esperando atender.") % (quem, por_video),
+            tr("Chamando %s%s.") % (quem, por_video),
             (DESLIGAR,), DESLIGAR, "chamando")
     if c.estado == ESPERANDO:
         return Apresentacao(
-            "Aguardando aprovação em %s" % quem,
-            "Aguardando o anfitrião deixar você entrar em %s." % quem,
-            "Você está na sala de espera de %s. Aguardando o anfitrião "
-            "deixar você entrar." % quem,
+            tr("Aguardando aprovação em %s") % quem,
+            tr("Aguardando o anfitrião deixar você entrar em %s.") % quem,
+            tr("Você está na sala de espera de %s. Aguardando o anfitrião "
+            "deixar você entrar.") % quem,
             (DESLIGAR,), DESLIGAR)
     if c.estado == CONECTANDO:
         return Apresentacao(
-            "Conectando com %s" % quem,
-            "Conectando o áudio com %s." % quem,
-            "Atendida. Estabelecendo a comunicação com %s." % quem,
+            tr("Conectando com %s") % quem,
+            tr("Conectando o áudio com %s.") % quem,
+            tr("Atendida. Estabelecendo a comunicação com %s.") % quem,
             (DESLIGAR,), DESLIGAR)
     if c.estado == EM_CHAMADA:
-        mudo = " Seu microfone está silenciado." if c.mudo else ""
+        mudo = tr(" Seu microfone está silenciado.") if c.mudo else ""
         video = (" " + texto_do_video(c)) if c.video else ""
         partilha = texto_do_compartilhamento(c)
         if partilha:
             video += " " + partilha
-        grava = " Gravando a chamada." if c.gravando else ""
+        grava = tr(" Gravando a chamada.") if c.gravando else ""
         if grava:
             mudo += grava
         botoes = [SILENCIAR]
@@ -415,25 +415,25 @@ def apresentar(c):
         botoes = tuple(botoes + [TEMPO, DESLIGAR])
         if c.silencio and not c.grupo:
             return Apresentacao(
-                "Sem áudio de %s" % quem,
+                tr("Sem áudio de %s") % quem,
                 texto_do_silencio(c.nome) + mudo,
                 texto_do_silencio(c.nome),
                 (PERMANECER,) + botoes, PERMANECER, "conectado")
         if c.grupo:
             quantos = " " + texto_dos_participantes(c)
             return Apresentacao(
-                "Em chamada em grupo: %s" % quem,
-                "Em chamada em grupo com %s.%s%s" % (quem, quantos, mudo),
-                "Conectado ao grupo %s.%s%s" % (quem, quantos, mudo),
+                tr("Em chamada em grupo: %s") % quem,
+                tr("Em chamada em grupo com %s.%s%s") % (quem, quantos, mudo),
+                tr("Conectado ao grupo %s.%s%s") % (quem, quantos, mudo),
                 botoes, DESLIGAR, "conectado")
         return Apresentacao(
-            "Em chamada com %s" % quem,
-            "Em chamada com %s.%s%s" % (quem, mudo, video),
-            "Conectado com %s.%s%s" % (quem, mudo, video),
+            tr("Em chamada com %s") % quem,
+            tr("Em chamada com %s.%s%s") % (quem, mudo, video),
+            tr("Conectado com %s.%s%s") % (quem, mudo, video),
             botoes, DESLIGAR, "conectado")
     texto = texto_encerramento(c)
     return Apresentacao(
-        "Chamada encerrada", texto, texto, (FECHAR,), FECHAR, "desligada")
+        tr("Chamada encerrada"), texto, texto, (FECHAR,), FECHAR, "desligada")
 
 
 # Depois de atender, a comunicacao leva alguns segundos: a fala lembra a
@@ -441,7 +441,7 @@ def apresentar(c):
 ATRASO_DA_FALA_AO_ATENDER_MS = 400
 INTERVALO_DO_LEMBRETE_MS = 4000
 LEMBRETES_AO_CONECTAR = 2
-FALA_AINDA_CONECTANDO = "Ainda estabelecendo a comunicação."
+FALA_AINDA_CONECTANDO = n_("Ainda estabelecendo a comunicação.")
 
 
 # Silencio do outro lado: depois de AVISO s sem nenhum quadro de som, avisa;
@@ -453,16 +453,16 @@ SILENCIO_AVISAR, SILENCIO_VOLTOU, SILENCIO_ENCERRAR = (
 
 
 def texto_do_silencio(nome):
-    return ("Sem áudio de %s há %d segundos. Se nada for feito, a chamada "
+    return (tr("Sem áudio de %s há %d segundos. Se nada for feito, a chamada "
             "será encerrada em %d segundos. Toque em Permanecer na "
-            "chamada para continuar." % (_quem(nome), SILENCIO_AVISO_S,
+            "chamada para continuar.") % (_quem(nome), SILENCIO_AVISO_S,
                                          SILENCIO_ESPERA_S))
 
 
-FALA_AUDIO_VOLTOU = "O áudio voltou."
-FALA_PERMANECENDO = "Permanecendo na chamada."
-SILENCIO_ENCERROU = ("A chamada foi encerrada porque o áudio do outro lado "
-                     "ficou em silêncio e você não escolheu permanecer.")
+FALA_AUDIO_VOLTOU = n_("O áudio voltou.")
+FALA_PERMANECENDO = n_("Permanecendo na chamada.")
+SILENCIO_ENCERROU = (n_("A chamada foi encerrada porque o áudio do outro lado "
+                     "ficou em silêncio e você não escolheu permanecer."))
 
 
 class VigiaDeSilencio:
@@ -519,11 +519,11 @@ class VigiaDeSilencio:
 
 
 def rotulo_silenciar(mudo):
-    return "&Ativar o microfone" if mudo else "&Silenciar o microfone"
+    return tr("&Ativar o microfone") if mudo else tr("&Silenciar o microfone")
 
 
 def fala_mudo(mudo):
-    return "Microfone silenciado." if mudo else "Microfone ativado."
+    return tr("Microfone silenciado.") if mudo else tr("Microfone ativado.")
 
 
 def motivo_da_excecao(erro):
@@ -539,19 +539,19 @@ def motivo_da_excecao(erro):
     if nome in ("CallDiscarded",):
         return CANCELADA, ""
     if nome in ("UserPrivacyRestrictedError", "PrivacyRestricted"):
-        return FALHA, ("Esta pessoa não permite receber chamadas suas, "
-                       "pelas configurações de privacidade dela.")
+        return FALHA, (tr("Esta pessoa não permite receber chamadas suas, "
+                       "pelas configurações de privacidade dela."))
     if nome in ("UserIsBlockedError", "UserBlocked"):
-        return FALHA, "Você bloqueou esta pessoa, ou ela bloqueou você."
+        return FALHA, tr("Você bloqueou esta pessoa, ou ela bloqueou você.")
     if "Flood" in nome:
-        return FALHA, ("O Telegram pediu para esperar antes de ligar de "
-                       "novo.")
-    return FALHA, "Não foi possível completar a chamada (%s)." % nome
+        return FALHA, (tr("O Telegram pediu para esperar antes de ligar de "
+                       "novo."))
+    return FALHA, tr("Não foi possível completar a chamada (%s).") % nome
 
 
 # ------------------------------------------- chamadas do WhatsApp (so aviso)
 def _tipo(video):
-    return "vídeo" if video else "voz"
+    return tr("vídeo") if video else tr("voz")
 
 
 def texto_na_conversa(video, fase, segundos=0):
@@ -602,35 +602,35 @@ def texto_do_registro(video, resultado, segundos=0, tipo="REGULAR"):
 
 def texto_do_aviso(nome, video):
     """O que a janela de aviso diz quando alguem liga."""
-    return ("%s está te chamando por %s. O TeleZapp ainda não dá suporte "
+    return (tr("%s está te chamando por %s. O TeleZapp ainda não dá suporte "
             "para chamadas do WhatsApp: atenda em outro dispositivo ou abra "
-            "uma conversa." % (nome or "Alguém", _tipo(video)))
+            "uma conversa.") % (nome or tr("Alguém"), _tipo(video)))
 
 
 def texto_da_espera(nome, video):
     """O aviso de uma segunda chamada, com outra em andamento."""
-    return ("%s está ligando por %s enquanto você está em outra chamada. "
+    return (tr("%s está ligando por %s enquanto você está em outra chamada. "
             "Encerrar e aceitar desliga a chamada atual e atende esta; "
-            "Recusar mantém a atual." % (nome or "Alguém", _tipo(video)))
+            "Recusar mantém a atual.") % (nome or tr("Alguém"), _tipo(video)))
 
 
 def texto_do_fim_da_espera(nome, video, fase):
     """O aviso atualizado quando a segunda chamada acaba antes da escolha."""
-    coisa = "A chamada de %s de %s" % (_tipo(video), nome or "Alguém")
+    coisa = tr("A chamada de %s de %s") % (_tipo(video), nome or tr("Alguém"))
     if fase == "recusada":
-        return coisa + " foi recusada."
-    return coisa + " terminou sem ser atendida."
+        return coisa + tr(" foi recusada.")
+    return coisa + tr(" terminou sem ser atendida.")
 
 
 def texto_do_fim(nome, video, fase, segundos=0):
     """O aviso atualizado quando a chamada acaba antes de a pessoa fechar a
     janela."""
-    quem = nome or "Alguém"
-    coisa = "A chamada de %s de %s" % (_tipo(video), quem)
+    quem = nome or tr("Alguém")
+    coisa = tr("A chamada de %s de %s") % (_tipo(video), quem)
     if fase == "perdida":
-        return coisa + " terminou sem ser atendida."
+        return coisa + tr(" terminou sem ser atendida.")
     if fase == "recusada":
-        return coisa + " foi recusada."
+        return coisa + tr(" foi recusada.")
     if fase == "atendida":
-        return coisa + " foi atendida em outro aparelho."
-    return coisa + " terminou."
+        return coisa + tr(" foi atendida em outro aparelho.")
+    return coisa + tr(" terminou.")

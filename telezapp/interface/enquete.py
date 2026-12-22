@@ -7,6 +7,7 @@ import wx
 
 from telezapp.interface import dialogos
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import tr
 
 DEMORA_ATUALIZAR_MS = 1500     # o voto vai e volta pelo servico
 
@@ -105,20 +106,20 @@ class DialogoEnquete(wx.Dialog):
                     self.lista.Check(j, False)
         elif len(marcadas) > self.enq["maximo"]:
             self.lista.Check(i, False)
-            self._dizer("Só dá para marcar %d opções." % self.enq["maximo"])
+            self._dizer(tr("Só dá para marcar %d opções.") % self.enq["maximo"])
 
     def _votar(self):
         escolhas = sorted(self.lista.GetCheckedItems())
         if not escolhas:
-            self._dizer("Marque uma opção com Espaço, ou use Tirar meu voto.")
+            self._dizer(tr("Marque uma opção com Espaço, ou use Tirar meu voto."))
             return
         self.votar(escolhas)
-        self._dizer("Voto enviado.")
+        self._dizer(tr("Voto enviado."))
         self._atualizar_depois(escolhas)
 
     def _tirar(self):
         self.votar([])
-        self._dizer("Pedido para tirar o seu voto enviado.")
+        self._dizer(tr("Pedido para tirar o seu voto enviado."))
         self._atualizar_depois([])
 
     def _atualizar(self):
@@ -131,7 +132,7 @@ class DialogoEnquete(wx.Dialog):
                 marcadas = self.enq["meus"] if marcar is None else marcar
                 self._preencher(marcar=m.enquete_de(self.obter())["meus"]
                                 or marcadas)
-                self._dizer("Enquete atualizada.")
+                self._dizer(tr("Enquete atualizada."))
         wx.CallLater(DEMORA_ATUALIZAR_MS, refazer)
 
     def _quem(self):
@@ -148,7 +149,7 @@ class DialogoEnquete(wx.Dialog):
                 wx.TheClipboard.Flush()    # continua ali depois de fechar o app
             finally:
                 wx.TheClipboard.Close()
-        self._dizer("Texto copiado.")
+        self._dizer(tr("Texto copiado."))
 
 
 def abrir(pai, obter, pode_votar, votar, atualizar, fala):

@@ -4,6 +4,7 @@
 os botoes para trocar, ignorar ou guardar no dicionario. A palavra e a frase
 em volta ficam num campo de texto, que o leitor de tela le inteiro."""
 import wx
+from telezapp.nucleo.traducao import tr
 
 
 def contexto(texto, erro, raio=40):
@@ -82,8 +83,8 @@ class DialogoOrtografia(wx.Dialog):
         self.botoes["trocar"].Enable(True)
         self.botoes["trocar_todas"].Enable(True)
         self.palavra.SetFocus()
-        self.falar("%s. %s." % (e.palavra, "%d sugestões" % len(e.sugestoes)
-                                if e.sugestoes else "Sem sugestões"),
+        self.falar("%s. %s." % (e.palavra, tr("%d sugestões") % len(e.sugestoes)
+                                if e.sugestoes else tr("Sem sugestões")),
                    interromper=True)
 
     def _acao(self, chave):
@@ -93,7 +94,7 @@ class DialogoOrtografia(wx.Dialog):
         if chave in ("trocar", "trocar_todas"):
             nova = self.troca.GetValue()
             if not nova.strip():
-                self.falar("Digite a palavra certa no campo Trocar por.",
+                self.falar(tr("Digite a palavra certa no campo Trocar por."),
                            interromper=True)
                 self.troca.SetFocus()
                 return

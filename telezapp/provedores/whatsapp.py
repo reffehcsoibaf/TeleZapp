@@ -52,6 +52,7 @@ from telezapp.nucleo import previa_links
 from telezapp.provedores.base import (CelularSemResposta, DownloadCancelado,
                                        ErroBloqueio, MidiaForaDoCelular,
                                       ErroMidia, ErroPerfil, Provedor)
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.whatsapp")
 
@@ -2377,8 +2378,8 @@ class ProvedorWhatsApp(Provedor):
             if not self._parar.is_set():
                 log.exception("erro na conexão do WhatsApp")
                 self._estado(ev.ERRO, "falha na conexão")
-                self._avisar("Erro na conexão do WhatsApp. Os detalhes estão "
-                             "no log.", True)
+                self._avisar(tr("Erro na conexão do WhatsApp. Os detalhes estão "
+                             "no log."), True)
             return False
 
     def _trabalhar(self):
@@ -2566,7 +2567,7 @@ class ProvedorWhatsApp(Provedor):
     def _ao_parear(self, cliente, e):
         if e.Error:
             log.warning("pareamento falhou: %s", e.Error)
-            self._avisar("O pareamento falhou. Tente de novo.", True)
+            self._avisar(tr("O pareamento falhou. Tente de novo."), True)
         else:
             log.info("pareamento concluído")
 
@@ -2754,9 +2755,9 @@ class ProvedorWhatsApp(Provedor):
                      len(pendentes))
         if enviadas and avisar:
             faltam = len(pendentes) - enviadas
-            self._avisar("Mensagens apagadas no celular: %d.%s" % (
-                enviadas, " Faltam %d, que saem na próxima vez que o "
-                "WhatsApp aceitar." % faltam if faltam else ""))
+            self._avisar(tr("Mensagens apagadas no celular: %d.%s") % (
+                enviadas, tr(" Faltam %d, que saem na próxima vez que o "
+                "WhatsApp aceitar.") % faltam if faltam else ""))
 
     def _apagar_com_calma(self, item, esperas, enviadas, total):
         """Manda uma exclusao. Se o WhatsApp pedir calma ("429
@@ -2859,10 +2860,10 @@ class ProvedorWhatsApp(Provedor):
             self._colecoes_fora.add(nome)
             if reagendar:
                 self._avisar(
-                    "Para as mudanças do celular (favoritar, apagar, "
+                    tr("Para as mudanças do celular (favoritar, apagar, "
                     "silenciar, arquivar) voltarem a chegar, abra o WhatsApp "
                     "no celular e deixe-o aberto por um minuto; o TeleZapp "
-                    "tenta de novo a cada poucos minutos.", False,
+                    "tenta de novo a cada poucos minutos."), False,
                     falar=bool(config.Config().get(
                         "falar_aviso_estado_celular")))
                 self._tentar_de_novo(nome)
@@ -2953,13 +2954,13 @@ class ProvedorWhatsApp(Provedor):
 
     def _ao_banimento(self, cliente, e):
         log.warning("banimento temporário: %s", e)
-        self._avisar("O WhatsApp bloqueou esta conta temporariamente.", True)
+        self._avisar(tr("O WhatsApp bloqueou esta conta temporariamente."), True)
 
     def _ao_substituida(self, cliente, e):
         log.warning("sessão substituída por outro aparelho")
         self._nao_reconectar = True
         self._estado(ev.ERRO, "aberta em outro lugar")
-        self._avisar("Esta sessão do WhatsApp foi aberta em outro lugar.",
+        self._avisar(tr("Esta sessão do WhatsApp foi aberta em outro lugar."),
                      True)
 
     def _ao_falha_conexao(self, cliente, e):
@@ -2967,8 +2968,8 @@ class ProvedorWhatsApp(Provedor):
 
     def _ao_desatualizado(self, cliente, e):
         log.warning("cliente desatualizado")
-        self._avisar("O WhatsApp diz que esta versão do componente de "
-                     "conexão está desatualizada.", True)
+        self._avisar(tr("O WhatsApp diz que esta versão do componente de "
+                     "conexão está desatualizada."), True)
 
     # ----------------------------------------------------------- conversas
     def _publicar_conversas(self):
@@ -3036,8 +3037,8 @@ class ProvedorWhatsApp(Provedor):
         except Exception as e:
             log.warning("mensagens temporárias: falhou: %s: %s",
                         type(e).__name__, str(e)[:200])
-            self._avisar("Não consegui mudar as mensagens temporárias: %s" % (
-                "sem conexão" if isinstance(e, ConnectionError)
+            self._avisar(tr("Não consegui mudar as mensagens temporárias: %s") % (
+                tr("sem conexão") if isinstance(e, ConnectionError)
                 else str(e)[:120] or type(e).__name__), True)
             return
         self._temporaria_mudou(conversa_id, segundos, True)
@@ -3054,10 +3055,10 @@ class ProvedorWhatsApp(Provedor):
                  m.texto_periodo(segundos, "whatsapp"))
         self.banco.salvar_conversas([conv])
         self._publicar_conversas()
-        self._avisar("%s as mensagens temporárias de %s%s." % (
-            "Você mudou" if minha else "Mudaram", conv.nome,
+        self._avisar(tr("%s as mensagens temporárias de %s%s.") % (
+            tr("Você mudou") if minha else tr("Mudaram"), conv.nome,
             ": " + m.texto_periodo(segundos, "whatsapp") if segundos else
-            ": desligadas"))
+            tr(": desligadas")))
 
     def _marcar_conversa(self, evento, campo, valor):
         """Poe uma marca (arquivada, trancada) numa conversa que o celular
@@ -4269,10 +4270,10 @@ class ProvedorWhatsApp(Provedor):
         except Exception as e:
             log.warning("edição falhou: %s: %s", type(e).__name__,
                         str(e)[:200])
-            self._avisar("Não consegui editar a mensagem (%s)." % (
-                "sem conexão" if isinstance(e, ConnectionError)
-                else "o WhatsApp recusou, talvez já tenham passado 15 "
-                "minutos"), False)
+            self._avisar(tr("Não consegui editar a mensagem (%s).") % (
+                tr("sem conexão") if isinstance(e, ConnectionError)
+                else tr("o WhatsApp recusou, talvez já tenham passado 15 "
+                "minutos")), False)
             return
 
         def aplicar(x):
@@ -6931,7 +6932,7 @@ class ProvedorWhatsApp(Provedor):
                                                       emoji))
         except Exception as e:
             log.warning("reação falhou: %s", type(e).__name__)
-            self._avisar("Não consegui enviar a reação (%s)." %
+            self._avisar(tr("Não consegui enviar a reação (%s).") %
                          type(e).__name__, False)
             return
         quem_id = jid_texto(eu)
@@ -7060,8 +7061,8 @@ class ProvedorWhatsApp(Provedor):
                 mensagem, self._prazo_da_conversa(cid)))
         except Exception as e:
             log.warning("enviar localização falhou: %s", type(e).__name__)
-            self._avisar("Não consegui enviar a localização (%s)." % (
-                "sem conexão" if isinstance(e, ConnectionError)
+            self._avisar(tr("Não consegui enviar a localização (%s).") % (
+                tr("sem conexão") if isinstance(e, ConnectionError)
                 else type(e).__name__), False)
             return
         self._registrar_enviada(
@@ -7109,9 +7110,9 @@ class ProvedorWhatsApp(Provedor):
                     if fixar else 0)))
         except Exception as e:
             log.warning("fixar mensagem falhou: %s", type(e).__name__)
-            self._avisar("Não consegui %s a mensagem (%s)." % (
-                "fixar" if fixar else "desafixar",
-                "sem conexão" if isinstance(e, ConnectionError)
+            self._avisar(tr("Não consegui %s a mensagem (%s).") % (
+                tr("fixar") if fixar else tr("desafixar"),
+                tr("sem conexão") if isinstance(e, ConnectionError)
                 else type(e).__name__), False)
             return
         self._marcar_fixada(cid, msg.id, fixar, segundos, agora, "Você")
@@ -7562,9 +7563,9 @@ class ProvedorWhatsApp(Provedor):
                 mensagem, self._prazo_da_conversa(cid)))
         except Exception as e:
             log.warning("enviar contatos falhou: %s", type(e).__name__)
-            self._avisar("Não consegui enviar %s (%s)." % (
-                "o contato" if len(contatos) == 1 else "os contatos",
-                "sem conexão" if isinstance(e, ConnectionError)
+            self._avisar(tr("Não consegui enviar %s (%s).") % (
+                tr("o contato") if len(contatos) == 1 else tr("os contatos"),
+                tr("sem conexão") if isinstance(e, ConnectionError)
                 else type(e).__name__), False)
             return
         self._registrar_enviada(
@@ -7634,8 +7635,8 @@ class ProvedorWhatsApp(Provedor):
         except Exception as e:
             log.warning("criar enquete falhou: %s: %s", type(e).__name__,
                         str(e)[:200])
-            self._avisar("Não consegui criar a enquete (%s)." %
-                         ("sem conexão" if isinstance(e, ConnectionError)
+            self._avisar(tr("Não consegui criar a enquete (%s).") %
+                         (tr("sem conexão") if isinstance(e, ConnectionError)
                           else type(e).__name__), False)
             return
         enquete = {"pergunta": pergunta, "opcoes": opcoes,
@@ -7686,7 +7687,7 @@ class ProvedorWhatsApp(Provedor):
         except Exception as e:
             log.warning("voto em enquete falhou: %s: %s", type(e).__name__,
                         str(e)[:200])
-            self._avisar("Não consegui enviar o voto (%s)." %
+            self._avisar(tr("Não consegui enviar o voto (%s).") %
                          type(e).__name__, False)
             return
         quem_id = jid_texto(eu)
@@ -7907,8 +7908,8 @@ class ProvedorWhatsApp(Provedor):
         agora = time.time()
         if agora - self._midia_avisada_em >= 60:
             self._midia_avisada_em = agora
-            self._avisar("A mídia expirou no WhatsApp. Pedindo ao celular, "
-                         "pode levar alguns segundos.")
+            self._avisar(tr("A mídia expirou no WhatsApp. Pedindo ao celular, "
+                         "pode levar alguns segundos."))
         if msg.minha:
             eu = self.cliente.get_me().JID
             remetente = "%s@%s" % (eu.User, eu.Server)
@@ -8102,23 +8103,23 @@ class ProvedorWhatsApp(Provedor):
         except Exception as e:
             log.warning("publicar status falhou: %s: %s", type(e).__name__,
                         str(e)[:300], exc_info=True)
-            motivo = "sem conexão" if isinstance(e, ConnectionError) else \
-                "erro do WhatsApp (%s)" % type(e).__name__
-            self._avisar("Não consegui publicar o status: %s." % motivo)
+            motivo = tr("sem conexão") if isinstance(e, ConnectionError) else \
+                tr("erro do WhatsApp (%s)") % type(e).__name__
+            self._avisar(tr("Não consegui publicar o status: %s.") % motivo)
             return
         log.info("status publicado (recompartilhado: %s, %s)", recompartilhado,
                  anexo.tipo if anexo is not None else "texto")
         self._guardar_meu_status(resp, texto, anexo)
         if avisos_perdidos:
-            self._avisar("Status publicado, mas o aviso não chegou a %d das "
-                         "pessoas mencionadas." % avisos_perdidos)
+            self._avisar(tr("Status publicado, mas o aviso não chegou a %d das "
+                         "pessoas mencionadas.") % avisos_perdidos)
         elif mencoes:
-            self._avisar("Status publicado, com %d %s." % (
-                len(mencoes), "pessoa mencionada" if len(mencoes) == 1
-                else "pessoas mencionadas"))
+            self._avisar(tr("Status publicado, com %d %s.") % (
+                len(mencoes), tr("pessoa mencionada") if len(mencoes) == 1
+                else tr("pessoas mencionadas")))
         else:
-            self._avisar("Status recompartilhado." if recompartilhado
-                         else "Status publicado.")
+            self._avisar(tr("Status recompartilhado.") if recompartilhado
+                         else tr("Status publicado."))
 
     def _guardar_meu_status(self, resp, texto, anexo):
         """O status que acabei de publicar entra em "Meu status"."""
@@ -9347,7 +9348,7 @@ class ProvedorWhatsApp(Provedor):
     def entrar_chamada_por_link(self, codigo, video=False, microfone="",
                                 saida=""):
         if not self.suporta_chamadas:
-            self._avisar("Chamadas de voz não estão disponíveis.")
+            self._avisar(tr("Chamadas de voz não estão disponíveis."))
             return
         self._voz.entrar_por_link(codigo, video, microfone, saida)
 
@@ -9465,7 +9466,7 @@ class ProvedorWhatsApp(Provedor):
     def entrar_chamada_em_andamento(self, conversa_id, call_id,
                                     microfone="", saida="", camera=None):
         if not self.suporta_chamadas:
-            self._avisar("Chamadas de voz não estão disponíveis.")
+            self._avisar(tr("Chamadas de voz não estão disponíveis."))
             return
         self._voz.entrar_em_andamento(conversa_id, call_id, microfone, saida,
                                       camera)
@@ -9512,8 +9513,8 @@ class ProvedorWhatsApp(Provedor):
             grupo = False           # chamada em grupo (experimental): vale
         if not self.suporta_chamadas or grupo or \
                 "@newsletter" in conversa_id:
-            self._avisar("Chamadas de voz não estão disponíveis nesta "
-                         "conversa.")
+            self._avisar(tr("Chamadas de voz não estão disponíveis nesta "
+                         "conversa."))
             return
         threading.Thread(target=getattr(self._voz, metodo),
                          args=(conversa_id,) + args, daemon=True,

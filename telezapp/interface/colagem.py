@@ -14,6 +14,7 @@ from telezapp import config
 from telezapp.acessibilidade.fala import bipe
 from telezapp.midia import envio
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger(__name__)
 
@@ -121,8 +122,8 @@ def colar(evt, fala, anexos, ao_mudar, tecla="Enter"):
     anexos.extend(novos)
     ao_mudar()
     nomes = ", ".join(m.NOMES_TIPOS[a.tipo] for a in novos)
-    fala.falar("%s colado. Escreva a legenda, se quiser, e aperte %s "
-               "para enviar. Esc remove." % (nomes.capitalize(), tecla),
+    fala.falar(tr("%s colado. Escreva a legenda, se quiser, e aperte %s "
+               "para enviar. Esc remove.") % (nomes.capitalize(), tecla),
                interromper=True)
 
 

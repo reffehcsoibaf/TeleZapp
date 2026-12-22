@@ -20,6 +20,7 @@ from telezapp.midia.reprodutor import (FormatoNaoSuportado, Reprodutor,
                                        formatar_tempo)
 from telezapp.midia import velocidade as vel
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import tr
 
 try:
     import wx.media as wxmedia
@@ -123,10 +124,10 @@ def salvar_copia(pai, msg, caminho, fala=None):
     except OSError:
         log.exception("salvar a cópia da mídia")
         if fala is not None:
-            fala.falar("Não consegui salvar o arquivo.", interromper=True)
+            fala.falar(tr("Não consegui salvar o arquivo."), interromper=True)
         return False
     if fala is not None:
-        fala.falar("Salvo em %s." % destino if direto else "Cópia salva.")
+        fala.falar(tr("Salvo em %s.") % destino if direto else tr("Cópia salva."))
     return True
 
 
@@ -350,7 +351,7 @@ def _reproducao(pai, msg, caminho, texto, fala, motor, video, cfg=None):
         mo.volume = v / 100.0
         if cfg is not None:
             cfg.set("volume_reproducao", v)
-        fala.falar("Volume %d%%" % v, interromper=True)
+        fala.falar(tr("Volume %d%%") % v, interromper=True)
     dlg.Bind(wx.EVT_SLIDER, volume_mudou, volume_ctrl)
 
     posicao = wx.StaticText(dlg, label="")
@@ -384,14 +385,14 @@ def _reproducao(pai, msg, caminho, texto, fala, motor, video, cfg=None):
         if cfg is not None:
             cfg.set("audio_velocidade", novo)
         atualizar_rotulo()
-        fala.falar("Velocidade %s" % vel.rotulo(novo), interromper=True)
+        fala.falar(tr("Velocidade %s") % vel.rotulo(novo), interromper=True)
 
     if cfg is not None and not video:
         mo.velocidade = vel.ajustar(cfg.get("audio_velocidade"),
                                     passo_atual())
 
     def dizer():
-        fala.falar("%s de %s" % (formatar_tempo(mo.posicao),
+        fala.falar(tr("%s de %s") % (formatar_tempo(mo.posicao),
                                  formatar_tempo(mo.duracao)),
                    interromper=True)
 
@@ -416,7 +417,7 @@ def _reproducao(pai, msg, caminho, texto, fala, motor, video, cfg=None):
         pausou[0] = mo.tocando      # apertou com ele tocando: e uma pausa
         mo.alternar()
         atualizar_rotulo()
-        fala.falar("Tocando" if mo.tocando else "Pausado", interromper=True)
+        fala.falar(tr("Tocando") if mo.tocando else tr("Pausado"), interromper=True)
 
     dlg.Bind(wx.EVT_BUTTON, alternar, botao)
 
@@ -468,7 +469,7 @@ def _reproducao(pai, msg, caminho, texto, fala, motor, video, cfg=None):
             tocando = True
         if anterior["tocando"] and not tocando and \
                 (mo.terminou or mo.posicao >= mo.duracao > 0):
-            fala.falar("Fim.", interromper=True)
+            fala.falar(tr("Fim."), interromper=True)
         anterior["tocando"] = tocando
         atualizar_rotulo()
     dlg.Bind(wx.EVT_TIMER, tique, relogio)
@@ -483,7 +484,7 @@ def _reproducao(pai, msg, caminho, texto, fala, motor, video, cfg=None):
         anterior["tocando"] = True
         atualizar_rotulo()
         if video:
-            fala.falar("Tocando", interromper=True)
+            fala.falar(tr("Tocando"), interromper=True)
         else:
             v = vel.rotulo(mo.velocidade) if mo.velocidade != 1.0 else ""
             texto = m.anuncio_reproducao(

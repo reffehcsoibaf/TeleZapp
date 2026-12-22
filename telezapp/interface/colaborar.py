@@ -6,6 +6,7 @@ de tela ler tudo em ordem."""
 import wx
 
 from telezapp import NOME
+from telezapp.nucleo.traducao import tr
 
 # A chave e publica por natureza (quem paga precisa dela).
 PIX_CHAVE = "51989404175"
@@ -73,8 +74,8 @@ class DialogoColaborar(wx.Dialog):
 
     def _copiar(self, evt):
         ok = copiar_para_a_area(PIX_CHAVE)
-        aviso = ("Chave Pix copiada: %s" % PIX_CHAVE if ok
-                 else "Não foi possível copiar. A chave é %s" % PIX_CHAVE)
+        aviso = (tr("Chave Pix copiada: %s") % PIX_CHAVE if ok
+                 else tr("Não foi possível copiar. A chave é %s") % PIX_CHAVE)
         if self.fala is not None:
             self.fala.falar(aviso, interromper=True)
 

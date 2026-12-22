@@ -21,6 +21,7 @@ import webbrowser
 
 import wx
 
+from telezapp.nucleo.traducao import ntr, tr
 from telezapp import (GRUPO_DE_SUPORTE, NOME, PAGINA_DO_PROJETO, VERSAO,
                       config)
 from telezapp.acessibilidade.fala import (Fala, definir_destino_visual,
@@ -965,6 +966,7 @@ class Janela(wx.Frame):
             # o atalho do rotulo e o padrao; o que vale (e aparece) e posto
             # por _atualizar_atalhos, que le o que a pessoa escolheu
             base, _, padrao = rotulo.partition("\t")
+            base = tr(base)
             if tipo == "check":
                 it = menu.AppendCheckItem(wx.ID_ANY, base)
             elif tipo == "radio":
@@ -1016,7 +1018,7 @@ class Janela(wx.Frame):
         m_tipos = wx.Menu()
         for valor, rotulo in m.FILTROS_TIPO:
             item(m_tipos, "tipo_" + valor, rotulo)
-        m_ir.AppendSubMenu(m_tipos, "&Tipo de conversa")
+        m_ir.AppendSubMenu(m_tipos, tr("&Tipo de conversa"))
         item(m_ir, "ir_respondida", "Ir para a mensagem respondi&da")
         item(m_ir, "ir_citacao_proxima",
              "Próxima menção ou res&posta a mim")
@@ -1100,7 +1102,7 @@ class Janela(wx.Frame):
         item(m_ia, "ia_resumir_msg", "Resumir a &mensagem selecionada...")
         item(m_ia, "ia_resumir_conv", "Resumir a c&onversa...")
         item(m_ia, "ia_resumir_nao_lidas", "Resumir as mensagens &não lidas")
-        m_msg.AppendSubMenu(m_ia, "Inteligência a&rtificial")
+        m_msg.AppendSubMenu(m_ia, tr("Inteligência a&rtificial"))
         item(m_msg, "apagar_msg", "&Apagar mensagem...")
         m_msg.AppendSeparator()
         item(m_msg, "abrir_midia", "&Abrir mídia\tCtrl+O")
@@ -1166,7 +1168,7 @@ class Janela(wx.Frame):
             it = item(m_baixar, "baixar_" + valor, nome, "radio")
             self.Bind(wx.EVT_MENU,
                       lambda e, v=valor: self._mudar_baixar(v), it)
-        m_mid.AppendSubMenu(m_baixar, "&Quando baixar as mídias")
+        m_mid.AppendSubMenu(m_baixar, tr("&Quando baixar as mídias"))
         m_mid.AppendSeparator()
         item(m_mid, "anexar", "&Anexar e enviar arquivo como "
                               "documento...\tCtrl+Shift+A")
@@ -1227,7 +1229,7 @@ class Janela(wx.Frame):
         m_lista.AppendSeparator()
         item(m_lista, "lista_ordem", "&Ordem das informações...")
         item(m_lista, "lista_padrao", "&Restaurar o padrão")
-        m_exib.AppendSubMenu(m_lista, "&Lista de conversas")
+        m_exib.AppendSubMenu(m_lista, tr("&Lista de conversas"))
         m_lista_msg = wx.Menu()
         for chave_lm, rotulo_lm in lista_msg_nucleo.ITENS:
             item(m_lista_msg, "listam_" + chave_lm, rotulo_lm, "check")
@@ -1236,7 +1238,7 @@ class Janela(wx.Frame):
              "Nome de quem enviou só &quando muda", "check")
         item(m_lista_msg, "listam_ordem", "&Ordem das informações...")
         item(m_lista_msg, "listam_padrao", "&Restaurar o padrão")
-        m_exib.AppendSubMenu(m_lista_msg, "Lista de mensa&gens")
+        m_exib.AppendSubMenu(m_lista_msg, tr("Lista de mensa&gens"))
         m_exib.AppendSeparator()
         rotulos = {o.chave: o.rotulo for o in config.OPCOES}
         for chave in ("falar_novas", "falar_novas_outras_conversas",
@@ -1270,8 +1272,8 @@ class Janela(wx.Frame):
         item(m_aj, "exportar_logs", "E&xportar logs...")
         item(m_aj, "logs", "Abrir a pasta de &logs")
         item(m_aj, "pasta_sons", "Abrir a pasta de s&ons")
-        m_aj.AppendSubMenu(m_dep, "&Depurar")
-        item(m_aj, "sobre", "&Sobre o %s" % NOME)
+        m_aj.AppendSubMenu(m_dep, tr("&Depurar"))
+        item(m_aj, "sobre", tr("&Sobre o %s") % NOME)
 
         m_fer = wx.Menu()
         item(m_fer, "gerenciar_contas", "&Gerenciar contas...")
@@ -1282,9 +1284,9 @@ class Janela(wx.Frame):
         item(m_fer, "restaurar_backup", "&Restaurar backup...")
         item(m_fer, "configuracoes", "C&onfigurações...\tCtrl+,")
         m_fer.AppendSeparator()
-        item(m_fer, "instalar", "&Instalar o %s neste computador..." % NOME)
+        item(m_fer, "instalar", tr("&Instalar o %s neste computador...") % NOME)
         item(m_fer, "criar_portatil", "Criar cópia &portátil...")
-        item(m_fer, "desinstalar", "&Desinstalar o %s..." % NOME)
+        item(m_fer, "desinstalar", tr("&Desinstalar o %s...") % NOME)
         m_fer.AppendSeparator()
         item(m_fer, "abrir_atalhos", "Personalizar os &atalhos...")
         item(m_fer, "esconder_janela",
@@ -1293,26 +1295,26 @@ class Janela(wx.Frame):
         item(m_fer, "sair", "&Sair\tCtrl+Q")
 
         self._esconder_itens_de_modulos(m_cham)
-        menus_da_barra = ((m_novo, "&Novo"), (m_ir, "&Ir para"),
-                                (m_msg, "&Mensagens"), (m_conv, "C&onversas"),
-                                (m_busca, "&Busca"), (m_ctt, "Conta&tos"), (m_cham, "C&hamadas"),
-                                (m_mid, "Mí&dias"), (m_exib, "&Exibir"),
-                                (m_fer, "&Ferramentas"), (m_aj, "A&juda"))
+        menus_da_barra = ((m_novo, tr("&Novo")), (m_ir, tr("&Ir para")),
+                                (m_msg, tr("&Mensagens")), (m_conv, tr("C&onversas")),
+                                (m_busca, tr("&Busca")), (m_ctt, tr("Conta&tos")), (m_cham, tr("C&hamadas")),
+                                (m_mid, tr("Mí&dias")), (m_exib, tr("&Exibir")),
+                                (m_fer, tr("&Ferramentas")), (m_aj, tr("A&juda")))
         for submenu, rotulo in menus_da_barra:
             if submenu is m_cham and m_cham.GetMenuItemCount() == 0:
                 continue          # nenhum modulo de chamadas instalado
             raiz.AppendSubMenu(submenu, rotulo)
         barra.Append(raiz, "Menu")        # Alt sozinho ja abre; Alt M fica livre
         self.SetMenuBar(barra)
-        categorias = {m_novo: "Novo", m_ir: "Ir para",
-                      m_msg: "Mensagens", m_conv: "Conversas",
-                      m_busca: "Busca", m_ctt: "Contatos", m_cham: "Chamadas",
-                      m_mid: "Mídias", m_exib: "Exibir",
-                      m_fer: "Ferramentas", m_aj: "Ajuda", m_dep: "Ajuda",
-                      m_baixar: "Mídias", m_tipos: "Ir para"}
+        categorias = {m_novo: tr("Novo"), m_ir: tr("Ir para"),
+                      m_msg: tr("Mensagens"), m_conv: tr("Conversas"),
+                      m_busca: tr("Busca"), m_ctt: tr("Contatos"), m_cham: tr("Chamadas"),
+                      m_mid: tr("Mídias"), m_exib: tr("Exibir"),
+                      m_fer: tr("Ferramentas"), m_aj: tr("Ajuda"), m_dep: tr("Ajuda"),
+                      m_baixar: tr("Mídias"), m_tipos: tr("Ir para")}
         # nos grupos de opcoes o nome do item sozinho nao diz do que se trata
-        grupos = {m_baixar: "Quando baixar as mídias",
-                  m_tipos: "Tipo de conversa"}
+        grupos = {m_baixar: tr("Quando baixar as mídias"),
+                  m_tipos: tr("Tipo de conversa")}
         for chave, it in self.itens.items():
             grupo = grupos.get(self._menu_do_item[chave])
             self.atalhos.registrar(
@@ -1580,11 +1582,11 @@ class Janela(wx.Frame):
             chave = lista[i][0]
             it = self.itens.get(chave)
             if it is None:
-                self.fala.falar("Este atalho vale fora da janela e não "
-                                "pode ser executado daqui.", interromper=True)
+                self.fala.falar(tr("Este atalho vale fora da janela e não "
+                                "pode ser executado daqui."), interromper=True)
                 return
             if not it.IsEnabled():
-                self.fala.falar("Esta função não está disponível agora.",
+                self.fala.falar(tr("Esta função não está disponível agora."),
                                 interromper=True)
                 return
             pedido.append(("executar", chave))
@@ -1622,11 +1624,11 @@ class Janela(wx.Frame):
                 self._ajustar_tabela_de_atalhos()
         if self._treinando:
             self.fala.falar(
-                "Treinamento do teclado ligado. Aperte uma combinação de "
+                tr("Treinamento do teclado ligado. Aperte uma combinação de "
                 "teclas para ouvir o que ela faz; nada será executado. "
-                "Control F1 ou Esc sai.", interromper=True)
+                "Control F1 ou Esc sai."), interromper=True)
         else:
-            self.fala.falar("Treinamento do teclado desligado.",
+            self.fala.falar(tr("Treinamento do teclado desligado."),
                             interromper=True)
 
     def _tecla_do_treinamento(self, evt):
@@ -1640,11 +1642,11 @@ class Janela(wx.Frame):
         if canon is None:
             k = evt.GetKeyCode()
             if k == getattr(wx, "WXK_WINDOWS_MENU", None):
-                texto = "Tecla Aplicativos: Abre o menu de contexto do item " \
-                    "em foco"
+                texto = tr("Tecla Aplicativos: Abre o menu de contexto do item " \
+                    "em foco")
             elif evt.GetUnicodeKey() > 32 and not (
                     evt.ControlDown() or evt.AltDown()):
-                texto = "Escreve %s no campo de texto em foco" % chr(
+                texto = tr("Escreve %s no campo de texto em foco") % chr(
                     evt.GetUnicodeKey())
             else:
                 return              # so um modificador, ou tecla desconhecida
@@ -1661,7 +1663,7 @@ class Janela(wx.Frame):
             editavel=self._foco_editavel())
         it = self.itens.get(chave) if chave else None
         if it is not None and not it.IsEnabled():
-            texto += " (não está disponível agora)"
+            texto += tr(" (não está disponível agora)")
         self.fala.falar("%s: %s" % (nucleo_atalhos.texto_falado(canon),
                                     texto), interromper=True)
 
@@ -1778,9 +1780,9 @@ class Janela(wx.Frame):
                 log.warning("atalho global %s nao registrado", canon)
                 bipe("erro")
                 self.fala.falar(
-                    "Não consegui reservar o atalho %s para %s: outro "
+                    tr("Não consegui reservar o atalho %s para %s: outro "
                     "programa já o usa. Escolha outro em Configurações, "
-                    "Atalhos." % (nucleo_atalhos.texto_falado(canon),
+                    "Atalhos.") % (nucleo_atalhos.texto_falado(canon),
                                   ROTULO_GLOBAL[chave]),
                     interromper=True)
 
@@ -1808,11 +1810,11 @@ class Janela(wx.Frame):
         c = self.chamada
         if chave in ("atender_global", "atender_gravar_global"):
             if c is None or c.estado != ch.TOCANDO:
-                self.fala.falar("Nenhuma chamada tocando.", interromper=True)
+                self.fala.falar(tr("Nenhuma chamada tocando."), interromper=True)
                 return
             self._atender_chamada(gravar=chave == "atender_gravar_global")
         elif c is None or not c.ativa:
-            self.fala.falar("Nenhuma chamada em andamento.",
+            self.fala.falar(tr("Nenhuma chamada em andamento."),
                             interromper=True)
         else:
             self._desligar_chamada()      # recusa se toca, desliga se nao
@@ -1844,18 +1846,18 @@ class Janela(wx.Frame):
             from telezapp.interface import bandeja
             self._bandeja = bandeja.criar(self)
         if self._bandeja is None:
-            self.fala.falar("Este Windows não tem a área de notificação "
-                            "para esconder a janela.", interromper=True)
+            self.fala.falar(tr("Este Windows não tem a área de notificação "
+                            "para esconder a janela."), interromper=True)
             return
         atalho = self.atalhos.efetivo("mostrar_janela")
         bipe("escondido")
         self.Iconize(True)
         self._tirar_do_alttab()
         self.fala.falar(
-            "O TeleZapp continua em segundo plano. Para voltar, %s." % (
-                "aperte %s" % nucleo_atalhos.texto_falado(atalho) if atalho
-                else "use a barra de tarefas ou o ícone da área de "
-                     "notificação"),
+            tr("O TeleZapp continua em segundo plano. Para voltar, %s.") % (
+                tr("aperte %s") % nucleo_atalhos.texto_falado(atalho) if atalho
+                else tr("use a barra de tarefas ou o ícone da área de "
+                     "notificação")),
             interromper=True)
 
     def _tirar_do_alttab(self):
@@ -2604,8 +2606,8 @@ class Janela(wx.Frame):
                                           self._ver_uso)
         uso.registrar_pergunta(self.cfg, resposta)
         if resposta == "sim":
-            self.fala.falar("Compartilhamento de uso ligado. Para mudar, "
-                            "Configurações, Interface.")
+            self.fala.falar(tr("Compartilhamento de uso ligado. Para mudar, "
+                            "Configurações, Interface."))
             self._enviar_uso()
 
     @seguro
@@ -2717,7 +2719,7 @@ class Janela(wx.Frame):
                           "criada.", NOME, wx.OK | wx.ICON_WARNING, self)
             return
         self._ajustar_menu_por_contas()
-        self.SetStatusText("Conectando ao %s..." % m.SERVICOS[servico])
+        self.SetStatusText(tr("Conectando ao %s...") % m.SERVICOS[servico])
         if servico == "whatsapp":
             for conta_id in set(self.contas.provedores) - antes:
                 self._limpar_codigo_trancadas()
@@ -2760,7 +2762,7 @@ class Janela(wx.Frame):
         e, com a conta em foco, os botoes Nova conta, Excluir e
         Renomear."""
         if not self.cfg.contas():
-            self.fala.falar("Não há contas. Use Novo, Nova conta.")
+            self.fala.falar(tr("Não há contas. Use Novo, Nova conta."))
             return
         from telezapp.interface.gerenciar_contas import DialogoContas
         dlg = DialogoContas(self, self._itens_de_contas, self._marcar_conta,
@@ -2815,13 +2817,13 @@ class Janela(wx.Frame):
         nome = self._nome_da_conta(dados)
         if ativa:
             mudou = self.contas.ativar(conta_id)
-            texto = "%s ativada, conectando." % nome
+            texto = tr("%s ativada, conectando.") % nome
         else:
             mudou = self.contas.desativar(conta_id)
-            texto = "%s desativada." % nome
+            texto = tr("%s desativada.") % nome
         self._atualizar_caixa_conta()
         self._ajustar_menu_por_contas()
-        self.fala.falar(texto if mudou else "Não consegui mudar %s." % nome,
+        self.fala.falar(texto if mudou else tr("Não consegui mudar %s.") % nome,
                         interromper=True)
         return bool(mudou)
 
@@ -2848,7 +2850,7 @@ class Janela(wx.Frame):
             return False
         self._atualizar_caixa_conta()
         novo_nome = self.contas.nome(conta_id)
-        self.fala.falar("Conta renomeada para %s." % novo_nome,
+        self.fala.falar(tr("Conta renomeada para %s.") % novo_nome,
                         interromper=True)
         return True
 
@@ -2888,7 +2890,7 @@ class Janela(wx.Frame):
             self._rotulos_conv = []
             self.lista_conv.Set([TEXTO_SEM_CONTAS])
         self._atualizar_caixa_conta()
-        self.fala.falar("Conta excluída.", interromper=True)
+        self.fala.falar(tr("Conta excluída."), interromper=True)
         return True
 
     # --------------------------------------------------- pareamento WhatsApp
@@ -2915,7 +2917,7 @@ class Janela(wx.Frame):
     def _pareamento_cancelado(self, conta_id):
         self.pareamentos.pop(conta_id, None)
         if self.contas.cancelar_nova(conta_id):
-            self.fala.falar("Conexão do WhatsApp cancelada.")
+            self.fala.falar(tr("Conexão do WhatsApp cancelada."))
         else:
             # conta salva desconectada: nao reabrir sozinho
             self.pareamento_recusado.add(conta_id)
@@ -2961,13 +2963,13 @@ class Janela(wx.Frame):
             na_tela_do_qr = getattr(dlg, "pagina", "") == "qr"
             if dlg.renovacoes > 5:
                 if na_tela_do_qr:
-                    dlg.avisar("O QR Code venceu várias vezes. Feche esta "
+                    dlg.avisar(tr("O QR Code venceu várias vezes. Feche esta "
                                "janela e tente de novo quando puder "
-                               "escanear.")
+                               "escanear."))
                 return
             if na_tela_do_qr:
-                dlg.avisar("O QR Code venceu. Estou pedindo um novo: aguarde "
-                           "alguns segundos.")
+                dlg.avisar(tr("O QR Code venceu. Estou pedindo um novo: aguarde "
+                           "alguns segundos."))
             self._reiniciar_pareamento(e.conta_id)
             return
         if e.metodo == "sem_conexao":
@@ -2975,29 +2977,29 @@ class Janela(wx.Frame):
             # dura uns 2 min e 40 s). Refaz e gera o codigo na sequencia.
             dlg.reconexoes = getattr(dlg, "reconexoes", 0) + 1
             if dlg.reconexoes > 2:
-                dlg.avisar("Não consegui reconectar ao WhatsApp. Confira a "
-                           "internet, feche esta janela e tente de novo.")
+                dlg.avisar(tr("Não consegui reconectar ao WhatsApp. Confira a "
+                           "internet, feche esta janela e tente de novo."))
                 return
             self._regerar_codigo[e.conta_id] =                 self._telefone_do_codigo.get(e.conta_id, "")
-            dlg.avisar("A conexão com o WhatsApp tinha fechado, porque o "
+            dlg.avisar(tr("A conexão com o WhatsApp tinha fechado, porque o "
                        "tempo de espera acabou. Estou reconectando e gero o "
-                       "código sozinho: aguarde alguns segundos.")
+                       "código sozinho: aguarde alguns segundos."))
             self._reiniciar_pareamento(e.conta_id)
             return
         dlg.falhas += 1
         bipe("erro")
         if dlg.falhas > 3:
-            self.fala.falar("O WhatsApp recusou o pareamento de novo. Feche "
-                            "esta janela e tente mais tarde.",
+            self.fala.falar(tr("O WhatsApp recusou o pareamento de novo. Feche "
+                            "esta janela e tente mais tarde."),
                             interromper=True)
             return
         if e.metodo == "codigo":
-            dlg.avisar("O celular não aceitou o código. Estou refazendo a "
+            dlg.avisar(tr("O celular não aceitou o código. Estou refazendo a "
                        "conexão: confira o número, gere um código novo e "
-                       "digite-o no celular assim que aparecer.")
+                       "digite-o no celular assim que aparecer."))
         else:
-            dlg.avisar("O WhatsApp recusou o QR Code. Estou refazendo a "
-                       "conexão: um QR Code novo chega em alguns segundos.")
+            dlg.avisar(tr("O WhatsApp recusou o QR Code. Estou refazendo a "
+                       "conexão: um QR Code novo chega em alguns segundos."))
         self._reiniciar_pareamento(e.conta_id)
 
     def _ev_codigo(self, e):
@@ -3111,7 +3113,7 @@ class Janela(wx.Frame):
                     bipe("reconectada")
             self._queda_avisada.discard(e.conta_id)
             if avisar:
-                self.fala.falar("%s conectado." % servico)
+                self.fala.falar(tr("%s conectado.") % servico)
             self._trazer_contatos_da_conta(e.conta_id)
             self.online.esquecer_conta(e.conta_id)
             self._online_ultima.pop(e.conta_id, None)
@@ -3195,14 +3197,14 @@ class Janela(wx.Frame):
             self._parear_whatsapp_de_novo(conta_id)
 
     def _ev_conta_pronta(self, e):
-        self.SetStatusText("Conta pronta: %s" % e.nome)
+        self.SetStatusText(tr("Conta pronta: %s") % e.nome)
         self.pareamento_recusado.discard(e.conta_id)
         dlg = self.pareamentos.pop(e.conta_id, None)
         if dlg:
             dlg.concluir()
             bipe("conectado")
-            self.fala.falar("WhatsApp conectado. As conversas antigas "
-                            "chegam em alguns segundos.", interromper=True)
+            self.fala.falar(tr("WhatsApp conectado. As conversas antigas "
+                            "chegam em alguns segundos."), interromper=True)
             self.lista_conv.SetFocus()
 
     # Intervalo minimo entre duas vezes de refazer a lista de conversas.
@@ -3276,7 +3278,7 @@ class Janela(wx.Frame):
             self._mostrar_conversa(True, self._escrita_liberada)
             if foco_na_caixa and not self._escrita_liberada:
                 self.lista_msgs.SetFocus()
-            self.fala.falar("Agora você pode escrever nesta conversa."
+            self.fala.falar(tr("Agora você pode escrever nesta conversa.")
                             if self._escrita_liberada else
                             TEXTO_SOMENTE_LEITURA, interromper=True)
 
@@ -3661,7 +3663,7 @@ class Janela(wx.Frame):
         self._aplicar_opcao("lista_conversas", novo)
         self.fala.falar("%s: %s." % (
             lista_conv_nucleo.ROTULOS[chave],
-            "ativado" if ativado else "desativado"), interromper=True)
+            tr("ativado") if ativado else tr("desativado")), interromper=True)
 
     @seguro
     def _ordem_da_lista(self):
@@ -3711,7 +3713,7 @@ class Janela(wx.Frame):
         self._aplicar_opcao("lista_mensagens", novo)
         self.fala.falar("%s: %s." % (
             lista_msg_nucleo.ROTULOS[chave],
-            "ativado" if ativado else "desativado"), interromper=True)
+            tr("ativado") if ativado else tr("desativado")), interromper=True)
 
     @seguro
     def _alternar_so_quando_muda(self):
@@ -3720,8 +3722,8 @@ class Janela(wx.Frame):
         self._aplicar_opcao("lista_mensagens",
                             lista_msg_nucleo.definir_so_quando_muda(
                                 self.cfg.get("lista_mensagens"), ligado))
-        self.fala.falar("Nome de quem enviou só quando muda: %s." % (
-            "ativado" if ligado else "desativado"), interromper=True)
+        self.fala.falar(tr("Nome de quem enviou só quando muda: %s.") % (
+            tr("ativado") if ligado else tr("desativado")), interromper=True)
 
     @seguro
     def _ordem_da_lista_msgs(self):
@@ -3795,9 +3797,9 @@ class Janela(wx.Frame):
         self._preencher_mensagens(destino)
         if primeira and self.alvo_inicial and \
                 self.alvo_inicial not in self.mapa:
-            self.fala.falar("Não achei o ponto em que você parou; abri no "
-                            "%s." % ("marcador de não lidas"
-                                     if self.marcador_id else "fim"))
+            self.fala.falar(tr("Não achei o ponto em que você parou; abri no "
+                            "%s.") % (tr("marcador de não lidas")
+                                     if self.marcador_id else tr("fim")))
         if primeira:
             self._dar_foco_as_mensagens()
 
@@ -3842,16 +3844,16 @@ class Janela(wx.Frame):
             return True
         dados = self.cfg.get("codigo_trancadas")
         if not dados:
-            self.fala.falar("Esta conversa é trancada e não há código "
+            self.fala.falar(tr("Esta conversa é trancada e não há código "
                             "secreto definido. Defina um em Configurações, "
-                            "Privacidade.", interromper=True)
+                            "Privacidade."), interromper=True)
             return False
         texto = self._pedir_codigo_trancadas()
         if texto is None:
             return False
         if not (codigo_secreto.pode_ser_codigo(texto)
                 and codigo_secreto.confere(texto, dados)):
-            self.fala.falar("Código incorreto.", interromper=True)
+            self.fala.falar(tr("Código incorreto."), interromper=True)
             return False
         self.trancadas_liberadas = True
         self._atividade = time.monotonic()
@@ -3904,7 +3906,7 @@ class Janela(wx.Frame):
             x = self._mensagem_selecionada()
             if x is None or x.id.startswith("local-"):
                 if x is not None:
-                    self.fala.falar("Esta mensagem ainda está sendo enviada.")
+                    self.fala.falar(tr("Esta mensagem ainda está sendo enviada."))
                 return
             novo = not self.modo_msg
             self.modo_msg = True
@@ -3916,12 +3918,12 @@ class Janela(wx.Frame):
         else:
             self._preencher_mensagens()
         n = len(marcas)
-        texto = ("Marcada" if marcada else "Desmarcada") + ", " + (
-            "nenhuma marcada" if n == 0 else
-            "1 marcada" if n == 1 else "%d marcadas" % n) + "."
+        texto = (tr("Marcada") if marcada else tr("Desmarcada")) + ", " + (
+            tr("nenhuma marcada") if n == 0 else
+            tr("1 marcada") if n == 1 else tr("%d marcadas") % n) + "."
         if novo:
-            texto = ("Modo de seleção. " + texto + " Espaço marca ou "
-                     "desmarca, a tecla Menu mostra as ações e Esc sai.")
+            texto = (tr("Modo de seleção. ") + texto + tr(" Espaço marca ou "
+                     "desmarca, a tecla Menu mostra as ações e Esc sai."))
         self.fala.falar(texto, interromper=True)
 
     def _marcaveis(self, lista):
@@ -3938,14 +3940,14 @@ class Janela(wx.Frame):
         todas = set(self._marcaveis(lista))
         if todas and todas <= marcas:
             marcas.clear()
-            texto = "Nenhuma marcada."
+            texto = tr("Nenhuma marcada.")
         else:
             marcas |= todas
             n = len(marcas)
-            texto = "1 marcada." if n == 1 else "%d marcadas." % n
+            texto = tr("1 marcada.") if n == 1 else tr("%d marcadas.") % n
             if not conversas:
-                texto += (" Só entram as mensagens que estão na lista; para "
-                          "incluir as anteriores, traga-as com Home.")
+                texto += (tr(" Só entram as mensagens que estão na lista; para "
+                          "incluir as anteriores, traga-as com Home."))
         if conversas:
             self._preencher_conversas()
         else:
@@ -3961,7 +3963,7 @@ class Janela(wx.Frame):
             self.modo_msg, self.marc_msg = False, set()
             self._preencher_mensagens()
         if falar:
-            self.fala.falar("Seleção desfeita.", interromper=True)
+            self.fala.falar(tr("Seleção desfeita."), interromper=True)
 
     def _menu_em_massa(self, lista, pos, opcoes):
         menu = wx.Menu()
@@ -3976,12 +3978,12 @@ class Janela(wx.Frame):
 
     @staticmethod
     def _plural(n, um, varios):
-        return "%d %s" % (n, um if n == 1 else varios)
+        return "%d %s" % (n, ntr(um, varios, n))
 
     def _opcao_marcar_todas(self, lista, marcas):
         tudo = set(self._marcaveis(lista)) <= marcas
-        return ("Desmarcar todas\tCtrl+A" if tudo
-                else "Marcar todas\tCtrl+A",
+        return (tr("Desmarcar todas\tCtrl+A") if tudo
+                else tr("Marcar todas\tCtrl+A"),
                 lambda: self._marcar_todas(lista))
 
     def _opcoes_em_massa_conv(self):
@@ -3989,21 +3991,21 @@ class Janela(wx.Frame):
         n = self._plural(len(convs), "conversa", "conversas")
         return [
             self._opcao_marcar_todas(self.lista_conv, self.marc_conv),
-            ("Marcar %s como %s" % (n, "lida" if len(convs) == 1 else "lidas"),
+            (tr("Marcar %s como %s") % (n, tr("lida") if len(convs) == 1 else tr("lidas")),
              lambda: self._massa_conversas("lidas")),
-            ("%s %s" % ("Desarquivar" if all(c.arquivada for c in convs)
-                        else "Arquivar", n),
+            ("%s %s" % (tr("Desarquivar") if all(c.arquivada for c in convs)
+                        else tr("Arquivar"), n),
              lambda: self._massa_conversas("arquivar")),
-            ("%s %s" % ("Desafixar" if all(c.fixada for c in convs)
-                        else "Fixar", n),
+            ("%s %s" % (tr("Desafixar") if all(c.fixada for c in convs)
+                        else tr("Fixar"), n),
              lambda: self._massa_conversas("fixar")),
-            ("%s %s" % ("Reativar o som de" if all(
-                c.silenciada() for c in convs) else "Silenciar", n),
+            ("%s %s" % (tr("Reativar o som de") if all(
+                c.silenciada() for c in convs) else tr("Silenciar"), n),
              lambda: self._massa_conversas("silenciar")),
-            ("Limpar %s (aqui e no celular)" % n,
+            (tr("Limpar %s (aqui e no celular)") % n,
              lambda: self._massa_conversas("limpar")),
-            ("Apagar %s..." % n, lambda: self._massa_conversas("apagar")),
-            ("Desfazer a seleção",
+            (tr("Apagar %s...") % n, lambda: self._massa_conversas("apagar")),
+            (tr("Desfazer a seleção"),
              lambda: self._sair_selecao(self.lista_conv))]
 
     def _opcoes_em_massa_msg(self):
@@ -4012,16 +4014,16 @@ class Janela(wx.Frame):
         fav = all(m.extras_de(x)["favorita"] for x in msgs)
         return [
             self._opcao_marcar_todas(self.lista_msgs, self.marc_msg),
-            ("%s %s" % ("Desfavoritar" if fav else "Favoritar", n),
+            ("%s %s" % (tr("Desfavoritar") if fav else tr("Favoritar"), n),
              lambda: self._massa_mensagens("favoritar")),
-            ("Copiar o texto de %s" % n,
+            (tr("Copiar o texto de %s") % n,
              lambda: self._massa_mensagens("copiar")),
-            ("Encaminhar %s..." % n,
+            (tr("Encaminhar %s...") % n,
              lambda: self._massa_mensagens("encaminhar")),
-            ("Transcrever ou descrever %s" % n,
+            (tr("Transcrever ou descrever %s") % n,
              lambda: self._transcrever_marcadas(exigir_foco=False)),
-            ("Apagar %s..." % n, lambda: self._massa_mensagens("apagar")),
-            ("Desfazer a seleção",
+            (tr("Apagar %s...") % n, lambda: self._massa_mensagens("apagar")),
+            (tr("Desfazer a seleção"),
              lambda: self._sair_selecao(self.lista_msgs))]
 
     def _massa_conversas(self, acao):
@@ -4038,9 +4040,9 @@ class Janela(wx.Frame):
                 self._avisar_leitura(c)
             texto = ("%s %s." % (self._plural(
                 len(com_nao_lidas), "conversa", "conversas"),
-                "marcada como lida" if len(com_nao_lidas) == 1
-                else "marcadas como lidas")) if com_nao_lidas else \
-                "Nenhuma das conversas tinha mensagens não lidas."
+                tr("marcada como lida") if len(com_nao_lidas) == 1
+                else tr("marcadas como lidas"))) if com_nao_lidas else \
+                tr("Nenhuma das conversas tinha mensagens não lidas.")
         elif acao == "arquivar":
             arquivar = not all(c.arquivada for c in convs)
             so_aqui = False
@@ -4056,16 +4058,16 @@ class Janela(wx.Frame):
                 if arquivar and self.contas.servico(c.conta_id) == "whatsapp":
                     c.fixada = False  # no WhatsApp arquivar desafixa
             texto = "%s %s%s." % (
-                quantas, "arquivadas" if arquivar else "desarquivadas",
-                ", algumas só no TeleZapp" if so_aqui else "")
+                quantas, tr("arquivadas") if arquivar else tr("desarquivadas"),
+                tr(", algumas só no TeleZapp") if so_aqui else "")
         elif acao == "fixar":
             fixar = not all(c.fixada for c in convs)
             if fixar and not self._confirmar_limite_de_fixadas(convs):
-                self.fala.falar("Não fixei.", interromper=True)
+                self.fala.falar(tr("Não fixei."), interromper=True)
                 return
             for c in convs:
                 self._aplicar_fixar(c, fixar)
-            texto = "%s %s." % (quantas, "fixadas" if fixar else "desafixadas")
+            texto = "%s %s." % (quantas, tr("fixadas") if fixar else tr("desafixadas"))
         elif acao == "silenciar":
             silenciar = not all(c.silenciada() for c in convs)
             segundos = 0
@@ -4085,9 +4087,9 @@ class Janela(wx.Frame):
                 self._avisar_conta(
                     c, lambda p, c=c: p.silenciar_conversa(
                         c.id, silenciar, segundos),
-                    "O serviço não aceitou. A mudança ficou só no TeleZapp.")
-            texto = "%s %s." % (quantas, "silenciadas" if silenciar
-                                else "com o som reativado")
+                    tr("O serviço não aceitou. A mudança ficou só no TeleZapp."))
+            texto = "%s %s." % (quantas, tr("silenciadas") if silenciar
+                                else tr("com o som reativado"))
         elif acao == "limpar":
             self._limpar_varias_conversas(convs, quantas)
             self._sair_selecao(self.lista_conv, falar=False)
@@ -4168,7 +4170,7 @@ class Janela(wx.Frame):
                     target=self._apagar_no_celular,
                     args=(prov, c, ultima, para_todos),
                     daemon=True, name="apagar-no-celular").start()
-        self.fala.falar("%s apagadas. Elas só voltam com uma mensagem nova."
+        self.fala.falar(tr("%s apagadas. Elas só voltam com uma mensagem nova.")
                         % quantas.capitalize(), interromper=True)
         return True
 
@@ -4186,13 +4188,13 @@ class Janela(wx.Frame):
                                                 False):
                     self._avisar_conta(
                         x, lambda p, x=x: p.favoritar_mensagem(x, favorita),
-                        "O serviço não aceitou. A marca ficou só no "
-                        "TeleZapp.")
+                        tr("O serviço não aceitou. A marca ficou só no "
+                        "TeleZapp."))
             self.banco.salvar_mensagens(msgs)
             texto = "%s %s." % (quantas.capitalize(), (
-                "favoritada" if len(msgs) == 1 else "favoritadas")
+                tr("favoritada") if len(msgs) == 1 else tr("favoritadas"))
                 if favorita else (
-                "desfavoritada" if len(msgs) == 1 else "desfavoritadas"))
+                tr("desfavoritada") if len(msgs) == 1 else tr("desfavoritadas")))
         elif acao == "encaminhar":
             self._sair_selecao(self.lista_msgs, falar=False)
             self._encaminhar(msgs)
@@ -4267,7 +4269,7 @@ class Janela(wx.Frame):
                              daemon=True, name="apagar-mensagens").start()
         log.info("apagadas aqui: %d mensagens (%d contas avisadas)",
                  len(chaves), len(por_conta))
-        self.fala.falar("%s apagadas." % quantas.capitalize(),
+        self.fala.falar(tr("%s apagadas.") % quantas.capitalize(),
                         interromper=True)
         return True
 
@@ -4282,9 +4284,9 @@ class Janela(wx.Frame):
             recusadas += r
         if recusadas:
             wx.CallAfter(lambda: self.fala.falar(
-                "Não consegui apagar %s na conta. Elas foram apagadas só "
-                "aqui." % ("1 mensagem" if recusadas == 1 else
-                           "%d mensagens" % recusadas), interromper=True))
+                tr("Não consegui apagar %s na conta. Elas foram apagadas só "
+                "aqui.") % (tr("1 mensagem") if recusadas == 1 else
+                           tr("%d mensagens") % recusadas), interromper=True))
 
     def _conversa_em_foco(self):
         conv = self.indice.get(self.atual) if self.atual else None
@@ -4343,32 +4345,32 @@ class Janela(wx.Frame):
                 for filho in lidos:
                     self._avisar_leitura(filho)
                     self._depois_de_mudar_conversa(filho)
-                self.fala.falar("Grupos da comunidade marcados como lidos."
-                                if lidos else "Esta comunidade não tem "
-                                "mensagens não lidas.", interromper=True)
+                self.fala.falar(tr("Grupos da comunidade marcados como lidos.")
+                                if lidos else tr("Esta comunidade não tem "
+                                "mensagens não lidas."), interromper=True)
                 return
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         if not conv.nao_lidas:
-            self.fala.falar("Esta conversa não tem mensagens não lidas.",
+            self.fala.falar(tr("Esta conversa não tem mensagens não lidas."),
                             interromper=True)
             return
         self._avisar_leitura(conv)
         self._depois_de_mudar_conversa(conv)
-        self.fala.falar("Conversa marcada como lida.", interromper=True)
+        self.fala.falar(tr("Conversa marcada como lida."), interromper=True)
 
     def _buscar_mensagens_que_faltam(self, conv=None):
         """Pede ao celular as mensagens recentes da conversa que podem nao
         ter chegado; o resultado vem num aviso falado."""
         conv = conv or self._conversa_em_foco()
         if conv is None:
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         prov = self.contas.provedor(conv.conta_id)
         erro = prov.buscar_mensagens_que_faltam(conv.id) if prov else \
-            "A conta não está disponível."
-        self.fala.falar(erro or "Pedi as mensagens ao celular; aviso quando "
-                                "chegarem.", interromper=True)
+            tr("A conta não está disponível.")
+        self.fala.falar(erro or tr("Pedi as mensagens ao celular; aviso quando "
+                                "chegarem."), interromper=True)
 
     def _arquivar_conversa(self, conv=None):
         """Arquiva a conversa em foco, ou a tira dos arquivados. A conta
@@ -4377,7 +4379,7 @@ class Janela(wx.Frame):
             return
         conv = conv or self._conversa_em_foco()
         if conv is None:
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         arquivar = not conv.arquivada
         prov = self.contas.provedor(conv.conta_id)
@@ -4395,8 +4397,8 @@ class Janela(wx.Frame):
         self._ordenar()
         self._preencher_conversas()
         self.fala.falar("%s%s." % (
-            "Conversa arquivada" if arquivar else "Conversa desarquivada",
-            "" if na_conta else ", só no TeleZapp"), interromper=True)
+            tr("Conversa arquivada") if arquivar else tr("Conversa desarquivada"),
+            "" if na_conta else tr(", só no TeleZapp")), interromper=True)
 
     def _depois_de_mudar_conversa(self, conv):
         self.banco.salvar_conversas([conv])
@@ -4435,7 +4437,7 @@ class Janela(wx.Frame):
             return p.fixar_conversa(conv.id, fixar) and ok
         self._avisar_conta(
             conv, avisar,
-            "O serviço não aceitou. A mudança ficou só no TeleZapp.")
+            tr("O serviço não aceitou. A mudança ficou só no TeleZapp."))
         return desarquivar
 
     MAX_CONVERSAS_FIXADAS_WHATSAPP = 3
@@ -4478,28 +4480,28 @@ class Janela(wx.Frame):
             return
         conv = conv or self._conversa_em_foco()
         if conv is None:
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         fixar = not conv.fixada
         if fixar and not self._confirmar_limite_de_fixadas([conv]):
-            self.fala.falar("Não fixei.", interromper=True)
+            self.fala.falar(tr("Não fixei."), interromper=True)
             return
         desarquivou = self._aplicar_fixar(conv, fixar)
         self._depois_de_mudar_conversa(conv)
-        self.fala.falar("Conversa fixada e desarquivada." if desarquivou
-                        else "Conversa fixada." if fixar
-                        else "Conversa desafixada.", interromper=True)
+        self.fala.falar(tr("Conversa fixada e desarquivada.") if desarquivou
+                        else tr("Conversa fixada.") if fixar
+                        else tr("Conversa desafixada."), interromper=True)
 
     def _trancar_conversa(self, conv=None):
         """Tranca a conversa do WhatsApp no celular (ela sai da lista comum e
         passa a aparecer em Trancadas) ou a destranca."""
         conv = conv or self._conversa_em_foco()
         if conv is None:
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         if self.contas.servico(conv.conta_id) != "whatsapp":
-            self.fala.falar("Só as conversas do WhatsApp podem ser "
-                            "trancadas.", interromper=True)
+            self.fala.falar(tr("Só as conversas do WhatsApp podem ser "
+                            "trancadas."), interromper=True)
             return
         trancar = not conv.trancada
         conv.trancada = trancar
@@ -4508,9 +4510,9 @@ class Janela(wx.Frame):
         self._depois_de_mudar_conversa(conv)
         self._avisar_conta(
             conv, lambda p: p.trancar_conversa(conv.id, trancar),
-            "O serviço não aceitou. A mudança ficou só no TeleZapp.")
-        self.fala.falar("Conversa trancada." if trancar
-                        else "Conversa destrancada.", interromper=True)
+            tr("O serviço não aceitou. A mudança ficou só no TeleZapp."))
+        self.fala.falar(tr("Conversa trancada.") if trancar
+                        else tr("Conversa destrancada."), interromper=True)
 
     DURACOES_SILENCIO = (("8 horas", 8 * 3600), ("1 semana", 7 * 86400),
                          ("Sempre", 0))
@@ -4522,7 +4524,7 @@ class Janela(wx.Frame):
             return
         conv = conv or self._conversa_em_foco()
         if conv is None:
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         segundos = 0
         silenciar = not conv.silenciada()
@@ -4542,9 +4544,9 @@ class Janela(wx.Frame):
         self._depois_de_mudar_conversa(conv)
         self._avisar_conta(
             conv, lambda p: p.silenciar_conversa(conv.id, silenciar, segundos),
-            "O serviço não aceitou. A mudança ficou só no TeleZapp.")
-        self.fala.falar("Conversa silenciada." if silenciar
-                        else "Som da conversa reativado.", interromper=True)
+            tr("O serviço não aceitou. A mudança ficou só no TeleZapp."))
+        self.fala.falar(tr("Conversa silenciada.") if silenciar
+                        else tr("Som da conversa reativado."), interromper=True)
 
     def _apagar_conversa(self, conv=None):
         """Apaga a conversa e tudo dela neste computador. Fica registrada
@@ -4553,7 +4555,7 @@ class Janela(wx.Frame):
             return
         conv = conv or self._conversa_em_foco()
         if conv is None:
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         prov = self.contas.provedor(conv.conta_id)
         if conv.tipo == "grupo":
@@ -4646,15 +4648,15 @@ class Janela(wx.Frame):
             ultima = guardadas[-1] if guardadas else None
         self._remover_conversa_local(conv)
         if no_celular:
-            self.fala.falar("Conversa apagada aqui. Apagando no celular...",
+            self.fala.falar(tr("Conversa apagada aqui. Apagando no celular..."),
                             interromper=True)
             threading.Thread(
                 target=self._apagar_no_celular,
                 args=(prov, conv, ultima, para_todos),
                 daemon=True, name="apagar-no-celular").start()
         else:
-            self.fala.falar("Conversa apagada. Ela só volta com uma "
-                            "mensagem nova.", interromper=True)
+            self.fala.falar(tr("Conversa apagada. Ela só volta com uma "
+                            "mensagem nova."), interromper=True)
 
     def _pode_no_celular(self, conta_id):
         prov = self.contas.provedor(conta_id) if self.contas else None
@@ -4808,7 +4810,7 @@ class Janela(wx.Frame):
             o_que=limpeza.MENSAGENS, conta_id=conv.conta_id,
             conversa_id=conv.id, manter_favoritas=manter_favoritas))
         if not sel.quantidade:
-            self.fala.falar("A conversa já está vazia.", interromper=True)
+            self.fala.falar(tr("A conversa já está vazia."), interromper=True)
             return
         if self._sem_pergunta("confirmar_limpar_conversa"):
             # sem pergunta: aqui e tambem na conta, se a conta deixa
@@ -4836,12 +4838,12 @@ class Janela(wx.Frame):
                 args=(self.contas.provedor(conv.conta_id), conv, ultima,
                      para_todos, manter_favoritas),
                 daemon=True, name="limpar-no-celular").start()
-        texto = "Conversa limpa: %d mensagens apagadas" % feitos
+        texto = tr("Conversa limpa: %d mensagens apagadas") % feitos
         if liberados:
-            texto += ", %s liberados" % m.tamanho_legivel(liberados)
-        texto += ". O grupo continua na lista."
+            texto += tr(", %s liberados") % m.tamanho_legivel(liberados)
+        texto += tr(". O grupo continua na lista.")
         if falhas:
-            texto += " %d não puderam ser apagadas (talvez em uso)." % falhas
+            texto += tr(" %d não puderam ser apagadas (talvez em uso).") % falhas
         self.fala.falar(texto, interromper=True)
 
     def _sem_nao_lidas_apos_limpar(self, conv):
@@ -4862,7 +4864,7 @@ class Janela(wx.Frame):
             return
         conv = conv or self._conversa_em_foco()
         if conv is None:
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         self._limpar_conversa(conv)
 
@@ -4886,7 +4888,7 @@ class Janela(wx.Frame):
             if sel.quantidade:
                 selecoes.append((c, sel))
         if not selecoes:
-            self.fala.falar("As conversas já estão vazias.", interromper=True)
+            self.fala.falar(tr("As conversas já estão vazias."), interromper=True)
             return
         convs_sel = [c for c, _ in selecoes]
         no_celular = any(self._pode_no_celular(c.conta_id) for c in convs_sel)
@@ -4935,9 +4937,9 @@ class Janela(wx.Frame):
                     args=(self.contas.provedor(c.conta_id), c, ultima,
                          para_todos, manter_favoritas),
                     daemon=True, name="limpar-no-celular").start()
-        self.fala.falar("%s limpadas: %d mensagens apagadas%s." % (
+        self.fala.falar(tr("%s limpadas: %d mensagens apagadas%s.") % (
             self._plural(len(selecoes), "conversa", "conversas"), total,
-            ", também %s" % onde if no_celular else ""), interromper=True)
+            tr(", também %s") % onde if no_celular else ""), interromper=True)
 
     def _limpar_no_celular(self, prov, conv, ultima, para_todos=False,
                            manter_favoritas=False):
@@ -4948,11 +4950,11 @@ class Janela(wx.Frame):
         ok = prov.limpar_conversa(conv.id, ultima, **kw)
         onde = self._onde_tambem([conv])
         if para_todos:
-            onde += " para quem mais está na conversa"
+            onde += tr(" para quem mais está na conversa")
         wx.CallAfter(lambda: self.fala.falar(
-            "Conversa limpa também %s." % onde if ok else
-            "Não consegui limpar a conversa %s. Ela foi limpa só "
-            "aqui." % onde))
+            tr("Conversa limpa também %s.") % onde if ok else
+            tr("Não consegui limpar a conversa %s. Ela foi limpa só "
+            "aqui.") % onde))
 
     def _sair_do_grupo(self, conv, prov, apagar, celular=False,
                        para_todos=False):
@@ -4961,10 +4963,10 @@ class Janela(wx.Frame):
         if prov is None or not getattr(prov, "SAI_DE_GRUPO", False) or \
                 self.estados.get(conv.conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("Para sair do grupo a conta precisa estar "
-                            "conectada.", interromper=True)
+            self.fala.falar(tr("Para sair do grupo a conta precisa estar "
+                            "conectada."), interromper=True)
             return
-        self.fala.falar("Saindo do grupo %s..." % conv.nome, interromper=True)
+        self.fala.falar(tr("Saindo do grupo %s...") % conv.nome, interromper=True)
 
         def trabalho():
             try:
@@ -4981,14 +4983,14 @@ class Janela(wx.Frame):
                        para_todos=False):
         if not ok:
             bipe("erro")
-            self.fala.falar("Não consegui sair do grupo %s. Nada foi "
-                            "apagado." % conv.nome, interromper=True)
+            self.fala.falar(tr("Não consegui sair do grupo %s. Nada foi "
+                            "apagado.") % conv.nome, interromper=True)
             return
         ultima = self._ultima_guardada(conv) if celular else None
         if apagar and conv.chave in self.indice:
             self._remover_conversa_local(conv)
-        self.fala.falar("Você saiu do grupo %s%s." % (
-            conv.nome, " e a conversa saiu da lista" if apagar else ""),
+        self.fala.falar(tr("Você saiu do grupo %s%s.") % (
+            conv.nome, tr(" e a conversa saiu da lista") if apagar else ""),
             interromper=True)
         if apagar and celular:
             threading.Thread(
@@ -5001,11 +5003,11 @@ class Janela(wx.Frame):
                                   **self._kw_para_todos(prov, para_todos))
         onde = self._onde_tambem([conv])
         if para_todos:
-            onde += " para quem mais está na conversa"
+            onde += tr(" para quem mais está na conversa")
         wx.CallAfter(lambda: self.fala.falar(
-            "Conversa apagada também %s." % onde if ok else
-            "Não consegui apagar a conversa %s. Ela foi apagada só "
-            "aqui." % onde, interromper=True))
+            tr("Conversa apagada também %s.") % onde if ok else
+            tr("Não consegui apagar a conversa %s. Ela foi apagada só "
+            "aqui.") % onde, interromper=True))
 
     def _favoritar_mensagem(self, x=None):
         """Marca a mensagem como favorita, ou tira a marca. Favoritas nao
@@ -5017,7 +5019,7 @@ class Janela(wx.Frame):
         if x is None:
             return
         if x.id.startswith("local-"):
-            self.fala.falar("Esta mensagem ainda está sendo enviada.")
+            self.fala.falar(tr("Esta mensagem ainda está sendo enviada."))
             return
         favorita = not m.extras_de(x)["favorita"]
         m.atualizar_extras(x, favorita=favorita)
@@ -5029,9 +5031,9 @@ class Janela(wx.Frame):
         if prov is not None and getattr(prov, "FAVORITA_NA_CONTA", False):
             self._avisar_conta(
                 x, lambda p: p.favoritar_mensagem(x, favorita),
-                "O serviço não aceitou. A marca ficou só no TeleZapp.")
-        self.fala.falar("Mensagem favoritada." if favorita
-                        else "Mensagem desfavoritada.", interromper=True)
+                tr("O serviço não aceitou. A marca ficou só no TeleZapp."))
+        self.fala.falar(tr("Mensagem favoritada.") if favorita
+                        else tr("Mensagem desfavoritada."), interromper=True)
 
     def _fixar_mensagem(self, x=None):
         """Fixa a mensagem na conversa, para todos, ou desafixa. O servico
@@ -5041,11 +5043,11 @@ class Janela(wx.Frame):
         if x is None:
             return
         if x.id.startswith("local-"):
-            self.fala.falar("Esta mensagem ainda está sendo enviada.")
+            self.fala.falar(tr("Esta mensagem ainda está sendo enviada."))
             return
         prov = self.contas.provedor(x.conta_id) if self.contas else None
         if prov is None or not getattr(prov, "PODE_FIXAR", False):
-            self.fala.falar("Este serviço não fixa mensagens.",
+            self.fala.falar(tr("Este serviço não fixa mensagens."),
                             interromper=True)
             return
         fixar = not m.fixada_agora(x)
@@ -5080,11 +5082,11 @@ class Janela(wx.Frame):
             def seguir():
                 if falhou:
                     self.fala.falar(
-                        "O áudio de %s não pôde ser baixado; %s só com a "
-                        "imagem." % (
-                            "uma figurinha" if falhou == 1 else
-                            "%d figurinhas" % falhou,
-                            "ela vai" if falhou == 1 else "elas vão"))
+                        tr("O áudio de %s não pôde ser baixado; %s só com a "
+                        "imagem.") % (
+                            tr("uma figurinha") if falhou == 1 else
+                            tr("%d figurinhas") % falhou,
+                            tr("ela vai") if falhou == 1 else tr("elas vão")))
                 self._encaminhar(todas, audios=True)
             wx.CallAfter(seguir)
         threading.Thread(target=trabalho, daemon=True,
@@ -5104,7 +5106,7 @@ class Janela(wx.Frame):
             msgs = [x] if x is not None else []
         msgs = [x for x in msgs if not x.id.startswith("local-")]
         if not msgs:
-            self.fala.falar("Selecione uma mensagem.")
+            self.fala.falar(tr("Selecione uma mensagem."))
             return
         if not audios:
             sem_audio = [x for x in msgs if enc.tem_audio_embutido(x)
@@ -5112,9 +5114,9 @@ class Janela(wx.Frame):
                          and self._caminho_da_midia(x)
                          and not m.extras_de(x)["apagada"]]
             if sem_audio:
-                self.fala.falar("Baixando o áudio de %s..." % (
-                    "uma figurinha" if len(sem_audio) == 1 else
-                    "%d figurinhas" % len(sem_audio)), interromper=True)
+                self.fala.falar(tr("Baixando o áudio de %s...") % (
+                    tr("uma figurinha") if len(sem_audio) == 1 else
+                    tr("%d figurinhas") % len(sem_audio)), interromper=True)
                 self._baixar_audios_de_figurinhas(sem_audio, msgs)
                 return
         itens, pulados = [], []
@@ -5129,7 +5131,7 @@ class Janela(wx.Frame):
                 itens.append(item)
         if not itens:
             bipe("erro")
-            texto = "Nada para encaminhar: %s." % "; ".join(sorted(
+            texto = tr("Nada para encaminhar: %s.") % "; ".join(sorted(
                 set(pulados)))
             self.fala.falar(texto, interromper=True)
             wx.MessageBox(texto, NOME, wx.OK | wx.ICON_WARNING, self)
@@ -5147,8 +5149,8 @@ class Janela(wx.Frame):
                                 trancadas=self.trancadas_liberadas,
                                 grupos=grupos, contas_status=contas_status)
         if not destinos:
-            self.fala.falar("Nenhuma conversa de conta conectada para "
-                            "receber.", interromper=True)
+            self.fala.falar(tr("Nenhuma conversa de conta conectada para "
+                            "receber."), interromper=True)
             return
 
         def rotulo(d):
@@ -5297,7 +5299,7 @@ class Janela(wx.Frame):
         if self._encaminhando:
             self._enc["conversas"] += n_conversas
             self._enc["pulados"].extend(pulados)
-            self.fala.falar("%d envios acrescentados à fila. Faltam %d." % (
+            self.fala.falar(tr("%d envios acrescentados à fila. Faltam %d.") % (
                 len(tarefas), len(self._fila_enc)), interromper=True)
             return
         self._encaminhando = True
@@ -5310,9 +5312,9 @@ class Janela(wx.Frame):
             rapidos = sum(1 for s, r, _ in tarefas
                           if s == ritmo.WHATSAPP and r)
             self.fala.falar(
-                "Encaminhando %d envios: %d saem logo e os outros ficam numa "
+                tr("Encaminhando %d envios: %d saem logo e os outros ficam numa "
                 "fila, saindo devagar, em cerca de %s. Pode continuar usando "
-                "o TeleZapp." % (len(tarefas), len(tarefas) - lentos,
+                "o TeleZapp.") % (len(tarefas), len(tarefas) - lentos,
                                  ritmo.duracao_estimada(rapidos, lentos)),
                 interromper=True)
         self._passo_do_encaminhamento()
@@ -5320,17 +5322,17 @@ class Janela(wx.Frame):
     def _terminar_encaminhamento(self):
         e = self._enc
         self._encaminhando = False
-        texto = "%s para %s." % (
-            "Encaminhando %d envios" % e["ok"] if e["ok"] != 1 else
-            "Encaminhando 1 envio",
-            "1 conversa" if e["conversas"] == 1 else
-            "%d conversas" % e["conversas"])
+        texto = tr("%s para %s.") % (
+            tr("Encaminhando %d envios") % e["ok"] if e["ok"] != 1 else
+            tr("Encaminhando 1 envio"),
+            tr("1 conversa") if e["conversas"] == 1 else
+            tr("%d conversas") % e["conversas"])
         if e["devagar"]:
-            texto = "Encaminhamento concluído: %d envios." % e["ok"]
+            texto = tr("Encaminhamento concluído: %d envios.") % e["ok"]
         if e["falha"]:
-            texto += " %d não puderam ser enviados." % e["falha"]
+            texto += tr(" %d não puderam ser enviados.") % e["falha"]
         if e["pulados"]:
-            texto += " Não foram encaminhadas: %s." % "; ".join(sorted(
+            texto += tr(" Não foram encaminhadas: %s.") % "; ".join(sorted(
                 set(e["pulados"])))
         self.fala.falar(texto, interromper=True)
 
@@ -5355,12 +5357,12 @@ class Janela(wx.Frame):
                         not e["devagar_avisado"]:
                     e["devagar_avisado"] = True
                     self.fala.falar(
-                        "Os primeiros %d saíram. Faltam %d, que saem "
-                        "devagar." % (e["wa"], len(self._fila_enc)),
+                        tr("Os primeiros %d saíram. Faltam %d, que saem "
+                        "devagar.") % (e["wa"], len(self._fila_enc)),
                         interromper=True)
                 elif e["devagar_avisado"] and e["wa"] % 50 == 0 \
                         and self._fila_enc:
-                    self.fala.falar("Faltam %d envios." % len(self._fila_enc))
+                    self.fala.falar(tr("Faltam %d envios.") % len(self._fila_enc))
             if not self._fila_enc:
                 self._terminar_encaminhamento()
                 return
@@ -5414,7 +5416,7 @@ class Janela(wx.Frame):
         if x is None:
             return
         if x.id.startswith("local-"):
-            self.fala.falar("Esta mensagem ainda está sendo enviada.")
+            self.fala.falar(tr("Esta mensagem ainda está sendo enviada."))
             return
         prov = self.contas.provedor(x.conta_id) if self.contas else None
         na_conta = prov is not None and \
@@ -5460,7 +5462,7 @@ class Janela(wx.Frame):
             threading.Thread(
                 target=self._apagar_na_conta, args=(prov, x, para_todos),
                 daemon=True, name="apagar-mensagem").start()
-        self.fala.falar("Mensagem apagada.", interromper=True)
+        self.fala.falar(tr("Mensagem apagada."), interromper=True)
 
     def _apagar_na_conta(self, prov, x, para_todos):
         try:
@@ -5470,13 +5472,13 @@ class Janela(wx.Frame):
             ok = False
         if ok == APAGAR_PENDENTE:
             wx.CallAfter(lambda: self.fala.falar(
-                "Apagada aqui. No celular ficou pendente: abra o WhatsApp no "
+                tr("Apagada aqui. No celular ficou pendente: abra o WhatsApp no "
                 "celular e deixe-o aberto por um minuto. O TeleZapp tenta de "
-                "novo sozinho.", interromper=True))
+                "novo sozinho."), interromper=True))
         elif not ok:
             wx.CallAfter(lambda: self.fala.falar(
-                "Não consegui apagar a mensagem na conta. Ela foi apagada só "
-                "aqui.", interromper=True))
+                tr("Não consegui apagar a mensagem na conta. Ela foi apagada só "
+                "aqui."), interromper=True))
 
     def _remover_mensagem_local(self, conta_id, conversa_id, mensagem_id):
         limpeza.apagar_mensagem(self.banco, conta_id, conversa_id,
@@ -5579,9 +5581,9 @@ class Janela(wx.Frame):
         if not nomes:
             return
         self.fala.falar(
-            "A conversa com %s foi limpa no celular e também aqui." %
+            tr("A conversa com %s foi limpa no celular e também aqui.") %
             nomes[0] if len(nomes) == 1 else
-            "%d conversas foram limpas no celular e também aqui." %
+            tr("%d conversas foram limpas no celular e também aqui.") %
             len(nomes), interromper=True)
 
     def _remover_conversa_local(self, conv):
@@ -5780,7 +5782,7 @@ class Janela(wx.Frame):
         elif len(self.filtros_pers["lista"]) > 1:
             self._ir_para(self.cx_filtro, "")
         else:
-            self.fala.falar("Filtro: %s." % self._filtro_pers_atual()["nome"],
+            self.fala.falar(tr("Filtro: %s.") % self._filtro_pers_atual()["nome"],
                             interromper=True)
 
     def _ir_para_conta(self, valor):
@@ -5788,7 +5790,7 @@ class Janela(wx.Frame):
         ou num servico), falando qual ficou, sem sair de onde a pessoa
         esta."""
         if self._filtros_em_uso():
-            self.fala.falar("Os filtros personalizados estão ativados.",
+            self.fala.falar(tr("Os filtros personalizados estão ativados."),
                             interromper=True)
             return
         valores = [v for v, _ in self._opcoes_conta]
@@ -5820,9 +5822,9 @@ class Janela(wx.Frame):
             self.atalhos.acoes.pop(chave, None)
         for valor, rotulo in self._opcoes_conta:
             chave = "conta_filtro:" + valor
-            nome = ("Mostrar " + rotulo[0].lower() + rotulo[1:]
+            nome = (tr("Mostrar %s") % (rotulo[0].lower() + rotulo[1:])
                     if valor == m.CONTA_TODAS
-                    else "Ir para a conta " + rotulo)
+                    else tr("Ir para a conta %s") % rotulo)
             it = menu.Append(wx.ID_ANY, nome)
             self.itens[chave] = it
             self._base_menu[chave] = nome
@@ -5837,7 +5839,7 @@ class Janela(wx.Frame):
         if not self._filtros_em_uso():
             self._ir_para(self.cx_tipo, "")
         else:
-            self.fala.falar("Os filtros personalizados estão ativados.",
+            self.fala.falar(tr("Os filtros personalizados estão ativados."),
                             interromper=True)
 
     def _aplicar_filtros_personalizados(self, valor):
@@ -5908,13 +5910,13 @@ class Janela(wx.Frame):
     def _ir_para_tipo(self, valor):
         """Escolhe o tipo direto e leva o foco para a lista de conversas."""
         if self._filtros_em_uso():
-            self.fala.falar("Os filtros personalizados estão ativados. Use "
-                            "a caixa Filtro.", interromper=True)
+            self.fala.falar(tr("Os filtros personalizados estão ativados. Use "
+                            "a caixa Filtro."), interromper=True)
             return
         if valor not in dict(self._tipos_atuais):
-            self.fala.falar("Contatos online está desligado em Configurações."
+            self.fala.falar(tr("Contatos online está desligado em Configurações.")
                             if valor == "online" else
-                            "As conversas trancadas estão escondidas.",
+                            tr("As conversas trancadas estão escondidas."),
                             interromper=True)
             return
         self._limpar_busca()
@@ -5931,7 +5933,7 @@ class Janela(wx.Frame):
         filtros personalizados) e sem outro Esc para a busca."""
         self._limpar_busca()
         self._esconder_trancadas(falar=False)
-        self.fala.falar("Saiu das conversas trancadas. %s" %
+        self.fala.falar(tr("Saiu das conversas trancadas. %s") %
                         self._resumo_filtro(), interromper=True)
 
     def _esconder_se_saiu_das_trancadas(self):
@@ -6001,7 +6003,7 @@ class Janela(wx.Frame):
                      "saiu da janela" if saiu else "%d min parado" % minutos)
             self._esconder_trancadas(falar=False)
             if not saiu:
-                self.fala.falar("Conversas trancadas escondidas.",
+                self.fala.falar(tr("Conversas trancadas escondidas."),
                                 interromper=True)
             return
         self._iniciar_vigia_trancadas()
@@ -6058,14 +6060,14 @@ class Janela(wx.Frame):
         self.filtro_tipo = "trancadas"
         self.cx_tipo.SetSelection(self._indice_tipo())
         self._aplicar_filtros(falar=False)
-        self.fala.falar("Conversas trancadas liberadas. %s" %
+        self.fala.falar(tr("Conversas trancadas liberadas. %s") %
                         self._resumo_filtro(), interromper=True)
 
     def _esconder_trancadas(self, falar=True):
         """Volta a esconder as trancadas (precisa do codigo de novo)."""
         if not self.trancadas_liberadas:
             if falar:
-                self.fala.falar("As conversas trancadas já estão escondidas.")
+                self.fala.falar(tr("As conversas trancadas já estão escondidas."))
             return
         self.trancadas_liberadas = False
         conv = self.indice.get(self.atual) if self.atual else None
@@ -6075,7 +6077,7 @@ class Janela(wx.Frame):
         self._montar_tipos()
         self._aplicar_filtros(falar=False)
         if falar:
-            self.fala.falar("Conversas trancadas escondidas.",
+            self.fala.falar(tr("Conversas trancadas escondidas."),
                             interromper=True)
 
     def _limpar_codigo_trancadas(self):
@@ -6086,9 +6088,9 @@ class Janela(wx.Frame):
             return
         self.cfg.set("codigo_trancadas", None)
         self._esconder_trancadas(falar=False)
-        self.fala.falar("O código secreto das conversas trancadas foi "
+        self.fala.falar(tr("O código secreto das conversas trancadas foi "
                         "apagado. Defina um novo em Configurações, "
-                        "Privacidade.")
+                        "Privacidade."))
 
     def _mensagens_por_vez(self):
         return int(self.cfg.get("mensagens_por_vez"))
@@ -6115,7 +6117,7 @@ class Janela(wx.Frame):
         cima continua a leitura."""
         chave = self.atual
         if chave in self._buscando_antigas:
-            self.fala.falar("Ainda estou buscando as mensagens mais antigas.",
+            self.fala.falar(tr("Ainda estou buscando as mensagens mais antigas."),
                             interromper=True)
             return
         antes = len(self.cache.get(chave, []))
@@ -6135,7 +6137,7 @@ class Janela(wx.Frame):
         self._janelas[chave] = max(antes, por_vez)
         prov = self.contas.provedor(chave[0])
         if prov is None:
-            self.fala.falar("A conta não está disponível.", interromper=True)
+            self.fala.falar(tr("A conta não está disponível."), interromper=True)
             return
         erro = prov.buscar_mais_antigas(chave[1], por_vez)
         if erro:
@@ -6148,8 +6150,8 @@ class Janela(wx.Frame):
     def _mostrar_mais_antigas(self, novas):
         self._preencher_mensagens()
         self.fala.falar("%s." % (
-            "1 mensagem anterior carregada" if novas == 1 else
-            "%d mensagens anteriores carregadas" % novas), interromper=True)
+            tr("1 mensagem anterior carregada") if novas == 1 else
+            tr("%d mensagens anteriores carregadas") % novas), interromper=True)
 
     def _ev_mais_antigas(self, e):
         chave = (e.conta_id, e.conversa_id)
@@ -6241,7 +6243,7 @@ class Janela(wx.Frame):
         if e.enviada_daqui:
             self._fim_do_envio(chave)
             if self._acao_concluida(chave, msg.texto, True):
-                self.fala.falar("Enviado: " + msg.texto, interromper=True)
+                self.fala.falar(tr("Enviado: ") + msg.texto, interromper=True)
             else:
                 self._tirar_local(chave, msg.texto, msg.tipo,
                                   msg.nome_arquivo)
@@ -6278,7 +6280,7 @@ class Janela(wx.Frame):
             return        # arquivada ou trancada: sem som, fala nem aviso
         aviso = self._texto_do_aviso(msg, conv, aberta)
         if aberta and msg.id not in self.mapa and self._threads_ativas():
-            aviso += " (em uma thread)"   # a lista nao a mostra agora
+            aviso += tr(" (em uma thread)")   # a lista nao a mostra agora
         proprio = (aberta and pacotes_de_som.arquivo_da_conversa(
             self.cfg, chave, "nova_aberta")) or \
             pacotes_de_som.arquivo_da_conversa(self.cfg, chave)
@@ -6331,7 +6333,7 @@ class Janela(wx.Frame):
         prov = self.contas.provedor(msg.conta_id)
         if prov is not None:
             prov.responder_acao(msg, acao)
-            self.fala.falar("Voce escolheu: %s." % acao.get("rotulo", ""),
+            self.fala.falar(tr("Voce escolheu: %s.") % acao.get("rotulo", ""),
                             interromper=True)
 
     def _avisos_calados(self):
@@ -6403,9 +6405,9 @@ class Janela(wx.Frame):
         self._carregar_previas(refazer=True)
         if not e.quantas:
             return
-        texto = ("1 mensagem nova chegou" if e.quantas == 1 else
-                 "%d mensagens novas chegaram" % e.quantas) + \
-            " no WhatsApp enquanto o TeleZapp estava fechado."
+        texto = (tr("1 mensagem nova chegou") if e.quantas == 1 else
+                 tr("%d mensagens novas chegaram") % e.quantas) + \
+            tr(" no WhatsApp enquanto o TeleZapp estava fechado.")
         log.info("sincronia: %d mensagens novas", e.quantas)
         if not self._avisos_calados():
             bipe("nova")
@@ -6431,19 +6433,19 @@ class Janela(wx.Frame):
                 chave in self._lotes or self._midias_enviando(chave)):
             # numa fila de arquivos, quem falhou entra na contagem final
             self._lotes.setdefault(chave, [0, 0])[1] += 1
-            self.SetStatusText("Não foi possível enviar: %s." % e.motivo)
+            self.SetStatusText(tr("Não foi possível enviar: %s.") % e.motivo)
             log.info("envio falhou (%s)", e.motivo)
             if not self._midias_enviando(chave):
                 ok, erro = self._lotes.pop(chave)
                 self.fala.falar(self._resumo_do_lote(ok, erro),
                                 interromper=True)
             return
-        texto = "Não foi possível enviar: %s." % e.motivo
+        texto = tr("Não foi possível enviar: %s.") % e.motivo
         if self._eh_a_aberta(chave) and e.devolver_texto:
-            texto += " O texto voltou para a caixa de digitação."
+            texto += tr(" O texto voltou para a caixa de digitação.")
         elif self._pode_reenviar(achada):
-            texto += (" Para tentar de novo, use Tentar enviar de novo no "
-                      "menu de contexto da mensagem.")
+            texto += (tr(" Para tentar de novo, use Tentar enviar de novo no "
+                      "menu de contexto da mensagem."))
         self.fala.falar(texto, interromper=True)
         self.SetStatusText(texto)
         log.info("envio falhou (%s)", e.motivo)
@@ -6535,7 +6537,7 @@ class Janela(wx.Frame):
         onde = conv.nome if conv else ""
         calados = self._avisos_calados()
         autor = m.meu_nome() if e.mensagem.minha else (
-            e.mensagem.autor or "alguém")
+            e.mensagem.autor or tr("alguém"))
         if e.motivo == "reacao":
             if e.mensagem.minha and e.emoji and e.quem != "Você" and                     not calados:
                 bipe("reacao_recebida", pacotes_de_som.arquivo_da_conversa(
@@ -6543,17 +6545,17 @@ class Janela(wx.Frame):
                     servico=self._servico_da_conta(e.mensagem.conta_id))
             if e.mensagem.minha and e.emoji and e.quem != "Você" and \
                     self.cfg.get("falar_reacoes") and not calados:
-                self.fala.falar("%s reagiu com %s à sua mensagem: %s" % (
+                self.fala.falar(tr("%s reagiu com %s à sua mensagem: %s") % (
                     e.quem, e.emoji, m.citacao(e.mensagem)))
-                self.SetStatusText("%s reagiu com %s" % (e.quem, e.emoji))
+                self.SetStatusText(tr("%s reagiu com %s") % (e.quem, e.emoji))
         elif e.motivo == "fixada":
             fixada = m.fixada_agora(e.mensagem)
             if e.quem == "Você":
-                self.fala.falar("Mensagem fixada." if fixada
-                                else "Mensagem desafixada.", interromper=True)
+                self.fala.falar(tr("Mensagem fixada.") if fixada
+                                else tr("Mensagem desafixada."), interromper=True)
             else:
-                self.SetStatusText("Mensagem %s em %s" % (
-                    "fixada" if fixada else "desafixada", onde))
+                self.SetStatusText(tr("Mensagem %s em %s") % (
+                    tr("fixada") if fixada else tr("desafixada"), onde))
         elif e.motivo == "enquete":
             if e.quem == "Você":
                 bipe("voto_enviado")
@@ -6562,16 +6564,16 @@ class Janela(wx.Frame):
                     bipe("voto_enquete", pacotes_de_som.arquivo_da_conversa(
                         self.cfg, chave, "voto_enquete") or None,
                         servico=self._servico_da_conta(e.mensagem.conta_id))
-                self.SetStatusText("%s votou na sua enquete" % e.quem)
+                self.SetStatusText(tr("%s votou na sua enquete") % e.quem)
         elif calados and e.motivo in ("editada", "apagada"):
             pass          # gravando: sem fala; o aviso fica so na barra
         elif aberta and e.motivo == "editada":
-            self.fala.falar("%s editou uma mensagem." % autor)
+            self.fala.falar(tr("%s editou uma mensagem.") % autor)
         elif aberta and e.motivo == "apagada":
-            self.fala.falar("%s apagou uma mensagem." % autor)
+            self.fala.falar(tr("%s apagou uma mensagem.") % autor)
         elif e.motivo in ("editada", "apagada") and onde:
-            self.SetStatusText("%s %s uma mensagem em %s" % (
-                autor, "editou" if e.motivo == "editada" else "apagou",
+            self.SetStatusText(tr("%s %s uma mensagem em %s") % (
+                autor, tr("editou") if e.motivo == "editada" else tr("apagou"),
                 onde))
 
     # ========================================================== chamadas
@@ -6588,7 +6590,7 @@ class Janela(wx.Frame):
     @seguro
     def _ligar(self, video=False, gravar=False):
         if self.chamada is not None and self.chamada.ativa:
-            self.fala.falar("Já há uma chamada em andamento.",
+            self.fala.falar(tr("Já há uma chamada em andamento."),
                             interromper=True)
             self._mostrar_chamada()
             return
@@ -6596,14 +6598,14 @@ class Janela(wx.Frame):
             else self._conversa_selecionada()
         if conv is None:
             bipe("erro")
-            self.fala.falar("Abra ou selecione uma conversa para ligar.",
+            self.fala.falar(tr("Abra ou selecione uma conversa para ligar."),
                             interromper=True)
             return
         if gravar:
             p = self._provedor_de_chamada(conv.conta_id)
             if p is None or not getattr(p, "suporta_gravar", False) or \
                     conv.tipo != "privada":
-                self.fala.falar("Esta conversa ainda não grava chamadas.",
+                self.fala.falar(tr("Esta conversa ainda não grava chamadas."),
                                 interromper=True)
                 return
         self._ligar_para(conv, video, gravar)
@@ -6633,27 +6635,27 @@ class Janela(wx.Frame):
                 self._ligar_para_grupo(conv, video)
                 return
             bipe("erro")
-            self.fala.falar("Só dá para ligar para uma conversa com uma "
-                            "pessoa, não para grupos nem canais.",
+            self.fala.falar(tr("Só dá para ligar para uma conversa com uma "
+                            "pessoa, não para grupos nem canais."),
                             interromper=True)
             return
         p = self._provedor_de_chamada(conv.conta_id)
         if p is None:
             bipe("erro")
-            self.fala.falar("Esta conta ainda não faz chamadas de voz.",
+            self.fala.falar(tr("Esta conta ainda não faz chamadas de voz."),
                             interromper=True)
             return
         if self.estados.get(conv.conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("A conta não está conectada. Nada foi ligado.",
+            self.fala.falar(tr("A conta não está conectada. Nada foi ligado."),
                             interromper=True)
             return
         mic, saida = self._dispositivos_da_chamada()
         if video:
             if not getattr(p, "suporta_video", False):
                 bipe("erro")
-                self.fala.falar("Esta conta ainda não faz chamadas de "
-                                "vídeo.", interromper=True)
+                self.fala.falar(tr("Esta conta ainda não faz chamadas de "
+                                "vídeo."), interromper=True)
                 return
             self._registrar_destino_de_video(p)
             log.info("ligando com vídeo (%s)", conv.conta_id)
@@ -6741,8 +6743,8 @@ class Janela(wx.Frame):
         destroi."""
         espera = self.espera_de_chamada
         if espera is not None and espera["dlg"] is dlg:
-            self.fala.falar("A segunda chamada continua tocando. Atender "
-                            "troca de chamada; recusar a recusa.",
+            self.fala.falar(tr("A segunda chamada continua tocando. Atender "
+                            "troca de chamada; recusar a recusa."),
                             interromper=True)
             dlg.Hide()
             return
@@ -6767,8 +6769,8 @@ class Janela(wx.Frame):
             if self.cfg.get("video_camera_ao_atender"):
                 camera = self.cfg.get("chamada_camera") or ""
         self._limpar_chamada_em_espera()
-        self.fala.falar("Encerrando a chamada atual para atender %s." %
-                        (espera["nome"] or "a nova chamada"),
+        self.fala.falar(tr("Encerrando a chamada atual para atender %s.") %
+                        (espera["nome"] or tr("a nova chamada")),
                         interromper=True)
         p.aceitar_chamada_em_espera(espera["conversa_id"], mic, saida,
                                     camera)
@@ -6821,7 +6823,7 @@ class Janela(wx.Frame):
             if e.silencio != c.silencio:
                 c.silencio = e.silencio
                 self.fala.falar(ch.texto_do_silencio(c.nome) if c.silencio
-                                else ch.FALA_AUDIO_VOLTOU, interromper=True)
+                                else tr(ch.FALA_AUDIO_VOLTOU), interromper=True)
                 self._atualizar_dialogo_chamada(c)
             if e.gravando != c.gravando:
                 c.gravando = e.gravando
@@ -6872,13 +6874,13 @@ class Janela(wx.Frame):
             grav = self.atalhos.efetivo("atender_gravar_global")
             fala = a.situacao
             if canon:
-                fala += " Para atender, %s." % nucleo_atalhos.texto_falado(
+                fala += tr(" Para atender, %s.") % nucleo_atalhos.texto_falado(
                     canon)
             if grav:
-                fala += " Para atender e gravar, %s." % \
+                fala += tr(" Para atender e gravar, %s.") % \
                     nucleo_atalhos.texto_falado(grav)
             if rec:
-                fala += " Para recusar, %s." % nucleo_atalhos.texto_falado(rec)
+                fala += tr(" Para recusar, %s.") % nucleo_atalhos.texto_falado(rec)
             self.fala.falar(fala, interromper=True)
         else:
             self.fala.falar(a.fala, interromper=True)
@@ -6907,7 +6909,7 @@ class Janela(wx.Frame):
         def lembrar(n):
             if not ainda_conectando():
                 return
-            self.fala.falar(ch.FALA_AINDA_CONECTANDO)
+            self.fala.falar(tr(ch.FALA_AINDA_CONECTANDO))
             if n < ch.LEMBRETES_AO_CONECTAR:
                 wx.CallLater(ch.INTERVALO_DO_LEMBRETE_MS,
                              lambda: lembrar(n + 1))
@@ -7048,7 +7050,7 @@ class Janela(wx.Frame):
             self.SetStatusText("")
             if self.dlg_chamada is not None and self.dlg_chamada.chamada is c:
                 self.dlg_chamada.fechar()
-            self.fala.falar("Chamada recusada por falta de resposta.",
+            self.fala.falar(tr("Chamada recusada por falta de resposta."),
                             interromper=True)
         wx.CallLater(5000, conferir)
 
@@ -7099,7 +7101,7 @@ class Janela(wx.Frame):
         `video` (e a caixa do video em grupo), a chamada leva a camera."""
         if self.estados.get(conv.conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("A conta não está conectada. Nada foi ligado.",
+            self.fala.falar(tr("A conta não está conectada. Nada foi ligado."),
                             interromper=True)
             return
         p = self._provedor_de_chamada(conv.conta_id)
@@ -7108,9 +7110,9 @@ class Janela(wx.Frame):
         if video and not video_em_grupo:
             bipe("erro")
             self.fala.falar(
-                "Vídeo em chamada em grupo está desligado. Marque Vídeo nas "
+                tr("Vídeo em chamada em grupo está desligado. Marque Vídeo nas "
                 "chamadas em grupo do WhatsApp em Configurações, Recursos "
-                "experimentais.", interromper=True)
+                "experimentais."), interromper=True)
             return
         camera = ((self.cfg.get("chamada_camera") or "")
                   if video_em_grupo else None)
@@ -7120,8 +7122,8 @@ class Janela(wx.Frame):
         if em_andamento:
             log.info("entrando na chamada em grupo em andamento (%s)",
                      conv.conta_id)
-            self.fala.falar("Entrando na chamada em grupo de %s. %s" % (
-                conv.nome, "Recurso experimental."), interromper=True)
+            self.fala.falar(tr("Entrando na chamada em grupo de %s. %s") % (
+                conv.nome, tr("Recurso experimental.")), interromper=True)
             p.entrar_chamada_em_andamento(conv.id, em_andamento, mic, saida,
                                           camera if video else None)
             return
@@ -7143,9 +7145,9 @@ class Janela(wx.Frame):
         if not contas:
             bipe("erro")
             self.fala.falar(
-                "Chamadas por link não estão disponíveis. Confira se há uma "
+                tr("Chamadas por link não estão disponíveis. Confira se há uma "
                 "conta do WhatsApp conectada e se a caixa está marcada em "
-                "Configurações, Mídias.", interromper=True)
+                "Configurações, Mídias."), interromper=True)
             return None, None
         conta_id = contas[0][0]
         if len(contas) > 1:
@@ -7174,8 +7176,8 @@ class Janela(wx.Frame):
         info = links_externos.interpretar(texto)
         if not info or info.get("acao") != "chamada":
             bipe("erro")
-            self.fala.falar("Isso não parece um link de chamada do "
-                            "WhatsApp.", interromper=True)
+            self.fala.falar(tr("Isso não parece um link de chamada do "
+                            "WhatsApp."), interromper=True)
             return
         self._confirmar_chamada_por_link(
             conta_id, prov, info["codigo"], info["video"])
@@ -7184,9 +7186,9 @@ class Janela(wx.Frame):
         """Consulta o link (fora da janela) e, se a pessoa confirmar, entra."""
         if self.estados.get(conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("A conta não está conectada.", interromper=True)
+            self.fala.falar(tr("A conta não está conectada."), interromper=True)
             return
-        self.fala.falar("Consultando o link da chamada...", interromper=True)
+        self.fala.falar(tr("Consultando o link da chamada..."), interromper=True)
 
         def trabalho():
             try:
@@ -7218,8 +7220,8 @@ class Janela(wx.Frame):
                          self) != wx.YES:
             return
         mic, saida = self._dispositivos_da_chamada()
-        self.fala.falar("Entrando na chamada por link. Recurso "
-                        "experimental.", interromper=True)
+        self.fala.falar(tr("Entrando na chamada por link. Recurso "
+                        "experimental."), interromper=True)
         prov.entrar_chamada_por_link(codigo, bool(video), mic, saida)
 
     def _chamada_por_link_em_curso(self):
@@ -7229,7 +7231,7 @@ class Janela(wx.Frame):
         p = self._provedor_de_chamada(c.conta_id) if c else None
         if c is None or not c.ativa or p is None or \
                 not str(c.conversa_id).startswith("link:"):
-            self.fala.falar("Isso só vale dentro de uma chamada por link.",
+            self.fala.falar(tr("Isso só vale dentro de uma chamada por link."),
                             interromper=True)
             return None, None
         return c, p
@@ -7243,11 +7245,11 @@ class Janela(wx.Frame):
             return
         espera, anfitriao = p.sala_de_espera_da_chamada(c.conversa_id)
         if not anfitriao:
-            self.fala.falar("Só quem administra o link vê a sala de espera.",
+            self.fala.falar(tr("Só quem administra o link vê a sala de espera."),
                             interromper=True)
             return
         if not espera:
-            self.fala.falar("Não há ninguém esperando para entrar.",
+            self.fala.falar(tr("Não há ninguém esperando para entrar."),
                             interromper=True)
             return
         dono = self.dlg_chamada if self.dlg_chamada is not None and \
@@ -7262,7 +7264,7 @@ class Janela(wx.Frame):
         finally:
             dlg.Destroy()
         if not escolhidos:
-            self.fala.falar("Ninguém foi marcado.", interromper=True)
+            self.fala.falar(tr("Ninguém foi marcado."), interromper=True)
             return
         r = wx.MessageBox(
             "Deixar entrar as %d pessoas marcadas? Sim deixa entrar, Não "
@@ -7300,10 +7302,10 @@ class Janela(wx.Frame):
             return
         nomes = p.maos_levantadas_na_chamada(c.conversa_id)
         if not nomes:
-            self.fala.falar("Ninguém está com a mão levantada.",
+            self.fala.falar(tr("Ninguém está com a mão levantada."),
                             interromper=True)
         else:
-            self.fala.falar("Mão levantada: %s." % ", ".join(nomes),
+            self.fala.falar(tr("Mão levantada: %s.") % ", ".join(nomes),
                             interromper=True)
 
     @seguro
@@ -7314,7 +7316,7 @@ class Janela(wx.Frame):
             return
         pessoas = p.participantes_com_video_na_chamada(c.conversa_id)
         if not pessoas:
-            self.fala.falar("Ninguém mandou vídeo ainda.", interromper=True)
+            self.fala.falar(tr("Ninguém mandou vídeo ainda."), interromper=True)
             return
         escolhas = [("", "Todos, em grade")] + pessoas
         quem = self._escolher_da_lista(
@@ -7322,9 +7324,9 @@ class Janela(wx.Frame):
         if quem is None:
             return
         p.escolher_video_na_chamada(c.conversa_id, quem or None)
-        self.fala.falar("Mostrando o vídeo de %s." % next(
+        self.fala.falar(tr("Mostrando o vídeo de %s.") % next(
             r for v, r in escolhas if v == quem).lower()
-            if quem else "Mostrando todos, em grade.", interromper=True)
+            if quem else tr("Mostrando todos, em grade."), interromper=True)
 
     @seguro
     def _ver_historico_da_chamada(self):
@@ -7333,7 +7335,7 @@ class Janela(wx.Frame):
             return
         linhas = p.historico_da_chamada_por_link(c.conversa_id)
         if not linhas:
-            self.fala.falar("Ainda não aconteceu nada na chamada.",
+            self.fala.falar(tr("Ainda não aconteceu nada na chamada."),
                             interromper=True)
             return
         self._escolher_da_lista(
@@ -7355,7 +7357,7 @@ class Janela(wx.Frame):
         conta_id, prov = self._conta_para_chamada_por_link()
         if prov is None:
             return
-        self.fala.falar("Criando o link da chamada...", interromper=True)
+        self.fala.falar(tr("Criando o link da chamada..."), interromper=True)
 
         def trabalho():
             try:
@@ -7393,15 +7395,15 @@ class Janela(wx.Frame):
         c = self.chamada
         p = self._provedor_de_chamada(c.conta_id) if c else None
         if c is None or not c.ativa or c.estado != ch.EM_CHAMADA:
-            self.fala.falar("Só dá para adicionar participantes com a "
-                            "chamada em andamento.", interromper=True)
+            self.fala.falar(tr("Só dá para adicionar participantes com a "
+                            "chamada em andamento."), interromper=True)
             return
         if p is None or not c.suporta_adicionar:
-            self.fala.falar("Adicionar participantes não está disponível. "
+            self.fala.falar(tr("Adicionar participantes não está disponível. "
                             "Marque a caixa em Configurações, Recursos "
-                            "experimentais.", interromper=True)
+                            "experimentais."), interromper=True)
             return
-        self.fala.falar("Procurando quem convidar.", interromper=True)
+        self.fala.falar(tr("Procurando quem convidar."), interromper=True)
 
         def trabalho():
             try:
@@ -7417,7 +7419,7 @@ class Janela(wx.Frame):
         if self.chamada is not c or not c.ativa:
             return
         if not candidatos:
-            self.fala.falar("Não há ninguém para convidar.",
+            self.fala.falar(tr("Não há ninguém para convidar."),
                             interromper=True)
             return
         dono = self.dlg_chamada if self.dlg_chamada is not None and \
@@ -7430,10 +7432,10 @@ class Janela(wx.Frame):
         finally:
             dlg.Destroy()
         if not escolhidos:
-            self.fala.falar("Ninguém foi marcado.", interromper=True)
+            self.fala.falar(tr("Ninguém foi marcado."), interromper=True)
             return
-        self.fala.falar("Convidando %d %s." % (
-            len(escolhidos), "pessoa" if len(escolhidos) == 1 else "pessoas"),
+        self.fala.falar(tr("Convidando %d %s.") % (
+            len(escolhidos), tr("pessoa") if len(escolhidos) == 1 else tr("pessoas")),
             interromper=True)
         p.adicionar_participantes_chamada(c.conversa_id, escolhidos)
 
@@ -7465,36 +7467,36 @@ class Janela(wx.Frame):
             conv = self.indice.get(self.atual) if self.atual is not None \
                 else self._conversa_selecionada()
         if conv is None:
-            self.fala.falar("Abra ou selecione uma conversa de grupo ou "
-                            "canal do Telegram.", interromper=True)
+            self.fala.falar(tr("Abra ou selecione uma conversa de grupo ou "
+                            "canal do Telegram."), interromper=True)
             return
         if not self.cfg.get("chat_de_voz_telegram"):
             bipe("erro")
-            self.fala.falar("O chat de voz é um recurso experimental. Para "
+            self.fala.falar(tr("O chat de voz é um recurso experimental. Para "
                             "usar, marque a caixa em Configurações, Recursos "
-                            "experimentais.", interromper=True)
+                            "experimentais."), interromper=True)
             return
         if not self._chat_de_voz_disponivel(conv):
             bipe("erro")
-            self.fala.falar("O chat de voz só existe em grupos e canais do "
-                            "Telegram.", interromper=True)
+            self.fala.falar(tr("O chat de voz só existe em grupos e canais do "
+                            "Telegram."), interromper=True)
             return
         if self.estados.get(conv.conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("A conta não está conectada.", interromper=True)
+            self.fala.falar(tr("A conta não está conectada."), interromper=True)
             return
         if (self.chamada is not None and self.chamada.ativa) or \
                 (self.chat_voz is not None and self.chat_voz.ativo):
-            self.fala.falar("Já há uma chamada ou um chat de voz em "
-                            "andamento.", interromper=True)
+            self.fala.falar(tr("Já há uma chamada ou um chat de voz em "
+                            "andamento."), interromper=True)
             if self.chat_voz is not None and self.chat_voz.ativo:
                 self._reexibir(self.dlg_chat_voz)
             return
         p = self._provedor_de_chat_de_voz(conv.conta_id)
         mic, saida = self._dispositivos_da_chamada()
         log.info("chat de voz: pedindo para entrar (%s)", conv.conta_id)
-        self.fala.falar("Procurando o chat de voz de %s. %s" % (
-            conv.nome, cv.AVISO_EXPERIMENTAL), interromper=True)
+        self.fala.falar(tr("Procurando o chat de voz de %s. %s") % (
+            conv.nome, tr(cv.AVISO_EXPERIMENTAL)), interromper=True)
         p.entrar_chat_de_voz(conv.id, mic, saida)
 
     @seguro
@@ -7502,7 +7504,7 @@ class Janela(wx.Frame):
         c = self.chat_voz
         p = self._provedor_de_chat_de_voz(c.conta_id) if c else None
         if c is None or not c.ativo or p is None:
-            self.fala.falar("Nenhum chat de voz em andamento.",
+            self.fala.falar(tr("Nenhum chat de voz em andamento."),
                             interromper=True)
             return
         p.sair_chat_de_voz()
@@ -7528,29 +7530,29 @@ class Janela(wx.Frame):
         conv = self.indice.get(self.atual) if self.atual is not None \
             else self._conversa_selecionada()
         if conv is None:
-            self.fala.falar("Abra ou selecione uma conversa de grupo ou "
-                            "canal do Telegram.", interromper=True)
+            self.fala.falar(tr("Abra ou selecione uma conversa de grupo ou "
+                            "canal do Telegram."), interromper=True)
             return
         if not self.cfg.get("chat_de_voz_iniciar"):
             bipe("erro")
-            self.fala.falar("Para iniciar um chat de voz, marque a caixa em "
-                            "Configurações, Recursos experimentais.",
+            self.fala.falar(tr("Para iniciar um chat de voz, marque a caixa em "
+                            "Configurações, Recursos experimentais."),
                             interromper=True)
             return
         if not self._chat_de_voz_disponivel(conv):
             bipe("erro")
-            self.fala.falar("Marque também a caixa do chat de voz em "
+            self.fala.falar(tr("Marque também a caixa do chat de voz em "
                             "Configurações, Recursos experimentais, e use um "
-                            "grupo ou canal do Telegram.", interromper=True)
+                            "grupo ou canal do Telegram."), interromper=True)
             return
         if self.estados.get(conv.conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("A conta não está conectada.", interromper=True)
+            self.fala.falar(tr("A conta não está conectada."), interromper=True)
             return
         if (self.chamada is not None and self.chamada.ativa) or \
                 (self.chat_voz is not None and self.chat_voz.ativo):
-            self.fala.falar("Já há uma chamada ou um chat de voz em "
-                            "andamento.", interromper=True)
+            self.fala.falar(tr("Já há uma chamada ou um chat de voz em "
+                            "andamento."), interromper=True)
             return
         r = wx.MessageBox(
             "Iniciar um chat de voz em %s? Se ainda não houver um, ele será "
@@ -7559,12 +7561,12 @@ class Janela(wx.Frame):
             "Iniciar chat de voz", wx.YES_NO | wx.NO_DEFAULT |
             wx.ICON_QUESTION, self)
         if r != wx.YES:
-            self.fala.falar("Nada foi iniciado.", interromper=True)
+            self.fala.falar(tr("Nada foi iniciado."), interromper=True)
             return
         p = self._provedor_de_chat_de_voz(conv.conta_id)
         mic, saida = self._dispositivos_da_chamada()
         log.info("chat de voz: pedindo para iniciar (%s)", conv.conta_id)
-        self.fala.falar("Iniciando o chat de voz de %s." % conv.nome,
+        self.fala.falar(tr("Iniciando o chat de voz de %s.") % conv.nome,
                         interromper=True)
         p.entrar_chat_de_voz(conv.id, mic, saida, True)
 
@@ -7573,14 +7575,14 @@ class Janela(wx.Frame):
         (e diz por que)."""
         c = self.chat_voz
         if c is None or not c.ativo:
-            self.fala.falar("Nenhum chat de voz em andamento.",
+            self.fala.falar(tr("Nenhum chat de voz em andamento."),
                             interromper=True)
             return None
         if c.estado != cv.DENTRO:
-            self.fala.falar("Ainda não entrou.", interromper=True)
+            self.fala.falar(tr("Ainda não entrou."), interromper=True)
             return None
         if c.ouvinte:
-            self.fala.falar("Em uma live você só ouve.", interromper=True)
+            self.fala.falar(tr("Em uma live você só ouve."), interromper=True)
             return None
         return c
 
@@ -7608,7 +7610,7 @@ class Janela(wx.Frame):
         if c is None or p is None:
             return
         if not c.suporta_tela:
-            self.fala.falar("Esta conta ainda não compartilha a tela.",
+            self.fala.falar(tr("Esta conta ainda não compartilha a tela."),
                             interromper=True)
             return
         if c.tela:
@@ -7647,8 +7649,8 @@ class Janela(wx.Frame):
         if c is None or p is None:
             return
         if not c.suporta_som_pc:
-            self.fala.falar("Esta conta ainda não compartilha o som do "
-                            "computador.", interromper=True)
+            self.fala.falar(tr("Esta conta ainda não compartilha o som do "
+                            "computador."), interromper=True)
             return
         p.som_pc_chat_de_voz(not c.som_pc,
                              self.cfg.get("chamada_saida_pc") or "")
@@ -7665,7 +7667,7 @@ class Janela(wx.Frame):
     def _quem_fala_no_chat_de_voz(self):
         c = self.chat_voz
         if c is None or not c.ativo or c.estado != cv.DENTRO:
-            self.fala.falar("Nenhum chat de voz em andamento.",
+            self.fala.falar(tr("Nenhum chat de voz em andamento."),
                             interromper=True)
             return
         self.fala.falar(cv.quem_fala(c.participantes), interromper=True)
@@ -7694,12 +7696,12 @@ class Janela(wx.Frame):
     def _tempo_no_chat_de_voz(self):
         c = self.chat_voz
         if c is None or not c.ativo:
-            self.fala.falar("Nenhum chat de voz em andamento.",
+            self.fala.falar(tr("Nenhum chat de voz em andamento."),
                             interromper=True)
         elif c.estado != cv.DENTRO:
-            self.fala.falar("Ainda não entrou.", interromper=True)
+            self.fala.falar(tr("Ainda não entrou."), interromper=True)
         else:
-            self.fala.falar("Dentro há %s." % cv.falar_duracao(c.segundos()),
+            self.fala.falar(tr("Dentro há %s.") % cv.falar_duracao(c.segundos()),
                             interromper=True)
 
     @seguro
@@ -7833,12 +7835,12 @@ class Janela(wx.Frame):
         p = self._provedor_de_chamada(c.conta_id) if c else None
         if c is None or p is None or not getattr(p, "suporta_video", False):
             if c is not None:
-                self.fala.falar("Esta conta ainda não faz chamadas de "
-                                "vídeo.", interromper=True)
+                self.fala.falar(tr("Esta conta ainda não faz chamadas de "
+                                "vídeo."), interromper=True)
             return
         if c.estado != ch.EM_CHAMADA:
-            self.fala.falar("A câmera só pode ser mudada durante a "
-                            "conversa.", interromper=True)
+            self.fala.falar(tr("A câmera só pode ser mudada durante a "
+                            "conversa."), interromper=True)
             return
         if c.camera:
             p.desligar_camera(c.conversa_id)
@@ -7862,12 +7864,12 @@ class Janela(wx.Frame):
         if c is None:
             return
         if p is None or not c.suporta_tela:
-            self.fala.falar("Esta conta ainda não compartilha a tela.",
+            self.fala.falar(tr("Esta conta ainda não compartilha a tela."),
                             interromper=True)
             return
         if c.estado != ch.EM_CHAMADA:
-            self.fala.falar("A tela só pode ser compartilhada durante a "
-                            "conversa.", interromper=True)
+            self.fala.falar(tr("A tela só pode ser compartilhada durante a "
+                            "conversa."), interromper=True)
             return
         if c.tela:
             p.parar_tela(c.conversa_id)
@@ -7908,12 +7910,12 @@ class Janela(wx.Frame):
         if c is None:
             return
         if p is None or not c.suporta_som_pc:
-            self.fala.falar("Esta conta ainda não compartilha o som do "
-                            "computador.", interromper=True)
+            self.fala.falar(tr("Esta conta ainda não compartilha o som do "
+                            "computador."), interromper=True)
             return
         if c.estado != ch.EM_CHAMADA:
-            self.fala.falar("O som do computador só pode ser compartilhado "
-                            "durante a conversa.", interromper=True)
+            self.fala.falar(tr("O som do computador só pode ser compartilhado "
+                            "durante a conversa."), interromper=True)
             return
         if c.som_pc:
             p.parar_som(c.conversa_id)
@@ -7931,7 +7933,7 @@ class Janela(wx.Frame):
 
     def _chamada_em_curso(self):
         if self.chamada is None or not self.chamada.ativa:
-            self.fala.falar("Nenhuma chamada em andamento.",
+            self.fala.falar(tr("Nenhuma chamada em andamento."),
                             interromper=True)
             return None
         return self.chamada
@@ -7972,10 +7974,10 @@ class Janela(wx.Frame):
         atalho = nucleo_atalhos.texto_falado(
             self.atalhos.efetivo("mostrar_oculta"))
         self.fala.falar(
-            "%s oculta; o que ela faz continua. Para voltar, %s." % (
-                nome, ("use %s, ou o menu Ir para, Mostrar a janela oculta"
+            tr("%s oculta; o que ela faz continua. Para voltar, %s.") % (
+                nome, (tr("use %s, ou o menu Ir para, Mostrar a janela oculta")
                        % atalho) if atalho != "sem atalho"
-                else "use o menu Ir para, Mostrar a janela oculta"),
+                else tr("use o menu Ir para, Mostrar a janela oculta")),
             interromper=True)
 
     def _ocultas_vivas(self):
@@ -8010,7 +8012,7 @@ class Janela(wx.Frame):
     def _mostrar_oculta(self):
         vivas = self._ocultas_vivas()
         if not vivas:
-            self.fala.falar("Nenhuma janela oculta.", interromper=True)
+            self.fala.falar(tr("Nenhuma janela oculta."), interromper=True)
             return
         escolhida = vivas[-1]
         if len(vivas) > 1:
@@ -8030,7 +8032,7 @@ class Janela(wx.Frame):
     def _atender_gravando(self):
         c = self.chamada
         if c is None or c.estado != ch.TOCANDO:
-            self.fala.falar("Nenhuma chamada tocando.", interromper=True)
+            self.fala.falar(tr("Nenhuma chamada tocando."), interromper=True)
             return
         self._atender_chamada(gravar=True)
 
@@ -8041,12 +8043,12 @@ class Janela(wx.Frame):
         if c is None:
             return
         if p is None or not getattr(p, "suporta_gravar", False):
-            self.fala.falar("Esta conta ainda não grava chamadas.",
+            self.fala.falar(tr("Esta conta ainda não grava chamadas."),
                             interromper=True)
             return
         if c.estado not in (ch.CONECTANDO, ch.EM_CHAMADA):
-            self.fala.falar("A gravação só começa depois que a chamada "
-                            "conectar.", interromper=True)
+            self.fala.falar(tr("A gravação só começa depois que a chamada "
+                            "conectar."), interromper=True)
             return
         p.gravar_chamada(c.conversa_id)
 
@@ -8070,7 +8072,7 @@ class Janela(wx.Frame):
             if getattr(p, "suporta_gravar", False):
                 p.gravar_ao_conectar(c.conversa_id)
             else:
-                self.fala.falar("Esta conta ainda não grava chamadas.",
+                self.fala.falar(tr("Esta conta ainda não grava chamadas."),
                                 interromper=True)
         mic, saida = self._dispositivos_da_chamada()
         com_video = c.video and getattr(p, "suporta_video", False)
@@ -8104,7 +8106,7 @@ class Janela(wx.Frame):
             return
         p.permanecer_na_chamada(c.conversa_id)
         c.silencio = False
-        self.fala.falar(ch.FALA_PERMANECENDO, interromper=True)
+        self.fala.falar(tr(ch.FALA_PERMANECENDO), interromper=True)
         self._atualizar_dialogo_chamada(c)
 
     def _silenciar_chamada(self, silenciar):
@@ -8123,8 +8125,8 @@ class Janela(wx.Frame):
         if c is None:
             return
         if c.estado != ch.EM_CHAMADA:
-            self.fala.falar("O microfone só pode ser silenciado durante "
-                            "a conversa.", interromper=True)
+            self.fala.falar(tr("O microfone só pode ser silenciado durante "
+                            "a conversa."), interromper=True)
             return
         self._silenciar_chamada(not c.mudo)
 
@@ -8134,10 +8136,10 @@ class Janela(wx.Frame):
         if c is None:
             return
         if c.estado != ch.EM_CHAMADA:
-            self.fala.falar("A chamada ainda não começou.",
+            self.fala.falar(tr("A chamada ainda não começou."),
                             interromper=True)
             return
-        self.fala.falar("Em chamada há %s." % ch.falar_duracao(c.segundos()),
+        self.fala.falar(tr("Em chamada há %s.") % ch.falar_duracao(c.segundos()),
                         interromper=True)
 
     @seguro
@@ -8155,11 +8157,11 @@ class Janela(wx.Frame):
         p = self._provedor_de_chamada(c.conta_id) if c else None
         if p is not None and c.estado == ch.EM_CHAMADA:
             p.trocar_dispositivos(c.conversa_id, mic, saida)
-        self.fala.falar("Dispositivos de som guardados. Saída: %s. "
-                        "Microfone: %s. Sons de aviso: %s." % (
-                            saida or "padrão do Windows",
-                            mic or "padrão do Windows",
-                            aviso or "padrão do Windows"),
+        self.fala.falar(tr("Dispositivos de som guardados. Saída: %s. "
+                        "Microfone: %s. Sons de aviso: %s.") % (
+                            saida or tr("padrão do Windows"),
+                            mic or tr("padrão do Windows"),
+                            aviso or tr("padrão do Windows")),
                         interromper=True)
 
     def _guardar_dispositivos(self, microfone, saida, aviso=None):
@@ -8182,7 +8184,7 @@ class Janela(wx.Frame):
         p = self._provedor_de_chamada(c.conta_id) if c else None
         if p is not None and c.estado == ch.EM_CHAMADA:
             p.trocar_dispositivos(c.conversa_id, microfone, saida)
-            self.fala.falar("Dispositivo trocado.", interromper=True)
+            self.fala.falar(tr("Dispositivo trocado."), interromper=True)
 
     def _ev_aviso(self, e):
         self.SetStatusText(e.texto)
@@ -8286,7 +8288,7 @@ class Janela(wx.Frame):
                 if foco in (self.lista_conv, self.campo_busca) and \
                         self._limpar_busca():
                     self._aplicar_filtros(falar=False)
-                    self.fala.falar("Busca limpa. %s" % self._resumo_filtro(),
+                    self.fala.falar(tr("Busca limpa. %s") % self._resumo_filtro(),
                                     interromper=True)
                     return
             if k == wx.WXK_DELETE and sem_mod:
@@ -8300,7 +8302,7 @@ class Janela(wx.Frame):
                 if foco is self.lista_conv:
                     if self._navegacao_por_setas():
                         self.fala.falar(
-                            "Seta direita abre a conversa.",
+                            tr("Seta direita abre a conversa."),
                             interromper=True)
                     else:
                         self._abrir_selecionada_na_lista()
@@ -8337,7 +8339,7 @@ class Janela(wx.Frame):
         limite = getattr(self, "_limite_do_servico", 0)
         if limite:
             bipe("erro")
-            self.fala.falar("Limite de %d caracteres por mensagem atingido."
+            self.fala.falar(tr("Limite de %d caracteres por mensagem atingido.")
                             % limite, interromper=True)
 
     def _esc_para_o_audio_aqui(self, foco):
@@ -8419,7 +8421,7 @@ class Janela(wx.Frame):
                     or self._carregando_membros == chave:
                 return
             self._carregando_membros = chave
-            self.fala.falar("Carregando os membros do grupo.")
+            self.fala.falar(tr("Carregando os membros do grupo."))
 
             def ler():
                 try:
@@ -8439,7 +8441,7 @@ class Janela(wx.Frame):
     def _membros_chegaram(self, chave, pos, gente):
         self._carregando_membros = None
         if not gente:
-            self.fala.falar("Não consegui a lista de membros deste grupo.",
+            self.fala.falar(tr("Não consegui a lista de membros deste grupo."),
                             interromper=True)
             return
         self._membros_grupo[chave] = gente
@@ -8456,7 +8458,7 @@ class Janela(wx.Frame):
             return
         if escolhido.get("todos"):
             self._escrever_mencao(pos, nucleo_mencoes.TODOS_VISIVEL + " ")
-            self.fala.falar("Mencionados todos do grupo.")
+            self.fala.falar(tr("Mencionados todos do grupo."))
             return
         nome = escolhido["nome"]
         for outro in self.mencoes:
@@ -8470,7 +8472,7 @@ class Janela(wx.Frame):
                    for x in self.mencoes):
             self.mencoes.append(men)
         self._escrever_mencao(pos, "@" + nome + " ")
-        self.fala.falar("Mencionado %s." % nome)
+        self.fala.falar(tr("Mencionado %s.") % nome)
 
     def _escrever_mencao(self, pos, marca):
         """Poe a marca no lugar do @ digitado (ou onde esta o cursor)."""
@@ -8546,7 +8548,7 @@ class Janela(wx.Frame):
             extra = self._online_extras.get(self._chaves_conv[i]) \
                 if 0 <= i < len(self._chaves_conv) else None
             if extra is None:
-                self.fala.falar("Nenhuma conversa selecionada.")
+                self.fala.falar(tr("Nenhuma conversa selecionada."))
                 return
             conv = self._abrir_extra_online(extra)
         self._abrir_conversa(conv)
@@ -8633,8 +8635,8 @@ class Janela(wx.Frame):
             if hasattr(p, "conversa_aberta"):
                 p.conversa_aberta(conv.id)
             if conv.somente_leitura:
-                self.fala.falar("Conversa somente leitura: você não pode "
-                                "escrever nela.")
+                self.fala.falar(tr("Conversa somente leitura: você não pode "
+                                "escrever nela."))
             p.carregar_mensagens(conv.id, min(
                 teto, self._limite_memoria(conv.chave)))
             precisa = getattr(p, "precisa_de_leitura", lambda _c: False)
@@ -8800,7 +8802,7 @@ class Janela(wx.Frame):
                 self.lista_conv.SetFocus()
                 return
         bipe("erro")
-        self.fala.falar("Nenhuma conversa com mensagens não lidas.")
+        self.fala.falar(tr("Nenhuma conversa com mensagens não lidas."))
 
     # Quanto o F5 espera as contas antes de dizer que nao terminou
     ESPERA_ATUALIZAR_S = 30
@@ -8821,7 +8823,7 @@ class Janela(wx.Frame):
             antes["relogio"].Stop()
         rodada = self._f5 = {"faltam": set(contas), "falhas": 0,
                              "inicio": time.monotonic(), "relogio": None}
-        self.fala.falar("Atualizando as conversas.")
+        self.fala.falar(tr("Atualizando as conversas."))
         log.info("F5: atualizando as conversas de %d conta(s)", len(contas))
         for conta_id in contas:
             p = self.contas.provedor(conta_id)
@@ -8865,13 +8867,13 @@ class Janela(wx.Frame):
                         "faltaram %d, falharam %d)", demorou,
                         len(rodada["faltam"]), rodada["falhas"])
             bipe("erro")
-            self.fala.falar("A atualização das conversas não terminou em "
-                            "todas as contas.", interromper=True)
+            self.fala.falar(tr("A atualização das conversas não terminou em "
+                            "todas as contas."), interromper=True)
             return
         log.info("F5: conversas atualizadas em %.1f s", demorou)
         uso.registrar_tempo("f5", demorou)
         bipe("tarefa_pronta")
-        self.fala.falar("Conversas atualizadas.", interromper=True)
+        self.fala.falar(tr("Conversas atualizadas."), interromper=True)
 
     def _reconectar(self):
         self.pareamento_recusado.clear()
@@ -8930,7 +8932,7 @@ class Janela(wx.Frame):
                               "minha": bool(x.minha)}
         self._preencher_mensagens(x.id)
         total = len(self._mensagens_atuais())
-        self.fala.falar("Só mensagens de %s: %s. Esc mostra todas." % (
+        self.fala.falar(tr("Só mensagens de %s: %s. Esc mostra todas.") % (
             nome, self._plural(total, "mensagem", "mensagens")),
             interromper=True)
 
@@ -8943,7 +8945,7 @@ class Janela(wx.Frame):
             antes = self._mensagem_selecionada()
             self._preencher_mensagens(antes.id if antes is not None else None)
             if falar:
-                self.fala.falar("Todas as mensagens.", interromper=True)
+                self.fala.falar(tr("Todas as mensagens."), interromper=True)
         return True
 
     def _escondida(self, x):
@@ -9004,9 +9006,9 @@ class Janela(wx.Frame):
         if apagar:
             self._apagar_antigas_do_silenciado(x.conta_id, x.conversa_id, nome)
             return
-        self.fala.falar("%s silenciado neste grupo. Para voltar a ver as "
+        self.fala.falar(tr("%s silenciado neste grupo. Para voltar a ver as "
                         "mensagens, use Participantes silenciados nos "
-                        "detalhes do grupo." % nome, interromper=True)
+                        "detalhes do grupo.") % nome, interromper=True)
 
     def _perguntar_apagar_silenciado(self, x, nome):
         """True: silenciar e apagar; False: so silenciar; None: desistiu."""
@@ -9057,7 +9059,7 @@ class Janela(wx.Frame):
         self._apagar_silenciadas(achadas)
         log.info("silenciado: %d mensagens apagadas", len(achadas))
         self.fala.falar(
-            "%s silenciado neste grupo. %s apagadas." % (
+            tr("%s silenciado neste grupo. %s apagadas.") % (
                 nome, self._plural(len(achadas), "mensagem", "mensagens")
                 .capitalize()), interromper=True)
 
@@ -9264,7 +9266,7 @@ class Janela(wx.Frame):
         nome = "você" if x.minha else (self._quem_enviou(x) or x.autor
                                        or "mensagem")
         volta = "Seta esquerda" if self._navegacao_por_setas() else "Esc"
-        self.fala.falar("Thread de %s, %s. %s volta ao grupo." % (
+        self.fala.falar(tr("Thread de %s, %s. %s volta ao grupo.") % (
             nome, self._plural(n, "resposta", "respostas"), volta),
             interromper=True)
 
@@ -9283,7 +9285,7 @@ class Janela(wx.Frame):
             self._preencher_mensagens(destino or raiz)
             self.selecao_automatica = False
             if falar:
-                self.fala.falar("Grupo.", interromper=True)
+                self.fala.falar(tr("Grupo."), interromper=True)
         return True
 
     def _expor_na_lista(self, id_):
@@ -9374,7 +9376,7 @@ class Janela(wx.Frame):
             return
         self.lista_msgs.SetFocus()
         bipe("erro")
-        self.fala.falar("Nenhuma mensagem não lida nesta conversa.",
+        self.fala.falar(tr("Nenhuma mensagem não lida nesta conversa."),
                         interromper=True)
 
     def _ir_thread_com_nao_lida(self):
@@ -9465,8 +9467,8 @@ class Janela(wx.Frame):
 
     def _detalhes_ou_marcador(self):
         if self._chave_selecionada() == MARCADOR:
-            self.fala.falar("Marcador. As mensagens não lidas começam na "
-                            "próxima.")
+            self.fala.falar(tr("Marcador. As mensagens não lidas começam na "
+                            "próxima."))
             return
         x = self._mensagem_selecionada()
         if x is not None and not x.id.startswith("local-"):
@@ -9497,7 +9499,7 @@ class Janela(wx.Frame):
 
     def _mostrar_legenda(self, x):
         if not (x.texto or "").strip():
-            self.fala.falar("Esta mensagem não tem legenda.", interromper=True)
+            self.fala.falar(tr("Esta mensagem não tem legenda."), interromper=True)
             return
         autor = "você" if x.minha else (x.autor or "mensagem")
         dialogos.mostrar_mensagem(self, "Legenda de %s" % autor, x.texto,
@@ -9540,7 +9542,7 @@ class Janela(wx.Frame):
             return
         _, conversa_id, prov = destino
         if not getattr(prov, "PODE_ENVIAR_LOCALIZACAO", False):
-            self.fala.falar("Este serviço não envia localização.",
+            self.fala.falar(tr("Este serviço não envia localização."),
                             interromper=True)
             return
         robos.enviar_localizacao(self, prov, conversa_id)
@@ -9554,7 +9556,7 @@ class Janela(wx.Frame):
             return
         conta_id, conversa_id, prov = destino
         if not getattr(prov, "PODE_ENVIAR_CONTATOS", False):
-            self.fala.falar("Este serviço não envia contatos.",
+            self.fala.falar(tr("Este serviço não envia contatos."),
                             interromper=True)
             return
         from telezapp.interface import contatos as ui_contatos
@@ -9570,8 +9572,8 @@ class Janela(wx.Frame):
         finally:
             dlg.Destroy()
         prov.enviar_contatos(conversa_id, escolhidos)
-        self.fala.falar("Enviando o contato." if len(escolhidos) == 1
-                        else "Enviando %d contatos." % len(escolhidos),
+        self.fala.falar(tr("Enviando o contato.") if len(escolhidos) == 1
+                        else tr("Enviando %d contatos.") % len(escolhidos),
                         interromper=True)
 
     def _agendar_mensagem(self):
@@ -9585,11 +9587,11 @@ class Janela(wx.Frame):
             return
         conta_id, conversa_id, prov = destino
         if not getattr(prov, "PODE_AGENDAR", False):
-            self.fala.falar("Este serviço ainda não agenda mensagens.",
+            self.fala.falar(tr("Este serviço ainda não agenda mensagens."),
                             interromper=True)
             return
         if self.editando is not None:
-            self.fala.falar("Termine a edição e tente de novo.",
+            self.fala.falar(tr("Termine a edição e tente de novo."),
                             interromper=True)
             return
         from telezapp.interface.agendadas import DialogoAgendar
@@ -9620,7 +9622,7 @@ class Janela(wx.Frame):
             dlg.Destroy()
         resposta = self.resposta_a.id if self.resposta_a else ""
         mencoes = list(self.mencoes) or None
-        self.fala.falar("Agendando.", interromper=True)
+        self.fala.falar(tr("Agendando."), interromper=True)
         aceitam = [self._aceita_legenda(a.tipo) for a in anexos]
 
         def trabalho():
@@ -9672,7 +9674,7 @@ class Janela(wx.Frame):
             if feitos:
                 resto = ("%d já ficou agendado; o restante continua na caixa "
                          "e nos anexos." % len(feitos))
-            self.fala.falar("Não consegui agendar: %s. %s" % (motivo, resto),
+            self.fala.falar(tr("Não consegui agendar: %s. %s") % (motivo, resto),
                             interromper=True)
             return
         # o texto agendado sai da caixa, como se tivesse sido enviado
@@ -9687,9 +9689,9 @@ class Janela(wx.Frame):
         total = len(feitos)
         quantas = "" if not total else " (%s)" % (
             "1 mídia" if total == 1 else "%d mídias" % total)
-        self.fala.falar("Mensagem agendada para %s%s.%s" % (
+        self.fala.falar(tr("Mensagem agendada para %s%s.%s") % (
             ag.descricao(quando, datetime.now()), quantas,
-            " O TeleZapp precisa estar aberto e conectado nessa hora."
+            tr(" O TeleZapp precisa estar aberto e conectado nessa hora.")
             if local else ""), interromper=True)
 
     def _conferir_agendadas(self, repetir=True):
@@ -9827,12 +9829,12 @@ class Janela(wx.Frame):
         if r == wx.YES:
             for x in atrasadas:
                 prov.enviar_agendada(x["id"])
-            self.fala.falar("Enviando.", interromper=True)
+            self.fala.falar(tr("Enviando."), interromper=True)
         elif r == wx.NO:
             prov.descartar_agendadas([x["id"] for x in atrasadas])
-            self.fala.falar("Descartadas.", interromper=True)
+            self.fala.falar(tr("Descartadas."), interromper=True)
         else:
-            self.fala.falar("Ficaram na lista de Mensagens agendadas.",
+            self.fala.falar(tr("Ficaram na lista de Mensagens agendadas."),
                             interromper=True)
 
     @staticmethod
@@ -9848,7 +9850,7 @@ class Janela(wx.Frame):
             return
         conta_id, conversa_id, prov = destino
         if not getattr(prov, "PODE_AGENDAR", False):
-            self.fala.falar("Este serviço ainda não agenda mensagens.",
+            self.fala.falar(tr("Este serviço ainda não agenda mensagens."),
                             interromper=True)
             return
         from telezapp.interface.agendadas import DialogoAgendadas
@@ -9897,8 +9899,8 @@ class Janela(wx.Frame):
         achado = self._grupo_com_topicos()
         if achado is None:
             self.fala.falar(
-                "Selecione ou abra um grupo do Telegram dividido em "
-                "tópicos.", interromper=True)
+                tr("Selecione ou abra um grupo do Telegram dividido em "
+                "tópicos."), interromper=True)
             return
         grupo, prov = achado
         dlg = wx.TextEntryDialog(
@@ -9911,9 +9913,9 @@ class Janela(wx.Frame):
         finally:
             dlg.Destroy()
         if not titulo:
-            self.fala.falar("Escreva o nome do tópico.", interromper=True)
+            self.fala.falar(tr("Escreva o nome do tópico."), interromper=True)
             return
-        self.fala.falar("Criando o tópico.", interromper=True)
+        self.fala.falar(tr("Criando o tópico."), interromper=True)
 
         def trabalho():
             ok, texto, cid = prov.criar_topico(grupo.id, titulo)
@@ -9925,17 +9927,17 @@ class Janela(wx.Frame):
     def _topico_criado(self, grupo, ok, texto, cid):
         if not ok:
             bipe("erro")
-            self.fala.falar(texto or "Não consegui criar o tópico.",
+            self.fala.falar(texto or tr("Não consegui criar o tópico."),
                             interromper=True)
             return
         bipe("tarefa_pronta")
         conv = self.indice.get((grupo.conta_id, cid)) if cid else None
         if conv is not None:
-            self.fala.falar("Tópico criado.", interromper=True)
+            self.fala.falar(tr("Tópico criado."), interromper=True)
             self._abrir_conversa_de(conv)
         else:
-            self.fala.falar("Tópico criado. Ele aparece na lista de "
-                            "tópicos do grupo.", interromper=True)
+            self.fala.falar(tr("Tópico criado. Ele aparece na lista de "
+                            "tópicos do grupo."), interromper=True)
 
     def _nova_enquete(self):
         """Cria uma enquete na conversa aberta (WhatsApp e Telegram)."""
@@ -9946,7 +9948,7 @@ class Janela(wx.Frame):
             return
         conta_id, conversa_id, prov = destino
         if not getattr(prov, "PODE_CRIAR_ENQUETE", False):
-            self.fala.falar("Este serviço não cria enquetes.",
+            self.fala.falar(tr("Este serviço não cria enquetes."),
                             interromper=True)
             return
         servico = self.contas.servico(conta_id)
@@ -9967,7 +9969,7 @@ class Janela(wx.Frame):
         else:
             prov.criar_enquete(conversa_id, pergunta, opcoes, multipla,
                                anonima)
-        self.fala.falar("Criando a enquete.", interromper=True)
+        self.fala.falar(tr("Criando a enquete."), interromper=True)
         self.caixa.SetFocus()
 
     def _abrir_enquete(self, x=None):
@@ -9975,7 +9977,7 @@ class Janela(wx.Frame):
         deixa e a conta esta conectada, o voto."""
         x = x or self._mensagem_selecionada()
         if x is None or not m.enquete_de(x):
-            self.fala.falar("Esta mensagem não é uma enquete.",
+            self.fala.falar(tr("Esta mensagem não é uma enquete."),
                             interromper=True)
             return
         prov = self.contas.provedor(x.conta_id) if self.contas else None
@@ -10069,7 +10071,7 @@ class Janela(wx.Frame):
         prov = self.contas.provedores.get(x.conta_id)
         if prov is None:
             bipe("erro")
-            self.fala.falar("Esta conta não está disponível agora.")
+            self.fala.falar(tr("Esta conta não está disponível agora."))
             return
         if acao.get("tipo") == "entrar":
             self._entrar_no_grupo(x, acao, prov)
@@ -10086,8 +10088,8 @@ class Janela(wx.Frame):
             return
         if tipo == "robo_indisponivel":
             bipe("erro")
-            self.fala.falar("O TeleZapp não faz isso. Use o aplicativo "
-                            "oficial do Telegram.")
+            self.fala.falar(tr("O TeleZapp não faz isso. Use o aplicativo "
+                            "oficial do Telegram."))
             return
         if tipo == "robo_web":
             self._abrir_web_do_robo(x.conta_id, x.conversa_id,
@@ -10108,7 +10110,7 @@ class Janela(wx.Frame):
         except NotImplementedError:
             self._acoes_enviadas.pop()
             bipe("erro")
-            self.fala.falar("Este serviço ainda não responde a botões.")
+            self.fala.falar(tr("Este serviço ainda não responde a botões."))
 
     def _ver_anexos(self, x, acao):
         """Lista os arquivos anexados a uma mensagem (resposta do Muse com
@@ -10141,17 +10143,17 @@ class Janela(wx.Frame):
         from telezapp.interface import formulario_whatsapp as fw
         if not fw.disponivel():
             bipe("erro")
-            self.fala.falar("Os formulários precisam do WebView2 do "
-                            "Windows, que não está disponível.",
+            self.fala.falar(tr("Os formulários precisam do WebView2 do "
+                            "Windows, que não está disponível."),
                             interromper=True)
             return
-        self.fala.falar("Abrindo o formulário...", interromper=True)
+        self.fala.falar(tr("Abrindo o formulário..."), interromper=True)
 
         def trabalho():
             try:
                 dados = prov.buscar_formulario(x, acao)
             except Exception as e:
-                texto = str(e) if isinstance(e, RuntimeError) else                     "Não consegui abrir o formulário."
+                texto = str(e) if isinstance(e, RuntimeError) else                     tr("Não consegui abrir o formulário.")
                 log.info("formulário: %s", type(e).__name__)
                 wx.CallAfter(lambda: (bipe("erro"), self.fala.falar(
                     texto, interromper=True)))
@@ -10239,12 +10241,12 @@ class Janela(wx.Frame):
         opcoes = [(self.ROTULOS_ABRIR.get(x.tipo, "Abrir a mídia"),
                    lambda: self._abrir_midia(True, x))]
         if self.midias.caminho(x):
-            opcoes.append(("Salvar a mídia em um arquivo...", self._salvar_midia))
+            opcoes.append((tr("Salvar a mídia em um arquivo..."), self._salvar_midia))
         else:
-            opcoes.append(("Baixar a mídia sem abrir",
+            opcoes.append((tr("Baixar a mídia sem abrir"),
                            lambda: self._abrir_midia(False, x)))
         if x.tipo == m.FIGURINHA and x.segundos:
-            opcoes.append(("Tocar o áudio da figurinha",
+            opcoes.append((tr("Tocar o áudio da figurinha"),
                            lambda: self._tocar_audio_da_figurinha(x)))
         return opcoes
 
@@ -10258,7 +10260,7 @@ class Janela(wx.Frame):
             return
         if m.extras_de(x)["apagada"]:
             bipe("erro")
-            self.fala.falar("Esta mensagem foi apagada pelo autor.",
+            self.fala.falar(tr("Esta mensagem foi apagada pelo autor."),
                             interromper=True)
             return
         if self.banco.foi_limpa(x.conta_id, x.conversa_id, x.id):
@@ -10269,17 +10271,17 @@ class Janela(wx.Frame):
         if provedor is None or not hasattr(provedor,
                                            "baixar_audio_da_figurinha"):
             bipe("erro")
-            self.fala.falar("Não consegui tocar o áudio da figurinha.",
+            self.fala.falar(tr("Não consegui tocar o áudio da figurinha."),
                             interromper=True)
             return
-        self.fala.falar("Baixando o áudio da figurinha...", interromper=True)
+        self.fala.falar(tr("Baixando o áudio da figurinha..."), interromper=True)
 
         def trabalho():
             try:
                 caminho = provedor.baixar_audio_da_figurinha(x, lambda: False)
             except Exception as e:
                 texto = str(e) if isinstance(e, ErroMidia) else \
-                    "Não consegui baixar o áudio da figurinha."
+                    tr("Não consegui baixar o áudio da figurinha.")
                 log.info("áudio da figurinha: %s", type(e).__name__)
                 wx.CallAfter(lambda: (bipe("erro"), self.fala.falar(
                     texto, interromper=True)))
@@ -10296,12 +10298,12 @@ class Janela(wx.Frame):
                 return
             x = self._mensagem_selecionada()
         if x is None:
-            self.fala.falar("Nenhuma mensagem selecionada.", interromper=True)
+            self.fala.falar(tr("Nenhuma mensagem selecionada."), interromper=True)
             return
         if not self._genero_ia(x):
             bipe("erro")
-            self.fala.falar("Esta mensagem não tem áudio, imagem, vídeo, "
-                            "figurinha nem PDF para transcrever ou descrever.",
+            self.fala.falar(tr("Esta mensagem não tem áudio, imagem, vídeo, "
+                            "figurinha nem PDF para transcrever ou descrever."),
                             interromper=True)
             return
         if m.extras_de(x)["ia"].get("texto"):
@@ -10320,11 +10322,11 @@ class Janela(wx.Frame):
         if len(marcadas) < 2:
             return False
         if self._fila_ia is not None:
-            self.fala.falar("Ainda estou processando a fila anterior.",
+            self.fala.falar(tr("Ainda estou processando a fila anterior."),
                             interromper=True)
             return True
         if self._lote_resumo is not None:
-            self.fala.falar("Aguarde as mídias do resumo.", interromper=True)
+            self.fala.falar(tr("Aguarde as mídias do resumo."), interromper=True)
             return True
         ja, processar, fora, sem = [], [], [], []
         for y in marcadas:
@@ -10357,17 +10359,17 @@ class Janela(wx.Frame):
         total = len(processar)
 
         def andou(feitas, total):
-            self.SetStatusText("Processando mídias: %d de %d." %
+            self.SetStatusText(tr("Processando mídias: %d de %d.") %
                                (feitas, total))
 
         def fim(falhas):
             self._fila_ia = None
             self.SetStatusText("")
             feitas = total - falhas
-            texto = "%d de %d processadas" % (feitas, total)
+            texto = tr("%d de %d processadas") % (feitas, total)
             if falhas:
-                texto += "; " + ("1 falhou" if falhas == 1 else
-                                 "%d falharam" % falhas)
+                texto += "; " + (tr("1 falhou") if falhas == 1 else
+                                 tr("%d falharam") % falhas)
             texto += "."
             self.fala.falar(texto, interromper=False)
             # uma unica janela no fim, em vez de uma por mensagem que falhou
@@ -10404,12 +10406,12 @@ class Janela(wx.Frame):
             return []
         rotulo = self.ROTULOS_IA[genero]
         if m.extras_de(x)["ia"].get("texto"):
-            itens = [("Ver a " + m.rotulo_da_ia(x), lambda: self._ia_ver(x)),
-                     (rotulo + " de novo", lambda: self._ia_processar(x))]
+            itens = [(tr("Ver a ") + m.rotulo_da_ia(x), lambda: self._ia_ver(x)),
+                     (rotulo + tr(" de novo"), lambda: self._ia_processar(x))]
         else:
             itens = [(rotulo, lambda: self._ia_processar(x))]
         if genero in ("imagem", "figurinha") and be_my_eyes.instalado():
-            itens.append(("Descrever com o Be My Eyes",
+            itens.append((tr("Descrever com o Be My Eyes"),
                           lambda: self._bme_descrever(x)))
         return itens
 
@@ -10426,7 +10428,7 @@ class Janela(wx.Frame):
                 return
             self._bme_pendentes[x.chave] = x
             self.midias.baixar(x)
-            self.fala.falar("Baixando a mídia primeiro.", interromper=True)
+            self.fala.falar(tr("Baixando a mídia primeiro."), interromper=True)
             return
         leitura = None
         try:
@@ -10443,15 +10445,15 @@ class Janela(wx.Frame):
             if leitura is not None:
                 leitura.kill()
             bipe("erro")
-            self.fala.falar("Não consegui abrir a imagem no Be My Eyes.",
+            self.fala.falar(tr("Não consegui abrir a imagem no Be My Eyes."),
                             interromper=True)
             return
         if leitura is None:
-            self.fala.falar("Imagem enviada ao Be My Eyes. A descrição "
-                            "aparece na janela dele.", interromper=True)
+            self.fala.falar(tr("Imagem enviada ao Be My Eyes. A descrição "
+                            "aparece na janela dele."), interromper=True)
             return
-        self.fala.falar("Imagem enviada ao Be My Eyes. Vou trazer a "
-                        "descrição para a mensagem.", interromper=True)
+        self.fala.falar(tr("Imagem enviada ao Be My Eyes. Vou trazer a "
+                        "descrição para a mensagem."), interromper=True)
         genero = self._genero_ia(x) or "imagem"
 
         def esperar():
@@ -10463,8 +10465,8 @@ class Janela(wx.Frame):
     def _bme_resposta(self, x, genero, texto):
         if not texto:
             bipe("erro")
-            self.fala.falar("Não consegui trazer a descrição do Be My Eyes. "
-                            "Ela continua na janela dele.", interromper=True)
+            self.fala.falar(tr("Não consegui trazer a descrição do Be My Eyes. "
+                            "Ela continua na janela dele."), interromper=True)
             return
         resultado = SimpleNamespace(texto=texto, provedor="Be My Eyes",
                                     modelo="", falhas=())
@@ -10491,8 +10493,8 @@ class Janela(wx.Frame):
                 return
             bipe("erro")
             self.fala.falar(
-                "Marque e ordene os provedores para %s em Configurações, "
-                "Inteligência artificial." %
+                tr("Marque e ordene os provedores para %s em Configurações, "
+                "Inteligência artificial.") %
                 cat_ia.NOMES_DE_TAREFA[tarefa].lower(), interromper=True)
             self._configuracoes("Inteligência artificial")
             return
@@ -10502,8 +10504,8 @@ class Janela(wx.Frame):
                 return
             bipe("erro")
             self.fala.falar(
-                "Nenhum dos provedores marcados tem chave. Digite a chave em "
-                "Configurações, Inteligência artificial.", interromper=True)
+                tr("Nenhum dos provedores marcados tem chave. Digite a chave em "
+                "Configurações, Inteligência artificial."), interromper=True)
             self._configuracoes("Inteligência artificial")
             return
         # a fala de um video e transcrita a parte, pelos provedores de voz,
@@ -10515,7 +10517,7 @@ class Janela(wx.Frame):
                 if cat_ia.aceita(p, "audio") and self._ia_tem(p)]
         if x.chave in self._ia_ocupadas:
             if not auto:
-                self.fala.falar("Esta mensagem já está sendo processada.")
+                self.fala.falar(tr("Esta mensagem já está sendo processada."))
             return
         from telezapp.nucleo.ia import externos as externos_ia
         consentidos = self.cfg.get("ia_consentimento") or []
@@ -10525,9 +10527,9 @@ class Janela(wx.Frame):
             if p not in consentidos]
         if novos:
             if auto:
-                self.SetStatusText("A IA automática espera você autorizar "
+                self.SetStatusText(tr("A IA automática espera você autorizar "
                                    "os provedores: use o menu da mensagem "
-                                   "uma vez.")
+                                   "uma vez."))
                 return
             nomes = ", ".join(
                 "o Muse (o arquivo vai para a conversa dele no seu "
@@ -10561,7 +10563,7 @@ class Janela(wx.Frame):
             else:
                 self.midias.baixar(x)
             if not auto:
-                self.fala.falar("Baixando a mídia primeiro.",
+                self.fala.falar(tr("Baixando a mídia primeiro."),
                                 interromper=not em_fila)
             return
         modelos = dict(self.cfg.get("ia_modelos") or {})
@@ -10572,7 +10574,7 @@ class Janela(wx.Frame):
         self._ia_ocupadas.add(x.chave)
         if not auto:
             primeiro = total[0]
-            self.fala.falar("Enviando para %s. Aviso quando terminar." %
+            self.fala.falar(tr("Enviando para %s. Aviso quando terminar.") %
                             (("o " + externos[primeiro].nome[0].lower() +
                               externos[primeiro].nome[1:]
                               if externos[primeiro].nome.startswith("Bot")
@@ -10620,11 +10622,11 @@ class Janela(wx.Frame):
         if not com_chave and not externos:
             bipe("erro")
             self.fala.falar(
-                "Marque os provedores de imagem e digite a chave em "
-                "Configurações, Inteligência artificial."
+                tr("Marque os provedores de imagem e digite a chave em "
+                "Configurações, Inteligência artificial.")
                 if not ordem else
-                "Nenhum dos provedores marcados tem chave. Digite a chave em "
-                "Configurações, Inteligência artificial.", interromper=True)
+                tr("Nenhum dos provedores marcados tem chave. Digite a chave em "
+                "Configurações, Inteligência artificial."), interromper=True)
             self._configuracoes("Inteligência artificial")
             return
         from telezapp.nucleo.ia import externos as externos_ia
@@ -10653,7 +10655,7 @@ class Janela(wx.Frame):
         chaves = {p: self._ia_chave(p) for p in com_chave}
         total = self._ordem_com_externos(genero, externos)
         primeiro = total[0]
-        self.fala.falar("Enviando para %s. Aviso quando terminar." %
+        self.fala.falar(tr("Enviando para %s. Aviso quando terminar.") %
                         (externos[primeiro].nome if primeiro in externos else
                          cat_ia.PROVEDORES[primeiro].nome),
                         interromper=True)
@@ -10746,7 +10748,7 @@ class Janela(wx.Frame):
         if resultado.provedor == "Be My Eyes":
             # o Be My Eyes ja falou o texto pelo leitor de tela: so avisa que
             # a descricao esta na linha, para nao repetir
-            self.fala.falar("Descrição na mensagem.", interromper=False)
+            self.fala.falar(tr("Descrição na mensagem."), interromper=False)
             return
         if genero == "pdf" and not em_fila:
             self._ia_ver(x)
@@ -10764,10 +10766,10 @@ class Janela(wx.Frame):
         roda na janela com o Resultado."""
         if not (texto or "").strip():
             bipe("erro")
-            self.fala.falar("Não há texto para isso.", interromper=True)
+            self.fala.falar(tr("Não há texto para isso."), interromper=True)
             return
         if self._ia_texto_ocupada:
-            self.fala.falar("Ainda estou esperando a resposta anterior.",
+            self.fala.falar(tr("Ainda estou esperando a resposta anterior."),
                             interromper=True)
             return
         from telezapp.nucleo.ia import externos
@@ -10777,8 +10779,8 @@ class Janela(wx.Frame):
         if not ordem and muse is None:
             bipe("erro")
             self.fala.falar(
-                "Marque e ordene os provedores para %s em Configurações, "
-                "Inteligência artificial." %
+                tr("Marque e ordene os provedores para %s em Configurações, "
+                "Inteligência artificial.") %
                 cat_ia.NOMES_DE_TAREFA[tarefa].lower(),
                 interromper=True)
             self._configuracoes("Inteligência artificial")
@@ -10787,8 +10789,8 @@ class Janela(wx.Frame):
         if not com_chave and muse is None:
             bipe("erro")
             self.fala.falar(
-                "Nenhum dos provedores marcados tem chave. Digite a chave em "
-                "Configurações, Inteligência artificial.", interromper=True)
+                tr("Nenhum dos provedores marcados tem chave. Digite a chave em "
+                "Configurações, Inteligência artificial."), interromper=True)
             self._configuracoes("Inteligência artificial")
             return
         total = [p for p in bruta if p in com_chave or
@@ -10817,8 +10819,8 @@ class Janela(wx.Frame):
         chaves = {p: self._ia_chave(p) for p in com_chave}
         externos_texto = {externos.MUSE: muse} if muse is not None else {}
         self._ia_texto_ocupada = True
-        self.fala.falar("Enviando para %s. Aviso quando terminar." %
-                        ("o Muse" if total[0] == externos.MUSE
+        self.fala.falar(tr("Enviando para %s. Aviso quando terminar.") %
+                        (tr("o Muse") if total[0] == externos.MUSE
                          else cat_ia.PROVEDORES[total[0]].nome),
                         interromper=True)
 
@@ -10861,7 +10863,7 @@ class Janela(wx.Frame):
         self.caixa.SelectAll()
         self.caixa.WriteText(novo)
         self.caixa.SetFocus()
-        self.fala.falar("%s: %s. Control Z desfaz." % (aviso, novo),
+        self.fala.falar(tr("%s: %s. Control Z desfaz.") % (aviso, novo),
                         interromper=True)
 
     @seguro
@@ -10870,7 +10872,7 @@ class Janela(wx.Frame):
 
         def pronto(r):
             if r.texto.strip() == original.strip():
-                self.fala.falar("Não achei nada para corrigir.",
+                self.fala.falar(tr("Não achei nada para corrigir."),
                                 interromper=True)
                 return
             self._ia_colocar_na_caixa(original, r.texto, "Texto corrigido")
@@ -10896,7 +10898,7 @@ class Janela(wx.Frame):
         if escolher_tom:
             if not original.strip():
                 bipe("erro")
-                self.fala.falar("Não há texto para isso.", interromper=True)
+                self.fala.falar(tr("Não há texto para isso."), interromper=True)
                 return
             tom = self._escolher_da_lista(
                 "Tom da mensagem", "Em que tom a IA deve escrever?",
@@ -10950,12 +10952,12 @@ class Janela(wx.Frame):
             return False
         prov, bot = alvo
         if self._ia_texto_ocupada:
-            self.fala.falar("Ainda estou esperando a resposta anterior.",
+            self.fala.falar(tr("Ainda estou esperando a resposta anterior."),
                             interromper=True)
             return True
         self._ia_texto_ocupada = True
         nome = "@" + bot.lstrip("@")
-        self.fala.falar("Enviando para o bot %s. Aviso quando terminar." %
+        self.fala.falar(tr("Enviando para o bot %s. Aviso quando terminar.") %
                         nome, interromper=True)
 
         def trabalho():
@@ -10983,8 +10985,8 @@ class Janela(wx.Frame):
                                    provedor="Bot do Telegram"))
             return
         log.info("o bot tradutor não respondeu: %s", erro)
-        self.fala.falar("O bot %s não traduziu (%s). Vou usar os provedores."
-                        % (nome, erro or "sem resposta"), interromper=True)
+        self.fala.falar(tr("O bot %s não traduziu (%s). Vou usar os provedores.")
+                        % (nome, erro or tr("sem resposta")), interromper=True)
         senao()
 
     @seguro
@@ -10992,7 +10994,7 @@ class Janela(wx.Frame):
         original = self.caixa.GetValue()
         if not original.strip():
             bipe("erro")
-            self.fala.falar("Não há texto para isso.", interromper=True)
+            self.fala.falar(tr("Não há texto para isso."), interromper=True)
             return
 
         destino = self._idioma_de_traducao()
@@ -11015,7 +11017,7 @@ class Janela(wx.Frame):
         texto = self._texto_para_ia(x)
         if not texto:
             bipe("erro")
-            self.fala.falar("Selecione uma mensagem com texto para traduzir.",
+            self.fala.falar(tr("Selecione uma mensagem com texto para traduzir."),
                             interromper=True)
             return
         destino = self._idioma_de_traducao()
@@ -11052,7 +11054,7 @@ class Janela(wx.Frame):
         conv = self.indice.get(self.atual)
         n = max(self.marcador_n or 0, getattr(conv, "nao_lidas", 0) or 0)
         if n <= 0:
-            self.fala.falar("Não há mensagens não lidas nesta conversa.",
+            self.fala.falar(tr("Não há mensagens não lidas nesta conversa."),
                             interromper=True)
             return
         self._resumir_mensagens(
@@ -11090,8 +11092,8 @@ class Janela(wx.Frame):
         """Resume as mensagens; se houver audio ou imagem sem texto da IA,
         pergunta antes se processa."""
         if self._lote_resumo is not None:
-            self.fala.falar("Ainda estou processando as mídias do resumo "
-                            "anterior.", interromper=True)
+            self.fala.falar(tr("Ainda estou processando as mídias do resumo "
+                            "anterior."), interromper=True)
             return
         plano = resumo_midias.planejar(
             [x for x in msgs if not x.id.startswith("local-")],
@@ -11195,7 +11197,7 @@ class Janela(wx.Frame):
                 else:           # ja esta na fila da IA: _ia_pronto limpa a marca
                     self._ia_canceladas.add(chave)
         janela.fechar()
-        self.fala.falar("Resumo cancelado.", interromper=True)
+        self.fala.falar(tr("Resumo cancelado."), interromper=True)
 
     def _pedir_resumo(self, msgs, conv, titulo, de_fora=0):
         """Pede o resumo; `de_fora`: midias sem texto, avisadas junto dele."""
@@ -11212,15 +11214,15 @@ class Janela(wx.Frame):
     def _ia_resumir_mensagem(self):
         x = self._mensagem_selecionada()
         if x is None:
-            self.fala.falar("Selecione uma mensagem para resumir.",
+            self.fala.falar(tr("Selecione uma mensagem para resumir."),
                             interromper=True)
             return
         texto = self._texto_para_ia(x)
         if not texto:
             bipe("erro")
-            self.fala.falar("Esta mensagem não tem texto para resumir. Para "
+            self.fala.falar(tr("Esta mensagem não tem texto para resumir. Para "
                             "áudio, imagem, vídeo ou PDF, use o item de "
-                            "transcrever ou descrever.", interromper=True)
+                            "transcrever ou descrever."), interromper=True)
             return
 
         def pronto(r):
@@ -11251,17 +11253,17 @@ class Janela(wx.Frame):
             lista.append(list(conv.chave))
         self.cfg.set("ia_automatica_conversas", lista)
         if not ligar:
-            self.fala.falar("Transcrição e descrição automáticas desligadas "
-                            "em %s." % conv.nome, interromper=True)
+            self.fala.falar(tr("Transcrição e descrição automáticas desligadas "
+                            "em %s.") % conv.nome, interromper=True)
             return
         self.fala.falar(
-            "Transcrição e descrição automáticas ligadas em %s. Valem para "
+            tr("Transcrição e descrição automáticas ligadas em %s. Valem para "
             "as mensagens que chegarem daqui para frente, conforme as "
-            "opções de Configurações, Inteligência artificial." % conv.nome,
+            "opções de Configurações, Inteligência artificial.") % conv.nome,
             interromper=True)
         if not self.cfg.get("ia_ordem"):
-            self.fala.falar("Falta marcar os provedores e digitar a chave em "
-                            "Configurações, Inteligência artificial.")
+            self.fala.falar(tr("Falta marcar os provedores e digitar a chave em "
+                            "Configurações, Inteligência artificial."))
 
     def _ia_automatica(self, msg):
         """Mensagem recebida numa conversa com a IA automatica ligada."""
@@ -11282,8 +11284,8 @@ class Janela(wx.Frame):
         """O texto feito pela IA, numa caixa de leitura com Copiar e Salvar."""
         ia = m.extras_de(x)["ia"]
         if not ia.get("texto"):
-            self.fala.falar("Esta mensagem ainda não tem texto da "
-                            "inteligência artificial.")
+            self.fala.falar(tr("Esta mensagem ainda não tem texto da "
+                            "inteligência artificial."))
             return
         rotulo = m.rotulo_da_ia(x)
         rodape = "\n\n(%s, %s)" % (ia.get("provedor", ""),
@@ -11306,9 +11308,9 @@ class Janela(wx.Frame):
                 f.write(texto)
         except OSError:
             bipe("erro")
-            self.fala.falar("Não consegui salvar o arquivo.")
+            self.fala.falar(tr("Não consegui salvar o arquivo."))
             return
-        self.fala.falar("Texto salvo.")
+        self.fala.falar(tr("Texto salvo."))
 
     def _escolher_conta_para_grupo(self, contas):
         """[(id, nome)] -> o id da conta; pergunta qual se houver mais de
@@ -11359,8 +11361,8 @@ class Janela(wx.Frame):
                     "telefone") or dados["id"]))
         if not contas:
             bipe("erro")
-            self.fala.falar("Nenhuma conta conectada entra em grupos por "
-                            "link.", interromper=True)
+            self.fala.falar(tr("Nenhuma conta conectada entra em grupos por "
+                            "link."), interromper=True)
             return
         conta_id = self._escolher_conta_para_grupo(contas)
         if conta_id is None:
@@ -11377,8 +11379,8 @@ class Janela(wx.Frame):
         acao = ng.acao_do_link(texto)
         if not acao:
             bipe("erro")
-            self.fala.falar("Isso não parece um link de convite de grupo "
-                            "ou canal.", interromper=True)
+            self.fala.falar(tr("Isso não parece um link de convite de grupo "
+                            "ou canal."), interromper=True)
             wx.MessageBox("Isso não parece um link de convite de grupo ou "
                           "canal.", NOME, wx.OK | wx.ICON_WARNING, self)
             return
@@ -11387,7 +11389,7 @@ class Janela(wx.Frame):
     def _entrar_no_grupo(self, x, acao, prov):
         """Botao "Entrar no grupo": mostra o que o convite diz e, se a pessoa
         confirmar, entra. As consultas ao servico rodam fora da janela."""
-        self.fala.falar("Consultando o convite...", interromper=True)
+        self.fala.falar(tr("Consultando o convite..."), interromper=True)
 
         def trabalho():
             try:
@@ -11415,7 +11417,7 @@ class Janela(wx.Frame):
                     "https://t.me/" + acao["usuario"]), False)
             return
         if previa.get("ja_participa"):
-            texto = "Você já está em %s." % previa["nome"]
+            texto = tr("Você já está em %s.") % previa["nome"]
             self.fala.falar(texto, interromper=True)
             wx.MessageBox(texto, NOME, wx.OK | wx.ICON_INFORMATION, self)
             return
@@ -11435,7 +11437,7 @@ class Janela(wx.Frame):
             wx.YES_NO | wx.ICON_QUESTION, self, self.cfg)
         if r != wx.YES:
             return
-        self.fala.falar("Entrando...", interromper=True)
+        self.fala.falar(tr("Entrando..."), interromper=True)
 
         def trabalho():
             try:
@@ -11485,7 +11487,7 @@ class Janela(wx.Frame):
                 return
         if not cid:
             bipe("erro")
-            self.fala.falar("Não consegui localizar esta pessoa.",
+            self.fala.falar(tr("Não consegui localizar esta pessoa."),
                             interromper=True)
             return
         chave = (x.conta_id, cid)
@@ -11503,7 +11505,7 @@ class Janela(wx.Frame):
         if self.atual is not None:
             self._fechar_conversa()
         self._abrir_conversa(conv)
-        self.fala.falar("Conversa com %s." % conv.nome, interromper=True)
+        self.fala.falar(tr("Conversa com %s.") % conv.nome, interromper=True)
 
     @seguro
     def _nova_mensagem(self):
@@ -11520,7 +11522,7 @@ class Janela(wx.Frame):
             and self.contas.provedor(d["id"]) is not None]
         if not contas:
             bipe("erro")
-            self.fala.falar("Nenhuma conta conectada para enviar.",
+            self.fala.falar(tr("Nenhuma conta conectada para enviar."),
                             interromper=True)
             return
         grupos_ids = set()
@@ -11917,8 +11919,8 @@ class Janela(wx.Frame):
                   and self.contas.provedor(d["id"]) is not None]
         if not contas:
             bipe("erro")
-            self.fala.falar("%s é do WhatsApp, e nenhuma conta do "
-                            "WhatsApp está conectada." % quem.capitalize(),
+            self.fala.falar(tr("%s é do WhatsApp, e nenhuma conta do "
+                            "WhatsApp está conectada.") % quem.capitalize(),
                             interromper=True)
             return
         conta_id = contas[0][0]
@@ -11956,7 +11958,7 @@ class Janela(wx.Frame):
         from telezapp.interface import contatos
         from telezapp.nucleo import nova_mensagem as nm
         if self.chamada is not None and self.chamada.ativa:
-            self.fala.falar("Já há uma chamada em andamento.",
+            self.fala.falar(tr("Já há uma chamada em andamento."),
                             interromper=True)
             self._mostrar_chamada()
             return
@@ -11970,9 +11972,9 @@ class Janela(wx.Frame):
                 self._provedor_de_chamada(d["id"]), "suporta_video", False))]
         if not contas:
             bipe("erro")
-            self.fala.falar("Nenhuma conta conectada faz chamadas de vídeo."
+            self.fala.falar(tr("Nenhuma conta conectada faz chamadas de vídeo.")
                             if video else
-                            "Nenhuma conta conectada faz chamadas.",
+                            tr("Nenhuma conta conectada faz chamadas."),
                             interromper=True)
             return
 
@@ -12025,7 +12027,7 @@ class Janela(wx.Frame):
                     m.SERVICOS.get(servico, servico)), servico))
         if not contas:
             bipe("erro")
-            self.fala.falar("Nenhuma conta conectada cria %s." %
+            self.fala.falar(tr("Nenhuma conta conectada cria %s.") %
                             cc.NOMES[tipo][1], interromper=True)
             return
         dlg = DialogoCriarConversa(self, tipo, contas)
@@ -12038,7 +12040,7 @@ class Janela(wx.Frame):
         prov = self.contas.provedor(conta_id)
         if prov is None:
             return
-        self.fala.falar("Criando. Aviso quando terminar.", interromper=True)
+        self.fala.falar(tr("Criando. Aviso quando terminar."), interromper=True)
 
         def trabalho():
             try:
@@ -12110,13 +12112,13 @@ class Janela(wx.Frame):
         servico garantiu que o telefone nao existe."""
         bipe("erro")
         if self._sem_whatsapp:
-            texto = ("%s Confira o número: no Brasil, o app já tentou com e "
-                     "sem o 9 depois do DDD." % self._sem_whatsapp)
+            texto = (tr("%s Confira o número: no Brasil, o app já tentou com e "
+                     "sem o 9 depois do DDD.") % self._sem_whatsapp)
             self._sem_whatsapp = ""
         else:
-            texto = ("Não encontrei %s. Use o nome de um contato ou "
+            texto = (tr("Não encontrei %s. Use o nome de um contato ou "
                      "conversa, um telefone no formato internacional (como "
-                     "+55 51 99999 8888) ou um @usuário." % destino)
+                     "+55 51 99999 8888) ou um @usuário.") % destino)
         self.fala.falar(texto, interromper=True)
 
     def _responder(self):
@@ -12124,9 +12126,9 @@ class Janela(wx.Frame):
         if x is None or x.id.startswith("local-") or self._somente_leitura():
             return
         self.resposta_a = x
-        autor = "você" if x.minha else (x.autor or "mensagem")
+        autor = tr("você") if x.minha else (x.autor or tr("mensagem"))
         self._rotular_caixa(autor)
-        self.fala.falar("Respondendo a %s. Esc cancela a resposta." % autor)
+        self.fala.falar(tr("Respondendo a %s. Esc cancela a resposta.") % autor)
         self._mostrar_caixa()
 
     def _pode_responder_em_particular(self, x):
@@ -12151,16 +12153,16 @@ class Janela(wx.Frame):
         canal do Telegram. Esc volta ao canal."""
         x = self._mensagem_selecionada()
         if x is None:
-            self.fala.falar("Selecione um post de canal.", interromper=True)
+            self.fala.falar(tr("Selecione um post de canal."), interromper=True)
             return
         if not self._pode_ver_comentarios(x):
-            self.fala.falar("Esta mensagem não tem comentários.",
+            self.fala.falar(tr("Esta mensagem não tem comentários."),
                             interromper=True)
             return
         prov = self.contas.provedor(x.conta_id)
         canal = self.indice.get((x.conta_id, x.conversa_id))
         resumo = " ".join(m.conteudo(x).split())[:50]
-        self.fala.falar("Abrindo os comentários...", interromper=True)
+        self.fala.falar(tr("Abrindo os comentários..."), interromper=True)
 
         def trabalho():
             try:
@@ -12190,11 +12192,11 @@ class Janela(wx.Frame):
         if x is None:
             x = self._mensagem_selecionada()
         if x is None:
-            self.fala.falar("Selecione uma mensagem.")
+            self.fala.falar(tr("Selecione uma mensagem."))
             return
         if not self._pode_responder_em_particular(x):
-            self.fala.falar("Só dá para responder em particular a uma "
-                            "mensagem de outra pessoa num grupo.")
+            self.fala.falar(tr("Só dá para responder em particular a uma "
+                            "mensagem de outra pessoa num grupo."))
             return
         prov = self.contas.provedor(x.conta_id)
         id_, telefone, _ = prov.pessoa_da_mensagem(x)
@@ -12216,8 +12218,8 @@ class Janela(wx.Frame):
         self.resposta_a = x
         autor = x.autor or conv.nome or "mensagem"
         self._rotular_caixa(autor)
-        self.fala.falar("Respondendo em particular a %s, na conversa com "
-                        "%s. Esc cancela a resposta." % (autor, conv.nome),
+        self.fala.falar(tr("Respondendo em particular a %s, na conversa com "
+                        "%s. Esc cancela a resposta.") % (autor, conv.nome),
                         interromper=True)
         self._mostrar_caixa()
 
@@ -12256,14 +12258,14 @@ class Janela(wx.Frame):
         if x is None:
             x = self._mensagem_selecionada()
         if x is None:
-            self.fala.falar("Selecione uma mensagem.")
+            self.fala.falar(tr("Selecione uma mensagem."))
             return
         if not self._pode_editar(x):
             bipe("erro")
             self.fala.falar(
-                "Só dá para editar mensagens de texto suas, enviadas há "
+                tr("Só dá para editar mensagens de texto suas, enviadas há "
                 "pouco tempo (15 minutos no WhatsApp, 48 horas no "
-                "Telegram), com a conta conectada.", interromper=True)
+                "Telegram), com a conta conectada."), interromper=True)
             return
         if self._somente_leitura():
             return
@@ -12272,7 +12274,7 @@ class Janela(wx.Frame):
         self.editando = x
         self.caixa.SetValue(x.texto)
         self._rotular_caixa()
-        self.fala.falar("Editando a mensagem. %s salva, Esc cancela." %
+        self.fala.falar(tr("Editando a mensagem. %s salva, Esc cancela.") %
                         self._tecla_de_enviar(), interromper=True)
         self.caixa.SetFocus()
         self.caixa.SetInsertionPointEnd()
@@ -12283,20 +12285,20 @@ class Janela(wx.Frame):
         if x is None:
             x = self._mensagem_selecionada()
         if x is None:
-            self.fala.falar("Selecione uma mensagem.")
+            self.fala.falar(tr("Selecione uma mensagem."))
             return
         prov = self.contas.provedor(x.conta_id) if self.contas else None
         if prov is None or not getattr(prov, "PODE_REAGIR", False):
-            self.fala.falar("Este serviço não aceita reações.")
+            self.fala.falar(tr("Este serviço não aceita reações."))
             return
         if x.id.startswith("local-") or m.extras_de(x)["apagada"]:
             bipe("erro")
-            self.fala.falar("Não dá para reagir a esta mensagem.",
+            self.fala.falar(tr("Não dá para reagir a esta mensagem."),
                             interromper=True)
             return
         if self.estados.get(x.conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("A conta não está conectada.", interromper=True)
+            self.fala.falar(tr("A conta não está conectada."), interromper=True)
             return
         atual = m.minha_reacao(x)
         escolha = ui_emojis.escolher_reacao(self, atual, self.fala)
@@ -12308,11 +12310,11 @@ class Janela(wx.Frame):
         if escolha == ui_emojis.TIRAR:
             escolha = ""
         elif escolha == atual:
-            self.fala.falar("Você já reagiu com este emoji.")
+            self.fala.falar(tr("Você já reagiu com este emoji."))
             return
         prov.reagir(x, escolha)
-        self.fala.falar("Reação removida." if not escolha else
-                        "Reagindo com %s." % emoji_falado(escolha),
+        self.fala.falar(tr("Reação removida.") if not escolha else
+                        tr("Reagindo com %s.") % emoji_falado(escolha),
                         interromper=True)
 
     def _inserir_emoji(self):
@@ -12327,7 +12329,7 @@ class Janela(wx.Frame):
         if not simbolo:
             return
         self.caixa.WriteText(simbolo)
-        self.fala.falar("Emoji inserido: %s." % emoji_falado(simbolo),
+        self.fala.falar(tr("Emoji inserido: %s.") % emoji_falado(simbolo),
                         interromper=True)
 
     def _corretor(self):
@@ -12339,9 +12341,9 @@ class Janela(wx.Frame):
         if not self._corretor_ort.disponivel:
             bipe("erro")
             self.fala.falar(
-                "O Windows não tem o dicionário %s. Instale o idioma em "
+                tr("O Windows não tem o dicionário %s. Instale o idioma em "
                 "Configurações do Windows, Hora e idioma, ou escolha outro "
-                "idioma do corretor nas configurações do TeleZapp." % idioma,
+                "idioma do corretor nas configurações do TeleZapp.") % idioma,
                 interromper=True)
             return None
         return self._corretor_ort
@@ -12354,7 +12356,7 @@ class Janela(wx.Frame):
             return False
         texto = self.caixa.GetValue()
         if not texto.strip():
-            self.fala.falar("A caixa de digitar está vazia.",
+            self.fala.falar(tr("A caixa de digitar está vazia."),
                             interromper=True)
             return False
         corretor = self._corretor()
@@ -12367,8 +12369,8 @@ class Janela(wx.Frame):
             self.caixa.SetInsertionPointEnd()
         self.caixa.SetFocus()
         if fim and not ao_enviar:
-            self.fala.falar("Ortografia verificada." if mudou or novo != texto
-                            else "Nenhum erro de ortografia.",
+            self.fala.falar(tr("Ortografia verificada.") if mudou or novo != texto
+                            else tr("Nenhum erro de ortografia."),
                             interromper=True)
         return fim
 
@@ -12411,36 +12413,36 @@ class Janela(wx.Frame):
         self._rascunho_da_edicao = ""
         self._rotular_caixa()
         if falar:
-            self.fala.falar("Edição cancelada.")
+            self.fala.falar(tr("Edição cancelada."))
 
     def _salvar_edicao(self):
         x = self.editando
         texto = self.caixa.GetValue().strip()
         if not texto:
             bipe("erro")
-            self.fala.falar("A mensagem não pode ficar vazia. Para apagar, "
-                            "use Apagar mensagem.", interromper=True)
+            self.fala.falar(tr("A mensagem não pode ficar vazia. Para apagar, "
+                            "use Apagar mensagem."), interromper=True)
             return
         if texto == x.texto:
             self._cancelar_edicao(falar=False)
-            self.fala.falar("Nada mudou.", interromper=True)
+            self.fala.falar(tr("Nada mudou."), interromper=True)
             return
         if not self._pode_editar(x):
             self._cancelar_edicao(falar=False)
             bipe("erro")
-            self.fala.falar("Já não dá mais para editar esta mensagem.",
+            self.fala.falar(tr("Já não dá mais para editar esta mensagem."),
                             interromper=True)
             return
         prov = self.contas.provedor(x.conta_id)
         self._cancelar_edicao(falar=False)
         prov.editar_mensagem(x, texto)
-        self.fala.falar("Salvando a edição.", interromper=True)
+        self.fala.falar(tr("Salvando a edição."), interromper=True)
         self.lista_msgs.SetFocus()
 
     def _cancelar_resposta(self):
         self.resposta_a = None
         self._rotular_caixa()
-        self.fala.falar("Resposta cancelada.")
+        self.fala.falar(tr("Resposta cancelada."))
 
     def _copiar(self):
         if self._em_massa_msg("copiar"):
@@ -12480,8 +12482,8 @@ class Janela(wx.Frame):
         rotulo = m.rotulo_da_ia(x)
         if not rotulo:
             bipe("erro")
-            self.fala.falar("Esta mensagem não tem transcrição nem "
-                            "descrição.", interromper=True)
+            self.fala.falar(tr("Esta mensagem não tem transcrição nem "
+                            "descrição."), interromper=True)
             return
         self._copiar_texto(m.extras_de(x)["ia"]["texto"],
                            "%s copiada." % rotulo.capitalize())
@@ -12490,8 +12492,8 @@ class Janela(wx.Frame):
         """Um item "Copiar ..." do menu da mensagem: o texto, o endereco ou o
         arquivo da midia (baixada na hora, se ainda nao estiver)."""
         if m.extras_de(x)["apagada"]:
-            self._avisar_apagado("A mensagem foi apagada. Não há conteúdo "
-                                 "para copiar.")
+            self._avisar_apagado(tr("A mensagem foi apagada. Não há conteúdo "
+                                 "para copiar."))
             return
         if tipo != "midia":
             self._copiar_texto(valor)
@@ -12499,7 +12501,7 @@ class Janela(wx.Frame):
         if self.midias is None or x.id.startswith("local-"):
             return
         if self.banco.foi_limpa(x.conta_id, x.conversa_id, x.id):
-            self._avisar_apagado("O conteúdo foi apagado. " + TEXTO_LIMPA)
+            self._avisar_apagado(tr("O conteúdo foi apagado. ") + TEXTO_LIMPA)
             return
         caminho = self.midias.caminho(x)
         if not caminho:
@@ -12528,10 +12530,10 @@ class Janela(wx.Frame):
                 wx.TheClipboard.Flush()    # continua ali depois de fechar o app
             finally:
                 wx.TheClipboard.Close()
-            self.fala.falar("Mídia copiada.")
+            self.fala.falar(tr("Mídia copiada."))
         else:
             bipe("erro")
-            self.fala.falar("Não consegui usar a área de transferência.")
+            self.fala.falar(tr("Não consegui usar a área de transferência."))
 
     def _avisar_apagado(self, texto):
         bipe("erro")
@@ -12543,19 +12545,19 @@ class Janela(wx.Frame):
         self.cfg.set("depuracao", bool(ligado))
         self.banco.depuracao = bool(ligado)
         if ligado:
-            self.fala.falar("Modo de depuração ligado. As mensagens novas do "
-                            "WhatsApp passam a ter a estrutura guardada.")
+            self.fala.falar(tr("Modo de depuração ligado. As mensagens novas do "
+                            "WhatsApp passam a ter a estrutura guardada."))
         else:
             self.banco.limpar_depuracao()
-            self.fala.falar("Modo de depuração desligado. As estruturas "
-                            "guardadas foram apagadas.")
+            self.fala.falar(tr("Modo de depuração desligado. As estruturas "
+                            "guardadas foram apagadas."))
 
     def _log_detalhado(self, ligado):
         self.cfg.set("log_detalhado_whatsapp", bool(ligado))
         self.fala.falar(
-            "Registro técnico detalhado do WhatsApp %s. Vale na próxima "
-            "abertura do TeleZapp; feche e abra o programa." % (
-                "ligado" if ligado else "desligado"))
+            tr("Registro técnico detalhado do WhatsApp %s. Vale na próxima "
+            "abertura do TeleZapp; feche e abra o programa.") % (
+                tr("ligado") if ligado else tr("desligado")))
 
     def _area_de_transferencia(self, texto):
         if wx.TheClipboard.Open():
@@ -12564,7 +12566,7 @@ class Janela(wx.Frame):
                 wx.TheClipboard.Flush()    # continua ali depois de fechar o app
             finally:
                 wx.TheClipboard.Close()
-        self.fala.falar("Texto de depuração copiado.")
+        self.fala.falar(tr("Texto de depuração copiado."))
 
     def _salvar_depuracao(self, texto):
         nome = time.strftime("telezapp_depuracao_%Y%m%d_%H%M%S.txt")
@@ -12574,14 +12576,14 @@ class Janela(wx.Frame):
                 f.write(texto)
         except OSError:
             bipe("erro")
-            self.fala.falar("Não consegui salvar o arquivo.")
+            self.fala.falar(tr("Não consegui salvar o arquivo."))
             return
-        self.fala.falar("Salvo em " + caminho)
+        self.fala.falar(tr("Salvo em ") + caminho)
 
     def _depurar_mensagem(self):
         x = self._mensagem_selecionada()
         if x is None:
-            self.fala.falar("Nenhuma mensagem selecionada.")
+            self.fala.falar(tr("Nenhuma mensagem selecionada."))
             return
         conv = self.indice.get((x.conta_id, x.conversa_id))
         recibos = self.banco.recibos(x.conta_id, x.conversa_id, x.id)
@@ -12621,10 +12623,10 @@ class Janela(wx.Frame):
         if conv is None:
             conv = self._conversa_privada_em_foco()
         if conv is None or conv.tipo != "privada":
-            self.fala.falar("Selecione uma conversa com uma pessoa.")
+            self.fala.falar(tr("Selecione uma conversa com uma pessoa."))
             return
         if not self._pode_bloquear(conv.conta_id):
-            self.fala.falar("Esta conta não bloqueia pessoas por aqui.")
+            self.fala.falar(tr("Esta conta não bloqueia pessoas por aqui."))
             return
         bloqueados.alternar(
             self, self.contas.provedor(conv.conta_id), conv.id, conv.nome,
@@ -12643,7 +12645,7 @@ class Janela(wx.Frame):
             and self._pode_bloquear(d["id"])]
         if not contas:
             bipe("erro")
-            self.fala.falar("Nenhuma conta conectada bloqueia pessoas.",
+            self.fala.falar(tr("Nenhuma conta conectada bloqueia pessoas."),
                             interromper=True)
             return None
 
@@ -12677,7 +12679,7 @@ class Janela(wx.Frame):
                         False)]
         if not contas:
             bipe("erro")
-            self.fala.falar("Nenhuma conta conectada edita o perfil.",
+            self.fala.falar(tr("Nenhuma conta conectada edita o perfil."),
                             interromper=True)
             return
         conta_id = contas[0][0]
@@ -12702,7 +12704,7 @@ class Janela(wx.Frame):
                 log.exception("ler o perfil")
                 atual, erro = None, "Não consegui ler o seu perfil."
             wx.CallAfter(self._perfil_lido, conta_id, atual, erro)
-        self.fala.falar("Lendo o seu perfil.", interromper=True)
+        self.fala.falar(tr("Lendo o seu perfil."), interromper=True)
         threading.Thread(target=ler, daemon=True, name="ler-perfil").start()
 
     @seguro
@@ -12738,7 +12740,7 @@ class Janela(wx.Frame):
                           wx.OK | wx.ICON_WARNING, self)
             valores = novos             # reabre com o que ela digitou
         if not mudadas and not foto:
-            self.fala.falar("Nada mudou no perfil.", interromper=True)
+            self.fala.falar(tr("Nada mudou no perfil."), interromper=True)
             return
 
         def gravar():
@@ -12752,7 +12754,7 @@ class Janela(wx.Frame):
                 feitos, erros = [], [("", "")]
                 texto = "Não consegui salvar o perfil."
             wx.CallAfter(self._perfil_salvo, texto, bool(erros))
-        self.fala.falar("Salvando o perfil.", interromper=True)
+        self.fala.falar(tr("Salvando o perfil."), interromper=True)
         threading.Thread(target=gravar, daemon=True,
                          name="salvar-perfil").start()
 
@@ -12817,7 +12819,7 @@ class Janela(wx.Frame):
             if conv is None:
                 conv = self._conversa_selecionada()
         if conv is None:
-            self.fala.falar("Selecione uma conversa.")
+            self.fala.falar(tr("Selecione uma conversa."))
             return
         if self._salvando is not None:
             self.fala.falar(self._texto_ainda_salvando(), interromper=True)
@@ -12861,8 +12863,8 @@ class Janela(wx.Frame):
             wx.CallAfter(self._conversa_salva, texto, grave)
 
         def comecar():
-            self.fala.falar("Preparando o conteúdo da conversa com %s para "
-                            "salvar. Aviso quando terminar." % conv.nome,
+            self.fala.falar(tr("Preparando o conteúdo da conversa com %s para "
+                            "salvar. Aviso quando terminar.") % conv.nome,
                             interromper=True)
             threading.Thread(target=trabalho, daemon=True).start()
         # o leitor de tela anuncia o foco ao fechar o dialogo de arquivo, e
@@ -12896,7 +12898,7 @@ class Janela(wx.Frame):
         if conv is None:
             conv = self._conversa_privada_em_foco()
         if conv is None or conv.tipo != "privada":
-            self.fala.falar("Selecione uma conversa com uma pessoa.")
+            self.fala.falar(tr("Selecione uma conversa com uma pessoa."))
             return
         base = ("+" + conv.id.split("@")[0])             if conv.id.endswith("@s.whatsapp.net") else ""
         servico = m.SERVICOS.get(self.contas.servico(conv.conta_id), "")
@@ -12911,7 +12913,7 @@ class Janela(wx.Frame):
         self.banco.salvar_contato(conv.conta_id, conv.id, nome,
                                   telefone or base)
         self._renomear_pelos_contatos()
-        self.fala.falar("Contato %s salvo." % nome, interromper=True)
+        self.fala.falar(tr("Contato %s salvo.") % nome, interromper=True)
         contatos.avisar_conta(
             prov, conv.id, nome, telefone or base,
             lambda t: self.fala.falar(t), na_agenda)
@@ -12924,13 +12926,13 @@ class Janela(wx.Frame):
         if x is None:
             x = self._mensagem_selecionada()
         if x is None:
-            self.fala.falar("Selecione uma mensagem.")
+            self.fala.falar(tr("Selecione uma mensagem."))
             return
         prov = self.contas.provedor(x.conta_id) if self.contas else None
         pessoa = prov.pessoa_da_mensagem(x) if prov is not None else None
         if pessoa is None:
-            self.fala.falar("Não achei o telefone de quem enviou esta "
-                            "mensagem.")
+            self.fala.falar(tr("Não achei o telefone de quem enviou esta "
+                            "mensagem."))
             return
         id_, telefone, ids = pessoa
         nome = self.banco.nome_de_contato(x.conta_id, id_) or (
@@ -12954,7 +12956,7 @@ class Janela(wx.Frame):
         self._renomear_pelos_contatos()
         if self.atual:
             self._preencher_mensagens()
-        self.fala.falar("Contato %s salvo." % nome, interromper=True)
+        self.fala.falar(tr("Contato %s salvo.") % nome, interromper=True)
         contatos.avisar_conta(prov, id_, nome, tel,
                               lambda t: self.fala.falar(t), na_agenda)
 
@@ -12989,7 +12991,7 @@ class Janela(wx.Frame):
             if 0 <= i < len(self._chaves_conv):
                 conv = self.indice.get(self._chaves_conv[i])
         if conv is None:
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         prov = self.contas.provedores.get(conv.conta_id)
         try:
@@ -13006,8 +13008,8 @@ class Janela(wx.Frame):
         """Abre o navegador interno, ja pedindo o endereco a visitar."""
         from telezapp.interface import navegador
         if not navegador.disponivel():
-            self.fala.falar("O navegador interno não está disponível neste "
-                            "computador.", interromper=True)
+            self.fala.falar(tr("O navegador interno não está disponível neste "
+                            "computador."), interromper=True)
             return
         navegador.JanelaNavegador(None, "about:blank", pedir_endereco=True)
 
@@ -13017,7 +13019,7 @@ class Janela(wx.Frame):
         if x is None:
             return
         if not x.resposta_a:
-            self.fala.falar("Esta mensagem não é uma resposta.")
+            self.fala.falar(tr("Esta mensagem não é uma resposta."))
             return
         if x.resposta_a not in self.mapa:
             # fora da lista aberta: tenta trazer do banco de dados
@@ -13029,12 +13031,12 @@ class Janela(wx.Frame):
                 bipe("erro")
                 motivo = self._motivo_do_original_ausente(x)
                 self.fala.falar(
-                    "A mensagem original foi %s." % (
-                        "limpa deste computador"
+                    tr("A mensagem original foi %s.") % (
+                        tr("limpa deste computador")
                         if "limpa" in motivo else
-                        "apagada deste computador junto com a conversa")
+                        tr("apagada deste computador junto com a conversa"))
                     if motivo else
-                    "A mensagem original não está guardada no TeleZapp.")
+                    tr("A mensagem original não está guardada no TeleZapp."))
                 return
             self._trazer_ate(o, teto=None, preencher=False)
             self._expor_na_lista(o.id)
@@ -13073,8 +13075,8 @@ class Janela(wx.Frame):
                 return
         self.lista_msgs.SetFocus()
         bipe("erro")
-        self.fala.falar("Nenhuma menção ou resposta a você %s desta." % (
-            "depois" if depois else "antes"), interromper=True)
+        self.fala.falar(tr("Nenhuma menção ou resposta a você %s desta.") % (
+            tr("depois") if depois else tr("antes")), interromper=True)
 
     def _trazer_ate(self, alvo, teto=True, preencher=True):
         """Poe na lista as mensagens desde `alvo`, sem deixar buraco: amplia
@@ -13111,8 +13113,8 @@ class Janela(wx.Frame):
             teto = config.MENSAGENS_POR_VEZ[1]
         if teto is not None and quantas > teto:
             self.fala.falar(
-                "A menção ou resposta está longe demais na conversa. Use a "
-                "Busca por critérios.", interromper=True)
+                tr("A menção ou resposta está longe demais na conversa. Use a "
+                "Busca por critérios."), interromper=True)
             return False
         if self._filtro_autor is not None and \
                 not self._do_autor_filtrado(guardada):
@@ -13182,10 +13184,10 @@ class Janela(wx.Frame):
         Valem na lista principal e nas listas da janela de detalhes."""
         opcoes = []
         if com_abrir:
-            opcoes.append(("Abrir", lambda: self._abrir_conversa_de(conv)))
+            opcoes.append((tr("Abrir"), lambda: self._abrir_conversa_de(conv)))
         if conv.tipo == "status":
             # status: so abrir e apagar daqui (nao ha detalhes nem ajustes)
-            opcoes.append(("Apagar status...",
+            opcoes.append((tr("Apagar status..."),
                            lambda: self._apagar_conversa(conv)))
             return opcoes
         if com_detalhes:
@@ -13194,37 +13196,37 @@ class Janela(wx.Frame):
                                 conv.tipo, "Detalhes da conversa"),
                            lambda: self._detalhes_da_conversa(conv)))
         if self._tem_comandos_do_robo(conv):
-            opcoes.append(("Comandos do robô...",
+            opcoes.append((tr("Comandos do robô..."),
                            lambda: self._comandos_do_robo(conv)))
-        opcoes.append(("Marcar como lida",
+        opcoes.append((tr("Marcar como lida"),
                        lambda: self._marcar_conversa_lida(conv)))
-        opcoes.append(("Desarquivar" if conv.arquivada else "Arquivar",
+        opcoes.append((tr("Desarquivar") if conv.arquivada else tr("Arquivar"),
                        lambda: self._arquivar_conversa(conv)))
-        opcoes.append(("Buscar mensagens que faltam no celular",
+        opcoes.append((tr("Buscar mensagens que faltam no celular"),
                        lambda: self._buscar_mensagens_que_faltam(conv)))
-        opcoes.append(("Desafixar" if conv.fixada else "Fixar",
+        opcoes.append((tr("Desafixar") if conv.fixada else tr("Fixar"),
                        lambda: self._fixar_conversa(conv)))
-        opcoes.append(("Reativar o som" if conv.silenciada() else "Silenciar",
+        opcoes.append((tr("Reativar o som") if conv.silenciada() else tr("Silenciar"),
                        lambda: self._silenciar_conversa(conv)))
-        opcoes.append(("Salvar o conteúdo da conversa...",
+        opcoes.append((tr("Salvar o conteúdo da conversa..."),
                        lambda: self._salvar_conversa(conv)))
         opcoes.append((
-            "Desligar a transcrição e descrição automáticas"
+            tr("Desligar a transcrição e descrição automáticas")
             if self._ia_auto_ligada(conv.chave) else
-            "Ligar a transcrição e descrição automáticas",
+            tr("Ligar a transcrição e descrição automáticas"),
             lambda: self._alternar_ia_auto(conv)))
-        opcoes.append(("Limpar a conversa (aqui e no celular)",
+        opcoes.append((tr("Limpar a conversa (aqui e no celular)"),
                        lambda: self._limpar_conversa_do_menu(conv)))
-        opcoes.append(("Apagar conversa...",
+        opcoes.append((tr("Apagar conversa..."),
                        lambda: self._apagar_conversa(conv)))
         if conv.tipo == "privada":
-            opcoes.append(("Salvar como contato...",
+            opcoes.append((tr("Salvar como contato..."),
                            lambda: self._salvar_pessoa(conv)))
             if self._pode_bloquear(conv.conta_id):
-                opcoes.append(("Bloquear ou desbloquear...",
+                opcoes.append((tr("Bloquear ou desbloquear..."),
                                lambda: self._bloquear_pessoa(conv)))
         if self.cfg.get("depuracao"):
-            opcoes.append(("Depurar conversa",
+            opcoes.append((tr("Depurar conversa"),
                            lambda: self._depurar_conversa(conv)))
         return opcoes
 
@@ -13248,7 +13250,7 @@ class Janela(wx.Frame):
         if self.atual is not None and self.atual != conv.chave:
             self._fechar_conversa()
         self._abrir_conversa(conv)
-        self.fala.falar("Conversa com %s." % conv.nome, interromper=True)
+        self.fala.falar(tr("Conversa com %s.") % conv.nome, interromper=True)
 
     @seguro
     def _ver_chamadas(self):
@@ -13310,8 +13312,8 @@ class Janela(wx.Frame):
         contas = self._contas_com_busca_de_canais()
         if not contas:
             bipe("erro")
-            self.fala.falar("Nenhuma conta do WhatsApp conectada para buscar "
-                            "canais.", interromper=True)
+            self.fala.falar(tr("Nenhuma conta do WhatsApp conectada para buscar "
+                            "canais."), interromper=True)
             return
 
         def buscar(conta_id, texto, categoria, visao, cursor=""):
@@ -13349,7 +13351,7 @@ class Janela(wx.Frame):
         contas = self._contas_com_busca_global()
         if not contas:
             bipe("erro")
-            self.fala.falar("Nenhuma conta do Telegram conectada para buscar.",
+            self.fala.falar(tr("Nenhuma conta do Telegram conectada para buscar."),
                             interromper=True)
             return
         nomes = dict(contas)
@@ -13424,7 +13426,7 @@ class Janela(wx.Frame):
         """Abre a conversa da mensagem e leva a selecao ate ela."""
         conv = self.indice.get((x.conta_id, x.conversa_id))
         if conv is None:
-            self.fala.falar("Esta conversa não está mais na lista.")
+            self.fala.falar(tr("Esta conversa não está mais na lista."))
             return
         if self.atual != conv.chave:
             self.banco.salvar_posicao(x.conta_id, x.conversa_id, x.id)
@@ -13440,8 +13442,8 @@ class Janela(wx.Frame):
             return
         if x.id not in self.mapa:
             if not self._trazer_ate(x, teto=None, preencher=False):
-                self.fala.falar("Esta mensagem não está mais guardada "
-                                "neste computador.", interromper=True)
+                self.fala.falar(tr("Esta mensagem não está mais guardada "
+                                "neste computador."), interromper=True)
                 return
             self._expor_na_lista(x.id)
             self._preencher_mensagens(x.id)
@@ -13462,12 +13464,12 @@ class Janela(wx.Frame):
         guardada = next((y for y in self.cache.get(self.atual, [])
                          if y.id == x.id), x)
         if self._escondida(guardada):
-            self.fala.falar("Esta mensagem é de um participante silenciado "
-                            "e não aparece na lista de mensagens.",
+            self.fala.falar(tr("Esta mensagem é de um participante silenciado "
+                            "e não aparece na lista de mensagens."),
                             interromper=True)
         else:
-            self.fala.falar("Não consegui mostrar esta mensagem na "
-                            "conversa.", interromper=True)
+            self.fala.falar(tr("Não consegui mostrar esta mensagem na "
+                            "conversa."), interromper=True)
 
     def _abrir_endereco(self, url):
         aberto = dialogos.abrir_link(url)
@@ -13478,14 +13480,14 @@ class Janela(wx.Frame):
         if aberto == dialogos.PELO_TELEZAPP:
             return
         if aberto:
-            self.fala.falar("Abrindo no navegador.", interromper=True)
+            self.fala.falar(tr("Abrindo no navegador."), interromper=True)
         else:
-            self.fala.falar("Não consegui abrir o link.", interromper=True)
+            self.fala.falar(tr("Não consegui abrir o link."), interromper=True)
 
     def _salvar_copia_de(self, x):
         caminho = self.midias.caminho(x) if self.midias else None
         if not caminho:
-            self.fala.falar("Baixe a mídia antes: Abrir baixa e mostra.")
+            self.fala.falar(tr("Baixe a mídia antes: Abrir baixa e mostra."))
             return
         visualizadores.salvar_copia(self, x, caminho, self.fala)
 
@@ -13495,7 +13497,7 @@ class Janela(wx.Frame):
         com midias, membros, grupos em comum e administracao."""
         conv = conv or self._conversa_em_foco()
         if conv is None:
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         ControleDetalhes(self, conv).abrir()
 
@@ -13520,10 +13522,10 @@ class Janela(wx.Frame):
         nao fala nada quando nao ha comandos e sai da caixa ao escolher."""
         conv = conv or self._conversa_em_foco()
         if conv is None:
-            self.fala.falar("Nenhuma conversa selecionada.")
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
             return
         if not self._tem_comandos_do_robo(conv):
-            self.fala.falar("Esta conversa não tem comandos de robô.")
+            self.fala.falar(tr("Esta conversa não tem comandos de robô."))
             return
         p = self.contas.provedor(conv.conta_id)
 
@@ -13541,7 +13543,7 @@ class Janela(wx.Frame):
     def _mostrar_comandos_do_robo(self, conv, comandos, barra=False):
         if comandos is None:
             if not barra:
-                self.fala.falar("O serviço não respondeu. Tente de novo.")
+                self.fala.falar(tr("O serviço não respondeu. Tente de novo."))
             return
         menu, msg_teclado = comandos["menu"], self._teclado_do_robo(conv)
         linhas = []
@@ -13560,7 +13562,7 @@ class Janela(wx.Frame):
                            "Política de privacidade do robô"))
         if not linhas:
             if not barra:
-                self.fala.falar("Esta conversa não tem comandos de robô.")
+                self.fala.falar(tr("Esta conversa não tem comandos de robô."))
             return
         escolhido = self._escolher_da_lista(
             "Comandos do robô", "O que usar em %s:" % conv.nome, linhas, None)
@@ -13606,7 +13608,7 @@ class Janela(wx.Frame):
 
     def _pedir_app_do_robo(self, prov, conversa_id, nome, pedir):
         """`pedir()` devolve o endereco; roda fora da janela."""
-        self.fala.falar("Abrindo o aplicativo...", interromper=True)
+        self.fala.falar(tr("Abrindo o aplicativo..."), interromper=True)
 
         def trabalho():
             try:
@@ -13623,13 +13625,13 @@ class Janela(wx.Frame):
     def _app_do_robo_pronto(self, prov, conversa_id, nome, link):
         if not link:
             bipe("erro")
-            self.fala.falar("Não consegui abrir o aplicativo do robô.")
+            self.fala.falar(tr("Não consegui abrir o aplicativo do robô."))
             return
         from telezapp.interface import app_do_robo
         if not app_do_robo.disponivel():
             webbrowser.open(link)
-            self.fala.falar("Este Windows não tem o componente WebView2: "
-                            "abrindo no navegador.", interromper=True)
+            self.fala.falar(tr("Este Windows não tem o componente WebView2: "
+                            "abrindo no navegador."), interromper=True)
             return
         app_do_robo.JanelaAppDoRobo(
             self, nome or "Aplicativo do robô", link,
@@ -13643,8 +13645,8 @@ class Janela(wx.Frame):
         from telezapp.interface import app_do_robo
         if not app_do_robo.disponivel():
             bipe("erro")
-            self.fala.falar("Este Windows não tem o componente WebView2, "
-                            "necessário para este pagamento.", interromper=True)
+            self.fala.falar(tr("Este Windows não tem o componente WebView2, "
+                            "necessário para este pagamento."), interromper=True)
             fim("failed")
             return
         app_do_robo.JanelaAppDoRobo(
@@ -13668,7 +13670,7 @@ class Janela(wx.Frame):
         for url in self._links_esperando:
             info = links_externos.interpretar(url)
             if info is None:
-                self.fala.falar("O TeleZapp não sabe abrir este link.")
+                self.fala.falar(tr("O TeleZapp não sabe abrir este link."))
             elif not self._abrir_link_por_dentro(url, de_fora=True):
                 restantes.append(url)
         self._links_esperando = restantes
@@ -13680,8 +13682,8 @@ class Janela(wx.Frame):
         else:
             self._links_esperando = []
             bipe("erro")
-            self.fala.falar("Não abri o link: nenhuma conta do serviço está "
-                            "conectada.", interromper=True)
+            self.fala.falar(tr("Não abri o link: nenhuma conta do serviço está "
+                            "conectada."), interromper=True)
 
     def _contas_do_servico(self, servico):
         return [(d["id"], d.get("nome") or d.get("telefone") or d["id"])
@@ -13762,10 +13764,10 @@ class Janela(wx.Frame):
         if achado is None:
             bipe("erro")
             self.fala.falar(
-                "Este número não está no WhatsApp."
+                tr("Este número não está no WhatsApp.")
                 if info["servico"] == "whatsapp" else
-                "Não achei este número no Telegram. Só acho números que "
-                "estão nos seus contatos.", interromper=True)
+                tr("Não achei este número no Telegram. Só acho números que "
+                "estão nos seus contatos."), interromper=True)
             return
         self._abrir_conversa_do_link(conta_id, achado[0], achado[1],
                                      info["texto"])
@@ -13776,7 +13778,7 @@ class Janela(wx.Frame):
         log.info("link de @usuário: %s", "achei" if achado else "não achei")
         if achado is None:
             bipe("erro")
-            self.fala.falar("Não encontrei @%s no Telegram.%s" % (
+            self.fala.falar(tr("Não encontrei @%s no Telegram.%s") % (
                 info["usuario"], (" " + motivo) if motivo else ""),
                 interromper=True)
             return
@@ -13835,8 +13837,8 @@ class Janela(wx.Frame):
         if self.caixa.GetValue().strip() or self.editando is not None \
                 or self.anexos:
             bipe("erro")
-            self.fala.falar("Envie ou apague o que está na caixa de mensagem "
-                            "antes de usar um comando.", interromper=True)
+            self.fala.falar(tr("Envie ou apague o que está na caixa de mensagem "
+                            "antes de usar um comando."), interromper=True)
             return
         self.caixa.SetValue(comando)
         self._enviar_texto()
@@ -13876,58 +13878,58 @@ class Janela(wx.Frame):
             return
         menu = wx.Menu()
         sel = self._mensagem_selecionada()
-        opcoes = [("Responder", self._responder),
-                  ("Reagir...", self._reagir)]
+        opcoes = [(tr("Responder"), self._responder),
+                  (tr("Reagir..."), self._reagir)]
         if self._pode_editar(sel):
-            opcoes.append(("Editar mensagem", self._editar_mensagem))
+            opcoes.append((tr("Editar mensagem"), self._editar_mensagem))
         if self._pode_responder_em_particular(sel):
-            opcoes.append(("Responder em particular",
+            opcoes.append((tr("Responder em particular"),
                            self._responder_em_particular))
         if self._pode_ver_comentarios(sel):
-            opcoes.append(("Ver os comentários do post", self._ver_comentarios))
+            opcoes.append((tr("Ver os comentários do post"), self._ver_comentarios))
         opcoes += [(rotulo, lambda t=tipo, v=valor: self._copiar_conteudo(
             sel, t, v)) for tipo, rotulo, valor in m.conteudos_copiaveis(
                 sel, MAX_BOTOES_LINK)]
         if self._pode_recompartilhar(sel):
-            opcoes.append(("Recompartilhar o status...",
+            opcoes.append((tr("Recompartilhar o status..."),
                            self._recompartilhar_status))
-        opcoes += [("Encaminhar...", self._encaminhar),
-                   ("Detalhes", self._detalhes),
-                   ("Apagar mensagem...", self._apagar_mensagem)]
-        opcoes.insert(0, ("Desfavoritar" if m.extras_de(sel)["favorita"]
-                          else "Favoritar", self._favoritar_mensagem))
+        opcoes += [(tr("Encaminhar..."), self._encaminhar),
+                   (tr("Detalhes"), self._detalhes),
+                   (tr("Apagar mensagem..."), self._apagar_mensagem)]
+        opcoes.insert(0, (tr("Desfavoritar") if m.extras_de(sel)["favorita"]
+                          else tr("Favoritar"), self._favoritar_mensagem))
         prov_fixar = self.contas.provedor(sel.conta_id) if self.contas else None
         if getattr(prov_fixar, "PODE_FIXAR", False):
-            opcoes.insert(1, ("Desafixar" if m.fixada_agora(sel) else "Fixar",
+            opcoes.insert(1, (tr("Desafixar") if m.fixada_agora(sel) else tr("Fixar"),
                               self._fixar_mensagem))
         if not sel.minha and sel.remetente:
-            opcoes.append(("Salvar quem enviou como contato...",
+            opcoes.append((tr("Salvar quem enviou como contato..."),
                            self._salvar_autor))
         if self._filtro_autor is not None:
-            opcoes.append(("Mostrar todas as mensagens",
+            opcoes.append((tr("Mostrar todas as mensagens"),
                            self._limpar_filtro_autor))
         elif self._pode_filtrar_autor(sel):
-            opcoes.append(("Filtrar mensagens deste participante"
-                           if not sel.minha else "Filtrar minhas mensagens",
+            opcoes.append((tr("Filtrar mensagens deste participante")
+                           if not sel.minha else tr("Filtrar minhas mensagens"),
                            self._filtrar_por_autor))
         if self._pode_silenciar(sel):
-            opcoes.append(("Silenciar participante",
+            opcoes.append((tr("Silenciar participante"),
                            self._silenciar_participante))
         if self._mensagem_selecionada().resposta_a:
-            opcoes.insert(1, ("Ir para a mensagem respondida",
+            opcoes.insert(1, (tr("Ir para a mensagem respondida"),
                               self._ir_para_respondida))
         if self._thread is not None:
-            opcoes.insert(0, ("Fechar a thread e voltar ao grupo",
+            opcoes.insert(0, (tr("Fechar a thread e voltar ao grupo"),
                               self._fechar_thread))
         elif sel.id in self._respostas_das_raizes:
-            opcoes.insert(0, ("Abrir a thread (%s)" % self._plural(
+            opcoes.insert(0, (tr("Abrir a thread (%s)") % self._plural(
                 self._respostas_das_raizes[sel.id], "resposta", "respostas"),
                 self._abrir_thread_selecionada))
         # transcrever/descrever e o primeiro item do menu; depois, abrir ou
         # reproduzir a midia (o Enter pode estar configurado para a IA)
         opcoes[0:0] = self._opcoes_ia(sel) + self._opcoes_midia(sel)
         if self._pode_reenviar(sel):
-            opcoes.insert(0, ("Tentar enviar de novo", self._reenviar))
+            opcoes.insert(0, (tr("Tentar enviar de novo"), self._reenviar))
         for rotulo, tratador in opcoes:
             it = menu.Append(wx.ID_ANY, rotulo)
             self.Bind(wx.EVT_MENU, seguro(lambda e, t=tratador: t()), it)
@@ -13954,7 +13956,7 @@ class Janela(wx.Frame):
                     m.SERVICOS.get(servico, servico)), servico))
         if not contas:
             bipe("erro")
-            self.fala.falar("Nenhuma conta conectada publica status.",
+            self.fala.falar(tr("Nenhuma conta conectada publica status."),
                             interromper=True)
             return
         dlg = DialogoPublicarStatus(self, contas, self._escolher_midia_status,
@@ -13975,7 +13977,7 @@ class Janela(wx.Frame):
                               mencoes=r["mencoes"])
         else:
             p.publicar_status(r["texto"], r["anexo"], r["publico"])
-        self.fala.falar("Publicando. Aviso quando terminar.",
+        self.fala.falar(tr("Publicando. Aviso quando terminar."),
                         interromper=True)
 
     def _escolher_midia_status(self, pai):
@@ -14031,18 +14033,18 @@ class Janela(wx.Frame):
         x = self._mensagem_selecionada()
         if x is None or not self._pode_recompartilhar(x):
             bipe("erro")
-            self.fala.falar("Selecione o status de alguém, numa conta do "
-                            "WhatsApp, para recompartilhar.", interromper=True)
+            self.fala.falar(tr("Selecione o status de alguém, numa conta do "
+                            "WhatsApp, para recompartilhar."), interromper=True)
             return
         if self.estados.get(x.conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("A conta não está conectada.", interromper=True)
+            self.fala.falar(tr("A conta não está conectada."), interromper=True)
             return
         item, motivo = enc.preparar(x, self._caminho_da_midia)
         anexo = None
         if item is not None and item.tipo == "arquivo":
             if item.tipo_midia not in (m.FOTO, m.VIDEO, m.VOZ, m.AUDIO):
-                motivo = "só dá para recompartilhar texto, foto, vídeo ou voz"
+                motivo = tr("só dá para recompartilhar texto, foto, vídeo ou voz")
             else:
                 try:
                     anexo = envio.preparar(item.caminho,
@@ -14052,7 +14054,7 @@ class Janela(wx.Frame):
                     motivo = str(e)
         if item is None or (item.tipo == "arquivo" and anexo is None):
             bipe("erro")
-            self.fala.falar("Não dá para recompartilhar: %s." % motivo,
+            self.fala.falar(tr("Não dá para recompartilhar: %s.") % motivo,
                             interromper=True)
             return
         r = wx.MessageBox(
@@ -14064,7 +14066,7 @@ class Janela(wx.Frame):
             return
         self.contas.provedor(x.conta_id).recompartilhar_status(item.texto,
                                                                anexo)
-        self.fala.falar("Recompartilhando. Aviso quando terminar.",
+        self.fala.falar(tr("Recompartilhando. Aviso quando terminar."),
                         interromper=True)
 
     def _conversa_de_status(self):
@@ -14079,7 +14081,7 @@ class Janela(wx.Frame):
         prov = self.contas.provedor(x.conta_id) if x is not None else None
         if x is None or x.minha or prov is None:
             bipe("erro")
-            self.fala.falar("Selecione o status de alguém para responder.",
+            self.fala.falar(tr("Selecione o status de alguém para responder."),
                             interromper=True)
             return
         if not texto:
@@ -14087,12 +14089,12 @@ class Janela(wx.Frame):
             return
         if self.estados.get(x.conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("A conta não está conectada. A resposta não foi "
-                            "enviada.", interromper=True)
+            self.fala.falar(tr("A conta não está conectada. A resposta não foi "
+                            "enviada."), interromper=True)
             return
         prov.responder_status(x, texto)
         self.caixa.Clear()
-        self.fala.falar("Resposta enviada a %s." % (x.autor or "quem postou"),
+        self.fala.falar(tr("Resposta enviada a %s.") % (x.autor or tr("quem postou")),
                         interromper=True)
 
     def _enviar_texto(self):
@@ -14128,9 +14130,9 @@ class Janela(wx.Frame):
             desativada = hasattr(self.contas, "esta_ativa") and \
                 not self.contas.esta_ativa(conta_id)
             self.fala.falar(
-                "A conta está desativada. A mensagem não foi enviada. Ative "
-                "a conta em Ferramentas, Gerenciar contas." if desativada else
-                "A conta não está conectada. A mensagem não foi enviada.",
+                tr("A conta está desativada. A mensagem não foi enviada. Ative "
+                "a conta em Ferramentas, Gerenciar contas.") if desativada else
+                tr("A conta não está conectada. A mensagem não foi enviada."),
                 interromper=True)
             return
         resposta = self.resposta_a.id if self.resposta_a else ""
@@ -14165,7 +14167,7 @@ class Janela(wx.Frame):
             p.enviar_texto(conversa_id, parte, resposta if k == 0 else "",
                            (mencoes or None) if len(partes) == 1 else None)
         if len(partes) > 1:
-            self.fala.falar("Texto longo: enviando em %d mensagens."
+            self.fala.falar(tr("Texto longo: enviando em %d mensagens.")
                             % len(partes), interromper=True)
         log.info("texto enviado para a fila (%d caracteres, %d mensagens)",
                  len(texto), len(partes))
@@ -14193,7 +14195,7 @@ class Janela(wx.Frame):
                     self.fala.falar(self._resumo_do_lote(ok, 0))
                 return
         if self.cfg.get("confirmar_envio"):
-            self.fala.falar("Enviada.")
+            self.fala.falar(tr("Enviada."))
 
     def _midias_enviando(self, chave):
         """Ainda ha arquivo seu sendo enviado nesta conversa?"""
@@ -14271,13 +14273,13 @@ class Janela(wx.Frame):
         try:
             dlg.SetSelection(chaves.index(padrao))
             if dlg.ShowModal() != wx.ID_OK:
-                self.fala.falar("Envio cancelado.", interromper=True)
+                self.fala.falar(tr("Envio cancelado."), interromper=True)
                 return None
             escolhida = chaves[dlg.GetSelection()]
         finally:
             dlg.Destroy()
         self._conta_do_envio = (self.atual, escolhida, time.monotonic())
-        self.fala.falar("Enviando pela conta %s." % nomes[
+        self.fala.falar(tr("Enviando pela conta %s.") % nomes[
             chaves.index(escolhida)], interromper=True)
         return escolhida
 
@@ -14297,7 +14299,7 @@ class Janela(wx.Frame):
         p = self.contas.provedor(conta_id)
         if p is None or self.estados.get(conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("A conta não está conectada. Nada foi enviado.",
+            self.fala.falar(tr("A conta não está conectada. Nada foi enviado."),
                             interromper=True)
             return None
         return conta_id, conversa_id, p
@@ -14306,7 +14308,7 @@ class Janela(wx.Frame):
         """Em status so se responde com texto; avisa e devolve True."""
         if self._conversa_de_status():
             bipe("erro")
-            self.fala.falar("Num status só dá para responder com texto.",
+            self.fala.falar(tr("Num status só dá para responder com texto."),
                             interromper=True)
             return True
         return False
@@ -14342,7 +14344,7 @@ class Janela(wx.Frame):
             self.resposta_a = None
             self._rotular_caixa()
         if enviados > 1:
-            self.fala.falar("%d arquivos enviados para a fila." % enviados)
+            self.fala.falar(tr("%d arquivos enviados para a fila.") % enviados)
 
     def _novo_gravador(self, pasta, origem, maximo_segundos, estereo=True):
         """O Gravador com as opcoes da pessoa: estereo do microfone e do som
@@ -14378,21 +14380,21 @@ class Janela(wx.Frame):
             self.fala.falar(str(e), interromper=True)
             return
         self._gravacao_rapida = {"gravador": g, "origem": origem}
-        self.SetStatusText("Gravando...")
+        self.SetStatusText(tr("Gravando..."))
         self._tick_titulo_gravacao()
         self._timer_titulo_gravacao.Start(500)
         # sem anuncio falado: o bipe de "gravando" ja avisa, e a fala poderia
         # entrar na gravacao do som do computador
         if origem == SOM_E_MICROFONE and not g.microfone_disponivel:
-            self.fala.falar("Não achei um microfone: gravando só o som do "
-                            "computador.", interromper=True)
+            self.fala.falar(tr("Não achei um microfone: gravando só o som do "
+                            "computador."), interromper=True)
 
     def _pausar_gravacao_rapida(self):
         """Pausa ou continua a gravacao feita por atalho. O trecho da pausa
         nao entra na gravacao."""
         est = self._gravacao_rapida
         if est is None:
-            self.fala.falar("Nenhuma gravação em andamento.",
+            self.fala.falar(tr("Nenhuma gravação em andamento."),
                             interromper=True)
             return
         g = est["gravador"]
@@ -14400,15 +14402,15 @@ class Janela(wx.Frame):
             bipe("gravando")
             time.sleep(0.4)         # o bipe nao pode entrar na gravacao
             g.continuar()
-            self.SetStatusText("Gravando...")
+            self.SetStatusText(tr("Gravando..."))
             self._tick_titulo_gravacao()
-            self.fala.falar("Gravando de novo.", interromper=True)
+            self.fala.falar(tr("Gravando de novo."), interromper=True)
         else:
             g.pausar()
             bipe("gravacao_parada")
-            self.SetStatusText("Gravação pausada")
+            self.SetStatusText(tr("Gravação pausada"))
             self._tick_titulo_gravacao()
-            self.fala.falar("Gravação pausada em %s." % formatar_tempo(
+            self.fala.falar(tr("Gravação pausada em %s.") % formatar_tempo(
                 g.decorrido), interromper=True)
 
     @seguro
@@ -14456,20 +14458,20 @@ class Janela(wx.Frame):
                 except Exception:       # janela ja fechada enquanto apertou
                     pass
         if tempo is None:
-            self.fala.falar("Nenhuma gravação de áudio em andamento.",
+            self.fala.falar(tr("Nenhuma gravação de áudio em andamento."),
                             interromper=True)
             return
         segundos, pausada = tempo
         if pausada:
-            self.fala.falar("Gravação pausada em %s." % formatar_tempo(
+            self.fala.falar(tr("Gravação pausada em %s.") % formatar_tempo(
                 segundos), interromper=True)
         else:
-            self.fala.falar("Gravando há %s." % formatar_tempo(segundos),
+            self.fala.falar(tr("Gravando há %s.") % formatar_tempo(segundos),
                             interromper=True)
 
     def _descartar_gravacao_rapida(self):
         if self._gravacao_rapida is None:
-            self.fala.falar("Nenhuma gravação em andamento.",
+            self.fala.falar(tr("Nenhuma gravação em andamento."),
                             interromper=True)
             return
         self._terminar_gravacao_rapida(enviar=False)
@@ -14487,7 +14489,7 @@ class Janela(wx.Frame):
         if not enviar:
             g.cancelar()
             bipe("erro")
-            self.fala.falar("Gravação descartada.", interromper=True)
+            self.fala.falar(tr("Gravação descartada."), interromper=True)
             return
         chave = self.atual
         if g.decorrido < LONGA_PARA_CODIFICAR_NA_HORA:
@@ -14503,7 +14505,7 @@ class Janela(wx.Frame):
         # feito em segundo plano e a voz sai sozinha quando termina
         bipe("gravacao_parada")
         if self.cfg.get("falar_voz_preparando"):
-            self.fala.falar("Preparando a gravação de %s..." % formatar_tempo(
+            self.fala.falar(tr("Preparando a gravação de %s...") % formatar_tempo(
                 g.decorrido), interromper=True)
 
         def depois(gravacao, erro):
@@ -14523,7 +14525,7 @@ class Janela(wx.Frame):
         log.info("gravação rápida (%s) de %.0fs pronta para enviar",
                  origem, gravacao.segundos)
         if gravacao.silenciosa:
-            self.fala.falar("Atenção: a gravação saiu quase em silêncio.",
+            self.fala.falar(tr("Atenção: a gravação saiu quase em silêncio."),
                             interromper=True)
         if self.atual != chave and chave is not None:
             # a pessoa mudou de conversa enquanto a voz era preparada: ela
@@ -14546,7 +14548,7 @@ class Janela(wx.Frame):
                 aberta = self._dlg_gravacao = None
         if aberta is not None:
             self._reexibir(aberta)
-            self.fala.falar("Já há uma gravação aberta.", interromper=True)
+            self.fala.falar(tr("Já há uma gravação aberta."), interromper=True)
             return
         if self._destino_do_envio() is None:
             return
@@ -14598,8 +14600,8 @@ class Janela(wx.Frame):
             conv = self.indice.get(chave)
             if conv is None:
                 bipe("erro")
-                self.fala.falar("A conversa da gravação não existe mais. A "
-                                "gravação foi descartada.", interromper=True)
+                self.fala.falar(tr("A conversa da gravação não existe mais. A "
+                                "gravação foi descartada."), interromper=True)
                 try:
                     os.remove(gravacao.caminho)
                 except OSError:
@@ -14643,8 +14645,8 @@ class Janela(wx.Frame):
             return False
         bipe("erro")
         self.fala.falar(
-            "A legenda tem %d caracteres e o limite do Telegram é %d. "
-            "Encurte o texto e envie de novo." % (len(legenda), limite),
+            tr("A legenda tem %d caracteres e o limite do Telegram é %d. "
+            "Encurte o texto e envie de novo.") % (len(legenda), limite),
             interromper=True)
         return True
 
@@ -14675,12 +14677,12 @@ class Janela(wx.Frame):
             self.caixa.Clear()
         self._preencher_mensagens()
         if anexo.tipo != m.VOZ or self.cfg.get("falar_voz_enviada"):
-            texto = "Enviando %s, %s." % (m.NOMES_TIPOS[anexo.tipo],
+            texto = tr("Enviando %s, %s.") % (m.NOMES_TIPOS[anexo.tipo],
                                           m.tamanho_legivel(anexo.tamanho))
             if anexo.aviso:
                 texto += " " + anexo.aviso
             if resposta:
-                texto += " Como resposta."
+                texto += tr(" Como resposta.")
             self.fala.falar(texto, interromper=True)
         mencoes = self.mencoes if legenda else []
         if legenda:
@@ -14715,18 +14717,18 @@ class Janela(wx.Frame):
         anexo = self._anexos_locais[x.id][0]
         if not os.path.isfile(anexo.caminho):
             bipe("erro")
-            self.fala.falar("O arquivo desta mensagem não existe mais. "
-                            "Anexe ou grave de novo.", interromper=True)
+            self.fala.falar(tr("O arquivo desta mensagem não existe mais. "
+                            "Anexe ou grave de novo."), interromper=True)
             return
         p = self.contas.provedor(x.conta_id) if self.contas else None
         if p is None or self.estados.get(x.conta_id) != ev.CONECTADA:
             bipe("erro")
-            self.fala.falar("A conta não está conectada.", interromper=True)
+            self.fala.falar(tr("A conta não está conectada."), interromper=True)
             return
         x.estado = m.ENVIANDO
         if (x.conta_id, x.conversa_id) == self.atual:
             self._preencher_mensagens()
-        self.fala.falar("Enviando de novo.", interromper=True)
+        self.fala.falar(tr("Enviando de novo."), interromper=True)
         log.info("envio de %s repetido a pedido", anexo.tipo)
         self._mandar_anexo(p, x.conversa_id, x.id)
 
@@ -14746,7 +14748,7 @@ class Janela(wx.Frame):
         colagem.descartar(self.anexos)
         self._rotular_caixa()
         if falar:
-            self.fala.falar("Mídia colada removida.")
+            self.fala.falar(tr("Mídia colada removida."))
 
     def _enviar_anexos(self):
         """Enter com midias coladas: o texto da caixa e a legenda da primeira
@@ -14780,13 +14782,13 @@ class Janela(wx.Frame):
         if x is None or self.midias is None:
             return
         if x.tipo not in armazem.BAIXAVEIS:
-            self.fala.falar("Esta mensagem não tem mídia.")
+            self.fala.falar(tr("Esta mensagem não tem mídia."))
             return
         if x.id.startswith("local-"):
             return
         if m.extras_de(x)["apagada"]:
             bipe("erro")
-            self.fala.falar("Esta mensagem foi apagada pelo autor.",
+            self.fala.falar(tr("Esta mensagem foi apagada pelo autor."),
                             interromper=True)
             return
         if self.banco.foi_limpa(x.conta_id, x.conversa_id, x.id):
@@ -14798,7 +14800,7 @@ class Janela(wx.Frame):
             if abrir:
                 self._mostrar_midia(x, caminho)
             else:
-                self.fala.falar("Esta mídia já está baixada.")
+                self.fala.falar(tr("Esta mídia já está baixada."))
             return
         limite = int(self.cfg.get("midias_confirmar_mb") or 0) * 1048576
         if x.tamanho and x.tamanho > limite:
@@ -14814,14 +14816,14 @@ class Janela(wx.Frame):
         self.progresso_falado = 0
         self.midias.baixar(x)
         tam = (", " + m.tamanho_legivel(x.tamanho)) if x.tamanho else ""
-        self.fala.falar("Baixando %s%s. Esc cancela." % (
+        self.fala.falar(tr("Baixando %s%s. Esc cancela.") % (
             m.NOMES_TIPOS.get(x.tipo, "mídia"), tam), interromper=True)
 
     def _cancelar_download(self):
         if self.abrindo is not None and self.midias is not None and \
                 self.midias.baixando(self.abrindo):
             self.midias.cancelar(self.abrindo)
-            self.fala.falar("Cancelando o download.", interromper=True)
+            self.fala.falar(tr("Cancelando o download."), interromper=True)
             return True
         return False
 
@@ -14833,7 +14835,7 @@ class Janela(wx.Frame):
                 not self.audio[1].terminou:
             motor = self.audio[1]
             motor.alternar()
-            self.fala.falar("Tocando" if motor.tocando else "Pausado",
+            self.fala.falar(tr("Tocando") if motor.tocando else tr("Pausado"),
                             interromper=True)
             self._atualizar_botoes()
             return True
@@ -15013,19 +15015,19 @@ class Janela(wx.Frame):
         se a sequencia teve mais de um audio."""
         tocados, self._seq_tocados = self._seq_tocados, 0
         if tocados and self.cfg.get("seq_falar_fim"):
-            self.fala.falar("Fim da sequência.", interromper=True)
+            self.fala.falar(tr("Fim da sequência."), interromper=True)
 
     def _pular_audio(self, segundos):
         """Volta ou avanca o audio que toca ao fundo (sem a janela do
         player, que tem as proprias setas) e fala em que ponto ficou."""
         if self.audio is None or self.audio[1].terminou:
-            self.fala.falar("Nenhum áudio tocando.", interromper=True)
+            self.fala.falar(tr("Nenhum áudio tocando."), interromper=True)
             return
         motor = self.audio[1]
         try:
             motor.avancar(segundos)
             if self.cfg.get("falar_pulo_audio"):
-                self.fala.falar("%s de %s" % (
+                self.fala.falar(tr("%s de %s") % (
                     formatar_tempo(motor.posicao),
                     formatar_tempo(motor.duracao)), interromper=True)
         except Exception:
@@ -15041,7 +15043,7 @@ class Janela(wx.Frame):
         except Exception:
             log.exception("erro ao parar o áudio")
         if falar:
-            self.fala.falar("Áudio parado.", interromper=True)
+            self.fala.falar(tr("Áudio parado."), interromper=True)
         try:
             self._atualizar_botoes()     # o botao volta a "Reproduzir"
         except Exception:
@@ -15066,7 +15068,7 @@ class Janela(wx.Frame):
             return
         caminho = self.midias.caminho(x)
         if not caminho:
-            self.fala.falar("Baixe a mídia antes, com Control B.")
+            self.fala.falar(tr("Baixe a mídia antes, com Control B."))
             return
         visualizadores.salvar_copia(self, x, caminho, self.fala)
 
@@ -15084,7 +15086,7 @@ class Janela(wx.Frame):
             self.audio[1].velocidade = valor
         # um instante depois: o atalho de menu faz o foco passar por uma janela
         # de menu e voltar, e o leitor (JAWS) corta a fala que ja estava saindo
-        texto = "Velocidade %s" % vel.rotulo(valor)
+        texto = tr("Velocidade %s") % vel.rotulo(valor)
         wx.CallLater(150, lambda: self.fala.falar(texto, interromper=True))
 
     def _mudar_velocidade(self, direcao):
@@ -15103,7 +15105,7 @@ class Janela(wx.Frame):
         self.cfg.set("volume_reproducao", novo)
         if self.audio is not None:
             self.audio[1].volume = novo / 100.0
-        texto = "Volume %d%%" % novo
+        texto = tr("Volume %d%%") % novo
         wx.CallLater(150, lambda: self.fala.falar(texto, interromper=True))
 
     def _escolher_velocidade(self):
@@ -15139,7 +15141,7 @@ class Janela(wx.Frame):
         self.cfg.set("midias_baixar", valor)
         nomes = dict(next(o for o in config.OPCOES
                           if o.chave == "midias_baixar").escolhas)
-        self.fala.falar("Mídias: " + nomes[valor])
+        self.fala.falar(tr("Mídias: ") + nomes[valor])
 
     def _escolher_opcao(self, chave):
         o = next(o for o in config.OPCOES if o.chave == chave)
@@ -15266,8 +15268,8 @@ class Janela(wx.Frame):
             self.interrompidas[e.conta_id] = e.percentual
             servico = m.SERVICOS.get(self.contas.servico(e.conta_id), "") \
                 if self.contas else ""
-            texto = ("%s: a sincronia do histórico foi interrompida em %d%%. "
-                     "O TeleZapp está tentando reconectar." %
+            texto = (tr("%s: a sincronia do histórico foi interrompida em %d%%. "
+                     "O TeleZapp está tentando reconectar.") %
                      (servico, e.percentual))
             self.SetStatusText(texto)
             self.fala.falar(texto, interromper=True)
@@ -15334,14 +15336,14 @@ class Janela(wx.Frame):
         if self._barra_de_transferencia(
                 ("baixando",) + chave, e.percentual, "Baixando mídia",
                 self._cancelar_download):
-            self.SetStatusText("Baixando mídia: %d%%" % e.percentual)
+            self.SetStatusText(tr("Baixando mídia: %d%%") % e.percentual)
             return
         passo = int(self.cfg.get("midias_passo_progresso") or 0)
         marco = e.percentual // passo * passo if passo > 0 else 0
         if 0 < marco < 100 and marco > self.progresso_falado:
             self.progresso_falado = marco
-            self.fala.falar("%d por cento" % marco)
-        self.SetStatusText("Baixando mídia: %d%%" % e.percentual)
+            self.fala.falar(tr("%d por cento") % marco)
+        self.SetStatusText(tr("Baixando mídia: %d%%") % e.percentual)
 
     def _ev_progresso_envio(self, e):
         """O envio de um arquivo andou: titulo, barra de situacao e a fala
@@ -15354,7 +15356,7 @@ class Janela(wx.Frame):
         self.progresso_envios[chave] = e.percentual
         if antes != e.percentual:
             self._atualizar_titulo()
-        self.SetStatusText("Enviando arquivo: %d%%" % e.percentual)
+        self.SetStatusText(tr("Enviando arquivo: %d%%") % e.percentual)
         if self._barra_de_transferencia(("enviando",) + chave, e.percentual,
                                         "Enviando arquivo"):
             return
@@ -15364,7 +15366,7 @@ class Janela(wx.Frame):
         marco = e.percentual // passo * passo if passo > 0 else 0
         if 0 < marco < 100 and marco > self._envio_falado.get(chave, 0):
             self._envio_falado[chave] = marco
-            self.fala.falar("%d por cento" % marco)
+            self.fala.falar(tr("%d por cento") % marco)
 
     def _fim_do_envio(self, chave):
         self._fechar_barra_de_transferencia(("enviando",) + tuple(chave))
@@ -15389,7 +15391,7 @@ class Janela(wx.Frame):
             self._fila_acabou(chave, True)
             self._midia_do_resumo_acabou(chave, True)
             if pedida:
-                self.fala.falar("Download cancelado.", interromper=True)
+                self.fala.falar(tr("Download cancelado."), interromper=True)
             return
         if e.erro:
             self._copia_pendente.pop(chave, None)
@@ -15406,7 +15408,7 @@ class Janela(wx.Frame):
                 self.fala.falar(e.erro, interromper=True)
                 wx.MessageBox(e.erro, NOME, wx.OK | wx.ICON_WARNING, self)
             return
-        self.SetStatusText("Mídia baixada.")
+        self.SetStatusText(tr("Mídia baixada."))
         # o botao "Baixar a midia" da mensagem vira "Salvar a midia"
         wx.CallAfter(self._atualizar_botoes)
         esperando = self._ia_pendentes.pop(chave, None)
@@ -15435,7 +15437,7 @@ class Janela(wx.Frame):
             wx.CallAfter(self._documento_baixado, x, e.caminho)
             return
         if not self.abrindo_abrir:
-            self.fala.falar("Mídia baixada.", interromper=True)
+            self.fala.falar(tr("Mídia baixada."), interromper=True)
             return
         if x is not None:
             self._mostrar_midia(x, e.caminho)
@@ -15557,8 +15559,8 @@ class Janela(wx.Frame):
                 ui_seg.ligar(self, self.cfg, config.pasta_dados())
             else:
                 ui_seg.desligar(self, self.cfg, config.pasta_dados())
-            self.fala.falar("Proteção ao entrar %s." % (
-                "ligada" if self.cfg.get(chave) else "desligada"))
+            self.fala.falar(tr("Proteção ao entrar %s.") % (
+                tr("ligada") if self.cfg.get(chave) else tr("desligada")))
         elif chave == "seguranca_usar_hello":
             from telezapp.interface import seguranca as ui_seg
             self.cfg.set(chave, valor)
@@ -15599,13 +15601,13 @@ class Janela(wx.Frame):
             self.cfg.set(chave, valor)
             feito = protocolos.registrar() if valor else protocolos.remover()
             if not feito:
-                self.fala.falar("O Windows não deixou mudar o registro dos "
-                                "links.", interromper=True)
+                self.fala.falar(tr("O Windows não deixou mudar o registro dos "
+                                "links."), interromper=True)
         elif chave == "iniciar_com_windows":
             self.cfg.set(chave, valor)
             if not inicializacao.definir(valor):
-                self.fala.falar("O Windows não deixou mudar a abertura "
-                                "automática.", interromper=True)
+                self.fala.falar(tr("O Windows não deixou mudar a abertura "
+                                "automática."), interromper=True)
         elif chave == "mostrar_atalhos":
             self.cfg.set(chave, valor)
             self._atualizar_atalhos()
@@ -15633,13 +15635,13 @@ class Janela(wx.Frame):
             ordem = dict(self.cfg.get("ia_ordem") or {})
             ordem.update(valor.get("ordem", {}))
             self.cfg.set("ia_ordem", {t: v for t, v in ordem.items() if v})
-            self.fala.falar("Chaves e modelos da inteligência artificial "
-                            "salvos.")
+            self.fala.falar(tr("Chaves e modelos da inteligência artificial "
+                            "salvos."))
         elif chave == "codigo_trancadas":
             self.cfg.set(chave, codigo_secreto.criar(valor) if valor
                          else None)
-            self.fala.falar("Código secreto salvo." if valor else
-                            "Código secreto removido.")
+            self.fala.falar(tr("Código secreto salvo.") if valor else
+                            tr("Código secreto removido."))
         elif chave in ("falar_novas", "falar_novas_outras_conversas",
                       "falar_novas_fora_do_telezapp", "confirmar_envio",
                       "falar_reacoes"):
@@ -15771,13 +15773,13 @@ class Janela(wx.Frame):
         if falhas:
             bipe("erro")
             self.fala.falar(
-                "%s não confirmou: %s.%s" % (
-                    "O serviço", ", ".join(
+                tr("%s não confirmou: %s.%s") % (
+                    tr("O serviço"), ", ".join(
                         pw.rotulo_do_campo(c).lower() for c in falhas),
                     (" " + " ".join(dict.fromkeys(motivos)))
                     if motivos else ""), interromper=True)
         else:
-            self.fala.falar("Privacidade: %d mudança%s salva%s." % (
+            self.fala.falar(tr("Privacidade: %d mudança%s salva%s.") % (
                 aplicadas, "" if aplicadas == 1 else "s",
                 "" if aplicadas == 1 else "s"), interromper=True)
 
@@ -15841,7 +15843,7 @@ class Janela(wx.Frame):
         except OSError:
             log.exception("exportar os logs")
             bipe("erro")
-            self.fala.falar("Não consegui compactar os logs.", interromper=True)
+            self.fala.falar(tr("Não consegui compactar os logs."), interromper=True)
             return
         nome = os.path.basename(caminho)
         dialogos.mostrar_logs_exportados(
@@ -15860,11 +15862,11 @@ class Janela(wx.Frame):
                 wx.TheClipboard.Flush()    # continua la depois de fechar o app
             finally:
                 wx.TheClipboard.Close()
-            self.fala.falar("Logs copiados. Cole na caixa de mensagem da "
-                            "conversa.", interromper=True)
+            self.fala.falar(tr("Logs copiados. Cole na caixa de mensagem da "
+                            "conversa."), interromper=True)
         else:
             bipe("erro")
-            self.fala.falar("Não consegui usar a área de transferência.",
+            self.fala.falar(tr("Não consegui usar a área de transferência."),
                             interromper=True)
 
     def _salvar_logs(self, caminho, pai):
@@ -15881,9 +15883,9 @@ class Janela(wx.Frame):
         except OSError:
             log.exception("salvar os logs")
             bipe("erro")
-            self.fala.falar("Não consegui salvar os logs.", interromper=True)
+            self.fala.falar(tr("Não consegui salvar os logs."), interromper=True)
             return
-        self.fala.falar("Logs salvos.", interromper=True)
+        self.fala.falar(tr("Logs salvos."), interromper=True)
 
     def _abrir_pasta(self, nome):
         pasta = config.pasta(nome)
@@ -15944,7 +15946,7 @@ class Janela(wx.Frame):
                 grave = True
             fechar_barra()
             wx.CallAfter(self._fim_do_backup, texto, grave)
-        self.fala.falar("Fazendo o backup. Aviso quando terminar.",
+        self.fala.falar(tr("Fazendo o backup. Aviso quando terminar."),
                         interromper=True)
         threading.Thread(target=trabalho, daemon=True,
                          name="backup").start()
@@ -16010,7 +16012,7 @@ class Janela(wx.Frame):
             wx.MessageBox(str(e), NOME, wx.OK | wx.ICON_WARNING, self)
             return
         if not manifesto.partes:
-            self.fala.falar("Este backup está vazio.")
+            self.fala.falar(tr("Este backup está vazio."))
             return
         try:
             do_backup = backup.contas_do_backup(arquivo, senha)
@@ -16068,7 +16070,7 @@ class Janela(wx.Frame):
             fechar_barra()
             wx.CallAfter(self._fim_da_restauracao, opcoes, espera, erro,
                          extra.get("ia_chaves", 0))
-        self.fala.falar("Restaurando o backup. Aviso quando terminar.",
+        self.fala.falar(tr("Restaurando o backup. Aviso quando terminar."),
                         interromper=True)
         threading.Thread(target=trabalho, daemon=True,
                          name="restaurar").start()
@@ -16086,22 +16088,22 @@ class Janela(wx.Frame):
             if self.cfg.get(chave) != valor:
                 self._aplicar_opcao(chave, valor)
                 mudadas += 1
-        texto = "Backup restaurado."
+        texto = tr("Backup restaurado.")
         if opcoes:
-            texto += " %d configurações mudaram." % mudadas
+            texto += tr(" %d configurações mudaram.") % mudadas
         if chaves_ia:
-            texto += (" %d chave(s) de provedores de IA voltaram." %
+            texto += (tr(" %d chave(s) de provedores de IA voltaram.") %
                       chaves_ia)
         if espera:
-            texto += (" O resto (%s) troca quando o %s abrir de novo." % (
+            texto += (tr(" O resto (%s) troca quando o %s abrir de novo.") % (
                 ", ".join(backup.NOMES_PARTES[p].split(" (")[0].split(",")[0]
                           .lower() for p in espera), NOME))
         if "conversas" in espera and "contas" not in espera and (
                 backup.conversas_sem_conta(config.pasta_dados(), [
                     d["id"] for d in self.cfg.contas()])):
-            texto += (" Atenção: há conversas de contas que este %s não tem, "
+            texto += (tr(" Atenção: há conversas de contas que este %s não tem, "
                       "e elas não vão aparecer. Para vê-las, restaure um "
-                      "backup com Contas e sessões." % NOME)
+                      "backup com Contas e sessões.") % NOME)
         self.fala.falar(texto, interromper=True)
         if espera:
             dlg = wx.MessageDialog(
@@ -16346,7 +16348,7 @@ class Janela(wx.Frame):
         Manual: sempre responde. Automatica (ao abrir): so fala se ha versao
         nova que ainda nao foi avisada, e nunca reclama de erro."""
         if manual:
-            self.fala.falar("Verificando atualizações...", interromper=True)
+            self.fala.falar(tr("Verificando atualizações..."), interromper=True)
         hoje = time.strftime("%Y-%m-%d")
         baixar_do_dia = atualizacao.deve_baixar_do_dia(
             self.cfg.get("atualizacao_dia"), hoje,
@@ -16381,7 +16383,7 @@ class Janela(wx.Frame):
             return
         if lanc is None or not atualizacao.e_mais_nova(lanc):
             if manual:
-                texto = "Você está com a versão mais recente, %s." % VERSAO
+                texto = tr("Você está com a versão mais recente, %s.") % VERSAO
                 self.fala.falar(texto, interromper=True)
                 wx.MessageBox(texto, NOME, wx.OK | wx.ICON_INFORMATION, self)
             return
@@ -16402,8 +16404,8 @@ class Janela(wx.Frame):
         if not manual and (self.IsIconized() or not self.IsShown()):
             self._versao_pendente = lanc
             bipe("tarefa_pronta")
-            self.fala.falar("Há uma versão nova do TeleZapp, %s. As novidades "
-                            "abrem quando você trouxer a janela de volta."
+            self.fala.falar(tr("Há uma versão nova do TeleZapp, %s. As novidades "
+                            "abrem quando você trouxer a janela de volta.")
                             % lanc.versao)
             return
         bipe("tarefa_pronta")
@@ -16533,12 +16535,12 @@ class Janela(wx.Frame):
             barra.fechar()
         if erro:
             if erro.startswith("Atualização cancelada"):
-                self.fala.falar("Atualização cancelada.", interromper=True)
+                self.fala.falar(tr("Atualização cancelada."), interromper=True)
                 return
             self._erro_de_atualizacao(erro)
             return
-        self.fala.falar("Etapa 4 de 4: fechando o TeleZapp e atualizando. Ele "
-                        "abre sozinho em instantes.", interromper=True)
+        self.fala.falar(tr("Etapa 4 de 4: fechando o TeleZapp e atualizando. Ele "
+                        "abre sozinho em instantes."), interromper=True)
         self._depois_dos_modais(lambda: self._fechar_e_trocar(nova, programa))
 
     @seguro

@@ -379,6 +379,18 @@ OPCOES = (
           "estão. Não vale para publicar como status. No Telegram, mesmo com "
           "o rótulo de encaminhada marcado, a mídia com descrição sai como "
           "mensagem nova, sem o \"Encaminhada de\"."),
+    Opcao("idioma_programa", "Idioma do programa", "Interface",
+          "automatico",
+          "O idioma dos textos do TeleZapp. A tradução está sendo feita por "
+          "partes: por enquanto, só o menu principal muda, e o que ainda não "
+          "foi traduzido continua em português do Brasil. Automático: "
+          "português de Portugal se o Windows estiver nesse idioma; senão, "
+          "português do Brasil. Se algo soar errado, avise em Ajuda, "
+          "Feedback. Vale na próxima vez que o TeleZapp abrir.",
+          escolhas=(("automatico", "Automático, conforme o Windows"),
+                    ("pt-BR", "Português (Brasil)"),
+                    ("pt-PT", "Português (Portugal)")),
+          reabrir=True),
     Opcao("tamanho_letra", "Tamanho da letra", "Interface", 100,
           "O tamanho das letras da janela principal: listas, caixa de "
           "digitar e botões. Vale na hora.",

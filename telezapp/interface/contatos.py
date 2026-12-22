@@ -16,6 +16,7 @@ from telezapp.nucleo import enviar_contatos as ec
 from telezapp.nucleo import modelos as m
 from telezapp.nucleo import nova_mensagem as nm
 from telezapp.nucleo import trazer_contatos
+from telezapp.nucleo.traducao import tr
 
 TELEFONE_DE_TESTE = "+5500000000000"
 
@@ -246,8 +247,8 @@ class GerenciadorContatos(wx.Dialog):
         if self.ao_ocultar is not None:
             self.ao_ocultar(self.ocultar.GetValue())
         self._preencher(self._chave_selecionada())
-        self.falar("Contatos duplicados %s." % (
-            "ocultos" if self.ocultar.GetValue() else "à mostra"))
+        self.falar(tr("Contatos duplicados %s.") % (
+            tr("ocultos") if self.ocultar.GetValue() else tr("à mostra")))
 
     def _casa_busca(self, c, busca):
         digitos = "".join(ch for ch in busca if ch.isdigit())
@@ -344,8 +345,8 @@ class GerenciadorContatos(wx.Dialog):
         if self.ao_trazer_ao_abrir is not None:
             self.ao_trazer_ao_abrir(marcada)
         if not marcada:
-            self.falar("Os contatos das contas não serão obtidos ao abrir "
-                       "o TeleZapp.")
+            self.falar(tr("Os contatos das contas não serão obtidos ao abrir "
+                       "o TeleZapp."))
             return
         novos = 0
         for conta_id, servico, _ in self.contas.lista():

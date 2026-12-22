@@ -26,6 +26,7 @@ from telezapp.provedores.base import (PEDIR_CODIGO, PEDIR_SENHA,
                                       PEDIR_TELEFONE, DownloadCancelado,
                                       ErroBloqueio, ErroMidia, ErroPerfil,
                                       ErroPrivacidade, Provedor)
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.telegram")
 
@@ -813,15 +814,15 @@ class ProvedorTelegram(Provedor):
             return await corotina
         except errors.FloodWaitError as e:
             log.warning("limite do Telegram: esperar %ss", e.seconds)
-            self._avisar("O Telegram pediu para esperar %d segundos antes "
-                         "de tentar de novo." % e.seconds)
+            self._avisar(tr("O Telegram pediu para esperar %d segundos antes "
+                         "de tentar de novo.") % e.seconds)
         except (ConnectionError, OSError) as e:
             log.warning("falha de conexao: %r", e)
-            self._avisar("Sem conexão com o Telegram. Ele tenta reconectar "
-                         "sozinho.")
+            self._avisar(tr("Sem conexão com o Telegram. Ele tenta reconectar "
+                         "sozinho."))
         except Exception:
             log.exception("erro no provedor do Telegram")
-            self._avisar("Erro no Telegram. Os detalhes estão no log.")
+            self._avisar(tr("Erro no Telegram. Os detalhes estão no log."))
 
     def contatos_da_conta(self):
         """[(id, nome, telefone)] dos contatos salvos na conta do Telegram
@@ -1306,8 +1307,8 @@ class ProvedorTelegram(Provedor):
                               OSError)):
                 raise                   # _protegido tem o aviso de cada um
             log.exception("não consegui conectar ao Telegram")
-            self._avisar("Não consegui conectar ao Telegram. Os detalhes "
-                         "estão no log.", True)
+            self._avisar(tr("Não consegui conectar ao Telegram. Os detalhes "
+                         "estão no log."), True)
             return
         telefone = "+" + eu.phone if getattr(eu, "phone", None) else \
             self.conta.telefone
@@ -1373,7 +1374,7 @@ class ProvedorTelegram(Provedor):
                 erro = "O Telegram não reconheceu esse número."
                 telefone = ""
             except errors.PhoneNumberBannedError:
-                self._avisar("Esse número está bloqueado no Telegram.", True)
+                self._avisar(tr("Esse número está bloqueado no Telegram."), True)
                 return False
         self.conta.telefone = telefone
 
@@ -2027,13 +2028,13 @@ class ProvedorTelegram(Provedor):
                 peer=ent, msg_id=int(msg.id),
                 data=base64.b64decode(acao.get("dados", "")), password=senha))
         except errors.BotResponseTimeoutError:
-            self._avisar("O robô não respondeu ao botão.")
+            self._avisar(tr("O robô não respondeu ao botão."))
             return
         except Exception as e:
             log.warning("botão de robô: %s", type(e).__name__)
-            self._avisar("Não consegui tocar o botão (%s)." % type(e).__name__)
+            self._avisar(tr("Não consegui tocar o botão (%s).") % type(e).__name__)
             return
-        self._avisar(r.message or r.url or "Botão tocado: %s." %
+        self._avisar(r.message or r.url or tr("Botão tocado: %s.") %
                      acao.get("rotulo", ""), bool(r.alert))
 
     FOTO_DO_GRUPO = True
@@ -2468,7 +2469,7 @@ class ProvedorTelegram(Provedor):
             await self.cliente.edit_message(ent, int(msg.id), texto)
         except Exception as e:
             log.warning("edição falhou: %s", type(e).__name__)
-            self._avisar("Não consegui editar a mensagem (%s)." %
+            self._avisar(tr("Não consegui editar a mensagem (%s).") %
                          type(e).__name__, False)
             return
         x = self.banco.mensagem(self.conta.id, msg.conversa_id, msg.id)
@@ -2567,7 +2568,7 @@ class ProvedorTelegram(Provedor):
         """Publica uma historia (foto ou video, com a legenda). `publico`:
         "contatos" ou "todos"."""
         if anexo is None:
-            self._avisar("No Telegram a história precisa de foto ou vídeo.",
+            self._avisar(tr("No Telegram a história precisa de foto ou vídeo."),
                          False)
             return
         self._agendar(self._publicar_historia(texto, anexo, publico))
@@ -2595,12 +2596,12 @@ class ProvedorTelegram(Provedor):
             nome = type(e).__name__
             log.warning("publicar historia falhou: %s", nome)
             premium = "premium" in str(e).lower()
-            self._avisar("Não consegui publicar a história: %s." % (
-                "o Telegram pede uma conta Premium para isso" if premium
+            self._avisar(tr("Não consegui publicar a história: %s.") % (
+                tr("o Telegram pede uma conta Premium para isso") if premium
                 else _motivo(e)), False)
             return
         log.info("historia publicada")
-        self._avisar("História publicada.", False)
+        self._avisar(tr("História publicada."), False)
         await self._atualizar_historias()
 
     async def _ao_historia(self, evento):
@@ -2676,7 +2677,7 @@ class ProvedorTelegram(Provedor):
                     tipos.InputGeoPoint(latitude, longitude)))
         except Exception as e:
             log.warning("enviar localização falhou: %s", type(e).__name__)
-            self._avisar("Não consegui enviar a localização (%s)." % _motivo(e),
+            self._avisar(tr("Não consegui enviar a localização (%s).") % _motivo(e),
                          False)
             return
         await self._registrar_enviada(enviada, cid)
@@ -2695,8 +2696,8 @@ class ProvedorTelegram(Provedor):
                 await self.cliente.unpin_message(ent, int(msg.id))
         except Exception as e:
             log.warning("fixar mensagem falhou: %s", type(e).__name__)
-            self._avisar("Não consegui %s a mensagem (%s)." % (
-                "fixar" if fixar else "desafixar", _motivo(e)), False)
+            self._avisar(tr("Não consegui %s a mensagem (%s).") % (
+                tr("fixar") if fixar else tr("desafixar"), _motivo(e)), False)
             return
         x = self.banco.mensagem(self.conta.id, msg.conversa_id, msg.id)
         if x is not None:
@@ -2772,7 +2773,7 @@ class ProvedorTelegram(Provedor):
                         last_name="", vcard=""))
             except Exception as e:
                 log.warning("enviar contato falhou: %s", type(e).__name__)
-                self._avisar("Não consegui enviar o contato %s (%s)." % (
+                self._avisar(tr("Não consegui enviar o contato %s (%s).") % (
                     nome, _motivo(e)), False)
                 continue
             await self._registrar_enviada(enviada, cid)
@@ -2801,7 +2802,7 @@ class ProvedorTelegram(Provedor):
                 ent, file=tipos.InputMediaPoll(poll=poll))
         except Exception as e:
             log.warning("criar enquete falhou: %s", type(e).__name__)
-            self._avisar("Não consegui criar a enquete (%s)." % _motivo(e),
+            self._avisar(tr("Não consegui criar a enquete (%s).") % _motivo(e),
                          False)
             return
         await self._registrar_enviada(enviada, cid)
@@ -2826,7 +2827,7 @@ class ProvedorTelegram(Provedor):
                 options=[bytes.fromhex(enq["ids"][i]) for i in escolhas]))
         except Exception as e:
             log.warning("voto em enquete falhou: %s", type(e).__name__)
-            self._avisar("Não consegui enviar o voto (%s)." %
+            self._avisar(tr("Não consegui enviar o voto (%s).") %
                          type(e).__name__, False)
             return
         await self._atualizar_enquete(msg, avisar=False, quem="Você")
@@ -2842,7 +2843,7 @@ class ProvedorTelegram(Provedor):
         except Exception as e:
             log.warning("atualizar enquete falhou: %s", type(e).__name__)
             if avisar:
-                self._avisar("Não consegui atualizar a enquete (%s)." %
+                self._avisar(tr("Não consegui atualizar a enquete (%s).") %
                              type(e).__name__, False)
             return
         self._guardar_enquete(msg.conversa_id, msg.id, novo, quem)
@@ -2899,12 +2900,12 @@ class ProvedorTelegram(Provedor):
                     reaction=[tipos.ReactionEmoji(emoticon=emoji)]
                     if emoji else []))
         except errors.ReactionInvalidError:
-            self._avisar("O Telegram não aceita este emoji como reação "
-                         "nesta conversa.", False)
+            self._avisar(tr("O Telegram não aceita este emoji como reação "
+                         "nesta conversa."), False)
             return
         except Exception as e:
             log.warning("reação falhou: %s", type(e).__name__)
-            self._avisar("Não consegui enviar a reação (%s)." %
+            self._avisar(tr("Não consegui enviar a reação (%s).") %
                          type(e).__name__, False)
             return
         x = self.banco.mensagem(self.conta.id, msg.conversa_id, msg.id)
@@ -4085,7 +4086,7 @@ class ProvedorTelegram(Provedor):
     def _comando_de_chat_de_voz(self, nome_metodo, conversa_id, *args):
         chat = self._chat(conversa_id)
         if not self.suporta_chat_de_voz or chat is None or chat >= 0:
-            self._avisar("O chat de voz não está disponível nesta conversa.")
+            self._avisar(tr("O chat de voz não está disponível nesta conversa."))
             return
         self._agendar(getattr(self._chamadas.grupo, nome_metodo)(
             chat, *args))
@@ -4156,8 +4157,8 @@ class ProvedorTelegram(Provedor):
     def _comando_de_chamada(self, nome_metodo, conversa_id, *args):
         chat = self._chat(conversa_id)
         if not self.suporta_chamadas or chat is None or chat < 0:
-            self._avisar("Chamadas de voz não estão disponíveis nesta "
-                         "conversa.")
+            self._avisar(tr("Chamadas de voz não estão disponíveis nesta "
+                         "conversa."))
             return
         self._agendar(getattr(self._chamadas, nome_metodo)(chat, *args))
 

@@ -10,6 +10,7 @@ import wx
 
 from telezapp.interface import dialogos
 from telezapp.nucleo import grupo as ng
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.grupo")
 
@@ -55,7 +56,7 @@ class DialogoPedidos(wx.Dialog):
         if self.ocupado:
             return
         self.ocupado = True
-        self.fala.falar("Lendo os pedidos...", interromper=True)
+        self.fala.falar(tr("Lendo os pedidos..."), interromper=True)
 
         def trabalho():
             try:
@@ -104,7 +105,7 @@ class DialogoPedidos(wx.Dialog):
             return
         alvos = self.escolhidos()
         if not alvos:
-            self.fala.falar("Escolha um pedido na lista.", interromper=True)
+            self.fala.falar(tr("Escolha um pedido na lista."), interromper=True)
             return
         if not aprovar:
             r = dialogos.perguntar("confirmar_remover_pessoas", "Recusar %d pedido%s?" % (
@@ -114,7 +115,7 @@ class DialogoPedidos(wx.Dialog):
             if r != wx.YES:
                 return
         self.ocupado = True
-        self.fala.falar("Enviando ao serviço...", interromper=True)
+        self.fala.falar(tr("Enviando ao serviço..."), interromper=True)
 
         def trabalho():
             try:
@@ -196,10 +197,10 @@ class DialogoConvite(wx.Dialog):
                 f.write(ng.png_do_qr(self.link))
         except Exception:
             log.exception("salvar o QR do convite")
-            self.fala.falar("Não consegui salvar o QR Code.",
+            self.fala.falar(tr("Não consegui salvar o QR Code."),
                             interromper=True)
             return
-        self.fala.falar("QR Code salvo.", interromper=True)
+        self.fala.falar(tr("QR Code salvo."), interromper=True)
 
     def trocar(self):
         r = wx.MessageBox(
@@ -208,7 +209,7 @@ class DialogoConvite(wx.Dialog):
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         if r != wx.YES:
             return
-        self.fala.falar("Trocando o link...", interromper=True)
+        self.fala.falar(tr("Trocando o link..."), interromper=True)
 
         def trabalho():
             try:
@@ -232,7 +233,7 @@ class DialogoConvite(wx.Dialog):
         self.campo.SetValue(dado)
         self._mostrar_qr()
         self._copiar(dado)
-        self.fala.falar("Link trocado e copiado.", interromper=True)
+        self.fala.falar(tr("Link trocado e copiado."), interromper=True)
 
 
 def texto_do_aviso_de_pedidos(avisos, primeira):

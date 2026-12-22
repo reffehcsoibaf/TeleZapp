@@ -9,6 +9,7 @@ Quem usa chama `tecla(evt)` no EVT_CHAR_HOOK (devolve True se tratou),
 `rotulos(textos, dados)` ao preencher a lista e `escolhidos(dados, i)` nas
 acoes: os marcados, ou so o item em foco se nada estiver marcado."""
 import wx
+from telezapp.nucleo.traducao import tr
 
 
 def contagem(n):
@@ -76,7 +77,7 @@ class Marcas:
             self.marcados[self.chave(d)] = d
             marcou = True
         self._redesenhar(i)
-        self.falar("%s, %s." % ("Marcado" if marcou else "Desmarcado",
+        self.falar("%s, %s." % (tr("Marcado") if marcou else tr("Desmarcado"),
                                 contagem(len(self.marcados))))
 
     def marcar_todos(self):
@@ -117,7 +118,7 @@ class Marcas:
         for i in range(len(self._dados)):
             self._redesenhar(i)
         if falar:
-            self.falar("Seleção desfeita.")
+            self.falar(tr("Seleção desfeita."))
 
     # ------------------------------------------------------------ teclado
     def tecla(self, evt):

@@ -13,6 +13,7 @@ import time
 from dataclasses import dataclass, field
 
 from telezapp.nucleo import chamadas as ch
+from telezapp.nucleo.traducao import n_, ntr, tr
 
 CONECTANDO = "conectando"
 DENTRO = "dentro"
@@ -35,8 +36,8 @@ LISTA_MAXIMA = 200
 AVISOS_ATE = 15
 
 AVISO_EXPERIMENTAL = (
-    "Recurso experimental: pode mudar ou sair do TeleZapp nas próximas "
-    "versões se o desempenho não for bom.")
+    n_("Recurso experimental: pode mudar ou sair do TeleZapp nas próximas "
+    "versões se o desempenho não for bom."))
 
 
 @dataclass
@@ -120,17 +121,17 @@ def ordenar(participantes):
 
 def rotulo(p):
     """A linha da lista, lida pelo leitor de tela."""
-    partes = [p.nome or "Participante"]
+    partes = [p.nome or tr("Participante")]
     if p.eu:
         partes.append("você")
     if p.falando:
         partes.append("falando")
     elif p.mao:
-        partes.append("mão levantada")
+        partes.append(tr("mão levantada"))
     elif p.mudo:
         partes.append("silenciado")
     else:
-        partes.append("microfone aberto")
+        partes.append(tr("microfone aberto"))
     return ", ".join(partes)
 
 
@@ -140,29 +141,29 @@ def rotulos(participantes):
 
 def quem_fala(participantes):
     """A frase para o botao "Quem esta falando"."""
-    nomes = [("você" if p.eu else (p.nome or "Participante"))
+    nomes = [(tr("você") if p.eu else (p.nome or tr("Participante")))
              for p in ordenar(participantes) if p.falando]
     if not nomes:
-        return "Ninguém está falando agora."
+        return tr("Ninguém está falando agora.")
     if len(nomes) == 1:
-        return "%s está falando." % nomes[0].capitalize()
-    return "%s e %s estão falando." % (", ".join(nomes[:-1]),
+        return tr("%s está falando.") % nomes[0].capitalize()
+    return tr("%s e %s estão falando.") % (", ".join(nomes[:-1]),
                                          nomes[-1]) if len(nomes) > 1 else ""
 
 
 def texto_de_inicio(nome, ao_vivo):
-    return "%s em %s." % ("Live começou" if ao_vivo
-                           else "Chat de voz começou", nome or "uma conversa")
+    return tr("%s em %s.") % (tr("Live começou") if ao_vivo
+                           else tr("Chat de voz começou"), nome or tr("uma conversa"))
 
 
 def marca_na_lista(ao_vivo):
     """O que a linha da conversa diz quando ha um em andamento."""
-    return "live em andamento" if ao_vivo else "chat de voz em andamento"
+    return tr("live em andamento") if ao_vivo else tr("chat de voz em andamento")
 
 
 def quantos(c):
     n = max(c.total, len(c.participantes))
-    return "%d %s" % (n, "participante" if n == 1 else "participantes")
+    return "%d %s" % (n, ntr("participante", "participantes", n))
 
 
 def avisos_ligados(total):
@@ -171,11 +172,11 @@ def avisos_ligados(total):
 
 
 def aviso_de_entrada(nome, entrou):
-    return "%s %s." % (nome or "Alguém", "entrou" if entrou else "saiu")
+    return "%s %s." % (nome or tr("Alguém"), tr("entrou") if entrou else tr("saiu"))
 
 
 def aviso_de_mao(nome):
-    return "%s levantou a mão." % (nome or "Alguém")
+    return tr("%s levantou a mão.") % (nome or tr("Alguém"))
 
 
 @dataclass
@@ -189,19 +190,19 @@ class Apresentacao:
 
 
 def _tipo(c):
-    return "Live" if c.ao_vivo else "Chat de voz"
+    return tr("Live") if c.ao_vivo else tr("Chat de voz")
 
 
 def apresentar(c):
     """O que mostrar e falar para o estado atual."""
     tipo = _tipo(c)
-    quem = c.nome or "conversa"
+    quem = c.nome or tr("conversa")
     if c.estado == CONECTANDO:
         return Apresentacao(
-            "Entrando em %s" % quem,
-            "Entrando em %s: %s de %s. %s" % (
-                tipo.lower(), tipo, quem, AVISO_EXPERIMENTAL),
-            "Entrando em %s. %s" % (quem, AVISO_EXPERIMENTAL),
+            tr("Entrando em %s") % quem,
+            tr("Entrando em %s: %s de %s. %s") % (
+                tipo.lower(), tipo, quem, tr(AVISO_EXPERIMENTAL)),
+            tr("Entrando em %s. %s") % (quem, tr(AVISO_EXPERIMENTAL)),
             (SAIR,), SAIR)
     if c.estado == DENTRO:
         botoes = [] if c.ouvinte else [FALAR, MAO]
@@ -214,57 +215,57 @@ def apresentar(c):
                 botoes.append(CAMERA)
         botoes += [QUEM, TEMPO, SAIR]
         if c.ouvinte:
-            estado = "Você só ouve."
+            estado = tr("Você só ouve.")
         elif c.mao:
-            estado = "Sua mão está levantada."
+            estado = tr("Sua mão está levantada.")
         elif c.mudo:
-            estado = "Seu microfone está silenciado."
+            estado = tr("Seu microfone está silenciado.")
         else:
-            estado = "Seu microfone está aberto."
+            estado = tr("Seu microfone está aberto.")
         mandando = texto_do_que_mandamos(c)
         if mandando:
             estado += " " + mandando
         n = quantos(c)
         return Apresentacao(
-            "%s em %s" % (tipo, quem),
-            "%s em %s, %s. %s %s" % (tipo, quem, n, estado,
-                                       AVISO_EXPERIMENTAL),
-            "Dentro de %s em %s, %s. %s" % (tipo.lower(), quem, n, estado),
+            tr("%s em %s") % (tipo, quem),
+            tr("%s em %s, %s. %s %s") % (tipo, quem, n, estado,
+                                       tr(AVISO_EXPERIMENTAL)),
+            tr("Dentro de %s em %s, %s. %s") % (tipo.lower(), quem, n, estado),
             tuple(botoes), SAIR, "conectado")
     texto = texto_encerramento(c)
     return Apresentacao(
-        "%s encerrado" % tipo, texto, texto, (FECHAR,), FECHAR, "desligada")
+        tr("%s encerrado") % tipo, texto, texto, (FECHAR,), FECHAR, "desligada")
 
 
 def texto_encerramento(c):
     tipo = _tipo(c)
     if c.motivo == TERMINOU:
-        return "%s terminou." % tipo
+        return tr("%s terminou.") % tipo
     if c.motivo == REMOVIDO:
-        return "Você foi removido do %s." % tipo.lower()
+        return tr("Você foi removido do %s.") % tipo.lower()
     if c.motivo == FALHA:
-        return c.erro or "Não consegui entrar no %s." % tipo.lower()
-    return "Você saiu do %s." % tipo.lower()
+        return c.erro or tr("Não consegui entrar no %s.") % tipo.lower()
+    return tr("Você saiu do %s.") % tipo.lower()
 
 
 def texto_do_que_mandamos(c):
     """O que estamos mandando (camera, tela, som do computador)."""
     partes = []
     if c.camera:
-        partes.append("a sua câmera")
+        partes.append(tr("a sua câmera"))
     if c.tela:
-        partes.append("a tela")
+        partes.append(tr("a tela"))
     if c.som_pc:
-        partes.append("o som do computador")
+        partes.append(tr("o som do computador"))
     if not partes:
         return ""
-    return "Você está mandando %s." % (
+    return tr("Você está mandando %s.") % (
         partes[0] if len(partes) == 1 else
-        ", ".join(partes[:-1]) + " e " + partes[-1])
+        ", ".join(partes[:-1]) + tr(" e ") + partes[-1])
 
 
 def rotulo_camera(c):
-    return "Desligar a &câmera" if c.camera else "Ligar a &câmera"
+    return tr("Desligar a &câmera") if c.camera else tr("Ligar a &câmera")
 
 
 def fala_do_que_mandamos(antes, depois):
@@ -274,25 +275,25 @@ def fala_do_que_mandamos(antes, depois):
     cam1, tela1, som1 = depois
     partes = []
     if cam1 != cam0:
-        partes.append("Câmera ligada." if cam1 else "Câmera desligada.")
+        partes.append(tr("Câmera ligada.") if cam1 else tr("Câmera desligada."))
     partes.append(ch.fala_compartilhamento((tela0, som0), (tela1, som1)))
     return " ".join(t for t in partes if t)
 
 
 def rotulo_falar(mudo):
-    return "&Abrir o microfone" if mudo else "&Silenciar o microfone"
+    return tr("&Abrir o microfone") if mudo else tr("&Silenciar o microfone")
 
 
 def fala_falar(mudo):
-    return "Microfone silenciado." if mudo else "Microfone aberto."
+    return tr("Microfone silenciado.") if mudo else tr("Microfone aberto.")
 
 
 def rotulo_mao(mao):
-    return "&Baixar a mão" if mao else "Levantar a &mão"
+    return tr("&Baixar a mão") if mao else tr("Levantar a &mão")
 
 
 def fala_mao(mao):
-    return "Mão levantada." if mao else "Mão baixada."
+    return tr("Mão levantada.") if mao else tr("Mão baixada.")
 
 
 def falar_duracao(segundos):
@@ -306,16 +307,16 @@ def motivo_da_excecao(erro, criar=False):
     if criar and nome in ("ChatAdminRequiredError",
                           "GroupcallForbiddenError", "ChatWriteForbiddenError",
                           "ChatAdminInviteRequiredError"):
-        return "Só administradores podem iniciar um chat de voz aqui."
+        return tr("Só administradores podem iniciar um chat de voz aqui.")
     if criar:
-        return "Não consegui iniciar o chat de voz."
+        return tr("Não consegui iniciar o chat de voz.")
     if nome in ("NoActiveGroupCall", "GroupcallInvalidError",
                 "GroupcallJoinMissingError"):
-        return "Não há chat de voz ativo nesta conversa."
+        return tr("Não há chat de voz ativo nesta conversa.")
     if nome in ("GroupcallForbiddenError", "ChatAdminRequiredError"):
-        return "O Telegram não deixou você entrar neste chat de voz."
+        return tr("O Telegram não deixou você entrar neste chat de voz.")
     if nome in ("TimedOutAnswer", "TimeoutError"):
-        return "O chat de voz não respondeu a tempo."
+        return tr("O chat de voz não respondeu a tempo.")
     if nome == "FloodWaitError":
-        return "O Telegram pediu para esperar um pouco antes de tentar de novo."
-    return "Não consegui entrar no chat de voz."
+        return tr("O Telegram pediu para esperar um pouco antes de tentar de novo.")
+    return tr("Não consegui entrar no chat de voz.")

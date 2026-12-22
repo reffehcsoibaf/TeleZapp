@@ -31,6 +31,7 @@ from telezapp.midia import som_pc as midia_som_pc
 from telezapp.midia import video as midia_video
 from telezapp.midia import prioridade
 from telezapp.nucleo import eventos as ev
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.chamadas")
 
@@ -1071,8 +1072,8 @@ class ChamadasWhatsApp:
         finally:
             self._trocando = False
         if not livre:
-            self._avisar("Não consegui encerrar a chamada atual a tempo. A "
-                         "chamada em espera continua tocando.")
+            self._avisar(tr("Não consegui encerrar a chamada atual a tempo. A "
+                         "chamada em espera continua tocando."))
             return
         log.info("troca de chamada: atendendo a segunda (%s)", lig.call_id)
         self.atender(cid, microfone, saida, camera)
@@ -1147,16 +1148,16 @@ class ChamadasWhatsApp:
         """Confere o que a chamada em grupo exige; avisa e devolve False se
         nao da."""
         if not (self.grupo_ligado() and self.ponte.suporta_grupo()):
-            self._avisar("Chamadas em grupo não estão disponíveis. Marque a "
-                         "caixa em Configurações, Recursos experimentais.")
+            self._avisar(tr("Chamadas em grupo não estão disponíveis. Marque a "
+                         "caixa em Configurações, Recursos experimentais."))
             return False
         try:
             membros = self.membros_de(cid)
         except Exception:
             membros = None
         if membros is not None and len(membros) > LIMITE_DO_GRUPO:
-            self._avisar("O WhatsApp não deixa ligar para grupos com mais "
-                         "de %d participantes." % LIMITE_DO_GRUPO)
+            self._avisar(tr("O WhatsApp não deixa ligar para grupos com mais "
+                         "de %d participantes.") % LIMITE_DO_GRUPO)
             return False
         return True
 
@@ -1291,10 +1292,10 @@ class ChamadasWhatsApp:
             lig = self.ligacoes.get(cid)
         if lig is None or lig.chamada.estado != ch.EM_CHAMADA or \
                 not lig.call_id:
-            self._avisar("Só dá para convidar com a chamada em andamento.")
+            self._avisar(tr("Só dá para convidar com a chamada em andamento."))
             return
         if not (self.adicionar_ligado() and self.ponte.suporta_adicionar()):
-            self._avisar("Convidar para a chamada não está disponível.")
+            self._avisar(tr("Convidar para a chamada não está disponível."))
             return
 
         def trabalho():
@@ -1320,11 +1321,11 @@ class ChamadasWhatsApp:
             oferta = self._ofertas.get(call_id)
             ocupado = bool(self.ligacoes)
         if ocupado:
-            self._avisar("Já há uma chamada em andamento.")
+            self._avisar(tr("Já há uma chamada em andamento."))
             return
         if oferta is None or not (self.andamento_ligado()
                                   and self.ponte.suporta_em_andamento()):
-            self._avisar("Não achei essa chamada em andamento.")
+            self._avisar(tr("Não achei essa chamada em andamento."))
             return
         threading.Thread(target=self._entrar,
                          args=(cid, call_id, oferta, microfone, saida, camera),
@@ -1334,11 +1335,11 @@ class ChamadasWhatsApp:
                 camera=None):
         r = self.ponte.lobby(call_id, oferta["criador"])
         if r.get("over"):
-            self._avisar("Essa chamada em grupo já terminou.")
+            self._avisar(tr("Essa chamada em grupo já terminou."))
             self._esquecer_convite(call_id)
             return
         if "error" in r:
-            self._avisar("Não consegui saber como está a chamada em grupo.")
+            self._avisar(tr("Não consegui saber como está a chamada em grupo."))
             return
         with self._trava:
             if self.ligacoes:
@@ -1386,13 +1387,13 @@ class ChamadasWhatsApp:
         """Entra na chamada de um link call.whatsapp.com. Nunca grava o
         codigo no log: quem o tem entra na chamada."""
         if not self.suporta_link():
-            self._avisar("As chamadas por link não estão disponíveis. Marque "
-                         "a caixa em Configurações, Mídias.")
+            self._avisar(tr("As chamadas por link não estão disponíveis. Marque "
+                         "a caixa em Configurações, Mídias."))
             return
         with self._trava:
             ocupado = bool(self.ligacoes)
         if ocupado:
-            self._avisar("Já há uma chamada em andamento.")
+            self._avisar(tr("Já há uma chamada em andamento."))
             return
         threading.Thread(target=self._entrar_por_link,
                          args=(codigo, bool(video), microfone, saida),
@@ -1533,8 +1534,8 @@ class ChamadasWhatsApp:
             return
         nomes = [self._quem_e(u.get("jid", ""), u.get("pn", ""))
                  for u in novos]
-        self._avisar("%s quer entrar na chamada. Abra o menu Chamadas, Sala "
-                     "de espera." % ", ".join(nomes))
+        self._avisar(tr("%s quer entrar na chamada. Abra o menu Chamadas, Sala "
+                     "de espera.") % ", ".join(nomes))
 
     def sala_de_espera(self, cid):
         """[(jid, nome)] de quem espera para entrar na chamada por link que
@@ -1573,11 +1574,11 @@ class ChamadasWhatsApp:
                     log.exception("erro ao tratar a sala de espera")
             acao = "deixei entrar" if admitir else "recusei"
             if ok == len(jids):
-                self._avisar("Pronto, %s %d %s." % (
-                    acao, ok, "pessoa" if ok == 1 else "pessoas"))
+                self._avisar(tr("Pronto, %s %d %s.") % (
+                    acao, ok, tr("pessoa") if ok == 1 else tr("pessoas")))
             else:
-                self._avisar("Não consegui tratar todas as pessoas (%d de "
-                             "%d)." % (ok, len(jids)))
+                self._avisar(tr("Não consegui tratar todas as pessoas (%d de "
+                             "%d).") % (ok, len(jids)))
         threading.Thread(target=trabalho, name="chamada-sala",
                          daemon=True).start()
 
@@ -1594,12 +1595,12 @@ class ChamadasWhatsApp:
                 log.exception("erro ao mudar a aprovação para entrar")
                 ok = False
             if ok:
-                self._avisar("Agora %s." % (
-                    "quem entrar pelo link espera a sua aprovação"
-                    if ligado else "todos entram pelo link sem aprovação"))
+                self._avisar(tr("Agora %s.") % (
+                    tr("quem entrar pelo link espera a sua aprovação")
+                    if ligado else tr("todos entram pelo link sem aprovação")))
             else:
-                self._avisar("Não consegui mudar a aprovação para entrar. "
-                             "Só o anfitrião pode.")
+                self._avisar(tr("Não consegui mudar a aprovação para entrar. "
+                             "Só o anfitrião pode."))
         threading.Thread(target=trabalho, name="chamada-aprovacao",
                          daemon=True).start()
 
@@ -1615,8 +1616,8 @@ class ChamadasWhatsApp:
             except Exception:
                 log.exception("erro ao reagir")
                 ok = False
-            self._avisar("Reagi com %s." % emoji if ok
-                         else "Não consegui reagir.")
+            self._avisar(tr("Reagi com %s.") % emoji if ok
+                         else tr("Não consegui reagir."))
         threading.Thread(target=trabalho, name="chamada-reagir",
                          daemon=True).start()
 
@@ -1635,10 +1636,10 @@ class ChamadasWhatsApp:
                 ok = False
             if ok:
                 lig.mao = levantar
-                self._avisar("Mão levantada." if levantar
-                             else "Mão baixada.")
+                self._avisar(tr("Mão levantada.") if levantar
+                             else tr("Mão baixada."))
             else:
-                self._avisar("Não consegui mudar a mão levantada.")
+                self._avisar(tr("Não consegui mudar a mão levantada."))
         threading.Thread(target=trabalho, name="chamada-mao",
                          daemon=True).start()
 
@@ -1787,9 +1788,9 @@ class ChamadasWhatsApp:
             log.warning("chamada %s: sem som do outro lado e sem resposta "
                         "ao aviso; encerrando", lig.call_id)
             c.silencio = False
-            lig.intencao, lig.erro = ch.FALHA, ch.SILENCIO_ENCERROU
+            lig.intencao, lig.erro = ch.FALHA, tr(ch.SILENCIO_ENCERROU)
             if not self.ponte.desligar(lig.call_id):
-                self._mudar(cid, ch.ENCERRADA, ch.FALHA, ch.SILENCIO_ENCERROU)
+                self._mudar(cid, ch.ENCERRADA, ch.FALHA, tr(ch.SILENCIO_ENCERROU))
 
     def silenciar(self, cid, silenciar):
         with self._trava:
@@ -1834,7 +1835,7 @@ class ChamadasWhatsApp:
             gravador.iniciar()
         except Exception:
             log.exception("não consegui começar a gravar a chamada")
-            self._avisar("Não consegui começar a gravar a chamada.")
+            self._avisar(tr("Não consegui começar a gravar a chamada."))
             return
         with self._trava:
             if lig.gravacao is not None or lig.parar.is_set():

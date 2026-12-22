@@ -19,6 +19,7 @@ import wx
 
 from telezapp import NOME, config
 from telezapp.nucleo import sites_navegador as sites
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.navegador")
 
@@ -418,7 +419,7 @@ class JanelaTextoDaPagina(wx.Frame):
                 wx.TheClipboard.Close()
             try:
                 from telezapp.acessibilidade.fala import Fala
-                Fala().falar("Copiado, %d caracteres." % len(texto),
+                Fala().falar(tr("Copiado, %d caracteres.") % len(texto),
                              interromper=True)
             except Exception:
                 log.exception("não consegui falar que copiou tudo")
@@ -494,14 +495,14 @@ class JanelaNavegador(wx.Frame):
     def _montar_barra(self):
         menu, self._voltar, self._avancar = self._montar_menu()
         barra = wx.MenuBar()
-        barra.Append(menu, "&Navegador")
+        barra.Append(menu, tr("&Navegador"))
         self.SetMenuBar(barra)
 
     def _montar_menu(self):
         menu = wx.Menu()
-        voltar = menu.Append(wx.ID_ANY, "&Voltar	Alt+Left")
-        avancar = menu.Append(wx.ID_ANY, "Ava&nçar	Alt+Right")
-        recarregar = menu.Append(wx.ID_ANY, "&Recarregar	F5")
+        voltar = menu.Append(wx.ID_ANY, tr("&Voltar	Alt+Left"))
+        avancar = menu.Append(wx.ID_ANY, tr("Ava&nçar	Alt+Right"))
+        recarregar = menu.Append(wx.ID_ANY, tr("&Recarregar	F5"))
         endereco = menu.Append(wx.ID_ANY, self._rotulo(
             "&Ir para o endereço...", "endereco"))
         copiar = menu.Append(wx.ID_ANY, self._rotulo(
@@ -511,13 +512,13 @@ class JanelaNavegador(wx.Frame):
             else "Modo de &leitura (só o artigo)", "leitura"))
         texto_pagina = menu.Append(wx.ID_ANY, self._rotulo(
             "&Texto da página (selecionar e copiar)", "texto_pagina"))
-        externo = menu.Append(wx.ID_ANY, "Abrir no &navegador externo")
-        celular = menu.AppendCheckItem(wx.ID_ANY, "&Exibição de celular")
+        externo = menu.Append(wx.ID_ANY, tr("Abrir no &navegador externo"))
+        celular = menu.AppendCheckItem(wx.ID_ANY, tr("&Exibição de celular"))
         celular.Check(self._modo == sites.CELULAR)
         esquecer = menu.Append(wx.ID_ANY,
-                               "Esquecer os dados salvos &deste site")
+                               tr("Esquecer os dados salvos &deste site"))
         menu.AppendSeparator()
-        fechar = menu.Append(wx.ID_ANY, "&Fechar	Esc")
+        fechar = menu.Append(wx.ID_ANY, tr("&Fechar	Esc"))
         voltar.Enable(self.web.CanGoBack())
         avancar.Enable(self.web.CanGoForward())
         self.Bind(wx.EVT_MENU, lambda e: self.web.GoBack(), voltar)
@@ -573,7 +574,7 @@ class JanelaNavegador(wx.Frame):
 
     def _confirmar_copia_virtual(self, base, recente):
         if not copia_virtual_confirmada(base, sequencia_da_area(), recente):
-            self._falar("Nada selecionado para copiar.")
+            self._falar(tr("Nada selecionado para copiar."))
             return
         self._vigiar_area()
         texto = ""
@@ -585,15 +586,15 @@ class JanelaNavegador(wx.Frame):
             finally:
                 wx.TheClipboard.Close()
         if texto:
-            self._falar("Copiado, %d caracteres." % len(texto)
-                        if len(texto) != 1 else "Copiado, 1 caractere.")
+            self._falar(tr("Copiado, %d caracteres.") % len(texto)
+                        if len(texto) != 1 else tr("Copiado, 1 caractere."))
         else:
-            self._falar("Copiado.")
+            self._falar(tr("Copiado."))
 
     def _copiar_texto_da_pagina(self, texto):
         """Ctrl+C com seleção do DOM: copia e confirma falando."""
         if not texto:
-            self._falar("Nada selecionado para copiar.")
+            self._falar(tr("Nada selecionado para copiar."))
             return
         if wx.TheClipboard.Open():
             try:
@@ -603,13 +604,13 @@ class JanelaNavegador(wx.Frame):
                 wx.TheClipboard.Close()
             self._seq_area = sequencia_da_area()
             self._seq_area_quando = 0.0
-            self._falar("Copiado, %d caracteres." % len(texto)
-                        if len(texto) != 1 else "Copiado, 1 caractere.")
+            self._falar(tr("Copiado, %d caracteres.") % len(texto)
+                        if len(texto) != 1 else tr("Copiado, 1 caractere."))
         else:
             log.warning("não consegui abrir a área de transferência "
                         "para copiar a seleção da página")
-            self._falar("Não consegui copiar. A área de transferência "
-                        "está ocupada.")
+            self._falar(tr("Não consegui copiar. A área de transferência "
+                        "está ocupada."))
 
     def _copiar_link(self):
         """O endereco da pagina que esta na tela, na area de transferencia."""
@@ -626,7 +627,7 @@ class JanelaNavegador(wx.Frame):
                 wx.TheClipboard.Close()
             try:
                 from telezapp.acessibilidade.fala import Fala
-                Fala().falar("Link copiado.", interromper=True)
+                Fala().falar(tr("Link copiado."), interromper=True)
             except Exception:
                 log.exception("não consegui falar que o link foi copiado")
         else:
@@ -667,7 +668,7 @@ class JanelaNavegador(wx.Frame):
     def _abrir_texto_da_pagina(self, titulo, texto):
         formatado = formatar_texto_da_pagina(titulo, texto)
         if not formatado:
-            self._falar("Não encontrei texto nesta página.")
+            self._falar(tr("Não encontrei texto nesta página."))
             self.web.SetFocus()
             return
         JanelaTextoDaPagina(self, " ".join((titulo or "").split()),

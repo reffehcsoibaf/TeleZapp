@@ -22,6 +22,7 @@ import wx
 
 from telezapp.interface import dialogos
 from telezapp.nucleo import busca_global as bg
+from telezapp.nucleo.traducao import tr
 
 
 class DialogoBuscaGlobal(wx.Dialog):
@@ -129,11 +130,11 @@ class DialogoBuscaGlobal(wx.Dialog):
         modo = self._modo()
         filtro = self._filtro() if self.filtro.IsEnabled() else "qualquer"
         if not texto and not bg.pode_buscar_sem_texto(modo, filtro):
-            self.falar("Digite o texto que quer procurar.")
+            self.falar(tr("Digite o texto que quer procurar."))
             self.termo.SetFocus()
             return
         if self.ocupada:
-            self.falar("Já estou buscando.")
+            self.falar(tr("Já estou buscando."))
             return
         self._pedido = (self._conta_escolhida(), texto, modo, filtro)
         self._pedir(None, "Buscando no Telegram.", False)
@@ -142,13 +143,13 @@ class DialogoBuscaGlobal(wx.Dialog):
         """A pagina seguinte de mensagens e posts da ultima busca, no fim da
         lista (pessoas, grupos e canais vem todos na primeira)."""
         if self.ocupada:
-            self.falar("Já estou buscando.")
+            self.falar(tr("Já estou buscando."))
             return
         if self._pedido is None:
-            self.falar("Faça uma busca antes.")
+            self.falar(tr("Faça uma busca antes."))
             return
         if self.fim or not self.proximo:
-            self.falar("Não há mais resultados.")
+            self.falar(tr("Não há mais resultados."))
             return
         self._pedir(self.proximo, "Buscando mais resultados.", True)
 
@@ -203,11 +204,11 @@ class DialogoBuscaGlobal(wx.Dialog):
             self.fim = not self.proximo
             if novas:
                 self.lista.SetSelection(primeira)
-                texto = "%d resultados a mais, %d no total." % (
+                texto = tr("%d resultados a mais, %d no total.") % (
                     len(novas), len(self.linhas)) if len(novas) > 1 else \
-                    "1 resultado a mais, %d no total." % len(self.linhas)
+                    tr("1 resultado a mais, %d no total.") % len(self.linhas)
             else:
-                texto = "O Telegram não tem mais resultados."
+                texto = tr("O Telegram não tem mais resultados.")
         else:
             self.linhas = list(linhas)
             self.proximo = proximo
@@ -215,7 +216,7 @@ class DialogoBuscaGlobal(wx.Dialog):
             self.lista.Set([t for _, _, t in self.linhas])
             n = len(self.linhas)
             if n == 0:
-                texto = "Nada encontrado."
+                texto = tr("Nada encontrado.")
             else:
                 texto = bg.resumo(*(sum(1 for t, _, _ in self.linhas
                                         if t == k)
@@ -223,7 +224,7 @@ class DialogoBuscaGlobal(wx.Dialog):
                                               "post"))) + "."
                 self.lista.SetSelection(0)
         if self.proximo:
-            texto += " Há mais: Alt M, ou o botão Ver mais depois da lista."
+            texto += tr(" Há mais: Alt M, ou o botão Ver mais depois da lista.")
         if avisos:
             texto += " " + " ".join(avisos)
         self.rotulo.SetLabel("Resultados: " + texto)
@@ -304,7 +305,7 @@ class DialogoBuscaGlobal(wx.Dialog):
     def _abrir(self):
         atual = self._atual()
         if atual is None:
-            self.falar("Escolha um resultado.")
+            self.falar(tr("Escolha um resultado."))
             return
         self.escolhido = (atual[0], atual[1])
         self.EndModal(wx.ID_OK)
@@ -313,7 +314,7 @@ class DialogoBuscaGlobal(wx.Dialog):
         atual = self._atual()
         if atual is None or atual[0] != "chat" or \
                 not atual[1].pode_entrar() or self.entrar_fn is None:
-            self.falar("Escolha um grupo ou canal em que você ainda não está.")
+            self.falar(tr("Escolha um grupo ou canal em que você ainda não está."))
             return
         c = atual[1].conversa
         r = dialogos.perguntar("confirmar_grupos_e_canais", 
@@ -322,7 +323,7 @@ class DialogoBuscaGlobal(wx.Dialog):
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         if r != wx.YES:
             return
-        self.falar("Entrando.")
+        self.falar(tr("Entrando."))
         ok, texto = self.entrar_fn(c.conta_id, c.id)
         if ok:
             atual[1].participa = True
