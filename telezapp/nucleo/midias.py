@@ -321,7 +321,7 @@ class GerenteMidias:
             lote.celular_parado_desde = 0.0
         log.info("o celular voltou a responder: lote de mídias continua")
         self.barramento.publicar(ev.Aviso(
-            msg.conta_id, "O celular voltou a responder."))
+            msg.conta_id, tr("O celular voltou a responder.")))
 
     # ------------------------------------------------------ baixar sozinho
     def _ao_evento(self, e):

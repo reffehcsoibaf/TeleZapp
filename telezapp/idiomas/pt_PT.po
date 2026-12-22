@@ -11975,3 +11975,217 @@ msgstr "Reproduzido quando a janela volta do segundo plano, pelo ícone ou pelo 
 
 msgid "Tocado quando você aperta a seta para cima no primeiro item ou a seta para baixo no último, em qualquer lista do programa: conversas, mensagens e as listas das janelas. É um toque curto e grave."
 msgstr "Reproduzido quando prime a seta para cima no primeiro item ou a seta para baixo no último, em qualquer lista do programa: conversas, mensagens e as listas das janelas. É um toque curto e grave."
+
+msgid "desconectada pelo celular"
+msgstr "desligada pelo telemóvel"
+
+msgid "Tela %d%s, %d por %d"
+msgstr "Ecrã %d%s, %d por %d"
+
+msgid " (principal)"
+msgstr " (principal)"
+
+msgid "Conversas, mensagens e contatos guardados"
+msgstr "Conversas, mensagens e contactos guardados"
+
+msgid "Meu status"
+msgstr "O meu estado"
+
+msgid "Você adicionou %s ao grupo."
+msgstr "Adicionou %s ao grupo."
+
+msgid "Você removeu %s do grupo."
+msgstr "Removeu %s do grupo."
+
+msgid "%s entrou no grupo."
+msgstr "%s entrou no grupo."
+
+msgid "%s saiu do grupo."
+msgstr "%s saiu do grupo."
+
+msgid "%s entrou no grupo por um convite."
+msgstr "%s entrou no grupo por um convite."
+
+msgid "%s entrou no grupo com o pedido aprovado."
+msgstr "%s entrou no grupo com o pedido aprovado."
+
+msgid "%s adicionou %s ao grupo."
+msgstr "%s adicionou %s ao grupo."
+
+msgid "%s removeu %s do grupo."
+msgstr "%s removeu %s do grupo."
+
+msgid "Chamada agendada de %s"
+msgstr "Chamada agendada de %s"
+
+msgid "Conversa de voz"
+msgstr "Conversa de voz"
+
+msgid ", durou %s"
+msgstr ", durou %s"
+
+msgid " recebida, tocando"
+msgstr " recebida, a tocar"
+
+msgid " atendida em outro aparelho, em andamento"
+msgstr " atendida noutro aparelho, em curso"
+
+msgid " atendida, em andamento"
+msgstr " atendida, em curso"
+
+msgid " atendida em outro aparelho"
+msgstr " atendida noutro aparelho"
+
+msgid " atendida"
+msgstr " atendida"
+
+msgid " perdida"
+msgstr " perdida"
+
+msgid " recusada"
+msgstr " recusada"
+
+msgid " encerrada"
+msgstr " encerrada"
+
+msgid " não completada"
+msgstr " não completada"
+
+msgid " em andamento"
+msgstr " em curso"
+
+msgid " silenciada pelo modo não perturbe"
+msgstr " silenciada pelo modo Não incomodar"
+
+msgid " de desconhecido silenciada"
+msgstr " de desconhecido silenciada"
+
+msgid "contato: "
+msgstr "contacto: "
+
+msgid "enquete: "
+msgstr "sondagem: "
+
+msgid "Resultado da enquete: "
+msgstr "Resultado da sondagem: "
+
+msgid "mensagem agendada do WhatsApp: o conteúdo ainda está cifrado e o TeleZapp não consegue abri-lo. Veja no celular"
+msgstr "mensagem agendada do WhatsApp: o conteúdo ainda está cifrado e o TeleZapp não consegue abri-lo. Veja no telemóvel"
+
+msgid "mensagem que o WhatsApp não entrega aos aparelhos conectados, só ao celular, como um código de verificação. Veja no celular"
+msgstr "mensagem que o WhatsApp não entrega aos aparelhos ligados, só ao telemóvel, como um código de verificação. Veja no telemóvel"
+
+msgid "Você entrou no grupo por um convite."
+msgstr "Entrou no grupo por um convite."
+
+msgid "Você entrou no grupo com o pedido aprovado."
+msgstr "Entrou no grupo com o pedido aprovado."
+
+msgid "%s contatos"
+msgstr "%s contactos"
+
+msgid "O celular voltou a responder."
+msgstr "O telemóvel voltou a responder."
+
+msgid "Conversar pelo WhatsApp: mensagens, grupos, canais e status."
+msgstr "Conversar pelo WhatsApp: mensagens, grupos, canais e estado."
+
+msgid "Contatos, conversas e grupos"
+msgstr "Contactos, conversas e grupos"
+
+msgid "Perfil salvo: %s."
+msgstr "Perfil guardado: %s."
+
+msgid "Este contato"
+msgstr "Este contacto"
+
+msgid "Comentários do post"
+msgstr "Comentários da publicação"
+
+msgid "Comentários de %s"
+msgstr "Comentários de %s"
+
+msgid "Histórias de %s"
+msgstr "Histórias de %s"
+
+msgid "solicitação de pagamento"
+msgstr "pedido de pagamento"
+
+msgid "imagem gerada pela Meta AI"
+msgstr "imagem gerada pela Meta AI"
+
+msgid "O Muse está usando o navegador"
+msgstr "O Muse está a usar o navegador"
+
+msgid "Atenção: informar usuário e senha dá ao Muse acesso à sua conta nesse site."
+msgstr "Atenção: indicar utilizador e palavra-passe dá ao Muse acesso à sua conta nesse site."
+
+msgid "A Meta AI oferece conectar %s."
+msgstr "A Meta AI propõe ligar %s."
+
+msgid "O Muse pede que você entre em %s (pedido de credenciais)."
+msgstr "O Muse pede que inicie sessão em %s (pedido de credenciais)."
+
+msgid "Ver arquivos anexados (%d)"
+msgstr "Ver ficheiros anexados (%d)"
+
+msgid "Status de %s"
+msgstr "Estado de %s"
+
+msgid "um serviço"
+msgstr "um serviço"
+
+msgid "um site"
+msgstr "um site"
+
+msgid "Campos pedidos: %s."
+msgstr "Campos pedidos: %s."
+
+msgid "Você escolheu: %s."
+msgstr "Escolheu: %s."
+
+msgid "Abrir a página de login"
+msgstr "Abrir a página de início de sessão"
+
+msgid "Conectar"
+msgstr "Ligar"
+
+msgid "Conectar %s"
+msgstr "Ligar %s"
+
+msgid "Carinhas e emoções"
+msgstr "Caras e emoções"
+
+msgid "Pessoas e corpo"
+msgstr "Pessoas e corpo"
+
+msgid "Animais e natureza"
+msgstr "Animais e natureza"
+
+msgid "Comidas e bebidas"
+msgstr "Comidas e bebidas"
+
+msgid "Viagens e lugares"
+msgstr "Viagens e lugares"
+
+msgid "Atividades"
+msgstr "Atividades"
+
+msgid "Objetos"
+msgstr "Objetos"
+
+msgid "Símbolos"
+msgstr "Símbolos"
+
+msgid "Bandeiras"
+msgstr "Bandeiras"
+
+msgid "Somente %d pessoa"
+msgid_plural "Somente %d pessoas"
+msgstr[0] "Apenas %d pessoa"
+msgstr[1] "Apenas %d pessoas"
+
+msgid "Meus contatos, exceto %d pessoa"
+msgid_plural "Meus contatos, exceto %d pessoas"
+msgstr[0] "Os meus contactos, exceto %d pessoa"
+msgstr[1] "Os meus contactos, exceto %d pessoas"

@@ -703,8 +703,8 @@ def _texto_estruturado(interna, presentes):
 
 NOMES_ACOES_INTERATIVAS = {
     "galaxy_message": "formulário do WhatsApp",
-    "payment_info": "solicitação de pagamento",
-    "review_and_pay": "solicitação de pagamento",
+    "payment_info": n_("solicitação de pagamento"),
+    "review_and_pay": n_("solicitação de pagamento"),
     "order_details": "detalhes do pedido",
     "send_location": "pedido de localização",
 }
@@ -787,7 +787,7 @@ def _texto_interativo(x):
                 pass
     if texto:
         return _partes_texto(texto, "\n".join(detalhes))
-    nomes = [NOMES_ACOES_INTERATIVAS.get(b.name, b.name)
+    nomes = [tr(NOMES_ACOES_INTERATIVAS.get(b.name, b.name))
              for b in x.nativeFlowMessage.buttons if b.name]
     return _partes_texto(
         ("mensagem interativa: " + ", ".join(nomes)) if nomes else "",
@@ -810,14 +810,14 @@ def _botoes_da_meta_ai(x):
             if p.get("__typename") == "GenAISecureCredentialRequestPrimitive":
                 url = (p.get("page_url") or "").strip()
                 if url.lower().startswith("https://"):
-                    botoes.append(("Abrir a página de login", url))
+                    botoes.append((tr("Abrir a página de login"), url))
                 continue
             if p.get("__typename") != "GenAIMuseConnectorActionCardPrimitive":
                 continue
             url = (p.get("action_url") or "").strip()
             if url.lower().startswith(("http://", "https://")):
                 nome = (p.get("title") or "").strip()
-                botoes.append(("Conectar " + nome if nome else "Conectar",
+                botoes.append((tr("Conectar %s") % nome if nome else tr("Conectar"),
                                url))
     return botoes
 
@@ -1197,13 +1197,14 @@ def _texto_de_primitivo(p):
     if tipo in ("GenAIProductItemCardPrimitive", "GenAITaskPrimitive"):
         return p.get("title") or ""
     if tipo in ("GenAIImagePrimitive", "GenAIImaginePrimitive"):
-        return "imagem gerada pela Meta AI"
+        return tr("imagem gerada pela Meta AI")
     if tipo == "GenAIMuseConnectorActionCardPrimitive" and \
             str(p.get("action") or "").upper() == "CONNECT":
         # oferta de conectar um servico (GitHub etc.): nome e descricao; o link
         # que autoriza a conexao vira botao (botoes_do_whatsapp)
         nome = (p.get("title") or "").strip()
-        linhas = ["A Meta AI oferece conectar " + (nome or "um serviço") + "."]
+        linhas = [tr("A Meta AI oferece conectar %s.")
+                  % (nome or tr("um serviço"))]
         sub = _sem_marcadores(p.get("subtitle")).strip()
         if sub and sub != nome:
             linhas.append(sub)
@@ -1215,7 +1216,7 @@ def _texto_de_primitivo(p):
                    "WAITING": "aguardando", "PAUSED": "pausada"}
         est = str(p.get("state") or "").upper()
         estado = estados.get(est) or str(p.get("status_label") or est).strip()
-        linha = "O Muse está usando o navegador"
+        linha = tr("O Muse está usando o navegador")
         if estado:
             linha += ": " + estado
         passos = p.get("step_count")
@@ -1230,13 +1231,13 @@ def _texto_de_primitivo(p):
         host = limpo(p.get("host"))
         campos = [limpo(c.get("label") or c.get("name"))
                   for c in p.get("fields") or [] if isinstance(c, dict)]
-        linhas = ["O Muse pede que você entre em " + (host or "um site") +
-                  " (pedido de credenciais)."]
+        linhas = [tr("O Muse pede que você entre em %s (pedido de "
+                     "credenciais).") % (host or tr("um site"))]
         if any(campos):
-            linhas.append("Campos pedidos: " + ", ".join(c for c in campos if c)
-                          + ".")
-        linhas.append("Atenção: informar usuário e senha dá ao Muse acesso à "
-                      "sua conta nesse site.")
+            linhas.append(tr("Campos pedidos: %s.")
+                          % ", ".join(c for c in campos if c))
+        linhas.append(tr("Atenção: informar usuário e senha dá ao Muse "
+                         "acesso à sua conta nesse site."))
         return chr(10).join(linhas)
     # cartoes e conectores (ainda nao conhecidos): le os textos que trazem
     # e registra so a forma, para ajustarmos depois
@@ -1427,7 +1428,7 @@ def anexos_da_meta_ai(interna, id_da_mensagem):
     if len(arquivos) < 2:
         return []
     return [{"tipo": ACAO_ANEXOS,
-             "rotulo": "Ver arquivos anexados (%d)" % len(arquivos),
+             "rotulo": tr("Ver arquivos anexados (%d)") % len(arquivos),
              "arquivos": [{"id": "%s#%d" % (id_da_mensagem, n),
                            "nome": a.fileName, "tamanho": int(a.fileLength)}
                           for n, a in enumerate(arquivos, 1)]}]
@@ -3718,7 +3719,7 @@ class ProvedorWhatsApp(Provedor):
         """Baixa a foto de perfil do contato (True, bytes) ou (False, texto).
         Sem foto, ou com a foto escondida para quem não é contato dela, o
         WhatsApp responde igual."""
-        return self._baixar_foto(conversa_id, "Este contato")
+        return self._baixar_foto(conversa_id, tr("Este contato"))
 
     def _baixar_foto(self, conversa_id, quem):
         if self.cliente is None or not self._conectada:
@@ -6725,7 +6726,7 @@ class ProvedorWhatsApp(Provedor):
 
         def aplicar(x):
             x.texto = x.texto.split("\nResposta:")[0] + \
-                "\nVocê escolheu: %s." % acao.get("rotulo", "")
+                "\n" + tr("Você escolheu: %s.") % acao.get("rotulo", "")
             m.atualizar_extras(x, acoes=[])
         self._alterar(cid, msg.id, aplicar, "editada")
 
@@ -8016,7 +8017,7 @@ class ProvedorWhatsApp(Provedor):
             if ficha:
                 self.banco.salvar_fichas([(self.conta.id, sid, msg.id,
                                            ficha)])
-        titulo = "Meu status" if meu else "Status de " + nome
+        titulo = tr("Meu status") if meu else tr("Status de %s") % nome
         with self._trava:
             conv = self._conversas.get(sid)
             if conv is None:
@@ -8143,7 +8144,7 @@ class ProvedorWhatsApp(Provedor):
         with self._trava:
             if sid not in self._conversas:
                 self._conversas[sid] = m.Conversa(
-                    self.conta.id, sid, "Meu status", self.servico, "status",
+                    self.conta.id, sid, tr("Meu status"), self.servico, "status",
                     data=time.time())
         campos = {}
         if anexo is not None:
@@ -10771,7 +10772,7 @@ class ProvedorWhatsApp(Provedor):
         return "+" + usuario if servidor == "s.whatsapp.net" else SEM_NOME
 
 
-DESCONECTADA_PELO_CELULAR = "desconectada pelo celular"
+DESCONECTADA_PELO_CELULAR = n_("desconectada pelo celular")
 
 
 def caminho_sessao(pasta, conta_id):

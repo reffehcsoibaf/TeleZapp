@@ -42,7 +42,8 @@ class DialogoEmoji(wx.Dialog):
         lay.Add(self.busca, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         lay.Add(wx.StaticText(self, label=tr("&Categoria")), 0,
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self._categorias = [(None, tr("Todas"))] + emojis.categorias()
+        self._categorias = [(None, tr("Todas"))] + [
+            (chave, tr(nome)) for chave, nome in emojis.categorias()]
         self.categoria = wx.Choice(self, name=tr("Categoria"),
                                    choices=[n for _, n in self._categorias])
         self.categoria.SetSelection(0)

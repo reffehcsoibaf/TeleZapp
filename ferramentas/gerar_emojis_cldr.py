@@ -9,6 +9,10 @@ Uso (baixa os dois arquivos do GitHub do CLDR):
 Ou com arquivos ja baixados:
     venv/Scripts/python ferramentas/gerar_emojis_cldr.py pt.xml derivado.xml
 
+Com --pt-PT (depois do de cima) gera emojis_cldr_pt_PT.py, com o que muda em
+Portugal: os nomes (inclusive os de tom de pele) e as palavras a mais, dos
+arquivos pt_PT.xml do CLDR (baixados, ou dados na linha de comando).
+
 O CLDR e distribuido sob a Unicode License v3 (SPDX Unicode-3.0); o aviso
 fica no cabecalho do arquivo gerado. So entram os emojis completos que a
 busca mostra (os de tom de pele usam as palavras do emoji sem tom)."""
@@ -53,8 +57,63 @@ def palavras(texto):
     return achadas
 
 
+CABECALHO_PT_PT = '''# SPDX-License-Identifier: GPL-3.0-or-later
+"""Nomes e palavras-chave dos emojis em portugues de Portugal, so o que difere
+do portugues do Brasil. GERADO por ferramentas/gerar_emojis_cldr.py --pt-PT a
+partir do CLDR do Unicode; nao edite a mao.
+
+Dados do Unicode CLDR (common/annotations/pt_PT.xml e
+common/annotationsDerived/pt_PT.xml).
+Copyright (c) 1991-2026 Unicode, Inc. Distribuido sob a Unicode License v3
+(SPDX-License-Identifier: Unicode-3.0), em https://www.unicode.org/license.txt
+"""
+'''
+
+
+def tabela(nome, dados):
+    linhas = ["    %r: %r," % (cp, dados[cp])
+              for cp in sorted(dados, key=lambda c: [ord(x) for x in c])]
+    return "%s = {\n%s\n}\n" % (nome, "\n".join(linhas))
+
+
+def gerar_pt_pt(argv):
+    import emoji
+    sys.path.insert(0, RAIZ)
+    from telezapp.nucleo.emojis_cldr_pt import PALAVRAS as do_brasil
+    nomes_br = {}
+    for simbolo, d in emoji.EMOJI_DATA.items():
+        if d["status"] == emoji.STATUS["fully_qualified"]:
+            nome = (emoji.demojize(simbolo, language="pt")
+                    .strip(":").replace("_", " "))
+            nomes_br.setdefault(chave(simbolo), nome)
+    nomes, extras = {}, {}
+    for origem in argv or [f.replace("/pt.xml", "/pt_PT.xml") for f in FONTES]:
+        for no in ler(origem).iter("annotation"):
+            cp = chave(no.get("cp") or "")
+            texto = (no.text or "").strip()
+            if cp not in nomes_br or not texto or "↑" in texto:
+                continue        # "↑↑↑": herda o do Brasil
+            if no.get("type") == "tts":
+                if texto.lower() != nomes_br[cp].lower():
+                    nomes[cp] = texto
+            elif not any(c in TONS for c in cp):
+                ja = set(do_brasil.get(cp, "").split())
+                junto = extras.setdefault(cp, [])
+                junto += [w for w in palavras(texto)
+                          if w not in ja and w not in junto]
+    extras = {cp: " ".join(w) for cp, w in extras.items() if w}
+    saida = SAIDA.replace(".py", "_PT.py")
+    with open(saida, "w", encoding="utf-8", newline="\n") as f:
+        f.write(CABECALHO_PT_PT + tabela("NOMES", nomes)
+                + tabela("PALAVRAS", extras))
+    print("nomes:", len(nomes), "| emojis com palavras a mais:", len(extras),
+          "| arquivo:", round(os.path.getsize(saida) / 1024), "KB")
+
+
 def main(argv):
     import emoji
+    if argv[:1] == ["--pt-PT"]:
+        return gerar_pt_pt(argv[1:])
     validos = {chave(k) for k, v in emoji.EMOJI_DATA.items()
                if v["status"] == emoji.STATUS["fully_qualified"]
                and not any(c in TONS for c in k)}

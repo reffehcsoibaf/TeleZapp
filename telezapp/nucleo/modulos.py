@@ -30,7 +30,7 @@ Modulo = namedtuple("Modulo", "codigo nome descricao depende pecas aviso",
 # DLL do neonize e nao sai dela; o que sai e o codigo Python e o livekit.
 MODULOS = (
     Modulo("whatsapp", "WhatsApp",
-           "Conversar pelo WhatsApp: mensagens, grupos, canais e status.",
+           n_("Conversar pelo WhatsApp: mensagens, grupos, canais e status."),
            (), ("neonize", "telezapp.provedores.whatsapp")),
     Modulo("chamadas_whatsapp", n_("Chamadas do WhatsApp"),
            n_("Ligar e atender chamadas de voz e vídeo do WhatsApp, em grupo e "

@@ -9,6 +9,7 @@ qualquer sistema. O Telegram nao separa "online" do visto por ultimo e nao
 tem o status do WhatsApp.
 """
 from dataclasses import dataclass
+from telezapp.nucleo.traducao import ntr, tr
 
 
 @dataclass(frozen=True)
@@ -121,9 +122,10 @@ def texto_status(tipo, quantas):
     ou whitelist; `quantas`: tamanho da lista. So leitura: mudar isso pede
     o celular."""
     if tipo == "blacklist":
-        return ("Meus contatos, exceto %d pessoa%s" % (
-            quantas, "" if quantas == 1 else "s")
-            if quantas else "Meus contatos")
+        return (ntr("Meus contatos, exceto %d pessoa",
+                    "Meus contatos, exceto %d pessoas", quantas) % quantas
+                if quantas else tr("Meus contatos"))
     if tipo == "whitelist":
-        return "Somente %d pessoa%s" % (quantas, "" if quantas == 1 else "s")
-    return "Meus contatos"
+        return ntr("Somente %d pessoa", "Somente %d pessoas",
+                   quantas) % quantas
+    return tr("Meus contatos")

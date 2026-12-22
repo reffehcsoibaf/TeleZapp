@@ -422,7 +422,7 @@ class DialogoEscolherPessoa(wx.Dialog):
         if com_modo:
             from telezapp.nucleo import nova_mensagem as nm
             self.modo = campo(tr("Mostrar"), lambda: wx.Choice(
-                self, choices=[r for _, r in nm.MODOS], name=tr("Mostrar")))
+                self, choices=[tr(r) for _, r in nm.MODOS], name=tr("Mostrar")))
             self.modo.SetSelection(0)
             self.modo.Bind(wx.EVT_CHOICE, lambda e: self._atualizar())
         self.ordem = None

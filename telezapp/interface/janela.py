@@ -3151,8 +3151,9 @@ class Janela(wx.Frame):
                 self._atualizar_titulo()
         elif e.estado == ev.PRECISA_LOGIN:
             self._queda_avisada.add(e.conta_id)   # a fala ja avisou
-            self.fala.falar("%s: %s." % (servico, e.detalhe or e.estado))
-            if e.detalhe == "desconectada pelo celular":
+            self.fala.falar("%s: %s." % (
+                servico, tr(e.detalhe or e.estado)))
+            if e.detalhe == n_("desconectada pelo celular"):
                 wx.CallAfter(self._oferecer_parear_de_novo, e.conta_id)
 
     @seguro
@@ -4272,7 +4273,7 @@ class Janela(wx.Frame):
             for x in msgs:
                 quem = m.meu_nome() if x.minha else (
                     x.autor or self._quem_enviou(x) or tr("Desconhecido"))
-                partes.append("%s: %s" % (quem, x.texto or m.conteudo(x)))
+                partes.append("%s: %s" % (quem, m.texto_para_ler(x)))
             self._sair_selecao(self.lista_msgs, falar=False)
             self._copiar_texto("\n".join(partes))
             return
@@ -9614,7 +9615,7 @@ class Janela(wx.Frame):
             return
         autor = "você" if x.minha else (x.autor or "mensagem")
         dialogos.mostrar_mensagem(
-            self, tr("Mensagem de %s") % autor, x.texto or m.conteudo(x),
+            self, tr("Mensagem de %s") % autor, m.texto_para_ler(x),
             self._copiar_texto)
 
     def _enviar_minha_localizacao(self):
@@ -12535,7 +12536,7 @@ class Janela(wx.Frame):
         x = self._mensagem_selecionada()
         if x is None:
             return
-        self._copiar_texto(x.texto or m.conteudo(x))
+        self._copiar_texto(m.texto_para_ler(x))
 
     @seguro
     def _copiar_o_conteudo(self):

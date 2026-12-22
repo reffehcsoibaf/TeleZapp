@@ -16,6 +16,8 @@ isso. O que casa com o nome vem antes do que casa so pelas palavras-chave."""
 import unicodedata
 from dataclasses import dataclass
 
+from telezapp.nucleo import traducao
+
 # Os mais usados para reagir, na ordem do WhatsApp
 RAPIDOS = ("👍", "❤️", "😂", "😮", "😢", "🙏")
 
@@ -60,6 +62,7 @@ class Emoji:
 
 
 _lista = None
+_idioma_da_lista = None
 _cldr = None
 _familias = {}      # emoji sem tom (e sem variacao) -> (o emoji, claro ... escuro)
 _TONS = tuple(chr(c) for c in range(0x1F3FB, 0x1F400))
@@ -87,6 +90,18 @@ def _palavras_do_cldr(simbolo):
     return _cldr.get(simbolo.replace(chr(0xFE0F), ""), "")
 
 
+def _de_portugal():
+    """(nomes, palavras a mais) dos emojis em portugues de Portugal; vazios
+    nos outros idiomas."""
+    if traducao.atual() == "pt-PT":
+        try:
+            from telezapp.nucleo import emojis_cldr_pt_PT as pt
+            return pt.NOMES, pt.PALAVRAS
+        except ImportError:
+            pass
+    return {}, {}
+
+
 def _tom_de_pele(simbolo):
     return any(c in _TONS for c in simbolo)
 
@@ -104,8 +119,11 @@ def _posto_do_tom(simbolo):
 def todos():
     """Todos os emojis completos, sem as variantes de tom de pele, na ordem
     do Unicode (que agrupa por assunto)."""
-    global _lista
-    if _lista is None:
+    global _lista, _idioma_da_lista
+    if _lista is None or _idioma_da_lista != traducao.atual():
+        _idioma_da_lista = traducao.atual()
+        _familias.clear()
+        nomes_pt, palavras_pt = _de_portugal()
         import emoji
         emoji.demojize("😂", language="pt")        # carrega os nomes
         lista = []
@@ -114,6 +132,8 @@ def todos():
             if dados.get("status") != emoji.STATUS["fully_qualified"]:
                 continue
             nome = _nome(dados.get("pt")) or _nome(dados.get("en"))
+            sem_variacao = simbolo.replace(chr(0xFE0F), "")
+            nome_br, nome = nome, nomes_pt.get(sem_variacao, nome)
             if _tom_de_pele(simbolo):
                 variantes.setdefault(_chave_da_familia(simbolo), []).append(
                     (_posto_do_tom(simbolo), Emoji(simbolo, nome, "")))
@@ -121,9 +141,11 @@ def todos():
             ingles = _nome(dados.get("en"))
             apelidos = " ".join(_nome(a) for a in dados.get("alias", []))
             base = _sem_acento(" ".join((
-                nome, ingles, apelidos, SINONIMOS.get(simbolo, ""))))
+                nome, nome_br if nome_br != nome else "", ingles, apelidos,
+                SINONIMOS.get(simbolo, ""))))
             busca = _sem_acento(" ".join((
-                base, _palavras_do_cldr(simbolo))))
+                base, _palavras_do_cldr(simbolo),
+                palavras_pt.get(sem_variacao, ""))))
             lista.append(Emoji(
                 simbolo, nome, busca,
                 tuple(dict.fromkeys(busca.split())),

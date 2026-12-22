@@ -38,7 +38,7 @@ PARTES = (
     ("filtros", n_("Filtros personalizados da lista de conversas")),
     ("contas", n_("Contas e sessões, com o código secreto das conversas "
                "trancadas (dão acesso às suas contas)")),
-    ("conversas", "Conversas, mensagens e contatos guardados"),
+    ("conversas", n_("Conversas, mensagens e contatos guardados")),
     ("midias", n_("Mídias baixadas")),
 )
 NOMES_PARTES = dict(PARTES)

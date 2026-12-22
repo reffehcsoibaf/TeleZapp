@@ -10,7 +10,7 @@ import time
 import unicodedata
 from dataclasses import dataclass
 
-from telezapp.nucleo import lista_mensagens
+from telezapp.nucleo import guardado, lista_mensagens
 from telezapp.nucleo.traducao import n_, ntr, tr
 
 SERVICOS = {"telegram": "Telegram", "whatsapp": "WhatsApp"}
@@ -781,8 +781,10 @@ def conteudo(m, com_estado=True):
     legenda = (tr("legenda: %s") % texto) if texto else ""
     dur = duracao_legivel(m.segundos) if m.segundos else ""
     tam = tamanho_legivel(m.tamanho) if m.tamanho else ""
-    if m.tipo in (TEXTO, AVISO_MEMBROS):
+    if m.tipo == TEXTO:
         return texto
+    if m.tipo == AVISO_MEMBROS:
+        return guardado.traduzir(m.tipo, texto)
     if m.tipo == FOTO:
         return _partes(tr("foto"), legenda)
     if m.tipo == VIDEO:
@@ -802,8 +804,14 @@ def conteudo(m, com_estado=True):
     if m.texto and not m.texto.startswith("tipo do WhatsApp"):
         # contato, enquete, local, convite, evento, produto...: o TeleZapp
         # entende e descreve; so o que ele nao reconhece diz "sem suporte"
-        return m.texto
+        return guardado.traduzir(m.tipo, m.texto)
     return _partes(tr(NOMES_TIPOS[OUTRO]), m.texto)
+
+
+def texto_para_ler(m):
+    """O texto inteiro da mensagem para ver ou copiar (sem rótulos como
+    "foto"); sem texto, o conteúdo falado."""
+    return guardado.traduzir(m.tipo, m.texto) or conteudo(m)
 
 
 def _juntar(cont, resto):

@@ -2050,7 +2050,7 @@ class ProvedorTelegram(Provedor):
     def foto_do_contato(self, conversa_id):
         """Baixa a foto de perfil do contato: (True, bytes) ou (False,
         texto)."""
-        return self._baixar_foto(conversa_id, "Este contato")
+        return self._baixar_foto(conversa_id, tr("Este contato"))
 
     def _baixar_foto(self, conversa_id, quem):
         async def ler():
@@ -2529,7 +2529,8 @@ class ProvedorTelegram(Provedor):
                 x.minha = x.minha or meu
             conv = m.Conversa(
                 conta_id=self.conta.id, id=sid,
-                nome="Meu status" if meu else "Histórias de " + nome,
+                nome=tr("Meu status") if meu
+                else tr("Histórias de %s") % nome,
                 servico=self.servico, tipo="status",
                 nao_lidas=0 if meu else len(
                     [s for s in itens if s.id > lidas]),
@@ -3111,8 +3112,8 @@ class ProvedorTelegram(Provedor):
         topo = r.messages[0]
         grupo = await self.cliente.get_input_entity(topo.peer_id)
         cid = "%s%sc%d" % (canal, SEPARADOR_TOPICO, post)
-        nome = ("Comentários de %s" % resumo) if resumo \
-            else "Comentários do post"
+        nome = (tr("Comentários de %s") % resumo) if resumo \
+            else tr("Comentários do post")
         conv = m.Conversa(self.conta.id, cid, nome, self.servico, "grupo")
         self._conversas[cid] = conv
         self._entidades[cid] = grupo

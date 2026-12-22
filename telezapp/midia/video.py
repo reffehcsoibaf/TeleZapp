@@ -22,6 +22,7 @@ import logging
 import threading
 import time
 from fractions import Fraction
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.video")
 
@@ -194,8 +195,8 @@ def listar_telas():
     telas.sort(key=lambda t: (not t[0], t[1], t[2]))     # a principal antes
     saida = []
     for n, (principal, x, y, l, a) in enumerate(telas, 1):
-        nome = "Tela %d%s, %d por %d" % (
-            n, " (principal)" if principal else "", l, a)
+        nome = tr("Tela %d%s, %d por %d") % (
+            n, tr(" (principal)") if principal else "", l, a)
         saida.append((nome, (x, y, l, a)))
     if len(telas) > 1:
         saida.append(("Todas as telas, %d por %d" % (v[2], v[3]),

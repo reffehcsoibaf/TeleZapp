@@ -47,10 +47,10 @@ def candidatos(busca, contatos, conversas):
 
 
 # O que a janela Nova mensagem deixa escolher mostrar: valor e texto.
-MODOS = (("tudo", "Contatos, conversas e grupos"),
-         ("contatos", "Só contatos"),
-         ("conversas", "Só conversas"),
-         ("grupos", "Só grupos"))
+MODOS = (("tudo", n_("Contatos, conversas e grupos")),
+         ("contatos", n_("Só contatos")),
+         ("conversas", n_("Só conversas")),
+         ("grupos", n_("Só grupos")))
 
 
 # Em que ordem a janela mostra a lista: valor e texto.

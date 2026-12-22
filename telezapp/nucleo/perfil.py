@@ -59,12 +59,12 @@ def resumo(feitos, erros):
     """Frase para dizer o que ficou salvo e o que nao deu."""
     partes = []
     if feitos:
-        partes.append("Perfil salvo: %s." % ", ".join(
+        partes.append(tr("Perfil salvo: %s.") % ", ".join(
             NOMES.get(f, f) for f in feitos))
     for campo, motivo in erros:
         partes.append(tr("Não consegui mudar %s: %s") % (
             ROTULOS.get(campo, campo), motivo))
-    return " ".join(partes) or "Nada mudou."
+    return " ".join(partes) or tr("Nada mudou.")
 
 
 def preparar_foto(caminho):

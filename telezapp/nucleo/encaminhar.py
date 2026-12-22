@@ -150,7 +150,7 @@ def destinos(conversas, contatos, conectada, trancadas=False, grupos=(),
             continue
         vistos.add((conta_id, id_))
         achados.append((conta_id, id_, nome or id_, "grupo"))
-    meu_status = [(cid, STATUS_ID, "Meu status", STATUS_TIPO)
+    meu_status = [(cid, STATUS_ID, tr("Meu status"), STATUS_TIPO)
                   for cid in contas_status if conectada(cid)]
     return meu_status + sorted(achados, key=lambda d: d[2].lower())
 
