@@ -3,13 +3,14 @@
 """Criar grupo, canal ou comunidade: o que cada servico aceita e a conferencia
 do que a pessoa digitou, antes de enviar. Sem wx, para testar."""
 import re
+from telezapp.nucleo.traducao import n_, tr
 
 GRUPO, CANAL, COMUNIDADE = "grupo", "canal", "comunidade"
 
 # como cada tipo entra nas frases: ("do grupo", "grupos", titulo da janela)
-NOMES = {GRUPO: ("do grupo", "grupos", "Novo grupo"),
-         CANAL: ("do canal", "canais", "Novo canal"),
-         COMUNIDADE: ("da comunidade", "comunidades", "Nova comunidade")}
+NOMES = {GRUPO: (n_("do grupo"), "grupos", n_("Novo grupo")),
+         CANAL: (n_("do canal"), "canais", "Novo canal"),
+         COMUNIDADE: (n_("da comunidade"), "comunidades", "Nova comunidade")}
 
 # limites de letras por servico e tipo: (nome, descricao)
 LIMITES = {
@@ -41,15 +42,16 @@ def validar(servico, tipo, nome, descricao=""):
     nome, descricao = (nome or "").strip(), (descricao or "").strip()
     limites = LIMITES.get((servico, tipo))
     de, plural, _ = NOMES.get(tipo, ("disto", "isto", ""))
+    de, plural = tr(de), tr(plural)
     if limites is None:
-        return nome, descricao, "Esta conta não cria %s." % plural
+        return nome, descricao, tr("Esta conta não cria %s.") % plural
     if not nome:
         return nome, descricao, "Escreva o nome %s." % de
     if len(nome) > limites[0]:
-        return nome, descricao, ("O nome %s passa de %d letras (tem %d)."
+        return nome, descricao, (tr("O nome %s passa de %d letras (tem %d).")
                                  % (de, limites[0], len(nome)))
     if len(descricao) > limites[1]:
-        return nome, descricao, ("A descrição passa de %d letras (tem %d)."
+        return nome, descricao, (tr("A descrição passa de %d letras (tem %d).")
                                  % (limites[1], len(descricao)))
     return nome, descricao, ""
 

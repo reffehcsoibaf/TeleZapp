@@ -12,10 +12,11 @@ caixa. Ao enviar ele vai como "@all", o que o WhatsApp entende e liga o aviso
 a todos; o celular e o TeleZapp mostram "@todos".
 """
 import re
+from telezapp.nucleo.traducao import n_
 
 TODOS = "@all"
 TODOS_VISIVEL = "@todos"
-NOME_TODOS = "Todos do grupo"
+NOME_TODOS = n_("Todos do grupo")
 _TODOS = re.compile(r"(?:^|(?<=\s))@(?:all|todos)(?![\w@])", re.IGNORECASE)
 
 

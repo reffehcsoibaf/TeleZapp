@@ -11,6 +11,7 @@ devolve o texto digitado, ou None se a pessoa cancelar.
 """
 import logging
 from abc import ABC, abstractmethod
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.provedor")
 
@@ -281,7 +282,7 @@ class Provedor(ABC):
         publicos). `cursor`: o `proximo` de um resultado anterior, para a
         pagina seguinte. Bloqueia: chamar fora da janela. Devolve um
         busca_global.ResultadoGlobal ou levanta RuntimeError com o motivo."""
-        raise RuntimeError("Este serviço não faz busca global.")
+        raise RuntimeError(tr("Este serviço não faz busca global."))
 
     # True quando o servico busca canais no diretorio dele (WhatsApp)
     suporta_busca_de_canais = False
@@ -292,18 +293,18 @@ class Provedor(ABC):
         texto). `cursor`: o da pagina seguinte. Bloqueia: chamar fora da
         janela. Devolve uma canais_whatsapp.Pagina (os CanalWA e o cursor da
         proxima pagina) ou levanta RuntimeError com o motivo."""
-        raise RuntimeError("Este serviço não busca canais.")
+        raise RuntimeError(tr("Este serviço não busca canais."))
 
     def seguir_canal_achado(self, canal):
         """Segue um canal achado na busca. Devolve (ok, texto)."""
-        return False, "Este serviço não faz isso."
+        return False, tr("Este serviço não faz isso.")
 
     def adotar_conversa(self, conv):
         """Uma conversa achada pela busca vai ser aberta."""
 
     def entrar_em_conversa(self, conversa_id):
         """Entra no grupo ou canal publico. Devolve (ok, texto)."""
-        return False, "Este serviço não faz isso."
+        return False, tr("Este serviço não faz isso.")
 
     # o que dizer enquanto o pedido de mensagens mais antigas anda
     AVISO_MAIS_ANTIGAS = "Buscando mensagens mais antigas."
@@ -312,19 +313,19 @@ class Provedor(ABC):
         """Pede as mensagens anteriores a mais antiga guardada. Devolve "" se
         o pedido foi feito (a resposta chega como ev.MaisAntigas) ou o motivo
         de nao ter sido."""
-        return "Não há mensagens mais antigas para buscar neste serviço."
+        return tr("Não há mensagens mais antigas para buscar neste serviço.")
 
     def buscar_movimentacao(self, conversa_id, dias=60):
         """Pede ao celular o historico do grupo ate `dias` dias atras para
         achar quem entrou e saiu. "" se o pedido foi feito (o fim vem como
         ev.Aviso) ou o motivo de nao ter sido."""
-        return "Este serviço não faz essa busca."
+        return tr("Este serviço não faz essa busca.")
 
     def buscar_mensagens_que_faltam(self, conversa_id):
         """Pede ao celular as mensagens recentes da conversa que o TeleZapp
         pode nao ter recebido. Devolve "" se o pedido foi enviado (a resposta
         chega depois, com um ev.Aviso) ou o motivo de nao ter sido."""
-        return "Este serviço não faz essa busca."
+        return tr("Este serviço não faz essa busca.")
 
     def meus_ids(self):
         """Os usuarios desta conta nos enderecos das mencoes guardadas."""
@@ -466,7 +467,7 @@ class Provedor(ABC):
         """Ferramentas de administrador (nome, descricao, anuncio, trancado,
         adicionar, remover, promover, rebaixar, foto (bytes JPEG), link, revogar_link, sair).
         Devolve (ok, texto)."""
-        return False, "Esta conta não administra grupos por aqui."
+        return False, tr("Esta conta não administra grupos por aqui.")
 
     # True nos servicos com pedidos de entrada em grupo e foto do grupo
     PEDIDOS_DE_ENTRADA = False
@@ -478,19 +479,19 @@ class Provedor(ABC):
     def pedidos_de_entrada(self, conversa_id):
         """Pedidos pendentes para entrar no grupo: (True, [{'id', 'nome',
         'telefone', 'quando'}]) ou (False, texto). Espera o servico."""
-        return False, "Esta conta não gerencia pedidos de entrada."
+        return False, tr("Esta conta não gerencia pedidos de entrada.")
 
     def responder_pedidos(self, conversa_id, ids, aprovar):
         """Aprova (ou recusa) pedidos de entrada. (ok, texto)."""
-        return False, "Esta conta não gerencia pedidos de entrada."
+        return False, tr("Esta conta não gerencia pedidos de entrada.")
 
     def foto_do_grupo(self, conversa_id):
         """Baixa a foto atual do grupo: (True, bytes) ou (False, texto)."""
-        return False, "Esta conta não mostra a foto do grupo."
+        return False, tr("Esta conta não mostra a foto do grupo.")
 
     def foto_do_contato(self, conversa_id):
         """Baixa a foto de perfil do contato: (True, bytes) ou (False, texto)."""
-        return False, "Esta conta não mostra a foto do contato."
+        return False, tr("Esta conta não mostra a foto do contato.")
 
     def grupos_que_administro(self):
         """[(conversa_id, nome)] dos grupos em que a conta e administradora."""
@@ -509,7 +510,7 @@ class Provedor(ABC):
     def definir_pasta(self, conversa_id, pasta_id, incluir):
         """Poe (incluir) ou tira a conversa da pasta. (ok, texto). Pode
         esperar a rede."""
-        return False, "Esta conta não tem pastas."
+        return False, tr("Esta conta não tem pastas.")
 
     def grupos_da_conta(self):
         """[(conversa_id, nome)] de todos os grupos de que a conta participa,
@@ -518,7 +519,7 @@ class Provedor(ABC):
 
     def administrar_canal(self, conversa_id, acao, valor=None):
         """Ferramentas do canal (silenciar, deixar_de_seguir). (ok, texto)."""
-        return False, "Esta conta não gerencia canais por aqui."
+        return False, tr("Esta conta não gerencia canais por aqui.")
 
     # tipos que o servico deixa criar: "grupo", "canal" e/ou "comunidade"
     CRIA = ()
@@ -529,7 +530,7 @@ class Provedor(ABC):
         @usuarios para ja pôr no grupo; `topicos`: grupo dividido em topicos
         (onde o servico tem). Espera o servico (thread propria). Devolve
         (ok, texto, conversa_id); o id e "" quando nao se sabe."""
-        return False, "Esta conta não cria grupos, canais ou comunidades.", ""
+        return False, tr("Esta conta não cria grupos, canais ou comunidades."), ""
 
     # True nos servicos com grupos divididos em topicos (Telegram)
     PODE_CRIAR_TOPICO = False
@@ -537,17 +538,17 @@ class Provedor(ABC):
     def criar_topico(self, conversa_id, titulo):
         """Cria um topico no grupo com topicos. Espera o servico. Devolve
         (ok, texto, conversa_id_do_topico)."""
-        return False, "Esta conta não cria tópicos.", ""
+        return False, tr("Esta conta não cria tópicos."), ""
 
     def previa_do_convite(self, msg, acao):
         """Dados do grupo ou canal de um convite (acao do tipo "entrar"):
         {'nome', 'membros', 'descricao', 'ja_participa', 'erro'}; so 'erro'
         quando o convite nao vale. Espera o servico (thread propria)."""
-        return {"erro": "Esta conta não entra em grupos por aqui."}
+        return {"erro": tr("Esta conta não entra em grupos por aqui.")}
 
     def entrar_no_grupo(self, msg, acao):
         """Entra no grupo ou canal do convite. Devolve (ok, texto)."""
-        return False, "Esta conta não entra em grupos por aqui."
+        return False, tr("Esta conta não entra em grupos por aqui.")
 
     def conversa_aberta(self, conversa_id):
         """A pessoa abriu a conversa: o servico pode conferir (sem travar) se
@@ -737,7 +738,7 @@ class Provedor(ABC):
         """{'nome', 'sobrenome', 'recado'} do proprio perfil (as chaves que o
         servico nao tem ficam de fora). Espera o servico (thread propria).
         Levanta ErroPerfil."""
-        raise ErroPerfil("Esta conta não edita o perfil por aqui.")
+        raise ErroPerfil(tr("Esta conta não edita o perfil por aqui."))
 
     def salvar_perfil(self, mudancas, foto=None):
         """Grava no servico os campos de `mudancas` ({'nome', 'sobrenome',
@@ -745,7 +746,7 @@ class Provedor(ABC):
         Espera o servico (thread propria). Devolve ([campos salvos],
         [(campo, motivo)]); levanta ErroPerfil se nem tentou (conta
         desconectada)."""
-        raise ErroPerfil("Esta conta não edita o perfil por aqui.")
+        raise ErroPerfil(tr("Esta conta não edita o perfil por aqui."))
 
     # True nos servicos em que da para bloquear e desbloquear pessoas
     PODE_BLOQUEAR = False
@@ -803,4 +804,4 @@ class Provedor(ABC):
         na da interface. `base` e o caminho sem extensao; `progresso(p)`
         recebe 0 a 100; `cancelado()` diz se a pessoa desistiu. Levanta
         ErroMidia (texto para a pessoa) ou DownloadCancelado."""
-        raise ErroMidia("Este serviço ainda não baixa mídias.")
+        raise ErroMidia(tr("Este serviço ainda não baixa mídias."))

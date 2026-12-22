@@ -6,12 +6,13 @@ no mapa. A mensagem so guarda texto, entao tudo vai nele. Aqui tambem fica o
 acompanhamento da localizacao em tempo real do Telegram."""
 import math
 import time
+from telezapp.nucleo.traducao import n_, tr
 
 TITULO_AO_VIVO = "localização em tempo real"
-AVISO_PONTO_INICIAL = ("Este é o ponto de quando a localização foi enviada. "
-                       "O movimento só aparece no celular.")
+AVISO_PONTO_INICIAL = (n_("Este é o ponto de quando a localização foi enviada. "
+                       "O movimento só aparece no celular."))
 ACAO_VER = "ver_localizacao"
-ROTULO_VER = "Ver localização em tempo real"
+ROTULO_VER = n_("Ver localização em tempo real")
 MOVIMENTO_MINIMO_M = 50     # menos que isso e so a imprecisao do GPS
 RUMOS = ("norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste",
          "noroeste")
@@ -40,7 +41,7 @@ def texto_distancia(metros):
     if metros < 1000:
         n = int(round(metros / 10.0)) * 10
         return "1 metro" if n == 1 else "%d metros" % n
-    return ("%.1f quilômetros" % (metros / 1000.0)).replace(".", ",")
+    return (tr("%.1f quilômetros") % (metros / 1000.0)).replace(".", ",")
 
 
 class Acompanhamento:
@@ -78,7 +79,7 @@ class Acompanhamento:
                               self.lat, self.lon)
         if metros < MOVIMENTO_MINIMO_M:
             return ""
-        self.ultimo_movimento = "Andou %s para o %s." % (
+        self.ultimo_movimento = tr("Andou %s para o %s.") % (
             texto_distancia(metros), rumo_entre(
                 self.falado[0], self.falado[1], self.lat, self.lon))
         self.falado = (self.lat, self.lon)
@@ -89,7 +90,7 @@ class Acompanhamento:
         if self.terminou or not self._acabou():
             return ""
         self.terminou = True
-        return "%s parou de compartilhar a localização." % self.quem
+        return tr("%s parou de compartilhar a localização.") % self.quem
 
     def link(self):
         return link_do_mapa(self.lat, self.lon) if self.lat is not None else ""
@@ -97,22 +98,22 @@ class Acompanhamento:
     def texto(self):
         ate = self.acao.get("ate") or 0
         if self.terminou:
-            linhas = ["Compartilhamento encerrado. Esta é a última posição "
-                      "recebida."]
+            linhas = [tr("Compartilhamento encerrado. Esta é a última posição "
+                      "recebida.")]
         elif ate:
-            linhas = ["Compartilhando até %s." % time.strftime(
+            linhas = [tr("Compartilhando até %s.") % time.strftime(
                 "%H:%M", time.localtime(ate))]
         else:
-            linhas = ["Compartilhando sem prazo para acabar."]
+            linhas = [tr("Compartilhando sem prazo para acabar.")]
         if self.acao.get("quando"):
-            linhas.append("Última atualização às %s." % time.strftime(
+            linhas.append(tr("Última atualização às %s.") % time.strftime(
                 "%H:%M:%S", time.localtime(self.acao["quando"])))
         if self.ultimo_movimento:
-            linhas.append("Último movimento: " + self.ultimo_movimento)
+            linhas.append(tr("Último movimento: ") + self.ultimo_movimento)
         if self.lat is not None:
             linhas.append("Coordenadas %.5f, %.5f." % (self.lat, self.lon))
         else:
-            linhas.append("Sem posição recebida.")
+            linhas.append(tr("Sem posição recebida."))
         return "\n".join(linhas)
 
 
@@ -133,7 +134,7 @@ def descrever(latitude=0.0, longitude=0.0, nome="", endereco="",
         linhas.append(legenda.strip())
     if latitude or longitude:
         if ao_vivo:
-            linhas.append(AVISO_PONTO_INICIAL)
+            linhas.append(tr(AVISO_PONTO_INICIAL))
         linhas.append("coordenadas %.5f, %.5f" % (latitude, longitude))
         linhas.append(link_do_mapa(latitude, longitude))
     return "\n".join(linhas)

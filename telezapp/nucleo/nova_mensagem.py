@@ -7,6 +7,7 @@ telefone com DDD ou um @usuario (Telegram). Contatos e conversas ja
 conhecidos se resolvem aqui; telefone e @usuario dependem do servico.
 """
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import n_
 
 NOME, TELEFONE, USUARIO = "nome", "telefone", "usuario"
 
@@ -53,7 +54,7 @@ MODOS = (("tudo", "Contatos, conversas e grupos"),
 
 
 # Em que ordem a janela mostra a lista: valor e texto.
-ORDENS = (("alfabetica", "Ordem alfabética"),
+ORDENS = (("alfabetica", n_("Ordem alfabética")),
           ("recentes", "Mais recentes primeiro"))
 
 

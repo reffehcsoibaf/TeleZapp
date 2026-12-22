@@ -10,6 +10,7 @@ inicio do nome completo que outras bibliotecas (a soundcard, o NTgCalls)
 mostram."""
 import logging
 import threading
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.dispositivos")
 
@@ -111,7 +112,7 @@ def opcoes(nomes, atual):
     """(itens, posicao): "Padrão do Windows" primeiro e depois os nomes, com a
     posicao do escolhido (0 se for o padrao ou se sumiu da lista). Para a
     janela; pura."""
-    itens = ["Padrão do Windows"] + list(nomes)
+    itens = [tr("Padrão do Windows")] + list(nomes)
     for n, nome in enumerate(nomes, 1):
         if parecem_o_mesmo(atual, nome):
             return itens, n

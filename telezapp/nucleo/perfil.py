@@ -6,6 +6,8 @@ Sem wx, para testar em qualquer sistema. Quem fala com o servico sao os
 provedores (`meu_perfil` e `salvar_perfil`).
 """
 
+from telezapp.nucleo.traducao import n_, tr
+
 # Limites de cada servico (0 = o campo nao existe). O recado do Telegram tem
 # 70 caracteres e 140 com Premium: aqui vale o maior, e quem passa de 70 sem
 # Premium recebe o erro do servico, dito a pessoa.
@@ -13,8 +15,8 @@ LIMITES = {
     "whatsapp": {"nome": 25, "sobrenome": 0, "recado": 139},
     "telegram": {"nome": 64, "sobrenome": 64, "recado": 140},
 }
-DICA_DO_RECADO = {"whatsapp": "até 139 caracteres",
-                  "telegram": "até 70 caracteres, ou 140 com Premium"}
+DICA_DO_RECADO = {"whatsapp": n_("até 139 caracteres"),
+                  "telegram": n_("até 70 caracteres, ou 140 com Premium")}
 CAMPOS = ("nome", "sobrenome", "recado")
 LADO_DA_FOTO = 640            # as fotos de perfil dos dois servicos sao quadradas
 ROTULOS = {"nome": "o nome", "sobrenome": "o sobrenome",
@@ -48,7 +50,7 @@ def validar(servico, mudadas):
     for campo, texto in mudadas.items():
         maximo = lim.get(campo, 0)
         if maximo and len(texto) > maximo:
-            return "%s passa de %d caracteres (tem %d)." % (
+            return tr("%s passa de %d caracteres (tem %d).") % (
                 ROTULOS[campo].capitalize(), maximo, len(texto))
     return ""
 
@@ -60,7 +62,7 @@ def resumo(feitos, erros):
         partes.append("Perfil salvo: %s." % ", ".join(
             NOMES.get(f, f) for f in feitos))
     for campo, motivo in erros:
-        partes.append("Não consegui mudar %s: %s" % (
+        partes.append(tr("Não consegui mudar %s: %s") % (
             ROTULOS.get(campo, campo), motivo))
     return " ".join(partes) or "Nada mudou."
 
@@ -78,10 +80,10 @@ def preparar_foto(caminho):
         dados = np.fromfile(caminho, dtype=np.uint8)
         imagem = cv2.imdecode(dados, cv2.IMREAD_COLOR)
     except OSError as e:
-        raise ValueError("Não consegui abrir o arquivo.") from e
+        raise ValueError(tr("Não consegui abrir o arquivo.")) from e
     if imagem is None:
-        raise ValueError("O arquivo não é uma imagem que o TeleZapp leia "
-                         "(use JPG, PNG, BMP ou WebP).")
+        raise ValueError(tr("O arquivo não é uma imagem que o TeleZapp leia "
+                         "(use JPG, PNG, BMP ou WebP)."))
     alto, largo = imagem.shape[:2]
     lado = min(alto, largo)
     de_cima, da_esquerda = (alto - lado) // 2, (largo - lado) // 2
@@ -93,5 +95,5 @@ def preparar_foto(caminho):
             else cv2.INTER_CUBIC)
     ok, jpeg = cv2.imencode(".jpg", quadrada, [cv2.IMWRITE_JPEG_QUALITY, 90])
     if not ok:
-        raise ValueError("Não consegui preparar a foto.")
+        raise ValueError(tr("Não consegui preparar a foto."))
     return jpeg.tobytes()

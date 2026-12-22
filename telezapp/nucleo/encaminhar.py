@@ -90,7 +90,7 @@ def _preparar(msg, caminho_da_midia):
             armazem.nome_para_copiar(msg, caminho)), ""
     texto = msg.texto or m.conteudo(msg, com_estado=False)
     if msg.tipo == m.AGUARDANDO or not texto:
-        return None, "mensagem sem conteúdo"
+        return None, tr("mensagem sem conteúdo")
     return Item("texto", texto), ""
 
 
@@ -107,19 +107,19 @@ def para_status(item, servico):
     motivo de nao poder."""
     if item.tipo == "texto":
         if servico == "telegram":
-            return "no Telegram a história precisa de foto ou vídeo"
+            return tr("no Telegram a história precisa de foto ou vídeo")
         limite = ps.LIMITE_TEXTO.get(servico, 700)
         if len(item.texto) > limite:
-            return "texto com mais de %d letras" % limite
+            return tr("texto com mais de %d letras") % limite
         return ""
     if item.tipo_midia in (m.FOTO, m.VIDEO):
         limite = ps.LIMITE_TEXTO.get(servico, 700)
         if len(item.texto) > limite:
-            return "legenda com mais de %d letras" % limite
+            return tr("legenda com mais de %d letras") % limite
         return ""
     if item.tipo_midia in (m.VOZ, m.AUDIO) and servico != "telegram":
         return ""
-    return "só dá para publicar texto, foto, vídeo ou voz"
+    return tr("só dá para publicar texto, foto, vídeo ou voz")
 
 
 def destinos(conversas, contatos, conectada, trancadas=False, grupos=(),

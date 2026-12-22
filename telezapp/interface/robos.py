@@ -99,8 +99,8 @@ def enviar_localizacao(j, prov, conversa_id, titulo=""):
                                         r["longitude"])
                 j.fala.falar(tr("Enviando a localização."), interromper=True)
             return
-        j.fala.falar(recursos.LOCAL_BLOQUEADO if r["situacao"] == "negado"
-                     else recursos.LOCAL_AUSENTE, interromper=True)
+        j.fala.falar(tr(recursos.LOCAL_BLOQUEADO) if r["situacao"] == "negado"
+                     else tr(recursos.LOCAL_AUSENTE), interromper=True)
         _local_digitado(j, prov, conversa_id, titulo)
 
     def falhou():

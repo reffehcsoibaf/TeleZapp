@@ -20,6 +20,7 @@ from telezapp.midia import som_pc as midia_som_pc
 from telezapp.midia import video as midia_video
 from telezapp.nucleo import chamadas as ch
 from telezapp.nucleo import eventos as ev
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.chamadas")
 
@@ -453,8 +454,8 @@ class ChamadasTelegram:
         self.atualizar_dispositivos()
         if video and not (self.suporta_video and self._cameras):
             self.barramento.publicar(ev.Aviso(
-                self.conta_id, "Não encontrei nenhuma câmera neste "
-                "computador. Ligando só com a voz.", False))
+                self.conta_id, tr("Não encontrei nenhuma câmera neste "
+                "computador. Ligando só com a voz."), False))
             video = False
         self._cam[chat_id] = camera if video else None
         self._nova(chat_id, await self.nome_de(chat_id), False, ch.CHAMANDO,
@@ -554,7 +555,7 @@ class ChamadasTelegram:
             log.exception("não consegui ligar a câmera")
             self._cam[chat_id] = None
             self.barramento.publicar(ev.Aviso(
-                self.conta_id, "Não consegui ligar a câmera.", False))
+                self.conta_id, tr("Não consegui ligar a câmera."), False))
 
     async def desligar_camera(self, chat_id):
         """Desliga a nossa camera; a chamada segue com o som."""
@@ -594,8 +595,8 @@ class ChamadasTelegram:
         escolhida = next((t for t in telas if t[0] == nome), None) or (
             telas[0] if telas else None)
         if escolhida is None:
-            self._avisar_falha("Não encontrei nenhuma tela para "
-                               "compartilhar.")
+            self._avisar_falha(tr("Não encontrei nenhuma tela para "
+                               "compartilhar."))
             return False
         if chat_id in self._tela:
             self._parar_fonte_da_tela(chat_id)
@@ -608,7 +609,7 @@ class ChamadasTelegram:
         except Exception:
             log.exception("não consegui compartilhar a tela")
             self._tela.pop(chat_id, None)
-            self._avisar_falha("Não consegui compartilhar a tela.")
+            self._avisar_falha(tr("Não consegui compartilhar a tela."))
             return False
         self._iniciar_fonte_da_tela(chat_id, asyncio.get_running_loop())
         self._marcar_video(chat_id, video=True, camera=True)
@@ -716,7 +717,7 @@ class ChamadasTelegram:
         await loop.run_in_executor(None, captura.iniciar)
         if getattr(captura, "erro", ""):
             captura.parar()
-            self._avisar_falha("Não consegui capturar o som do computador.")
+            self._avisar_falha(tr("Não consegui capturar o som do computador."))
             return False
         estado = {"captura": captura, "parar": threading.Event(),
                   "fio": None}
@@ -731,8 +732,8 @@ class ChamadasTelegram:
         except Exception:
             log.exception("não consegui compartilhar o som do computador")
             self._parar_audio_nosso(chat_id)
-            self._avisar_falha("Não consegui compartilhar o som do "
-                               "computador.")
+            self._avisar_falha(tr("Não consegui compartilhar o som do "
+                               "computador."))
             return False
         estado["fio"] = threading.Thread(
             target=self._laco_do_audio, args=(chat_id, loop, estado),
@@ -1015,8 +1016,8 @@ class ChamadasTelegram:
             for outra in list(self.chamadas):
                 await self.encerrar(outra)
             if self.chamadas:
-                self._avisar_falha("Não consegui encerrar a chamada atual. "
-                                   "A chamada em espera continua tocando.")
+                self._avisar_falha(tr("Não consegui encerrar a chamada atual. "
+                                   "A chamada em espera continua tocando."))
                 return
             self._espera.pop(chat_id, None)
             self.chamadas[chat_id] = ch.Chamada(

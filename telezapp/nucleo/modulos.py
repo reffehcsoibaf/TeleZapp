@@ -18,6 +18,7 @@ Sem wx nem rede.
 import importlib.util
 import logging
 from collections import namedtuple
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.modulos")
 
@@ -31,26 +32,26 @@ MODULOS = (
     Modulo("whatsapp", "WhatsApp",
            "Conversar pelo WhatsApp: mensagens, grupos, canais e status.",
            (), ("neonize", "telezapp.provedores.whatsapp")),
-    Modulo("chamadas_whatsapp", "Chamadas do WhatsApp",
-           "Ligar e atender chamadas de voz e vídeo do WhatsApp, em grupo e "
-           "por link, com cancelamento de eco.",
+    Modulo("chamadas_whatsapp", n_("Chamadas do WhatsApp"),
+           n_("Ligar e atender chamadas de voz e vídeo do WhatsApp, em grupo e "
+           "por link, com cancelamento de eco."),
            ("whatsapp",),
            ("telezapp.provedores.chamadas_whatsapp", "livekit")),
     Modulo("telegram", "Telegram",
-           "Conversar pelo Telegram: mensagens, grupos, canais e robôs.",
+           n_("Conversar pelo Telegram: mensagens, grupos, canais e robôs."),
            (), ("telethon", "telezapp.provedores.telegram")),
-    Modulo("chamadas_telegram", "Chamadas e chat de voz do Telegram",
-           "Ligar e atender chamadas do Telegram e entrar nos chats de voz.",
+    Modulo("chamadas_telegram", n_("Chamadas e chat de voz do Telegram"),
+           n_("Ligar e atender chamadas do Telegram e entrar nos chats de voz."),
            ("telegram",),
            ("telezapp.provedores.chamadas_telegram",
             "telezapp.provedores.chat_de_voz_telegram", "pytgcalls")),
-    Modulo("imagem_video", "Imagem e vídeo (OpenCV)",
-           "Ler código QR (arquivo e câmera), preparar fotos de perfil e de "
-           "grupo, mostrar o vídeo das chamadas e descrever vídeos com IA.",
+    Modulo("imagem_video", n_("Imagem e vídeo (OpenCV)"),
+           n_("Ler código QR (arquivo e câmera), preparar fotos de perfil e de "
+           "grupo, mostrar o vídeo das chamadas e descrever vídeos com IA."),
            (), ("cv2",),
-           "Este módulo é compartilhado entre o WhatsApp e o Telegram: sem "
+           n_("Este módulo é compartilhado entre o WhatsApp e o Telegram: sem "
            "ele, os dois perdem a leitura de QR, a troca de foto de perfil e "
-           "de grupo, o vídeo das chamadas e a descrição de vídeo por IA."),
+           "de grupo, o vídeo das chamadas e a descrição de vídeo por IA.")),
 )
 
 _POR_CODIGO = {m.codigo: m for m in MODULOS}
@@ -126,15 +127,13 @@ def aviso_de_remocao(codigo):
 
 def aviso_de_ausente(codigo):
     """A frase para quem tenta usar algo de um modulo que nao instalou."""
-    nomes = [_POR_CODIGO[c].nome for c in faltando(codigo)]
+    nomes = [tr(_POR_CODIGO[c].nome) for c in faltando(codigo)]
     if not nomes:
         return ""
     if len(nomes) == 1:
-        quem = f"do módulo {nomes[0]}, que não está instalado"
-        marcar = "o módulo"
-    else:
-        quem = ("dos módulos " + ", ".join(nomes[:-1]) + " e " + nomes[-1]
-                + ", que não estão instalados")
-        marcar = "os módulos"
-    return (f"Isto precisa {quem}. Para instalar, execute o instalador do "
-            f"TeleZapp de novo e marque {marcar}.")
+        return tr("Isto precisa do módulo %s, que não está instalado. Para "
+                  "instalar, execute o instalador do TeleZapp de novo e marque "
+                  "o módulo.") % nomes[0]
+    return tr("Isto precisa dos módulos %s, que não estão instalados. Para "
+              "instalar, execute o instalador do TeleZapp de novo e marque os "
+              "módulos.") % (", ".join(nomes[:-1]) + tr(" e ") + nomes[-1])

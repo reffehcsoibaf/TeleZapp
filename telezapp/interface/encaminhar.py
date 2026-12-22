@@ -44,7 +44,7 @@ class DialogoEncaminhar(wx.Dialog):
         if data_de is not None:
             self.ordem = wx.RadioBox(
                 self, label=tr("Ordenar por"),
-                choices=[r for _, r in nm.ORDENS], name=tr("Ordenar por"),
+                choices=[tr(r) for _, r in nm.ORDENS], name=tr("Ordenar por"),
                 majorDimension=1, style=wx.RA_SPECIFY_ROWS)
             lay.Add(self.ordem, 0, wx.EXPAND | wx.ALL, 10)
         lay.Add(wx.StaticText(self, label=tr("Buscar conversa ou contato")), 0,

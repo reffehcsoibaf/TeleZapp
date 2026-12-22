@@ -28,6 +28,7 @@ import urllib.request
 import uuid
 
 from telezapp import VERSAO, config
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.uso")
 
@@ -390,81 +391,81 @@ def texto_para_ver(dados):
     """O que seria enviado, em frases para ler com o leitor de tela, mais o
     JSON exato no fim."""
     linhas = [
-        "Estas são as informações que o TeleZapp enviaria, no máximo uma vez "
+        tr("Estas são as informações que o TeleZapp enviaria, no máximo uma vez "
         "por dia. Não vai nenhuma mensagem, nome, telefone, arquivo nem "
-        "registro (log).",
-        "As medidas de uso (tempos, quedas, ações lentas, erros) se acumulam "
+        "registro (log)."),
+        tr("As medidas de uso (tempos, quedas, ações lentas, erros) se acumulam "
         "enquanto você usa o programa e são enviadas na abertura seguinte. "
-        "Logo depois de abrir, várias aparecem vazias ou ainda não medidas.",
+        "Logo depois de abrir, várias aparecem vazias ou ainda não medidas."),
         "",
-        "Versão do programa: %s" % dados["versao"],
+        tr("Versão do programa: %s") % dados["versao"],
         "Sistema: %s%s" % (dados["sistema"], ", programa instalado"
-                           if dados["empacotado"] else ", rodando do código"),
-        "Leitor de tela: %s" % (dados["leitor"] or "nenhum"),
-        "Contas: %s" % (", ".join("%d de %s" % (n, s) for s, n in
+                           if dados["empacotado"] else tr(", rodando do código")),
+        tr("Leitor de tela: %s") % (dados["leitor"] or "nenhum"),
+        "Contas: %s" % (", ".join(tr("%d de %s") % (n, s) for s, n in
                                   dados["contas"].items()) or "nenhuma"),
-        "Quantidade de conversas (faixa): %s" % dados["conversas"],
+        tr("Quantidade de conversas (faixa): %s") % dados["conversas"],
         "Recursos experimentais ligados: %s" % (
             ", ".join(dados["experimentais"]) or "nenhum"),
-        "Tempo de abertura: %s" % (
-            "%s s" % dados["abertura_s"] if dados["abertura_s"] else "ainda "
-            "não medido"),
+        tr("Tempo de abertura: %s") % (
+            "%s s" % dados["abertura_s"] if dados["abertura_s"] else tr("ainda "
+            "não medido")),
     ]
     for nome, s in dados["tempos"].items():
-        linhas.append("Tempo de %s: %s s" % (nome, s))
-    linhas.append("Ações da janela que demoraram mais de 0,2 s (sem contar "
+        linhas.append(tr("Tempo de %s: %s s") % (nome, s))
+    linhas.append(tr("Ações da janela que demoraram mais de 0,2 s (sem contar "
                   "o tempo de menus e janelas abertos esperando você; "
                   "\"%s\" são as vezes em que a janela ficou sem "
-                  "responder): %s" % (
+                  "responder): %s") % (
         TRAVADA, "; ".join("%s, %d vezes, pior %s s" % (k, v["n"], v["max_s"])
                            for k, v in dados["lentos"].items())
         or "nenhuma"))
-    linhas.append("Ações da janela que deram erro: %s" % (
+    linhas.append(tr("Ações da janela que deram erro: %s") % (
         "; ".join("%s, %d vezes" % x for x in dados["erros"].items())
         or "nenhuma"))
     cham = dados.get("chamadas") or []
-    linhas.append("Chamadas (uma amostra de até %d, as com problema na "
+    linhas.append(tr("Chamadas (uma amostra de até %d, as com problema na "
                   "frente; nunca vão nomes, números, ids nem os relays): "
-                  "%s" % (MAX_CHAMADAS_POR_ENVIO,
+                  "%s") % (MAX_CHAMADAS_POR_ENVIO,
                           "%d registros, listados no texto exato abaixo" %
                           len(cham) if cham else "nenhuma"))
     for c in cham:
         linhas.append("  - %s, %s%s, %s, resultado %s%s%s" % (
             c.get("servico", "?"), c.get("direcao", "?"),
-            ", em grupo" if c.get("grupo") else "", c.get("tipo", "?"),
+            tr(", em grupo") if c.get("grupo") else "", c.get("tipo", "?"),
             c.get("resultado", "?"),
             ", quem liga: %s %s" % (c["plataforma"], c.get("versao_wa", ""))
             if c.get("plataforma") else "",
             ", codec %s" % c["codec"] if c.get("codec") else ""))
     amb = dados.get("ambiente", {})
-    linhas.append("Programas usados: Python %s, wxPython %s, neonize %s, "
-                  "Telethon %s; processador %s com %s núcleos" % (
+    linhas.append(tr("Programas usados: Python %s, wxPython %s, neonize %s, "
+                  "Telethon %s; processador %s com %s núcleos") % (
                       amb.get("python") or "?", amb.get("wx") or "?",
                       amb.get("neonize") or "?", amb.get("telethon") or "?",
                       amb.get("arquitetura") or "?", amb.get("cpus") or "?"))
-    linhas.append("Quedas de conexão desde o último envio: %s" % (
+    linhas.append(tr("Quedas de conexão desde o último envio: %s") % (
         "; ".join("%s, %d" % x for x in dados.get("quedas", {}).items())
         or "nenhuma"))
-    linhas.append("Causa das quedas do WhatsApp: %s" % (
+    linhas.append(tr("Causa das quedas do WhatsApp: %s") % (
         "; ".join("%s, %d" % x
                   for x in dados.get("causas_de_queda", {}).items())
         or "nenhuma"))
-    linhas.append("Avisos e erros do registro, só a contagem por módulo, sem "
-                  "o texto: %s" % (
+    linhas.append(tr("Avisos e erros do registro, só a contagem por módulo, sem "
+                  "o texto: %s") % (
                       "; ".join("%s, %d" % x
                                 for x in dados.get("registro", {}).items())
                       or "nenhum"))
     b = dados.get("banco") or {}
-    linhas.append("Conferência do banco ao abrir: %s" % (
-        "%s em %s s, tamanho %s" % (b.get("estado"), b.get("s"),
+    linhas.append(tr("Conferência do banco ao abrir: %s") % (
+        tr("%s em %s s, tamanho %s") % (b.get("estado"), b.get("s"),
                                     b.get("tamanho"))
-        if b else "ainda não feita"))
+        if b else tr("ainda não feita")))
     linhas.append("Disco dos dados: %s" % (dados.get("disco") or
                                          "interno ou desconhecido"))
-    linhas.append("A vez anterior terminou sem fechar normalmente: %s" % (
+    linhas.append(tr("A vez anterior terminou sem fechar normalmente: %s") % (
         "sim" if dados.get("fechou_sem_fechar") else "não"))
-    linhas.append("Identificador anônimo desta instalação (sorteado, sem "
-                  "ligação com contas ou números): %s" % dados["id"])
+    linhas.append(tr("Identificador anônimo desta instalação (sorteado, sem "
+                  "ligação com contas ou números): %s") % dados["id"])
     linhas += ["", "Texto exato enviado:",
                json.dumps(dados, ensure_ascii=False, indent=1)]
     return "\n".join(linhas)

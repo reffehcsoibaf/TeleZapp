@@ -20,6 +20,7 @@ import re
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from telezapp.nucleo import grupo as ng
+from telezapp.nucleo.traducao import tr
 
 HOSTS_TELEGRAM = {"t.me", "www.t.me", "telegram.me", "www.telegram.me"}
 HOSTS_WHATSAPP_CONVERSA = {"wa.me", "www.wa.me", "api.whatsapp.com",
@@ -195,14 +196,14 @@ def motivo_de_nao_achar(erro):
     que houve."""
     nome = type(erro).__name__
     if nome in ("UsernameNotOccupiedError", "ValueError"):
-        return ("Esse nome não existe: o robô ou canal pode ter sido apagado "
-                "ou trocado de nome.")
+        return (tr("Esse nome não existe: o robô ou canal pode ter sido apagado "
+                "ou trocado de nome."))
     if nome == "UsernameInvalidError":
-        return "O nome do link não é um nome válido do Telegram."
+        return tr("O nome do link não é um nome válido do Telegram.")
     if nome == "FloodWaitError":
         segundos = getattr(erro, "seconds", 0)
-        return ("O Telegram pediu para esperar%s antes de buscar de novo." %
+        return (tr("O Telegram pediu para esperar%s antes de buscar de novo.") %
                 (" %d segundos" % segundos if segundos else ""))
     if nome in ("TimeoutError", "ConnectionError", "RuntimeError"):
-        return "O Telegram não respondeu. Tente de novo em instantes."
+        return tr("O Telegram não respondeu. Tente de novo em instantes.")
     return ""

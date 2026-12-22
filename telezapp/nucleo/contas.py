@@ -16,6 +16,7 @@ from telezapp.midia import armazem
 from telezapp.nucleo import eventos as ev
 from telezapp.nucleo import modulos
 from telezapp.nucleo.modelos import Conta
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.contas")
 
@@ -108,16 +109,16 @@ class Contas:
                 # conecta ate o modulo voltar
                 self.contas[conta.id] = conta
                 self.barramento.publicar(ev.EstadoConta(
-                    conta.id, ev.DESCONECTADA, "módulo não instalado"))
+                    conta.id, ev.DESCONECTADA, tr("módulo não instalado")))
                 self.barramento.publicar(ev.Aviso(
-                    conta.id, "A conta %s não conecta: %s" % (
+                    conta.id, tr("A conta %s não conecta: %s") % (
                         conta.nome or conta.id,
                         self.modulo_ausente(conta.servico)), False))
                 log.info("conta %s: módulo não instalado", conta.id)
                 continue
             if not self._ligar(conta):
                 self.barramento.publicar(ev.Aviso(
-                    conta.id, "Não foi possível iniciar a conta %s." % (
+                    conta.id, tr("Não foi possível iniciar a conta %s.") % (
                         conta.nome or conta.id), True))
 
     def _guardar_ativa(self, conta_id, ativa):

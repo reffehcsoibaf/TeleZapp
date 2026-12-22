@@ -253,7 +253,7 @@ def acoes_do_robo(msg):
                               "rotulo": texto + " (desativado)"})
             else:
                 acoes.append({"tipo": "robo_indisponivel", "rotulo": texto +
-                              " (só no aplicativo oficial)"})
+                              tr(" (só no aplicativo oficial)")})
     return acoes
 
 
@@ -342,24 +342,24 @@ def motivo_do_convite(erro):
     erro de rede ou uma espera do Telegram parecia um link morto)."""
     nome = type(erro).__name__
     if nome == "InviteHashExpiredError":
-        return "O convite expirou. Peça um link novo a quem o enviou."
+        return tr("O convite expirou. Peça um link novo a quem o enviou.")
     if nome in ("InviteHashInvalidError", "InviteHashEmptyError"):
-        return "O link de convite não é válido ou foi cancelado."
+        return tr("O link de convite não é válido ou foi cancelado.")
     if nome in ("UsernameNotOccupiedError", "UsernameInvalidError",
                 "ValueError"):
-        return ("Esse nome não existe no Telegram: o grupo, canal ou robô "
-                "pode ter sido apagado ou trocado de nome.")
+        return (tr("Esse nome não existe no Telegram: o grupo, canal ou robô "
+                "pode ter sido apagado ou trocado de nome."))
     if nome in ("ChannelPrivateError", "ChatForbiddenError"):
-        return ("Este grupo ou canal é privado ou você foi removido dele. "
-                "Só entra com um link de convite.")
+        return (tr("Este grupo ou canal é privado ou você foi removido dele. "
+                "Só entra com um link de convite."))
     if nome == "FloodWaitError":
         segundos = getattr(erro, "seconds", 0)
-        return ("O Telegram pediu para esperar%s antes de consultar de "
-                "novo." % (" %d segundos" % segundos if segundos else ""))
+        return (tr("O Telegram pediu para esperar%s antes de consultar de "
+                "novo.") % (" %d segundos" % segundos if segundos else ""))
     if nome in ("TimeoutError", "ConnectionError", "RPCError",
                 "ServerError", "RuntimeError"):
-        return "O Telegram não respondeu agora. Tente de novo em instantes."
-    return "Não consegui consultar o convite (%s)." % nome
+        return tr("O Telegram não respondeu agora. Tente de novo em instantes.")
+    return tr("Não consegui consultar o convite (%s).") % nome
 
 
 def entradas_do_telegram(links):
@@ -380,7 +380,7 @@ def entradas_do_telegram(links):
             vistos.add("usuario:" + publico.group(1).lower())
             entradas.append({"tipo": "entrar", "modo": "publico",
                              "usuario": publico.group(1),
-                             "rotulo": "Abrir ou entrar em @%s" %
+                             "rotulo": tr("Abrir ou entrar em @%s") %
                              publico.group(1)})
     return entradas
 
@@ -871,7 +871,7 @@ class ProvedorTelegram(Provedor):
         para escolher o idioma por botoes, aperta o botao desse idioma e
         espera a traducao."""
         if len(texto) > LIMITE_DE_TEXTO_AO_BOT:
-            raise RuntimeError("o texto é grande demais para o bot")
+            raise RuntimeError(tr("o texto é grande demais para o bot"))
         return self.perguntar_bot(bot, None, False, tempo, calma, texto,
                                   idioma)
 
@@ -884,9 +884,9 @@ class ProvedorTelegram(Provedor):
         final. Levanta RuntimeError com o motivo."""
         if self._loop is None or self._loop.is_closed() or \
                 self.cliente is None:
-            raise RuntimeError("a conta do Telegram não está conectada")
+            raise RuntimeError(tr("a conta do Telegram não está conectada"))
         if getattr(self, "_bot_ocupado", False):
-            raise RuntimeError("já há um pedido ao bot em andamento")
+            raise RuntimeError(tr("já há um pedido ao bot em andamento"))
         self._bot_ocupado = True
         try:
             return asyncio.run_coroutine_threadsafe(
@@ -896,7 +896,7 @@ class ProvedorTelegram(Provedor):
         except RuntimeError:
             raise
         except Exception as e:
-            raise RuntimeError("o bot não respondeu (%s)" % type(e).__name__)
+            raise RuntimeError(tr("o bot não respondeu (%s)") % type(e).__name__)
         finally:
             self._bot_ocupado = False
 
@@ -975,8 +975,8 @@ class ProvedorTelegram(Provedor):
                     log.info("o bot pede o idioma; botões: %s", rotulos)
                     if alvo is None:
                         raise RuntimeError(
-                            "o bot pede para escolher o idioma e não achei "
-                            "o botão de %s" % idioma)
+                            tr("o bot pede para escolher o idioma e não achei "
+                            "o botão de %s") % idioma)
                     await x.click(*alvo)
                     apertou = True
                     pedido_de_idioma[x.id] = conteudo
@@ -1009,9 +1009,9 @@ class ProvedorTelegram(Provedor):
         log.warning("o bot não respondeu em %d s (nenhuma mensagem nova "
                     "dele)", tempo)
         raise RuntimeError(
-            "o bot não respondeu a tempo (esperei %d segundos). Ele pode "
+            tr("o bot não respondeu a tempo (esperei %d segundos). Ele pode "
             "estar fora do ar; escolha outro provedor de descrição em "
-            "Configurações, Inteligência artificial" % tempo)
+            "Configurações, Inteligência artificial") % tempo)
 
     # ------------------------------------------------------ privacidade
     def _executar(self, corotina, espera=20):
@@ -1019,7 +1019,7 @@ class ProvedorTelegram(Provedor):
         erro), sem o aviso generico de _protegido."""
         if self._loop is None or self._loop.is_closed():
             corotina.close()
-            raise ErroPrivacidade("A conta do Telegram não está conectada.")
+            raise ErroPrivacidade(tr("A conta do Telegram não está conectada."))
         return asyncio.run_coroutine_threadsafe(
             corotina, self._loop).result(timeout=espera)
 
@@ -1056,7 +1056,7 @@ class ProvedorTelegram(Provedor):
         except Exception as e:
             if "PREMIUM" in str(e).upper():
                 raise ErroPrivacidade(
-                    "Esta opção exige Telegram Premium.") from e
+                    tr("Esta opção exige Telegram Premium.")) from e
             raise
 
     async def _gravar_privacidade(self, campo, valor):
@@ -1078,7 +1078,7 @@ class ProvedorTelegram(Provedor):
         tipo = getattr(types, CHAVES_PRIVACIDADE.get(campo, ""), None)
         regra = getattr(types, _REGRA_DO_VALOR.get(valor, ""), None)
         if tipo is None or regra is None:
-            raise ErroPrivacidade("Esta opção não existe no Telegram.")
+            raise ErroPrivacidade(tr("Esta opção não existe no Telegram."))
         await self.cliente(functions.account.SetPrivacyRequest(
             key=tipo(), rules=[regra()]))
 
@@ -1100,7 +1100,7 @@ class ProvedorTelegram(Provedor):
 
     def meu_perfil(self):
         return self._executar_perfil(
-            self._ler_perfil(), "Não consegui ler o seu perfil no Telegram.")
+            self._ler_perfil(), tr("Não consegui ler o seu perfil no Telegram."))
 
     async def _ler_perfil(self):
         from telethon.tl import functions, types
@@ -1114,7 +1114,7 @@ class ProvedorTelegram(Provedor):
     def salvar_perfil(self, mudancas, foto=None):
         return self._executar_perfil(
             self._gravar_perfil(mudancas, foto),
-            "Não consegui salvar o perfil no Telegram.")
+            tr("Não consegui salvar o perfil no Telegram."))
 
     async def _gravar_perfil(self, mudancas, foto):
         import io
@@ -1130,16 +1130,16 @@ class ProvedorTelegram(Provedor):
                     **pedido))
                 feitos += [c for c in campos if c in mudancas]
             except errors.FirstNameInvalidError:
-                erros.append(("nome", "o Telegram não aceitou esse nome."))
+                erros.append(("nome", tr("o Telegram não aceitou esse nome.")))
             except errors.AboutTooLongError:
-                erros.append(("recado", "passou do limite do Telegram (70 "
-                              "caracteres; 140 com Premium)."))
+                erros.append(("recado", tr("passou do limite do Telegram (70 "
+                              "caracteres; 140 com Premium).")))
             except errors.FloodWaitError as e:
-                erros.append(("nome", "o Telegram pediu para esperar %d "
-                              "segundos." % e.seconds))
+                erros.append(("nome", tr("o Telegram pediu para esperar %d "
+                              "segundos.") % e.seconds))
             except Exception as e:
                 log.warning("perfil do Telegram: %s", type(e).__name__)
-                erros.append(("nome", "o Telegram não aceitou (%s)."
+                erros.append(("nome", tr("o Telegram não aceitou (%s).")
                               % type(e).__name__))
         if foto:
             try:
@@ -1150,10 +1150,10 @@ class ProvedorTelegram(Provedor):
                     file=enviado))
                 feitos.append("foto")
             except (errors.PhotoInvalidError, errors.ImageProcessFailedError):
-                erros.append(("foto", "o Telegram não aceitou essa imagem."))
+                erros.append(("foto", tr("o Telegram não aceitou essa imagem.")))
             except Exception as e:
                 log.warning("foto do Telegram: %s", type(e).__name__)
-                erros.append(("foto", "o Telegram não aceitou (%s)."
+                erros.append(("foto", tr("o Telegram não aceitou (%s).")
                               % type(e).__name__))
         return feitos, erros
 
@@ -1176,7 +1176,7 @@ class ProvedorTelegram(Provedor):
     def bloqueados(self):
         return self._executar_bloqueio(
             self._ler_bloqueados(),
-            "Não consegui ler a lista de bloqueados do Telegram.")
+            tr("Não consegui ler a lista de bloqueados do Telegram."))
 
     async def _ler_bloqueados(self):
         from telethon.tl import functions
@@ -1205,14 +1205,14 @@ class ProvedorTelegram(Provedor):
         except ValueError:
             id_ = 0
         if id_ <= 0:
-            raise ErroBloqueio("Só dá para bloquear pessoas.")
+            raise ErroBloqueio(tr("Só dá para bloquear pessoas."))
         return id_
 
     def esta_bloqueado(self, conversa_id):
         self._id_de_pessoa(conversa_id)
         return self._executar_bloqueio(
             self._ver_se_bloqueado(conversa_id),
-            "Não consegui ver se a pessoa está bloqueada no Telegram.")
+            tr("Não consegui ver se a pessoa está bloqueada no Telegram."))
 
     async def _ver_se_bloqueado(self, conversa_id):
         from telethon.tl import functions
@@ -1224,8 +1224,8 @@ class ProvedorTelegram(Provedor):
         self._id_de_pessoa(conversa_id)
         self._executar_bloqueio(
             self._mudar_bloqueio(conversa_id, bloquear),
-            "O Telegram não aceitou %s a pessoa."
-            % ("bloquear" if bloquear else "desbloquear"))
+            tr("O Telegram não aceitou bloquear a pessoa.") if bloquear
+            else tr("O Telegram não aceitou desbloquear a pessoa."))
 
     async def _mudar_bloqueio(self, conversa_id, bloquear):
         from telethon.tl import functions
@@ -1361,8 +1361,8 @@ class ProvedorTelegram(Provedor):
                 self.conta.telefone = resposta
                 telefone = m.normalizar_telefone(resposta)
                 if telefone is None:
-                    erro = "Número inválido. Use DDD e número, por exemplo " \
-                           "51 99999 8888."
+                    erro = tr("Número inválido. Use DDD e número, por exemplo " \
+                           "51 99999 8888.")
                     continue
             try:
                 await self.cliente.send_code_request(telefone)
@@ -1371,7 +1371,7 @@ class ProvedorTelegram(Provedor):
                 self.perguntar_telefone = False
                 break
             except errors.PhoneNumberInvalidError:
-                erro = "O Telegram não reconheceu esse número."
+                erro = tr("O Telegram não reconheceu esse número.")
                 telefone = ""
             except errors.PhoneNumberBannedError:
                 self._avisar(tr("Esse número está bloqueado no Telegram."), True)
@@ -1389,10 +1389,10 @@ class ProvedorTelegram(Provedor):
                 log.info("login com codigo concluido")
                 return True
             except errors.PhoneCodeInvalidError:
-                erro = "Código incorreto. Confira e digite de novo."
+                erro = tr("Código incorreto. Confira e digite de novo.")
             except errors.PhoneCodeExpiredError:
                 await self.cliente.send_code_request(telefone)
-                erro = "O código expirou. Um novo código foi enviado."
+                erro = tr("O código expirou. Um novo código foi enviado.")
             except errors.SessionPasswordNeededError:
                 break
 
@@ -1406,7 +1406,7 @@ class ProvedorTelegram(Provedor):
                 log.info("login com senha de duas etapas concluido")
                 return True
             except errors.PasswordHashInvalidError:
-                erro = "Senha incorreta. Tente de novo."
+                erro = tr("Senha incorreta. Tente de novo.")
 
     # ---------------------------------------------------------- conversas
     def atualizar_conversas(self):
@@ -1547,14 +1547,14 @@ class ProvedorTelegram(Provedor):
     def definir_pasta(self, conversa_id, pasta_id, incluir):
         entidade = self._entidades.get(conversa_id)
         if entidade is None:
-            return False, "Não achei esta conversa no Telegram."
+            return False, tr("Não achei esta conversa no Telegram.")
         try:
             return self._executar(self._definir_pasta(
                 entidade, conversa_id, str(pasta_id), bool(incluir)))
         except Exception as e:
             log.warning("pasta do Telegram não mudou: %s: %s",
                         type(e).__name__, str(e)[:120])
-            return False, "O Telegram não aceitou a mudança da pasta."
+            return False, tr("O Telegram não aceitou a mudança da pasta.")
 
     async def _definir_pasta(self, entidade, cid, pasta_id, incluir):
         from telethon import utils
@@ -1566,8 +1566,8 @@ class ProvedorTelegram(Provedor):
                   if isinstance(x, tipos.DialogFilter)
                   and str(x.id) == pasta_id), None)
         if f is None:
-            return False, ("Não achei a pasta (pastas compartilhadas não "
-                           "podem ser mudadas aqui).")
+            return False, (tr("Não achei a pasta (pastas compartilhadas não "
+                           "podem ser mudadas aqui)."))
 
         def sem(lista):
             return [p for p in lista
@@ -1595,8 +1595,9 @@ class ProvedorTelegram(Provedor):
         self._pastas = novas
         log.info("pasta do Telegram %s: conversa %s", pasta_id,
                  "incluída" if incluir else "tirada")
-        return True, "Conversa %s a pasta." % (
-            "colocada na" if incluir else "tirada da")
+        return True, (
+            tr("Conversa colocada na pasta.") if incluir
+            else tr("Conversa tirada da pasta."))
 
     async def _atualizar_pastas(self, dialogos):
         """Le as pastas da conta e guarda, de cada uma, as conversas que ela
@@ -1625,7 +1626,7 @@ class ProvedorTelegram(Provedor):
                 titulo = getattr(f, "title", "")
                 titulo = getattr(titulo, "text", titulo)
                 dados = {
-                    "id": str(f.id), "nome": titulo or "Pasta sem nome",
+                    "id": str(f.id), "nome": titulo or tr("Pasta sem nome"),
                     "incluir": ids(getattr(f, "include_peers", ())) +
                     ids(getattr(f, "pinned_peers", ())),
                     "excluir": ids(getattr(f, "exclude_peers", ()))}
@@ -1666,8 +1667,8 @@ class ProvedorTelegram(Provedor):
         except Exception as e:
             log.warning("mensagens temporárias: falhou: %s", type(e).__name__)
             self.barramento.publicar(ev.Aviso(
-                self.conta.id, "Não consegui mudar as mensagens temporárias "
-                "(%s)." % type(e).__name__, True))
+                self.conta.id, tr("Não consegui mudar as mensagens temporárias "
+                "(%s).") % type(e).__name__, True))
             return
         conv = self._conversas.get(conversa_id)
         if conv is not None:
@@ -1684,8 +1685,10 @@ class ProvedorTelegram(Provedor):
         self.barramento.publicar(ev.ConversasAtualizadas(self.conta.id,
                                                          lista))
         self.barramento.publicar(ev.Aviso(
-            self.conta.id, "%s as mensagens temporárias de %s: %s." % (
-                "Você mudou" if minha else "Mudaram", conv.nome,
+            self.conta.id, (
+                tr("Você mudou as mensagens temporárias de %s: %s.") if minha
+                else tr("Mudaram as mensagens temporárias de %s: %s.")) % (
+                conv.nome,
                 m.texto_periodo(segundos, "telegram"))))
 
     def fixar_conversa(self, conversa_id, fixar):
@@ -2056,12 +2059,12 @@ class ProvedorTelegram(Provedor):
         try:
             dados = self._executar(ler(), 40)
         except ErroPrivacidade:
-            return False, "Sem conexão com o Telegram."
+            return False, tr("Sem conexão com o Telegram.")
         except Exception as e:
             log.info("foto de perfil: %s", type(e).__name__)
-            return False, "Não consegui baixar a foto."
+            return False, tr("Não consegui baixar a foto.")
         if not dados:
-            return False, "%s não tem foto (ou ela não está visível)." % quem
+            return False, tr("%s não tem foto (ou ela não está visível).") % quem
         return True, bytes(dados)
 
     def detalhes_do_grupo(self, conversa_id):
@@ -2110,7 +2113,7 @@ class ProvedorTelegram(Provedor):
 
     def previa_do_convite(self, msg, acao):
         return self._sincrono(self._previa(acao), 25) or {
-            "erro": "O Telegram não respondeu."}
+            "erro": tr("O Telegram não respondeu.")}
 
     async def _previa(self, acao):
         from telethon.tl import functions, types as T
@@ -2160,7 +2163,7 @@ class ProvedorTelegram(Provedor):
 
     def entrar_no_grupo(self, msg, acao):
         return self._sincrono(self._entrar(acao), 30) or (
-            False, "O Telegram não respondeu.")
+            False, tr("O Telegram não respondeu."))
 
     async def _entrar(self, acao):
         from telethon import errors
@@ -2173,21 +2176,21 @@ class ProvedorTelegram(Provedor):
                 ent = await self.cliente.get_entity(acao["usuario"])
                 await self.cliente(functions.channels.JoinChannelRequest(ent))
         except errors.InviteRequestSentError:
-            return True, ("O pedido para entrar foi enviado. Um "
-                          "administrador precisa aprovar.")
+            return True, (tr("O pedido para entrar foi enviado. Um "
+                          "administrador precisa aprovar."))
         except errors.UserAlreadyParticipantError:
-            return False, "Você já está neste grupo ou canal."
+            return False, tr("Você já está neste grupo ou canal.")
         except Exception as e:
             log.warning("entrar falhou: %s", type(e).__name__)
-            return False, ("O Telegram não deixou entrar (%s)." %
+            return False, (tr("O Telegram não deixou entrar (%s).") %
                            type(e).__name__)
         self._agendar(self._atualizar_conversas())
-        return True, "Você entrou."
+        return True, tr("Você entrou.")
 
     def administrar_grupo(self, conversa_id, acao, valor=None):
         resposta = self._sincrono(
             self._administrar(conversa_id, acao, valor), 45)
-        return resposta or (False, "O Telegram não respondeu.")
+        return resposta or (False, tr("O Telegram não respondeu."))
 
     async def _administrar(self, cid, acao, valor):
         from telethon.tl import functions, types as T
@@ -2203,11 +2206,11 @@ class ProvedorTelegram(Provedor):
                     await self.cliente(
                         functions.messages.EditChatTitleRequest(
                             ent.id, valor))
-                return True, "Nome do grupo mudado."
+                return True, tr("Nome do grupo mudado.")
             if acao == "descricao":
                 await self.cliente(functions.messages.EditChatAboutRequest(
                     peer, valor))
-                return True, "Descrição do grupo mudada."
+                return True, tr("Descrição do grupo mudada.")
             if acao in ("anuncio", "trancado"):
                 atuais = getattr(ent, "default_banned_rights", None)
                 flags = {k: v for k, v in (atuais.to_dict().items()
@@ -2219,10 +2222,10 @@ class ProvedorTelegram(Provedor):
                     functions.messages.EditChatDefaultBannedRightsRequest(
                         peer, T.ChatBannedRights(until_date=None, **flags)))
                 if acao == "anuncio":
-                    return True, ("Agora só administradores enviam "
-                                  "mensagens." if valor else
+                    return True, (tr("Agora só administradores enviam "
+                                  "mensagens.") if valor else
                                   "Agora todos enviam mensagens.")
-                return True, ("Agora só administradores editam o grupo."
+                return True, (tr("Agora só administradores editam o grupo.")
                               if valor else "Agora todos editam o grupo.")
             if acao == "adicionar":
                 texto = str(valor).strip()
@@ -2233,7 +2236,7 @@ class ProvedorTelegram(Provedor):
                     alvo = texto if texto.startswith("@") else (
                         "+" + digitos if digitos else "")
                 if not alvo:
-                    return False, "Digite @usuário ou o telefone com país."
+                    return False, tr("Digite @usuário ou o telefone com país.")
                 usuario = await self.cliente.get_entity(alvo)
                 if canal:
                     await self.cliente(functions.channels.InviteToChannelRequest(
@@ -2252,9 +2255,9 @@ class ProvedorTelegram(Provedor):
                         ent, usuario, is_admin=True, change_info=True,
                         delete_messages=True, ban_users=True,
                         invite_users=True, pin_messages=True)
-                    return True, "Agora é administrador."
+                    return True, tr("Agora é administrador.")
                 await self.cliente.edit_admin(ent, usuario, is_admin=False)
-                return True, "Deixou de ser administrador."
+                return True, tr("Deixou de ser administrador.")
             if acao in ("link", "revogar_link"):
                 convite = await self.cliente(
                     functions.messages.ExportChatInviteRequest(
@@ -2263,17 +2266,17 @@ class ProvedorTelegram(Provedor):
                 return True, convite.link
             if acao == "sair":
                 await self.cliente.delete_dialog(ent)
-                return True, "Você saiu do grupo."
+                return True, tr("Você saiu do grupo.")
         except Exception as e:
             log.warning("administrar grupo (%s) falhou: %s", acao,
                         type(e).__name__)
-            return False, "O Telegram não aceitou (%s)." % type(e).__name__
-        return False, "Ação desconhecida."
+            return False, tr("O Telegram não aceitou (%s).") % type(e).__name__
+        return False, tr("Ação desconhecida.")
 
     def administrar_canal(self, conversa_id, acao, valor=None):
         resposta = self._sincrono(
             self._administrar_canal(conversa_id, acao, valor), 45)
-        return resposta or (False, "O Telegram não respondeu.")
+        return resposta or (False, tr("O Telegram não respondeu."))
 
     async def _administrar_canal(self, cid, acao, valor):
         from telethon.tl import functions, types as T
@@ -2286,19 +2289,19 @@ class ProvedorTelegram(Provedor):
                     settings=T.InputPeerNotifySettings(
                         mute_until=2 ** 31 - 1 if valor else 0)))
                 return True, ("Canal silenciado." if valor
-                              else "Som do canal reativado.")
+                              else tr("Som do canal reativado."))
             if acao == "deixar_de_seguir":
                 if isinstance(ent, T.Channel):
                     await self.cliente(functions.channels.LeaveChannelRequest(
                         peer))
                 else:
                     await self.cliente.delete_dialog(ent)
-                return True, "Você deixou de seguir o canal."
+                return True, tr("Você deixou de seguir o canal.")
         except Exception as e:
             log.warning("administrar canal (%s) falhou: %s", acao,
                         type(e).__name__)
-            return False, "O Telegram não aceitou (%s)." % type(e).__name__
-        return False, "Ação desconhecida."
+            return False, tr("O Telegram não aceitou (%s).") % type(e).__name__
+        return False, tr("Ação desconhecida.")
 
     CRIA = ("grupo", "canal")
 
@@ -2306,7 +2309,7 @@ class ProvedorTelegram(Provedor):
                        topicos=False):
         return self._sincrono(
             self._criar(tipo, nome, descricao, participantes, topicos),
-            60) or (False, "O Telegram não respondeu.", "")
+            60) or (False, tr("O Telegram não respondeu."), "")
 
     async def _criar(self, tipo, nome, descricao, participantes, topicos):
         from telethon import utils
@@ -2319,7 +2322,7 @@ class ProvedorTelegram(Provedor):
             canal = r.chats[0]
         except Exception as e:
             log.warning("criar %s falhou: %s", tipo, type(e).__name__)
-            return False, ("O Telegram não deixou criar (%s)." %
+            return False, (tr("O Telegram não deixou criar (%s).") %
                            type(e).__name__), ""
         faltaram = []
         if participantes:
@@ -2348,7 +2351,7 @@ class ProvedorTelegram(Provedor):
         log.info("%s criado pelo TeleZapp", tipo)
         aviso = ""
         if faltaram:
-            aviso = (" Não consegui adicionar: %s." % ", ".join(faltaram))
+            aviso = (tr(" Não consegui adicionar: %s.") % ", ".join(faltaram))
         return True, aviso.strip(), (
             id_do_topico(cid, TOPICO_GERAL) if grupo and topicos else cid)
 
@@ -2356,7 +2359,7 @@ class ProvedorTelegram(Provedor):
 
     def criar_topico(self, conversa_id, titulo):
         return self._sincrono(self._criar_topico(conversa_id, titulo),
-                              60) or (False, "O Telegram não respondeu.", "")
+                              60) or (False, tr("O Telegram não respondeu."), "")
 
     async def _criar_topico(self, conversa_id, titulo):
         from telethon.tl import functions, types
@@ -2373,12 +2376,12 @@ class ProvedorTelegram(Provedor):
             texto = str(e).upper()
             log.warning("criar tópico falhou: %s", nome)
             if "ADMIN" in texto or "RIGHT" in texto or "FORBIDDEN" in texto:
-                return False, ("Você não tem permissão para criar tópicos "
-                               "neste grupo."), ""
+                return False, (tr("Você não tem permissão para criar tópicos "
+                               "neste grupo.")), ""
             if "FORUM" in texto or "TOPIC" in texto:
-                return False, ("Este grupo não está dividido em tópicos, ou "
-                               "o Telegram recusou o nome."), ""
-            return False, "O Telegram não deixou criar o tópico (%s)." % nome, ""
+                return False, (tr("Este grupo não está dividido em tópicos, ou "
+                               "o Telegram recusou o nome.")), ""
+            return False, tr("O Telegram não deixou criar o tópico (%s).") % nome, ""
         topico = None
         for u in getattr(r, "updates", []):
             msg = getattr(u, "message", None)
@@ -2422,7 +2425,7 @@ class ProvedorTelegram(Provedor):
                     "dono" if getattr(ent, "creator", False) else
                     "administrador" if direitos else
                     "seguidor" if participa else
-                    "você não segue este canal"),
+                    tr("você não segue este canal")),
                 "criado_em": ent.date.timestamp() if getattr(
                     ent, "date", None) else 0.0,
                 "link": ("https://t.me/" + usuario) if usuario else "",
@@ -2432,7 +2435,7 @@ class ProvedorTelegram(Provedor):
     def administrar_canal(self, conversa_id, acao, valor=None):
         resposta = self._sincrono(
             self._administrar_canal(conversa_id, acao, valor), 45)
-        return resposta or (False, "O Telegram não respondeu.")
+        return resposta or (False, tr("O Telegram não respondeu."))
 
     async def _administrar_canal(self, cid, acao, valor):
         from telethon.tl import functions
@@ -2447,16 +2450,16 @@ class ProvedorTelegram(Provedor):
                         peer=InputNotifyPeer(peer=peer),
                         settings=InputPeerNotifySettings(mute_until=ate)))
                 return True, ("Canal silenciado." if valor
-                              else "Som do canal reativado.")
+                              else tr("Som do canal reativado."))
             if acao == "deixar_de_seguir":
                 await self.cliente.delete_dialog(ent)
                 self._agendar(self._atualizar_conversas())
-                return True, "Você deixou de seguir o canal."
+                return True, tr("Você deixou de seguir o canal.")
         except Exception as e:
             log.warning("administrar canal (%s) falhou: %s", acao,
                         type(e).__name__)
-            return False, "O Telegram não aceitou (%s)." % type(e).__name__
-        return False, "Ação desconhecida."
+            return False, tr("O Telegram não aceitou (%s).") % type(e).__name__
+        return False, tr("Ação desconhecida.")
 
     JANELA_EDICAO = 48 * 3600     # o Telegram deixa editar por 48 horas
 
@@ -2820,7 +2823,7 @@ class ProvedorTelegram(Provedor):
         enq = m.enquete_de(msg)
         try:
             if not enq or not enq["ids"]:
-                raise ValueError("enquete sem opções")
+                raise ValueError(tr("enquete sem opções"))
             ent = await self._entidade(msg.conversa_id)
             await self.cliente(functions.messages.SendVoteRequest(
                 peer=ent, msg_id=int(msg.id),
@@ -3096,7 +3099,7 @@ class ProvedorTelegram(Provedor):
         except Exception as e:
             log.warning("comentários não abertos: %s: %s",
                         type(e).__name__, str(e)[:120])
-            return False, "Este post não aceita comentários.", None
+            return False, tr("Este post não aceita comentários."), None
 
     async def _comentarios_de(self, canal, post, resumo):
         from telethon.tl import functions
@@ -3104,7 +3107,7 @@ class ProvedorTelegram(Provedor):
         r = await self.cliente(functions.messages.GetDiscussionMessageRequest(
             peer=ent, msg_id=post))
         if not r.messages:
-            return False, "Este post não tem grupo de comentários.", None
+            return False, tr("Este post não tem grupo de comentários."), None
         topo = r.messages[0]
         grupo = await self.cliente.get_input_entity(topo.peer_id)
         cid = "%s%sc%d" % (canal, SEPARADOR_TOPICO, post)
@@ -3210,19 +3213,19 @@ class ProvedorTelegram(Provedor):
         from telethon import errors
         if self._loop is None or self._loop.is_closed() or \
                 self.cliente is None:
-            raise RuntimeError("A conta do Telegram não está conectada.")
+            raise RuntimeError(tr("A conta do Telegram não está conectada."))
         try:
             return asyncio.run_coroutine_threadsafe(
                 self._buscar_global(texto, modo, filtro, limite, cursor),
                 self._loop).result(timeout=espera)
         except errors.FloodWaitError as e:
-            raise RuntimeError("O Telegram pediu para esperar %d segundos "
-                               "antes de buscar de novo." % e.seconds)
+            raise RuntimeError(tr("O Telegram pediu para esperar %d segundos "
+                               "antes de buscar de novo.") % e.seconds)
         except (asyncio.TimeoutError, TimeoutError):
-            raise RuntimeError("O Telegram não respondeu a tempo.")
+            raise RuntimeError(tr("O Telegram não respondeu a tempo."))
         except Exception as e:
             log.info("busca global falhou: %r", e)
-            raise RuntimeError("Não consegui buscar no Telegram (%s)." %
+            raise RuntimeError(tr("Não consegui buscar no Telegram (%s).") %
                                type(e).__name__)
 
     async def _buscar_global(self, texto, modo, filtro, limite, cursor=None):
@@ -3239,8 +3242,8 @@ class ProvedorTelegram(Provedor):
                 raise
             except Exception as e:
                 log.info("busca de conversas falhou: %r", e)
-                r.avisos.append("Não consegui buscar pessoas, grupos e "
-                                "canais.")
+                r.avisos.append(tr("Não consegui buscar pessoas, grupos e "
+                                "canais."))
         if modo in ("tudo", "mensagens") and (
                 not continuando or cursor.get("mensagens")):
             r.mensagens, proximo["mensagens"] = await self._buscar_mensagens(
@@ -3255,9 +3258,9 @@ class ProvedorTelegram(Provedor):
             except Exception as e:
                 log.info("busca de posts publicos falhou: %r", e)
                 if modo == "posts":
-                    r.avisos.append("O Telegram não fez a busca de posts "
+                    r.avisos.append(tr("O Telegram não fez a busca de posts "
                                     "públicos agora (%s). Ela tem limite "
-                                    "por dia." % type(e).__name__)
+                                    "por dia.") % type(e).__name__)
         r.proximo = {k: v for k, v in proximo.items() if v} or None
         log.info("busca global: %d conversas, %d mensagens, %d posts "
                  "(%s); mais: %s", len(r.chats), len(r.mensagens),
@@ -3412,7 +3415,7 @@ class ProvedorTelegram(Provedor):
     def entrar_em_conversa(self, conversa_id):
         """Entra no grupo ou canal publico. Devolve (ok, texto)."""
         return self._sincrono(self._entrar_em(conversa_id), 30) or (
-            False, "O Telegram não respondeu.")
+            False, tr("O Telegram não respondeu."))
 
     async def _entrar_em(self, conversa_id):
         from telethon import errors
@@ -3421,20 +3424,20 @@ class ProvedorTelegram(Provedor):
             ent = await self._entidade(conversa_id)
             await self.cliente(functions.channels.JoinChannelRequest(ent))
         except errors.InviteRequestSentError:
-            return True, ("O pedido para entrar foi enviado. Um "
-                          "administrador precisa aprovar.")
+            return True, (tr("O pedido para entrar foi enviado. Um "
+                          "administrador precisa aprovar."))
         except errors.UserAlreadyParticipantError:
-            return False, "Você já está neste grupo ou canal."
+            return False, tr("Você já está neste grupo ou canal.")
         except Exception as e:
             log.warning("entrar falhou: %s", type(e).__name__)
-            return False, ("O Telegram não deixou entrar (%s)." %
+            return False, (tr("O Telegram não deixou entrar (%s).") %
                            type(e).__name__)
         self._agendar(self._atualizar_conversas())
-        return True, "Você entrou."
+        return True, tr("Você entrou.")
 
     def buscar_mais_antigas(self, conversa_id, quantas):
         if conversa_id.startswith(PREFIXO_STATUS):
-            return "Esta conversa não tem mensagens mais antigas para buscar."
+            return tr("Esta conversa não tem mensagens mais antigas para buscar.")
         x = self.banco.mensagem_mais_antiga(self.conta.id, conversa_id)
         try:
             ancora = int(x.id) if x is not None else 0
@@ -3479,17 +3482,17 @@ class ProvedorTelegram(Provedor):
             log.warning("mensagens mais antigas não carregadas", exc_info=True)
             self.barramento.publicar(ev.MaisAntigas(
                 self.conta.id, conversa_id, 0,
-                "Não consegui buscar as mensagens mais antigas."))
+                tr("Não consegui buscar as mensagens mais antigas.")))
             return
         log.info("mensagens mais antigas carregadas: %d", len(msgs))
         self.barramento.publicar(ev.MaisAntigas(
             self.conta.id, conversa_id, len(msgs), "" if msgs else
-            "Esta conversa não tem mensagens mais antigas."))
+            tr("Esta conversa não tem mensagens mais antigas.")))
 
     def baixar_arquivo(self, msg, base, progresso, cancelado):
         if self._loop is None or self._loop.is_closed() or \
                 self.cliente is None:
-            raise ErroMidia("Sem conexão com o Telegram.")
+            raise ErroMidia(tr("Sem conexão com o Telegram."))
         futuro = asyncio.run_coroutine_threadsafe(
             self._baixar(msg, base, progresso, cancelado), self._loop)
         return futuro.result()
@@ -3501,7 +3504,7 @@ class ProvedorTelegram(Provedor):
             ent = await self._entidade(msg.conversa_id)
             original = await self.cliente.get_messages(ent, ids=int(msg.id))
         if original is None or not getattr(original, "media", None):
-            raise ErroMidia("O Telegram não tem mais a mídia desta mensagem.")
+            raise ErroMidia(tr("O Telegram não tem mais a mídia desta mensagem."))
         arquivo = getattr(original, "file", None)
         caminho = armazem.com_extensao(base, armazem.extensao(
             getattr(arquivo, "mime_type", ""), msg.tipo, msg.nome_arquivo))
@@ -3533,7 +3536,7 @@ class ProvedorTelegram(Provedor):
             raise
         except Exception as e:
             log.warning("download falhou: %s", type(e).__name__)
-            raise ErroMidia("O Telegram não entregou a mídia (%s)."
+            raise ErroMidia(tr("O Telegram não entregou a mídia (%s).")
                             % type(e).__name__)
         finally:
             if os.path.exists(parcial):
@@ -3614,7 +3617,7 @@ class ProvedorTelegram(Provedor):
         return self._sincrono(
             self._agendar_texto(conversa_id, texto, quando, resposta_a,
                                 mencoes), 30) or (
-            False, "O Telegram não respondeu. A mensagem não foi agendada.")
+            False, tr("O Telegram não respondeu. A mensagem não foi agendada."))
 
     async def _agendar_texto(self, conversa_id, texto, quando, resposta_a,
                              mencoes):
@@ -3638,7 +3641,7 @@ class ProvedorTelegram(Provedor):
         return self._sincrono(
             self._agendar_arquivo(conversa_id, anexo, legenda, quando,
                                   resposta_a, mencoes), 3600) or (
-            False, "O Telegram não respondeu. O arquivo não foi agendado.")
+            False, tr("O Telegram não respondeu. O arquivo não foi agendado."))
 
     async def _agendar_arquivo(self, conversa_id, anexo, legenda, quando,
                                resposta_a, mencoes):
@@ -3661,7 +3664,7 @@ class ProvedorTelegram(Provedor):
     def agendadas(self, conversa_id):
         resposta = self._sincrono(self._agendadas(conversa_id), 30)
         if resposta is None:
-            raise RuntimeError("O Telegram não respondeu.")
+            raise RuntimeError(tr("O Telegram não respondeu."))
         return resposta
 
     async def _agendadas(self, conversa_id):
@@ -3686,7 +3689,7 @@ class ProvedorTelegram(Provedor):
 
     def cancelar_agendadas(self, conversa_id, ids):
         return self._sincrono(self._cancelar_agendadas(conversa_id, ids),
-                              30) or (False, "O Telegram não respondeu.")
+                              30) or (False, tr("O Telegram não respondeu."))
 
     async def _cancelar_agendadas(self, conversa_id, ids):
         from telethon.tl import functions
@@ -3703,7 +3706,7 @@ class ProvedorTelegram(Provedor):
     def mudar_horario_agendada(self, conversa_id, id_, quando):
         return self._sincrono(
             self._mudar_horario_agendada(conversa_id, id_, quando), 30) or (
-            False, "O Telegram não respondeu.")
+            False, tr("O Telegram não respondeu."))
 
     async def _mudar_horario_agendada(self, conversa_id, id_, quando):
         from telethon.tl import functions
@@ -4366,10 +4369,10 @@ class ProvedorTelegram(Provedor):
                                aprox=n_("recentemente"))
         if isinstance(estado, tipos.UserStatusLastWeek):
             return ev.Presenca(self.conta.id, conversa_id, "offline",
-                               aprox="na última semana")
+                               aprox=tr("na última semana"))
         if isinstance(estado, tipos.UserStatusLastMonth):
             return ev.Presenca(self.conta.id, conversa_id, "offline",
-                               aprox="no último mês")
+                               aprox=tr("no último mês"))
         return None
 
     async def _ler_status(self, conversa_id):
@@ -4527,11 +4530,11 @@ class ProvedorTelegram(Provedor):
             elif evento.within_weeks:
                 self.barramento.publicar(ev.Presenca(
                     self.conta.id, cid, "offline",
-                    aprox="na última semana"))
+                    aprox=tr("na última semana")))
                 return
             elif evento.within_months:
                 self.barramento.publicar(ev.Presenca(
-                    self.conta.id, cid, "offline", aprox="no último mês"))
+                    self.conta.id, cid, "offline", aprox=tr("no último mês")))
                 return
             else:
                 return
@@ -4777,11 +4780,11 @@ def _rotulo_da_midia(msg):
 
 # tipos de conteudo que um grupo pode proibir (codigo do Telegram -> nome)
 _CONTEUDO_PROIBIDO = (
-    ("SEND_VOICES", "mensagens de voz"), ("SEND_ROUNDVIDEOS", "vídeos redondos"),
+    ("SEND_VOICES", n_("mensagens de voz")), ("SEND_ROUNDVIDEOS", n_("vídeos redondos")),
     ("SEND_AUDIOS", "áudios"), ("SEND_PHOTOS", "fotos"),
     ("SEND_VIDEOS", "vídeos"), ("SEND_DOCS", "documentos"),
     ("SEND_STICKERS", "figurinhas"), ("SEND_GIFS", "GIFs"),
-    ("SEND_POLL", "enquetes"), ("SEND_INLINE", "resultados de robôs"),
+    ("SEND_POLL", "enquetes"), ("SEND_INLINE", n_("resultados de robôs")),
     ("SEND_PLAIN", "mensagens de texto"), ("SEND_MEDIA", "mídias"),
     ("SEND_GAME", "jogos"),
 )
@@ -4807,31 +4810,31 @@ def _motivo(erro):
     texto = str(erro).upper()
     if nome == "SlowModeWaitError":
         seg = getattr(erro, "seconds", 0) or 0
-        return ("este grupo está em modo lento: só dá para enviar uma "
-                "mensagem a cada intervalo definido pelos administradores%s"
-                % (". Você poderá enviar de novo daqui a %s"
+        return (tr("este grupo está em modo lento: só dá para enviar uma "
+                "mensagem a cada intervalo definido pelos administradores%s")
+                % (tr(". Você poderá enviar de novo daqui a %s")
                    % _tempo_de_espera(seg) if seg else ""))
     if "Flood" in nome:
-        return "o Telegram pediu para esperar antes de enviar de novo"
+        return tr("o Telegram pediu para esperar antes de enviar de novo")
     for codigo, conteudo in _CONTEUDO_PROIBIDO:
         if "CHAT_" + codigo + "_FORBIDDEN" in texto:
-            return ("os administradores deste grupo não permitem enviar %s. "
+            return (tr("os administradores deste grupo não permitem enviar %s. "
                     "Envie outro tipo de conteúdo ou peça a um administrador "
-                    "que libere" % conteudo)
+                    "que libere") % conteudo)
     if "USER_BANNED_IN_CHANNEL" in texto:
-        return ("você está impedido de enviar mensagens (o Telegram "
-                "restringiu sua conta neste grupo ou canal)")
+        return (tr("você está impedido de enviar mensagens (o Telegram "
+                "restringiu sua conta neste grupo ou canal)"))
     if "CHAT_ADMIN_REQUIRED" in texto or "CHAT_WRITE_FORBIDDEN" in texto:
-        return ("só administradores podem enviar mensagens aqui, ou você "
-                "não tem permissão para escrever nesta conversa")
+        return (tr("só administradores podem enviar mensagens aqui, ou você "
+                "não tem permissão para escrever nesta conversa"))
     if "Write" in nome or "Forbidden" in nome or "Admin" in nome:
-        return ("o Telegram não permite que você envie isto nesta conversa "
-                "(permissão negada)")
+        return (tr("o Telegram não permite que você envie isto nesta conversa "
+                "(permissão negada)"))
     if isinstance(erro, (ConnectionError, OSError)):
         return "sem conexão"
     from telethon import errors
     if isinstance(erro, errors.ServerError) or (
             isinstance(erro, ValueError) and "unsuccessful" in str(erro)):
-        return ("o Telegram está com falha nos servidores dele agora. Tente "
-                "de novo daqui a pouco")
-    return "erro do Telegram (%s)" % nome
+        return (tr("o Telegram está com falha nos servidores dele agora. Tente "
+                "de novo daqui a pouco"))
+    return tr("erro do Telegram (%s)") % nome

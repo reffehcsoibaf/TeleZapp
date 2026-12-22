@@ -8,6 +8,7 @@ No Telegram o servidor guarda a mensagem e a envia na hora marcada, mesmo com
 o TeleZapp fechado; aqui so se decide quando."""
 import re
 from datetime import date, datetime, timedelta
+from telezapp.nucleo.traducao import tr
 
 # o Telegram nao aceita uma data quase colada em "agora" nem muito distante
 MINIMO_SEGUNDOS = 60
@@ -116,18 +117,18 @@ def montar(data_txt, hora_txt, agora):
     `agora` e um datetime comum (hora local)."""
     dia = interpretar_data(data_txt, agora.date())
     if dia is None:
-        return None, ("Não entendi a data. Use, por exemplo, hoje, amanhã, "
-                      "25/12/2026 ou só os números, como 25122026.")
+        return None, (tr("Não entendi a data. Use, por exemplo, hoje, amanhã, "
+                      "25/12/2026 ou só os números, como 25122026."))
     hm = interpretar_hora(hora_txt)
     if hm is None:
-        return None, ("Não entendi a hora. Use, por exemplo, 14:30, 1430 "
-                      "ou 9.")
+        return None, (tr("Não entendi a hora. Use, por exemplo, 14:30, 1430 "
+                      "ou 9."))
     quando = datetime(dia.year, dia.month, dia.day, hm[0], hm[1])
     if quando < agora + timedelta(seconds=MINIMO_SEGUNDOS):
-        return None, ("Esse horário já passou ou está perto demais. "
-                      "Escolha pelo menos um minuto à frente.")
+        return None, (tr("Esse horário já passou ou está perto demais. "
+                      "Escolha pelo menos um minuto à frente."))
     if quando > agora + timedelta(days=MAXIMO_DIAS):
-        return None, "Só dá para agendar até um ano à frente."
+        return None, tr("Só dá para agendar até um ano à frente.")
     return quando, ""
 
 
@@ -190,11 +191,11 @@ def descricao(quando, agora):
     if dias == 0:
         return "hoje às %s" % hora
     if dias == 1:
-        return "amanhã às %s" % hora
+        return tr("amanhã às %s") % hora
     data = quando.strftime("%d/%m/%Y")
     if 0 < dias < 7:
-        return "%s, %s às %s" % (DIAS_DA_SEMANA[quando.weekday()], data, hora)
-    return "%s às %s" % (data, hora)
+        return tr("%s, %s às %s") % (DIAS_DA_SEMANA[quando.weekday()], data, hora)
+    return tr("%s às %s") % (data, hora)
 
 
 def com_midia(rotulo, legenda="", nome=""):
@@ -206,8 +207,8 @@ def com_midia(rotulo, legenda="", nome=""):
 
 def linha(texto, quando, agora, limite=120, atrasada=False):
     """A linha da mensagem na lista de agendadas."""
-    corpo = " ".join((texto or "").split()) or "(mensagem sem texto)"
+    corpo = " ".join((texto or "").split()) or tr("(mensagem sem texto)")
     if len(corpo) > limite:
         corpo = corpo[:limite].rstrip() + "..."
-    marca = " (passou da hora, não enviada)" if atrasada else ""
+    marca = tr(" (passou da hora, não enviada)") if atrasada else ""
     return "%s%s: %s" % (descricao(quando, agora), marca, corpo)

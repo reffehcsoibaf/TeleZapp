@@ -3,6 +3,7 @@
 """Quais provedores existem, o que cada um aceita e os limites. Uma tabela
 so: a configuracao, o servico e o menu das mensagens leem dela."""
 from dataclasses import dataclass
+from telezapp.nucleo.traducao import n_, tr
 
 # As tarefas que a pessoa liga, cada uma com o seu provedor
 AUDIO, IMAGEM, VIDEO, PDF = "audio", "imagem", "video", "pdf"
@@ -70,7 +71,7 @@ PROVEDORES = {
     # qualquer servico que fale o dialeto de chat da OpenAI (DeepSeek, Together,
     # Fireworks, Ollama, LM Studio...): o endereco e o modelo vem da pessoa
     "personalizado": Provedor(
-        "personalizado", "Provedor personalizado (compatível com OpenAI)", "",
+        "personalizado", n_("Provedor personalizado (compatível com OpenAI)"), "",
         frozenset({"texto", "imagem"}), "", ""),
 }
 PERSONALIZADO = "personalizado"
@@ -186,7 +187,7 @@ def provedores_da_tarefa(tarefa):
     """[(chave, nome)] dos provedores que fazem a tarefa."""
     genero = {AUDIO: "audio", IMAGEM: "imagem", VIDEO: "video",
               PDF: "pdf", TEXTO: "texto", TRADUCAO: "texto"}[tarefa]
-    return [(p.chave, p.nome) for p in PROVEDORES.values()
+    return [(p.chave, tr(p.nome)) for p in PROVEDORES.values()
             if aceita(p.chave, genero)]
 
 

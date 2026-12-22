@@ -17,6 +17,7 @@ import re
 from urllib.parse import urlsplit
 
 from telezapp.nucleo.ia.cofre import _dpapi
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.sites")
 
@@ -223,7 +224,7 @@ class SitesDoNavegador:
             raise ValueError(motivo)
         dados = self._ler()
         if dados.get("portatil"):
-            raise ValueError("A frase já está ligada.")
+            raise ValueError(tr("A frase já está ligada."))
         if os.path.exists(self.caminho):
             try:
                 with open(self.caminho, "rb") as f, \

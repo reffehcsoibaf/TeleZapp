@@ -29,6 +29,7 @@ from telezapp.armazenamento.banco import Banco, TABELAS
 from telezapp.armazenamento.bancos import NOME_ARQUIVO
 from telezapp.midia import armazem
 from telezapp.nucleo import backup
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.migracao")
 
@@ -83,7 +84,7 @@ def _copiar_arquivo(origem, destino):
     shutil.copy2(origem, destino)
     if os.path.getsize(origem) != os.path.getsize(destino):
         os.remove(destino)
-        raise OSError("A cópia de %s não conferiu." %
+        raise OSError(tr("A cópia de %s não conferiu.") %
                       os.path.basename(origem))
 
 
@@ -137,7 +138,7 @@ def _copiar_pasta(origem, destino):
         return n, bytes_
     if tamanho(origem) != tamanho(destino):
         shutil.rmtree(destino, ignore_errors=True)
-        raise OSError("A cópia de %s não conferiu." %
+        raise OSError(tr("A cópia de %s não conferiu.") %
                       os.path.basename(origem))
 
 
@@ -227,11 +228,11 @@ def _ha_espaco(destino, necessario, quem):
     if livre >= precisa:
         return True
     gb = 1024 ** 3
-    texto = ("Não há espaço livre suficiente para levar os dados de %s "
+    texto = (tr("Não há espaço livre suficiente para levar os dados de %s "
              "para %s: faltam cerca de %.1f GB. Liberte espaço nesse "
              "disco (ou escolha outra pasta em Gerenciar contas) e abra "
              "o TeleZapp de novo. Nada foi mexido: seus dados continuam "
-             "onde estavam." % (quem, destino, (precisa - livre) / gb))
+             "onde estavam.") % (quem, destino, (precisa - livre) / gb))
     log.warning(texto)
     AVISOS.append(texto)
     return False

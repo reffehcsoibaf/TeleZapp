@@ -22,6 +22,7 @@ from telezapp.nucleo.ia import prompts
 from telezapp.nucleo.ia import provedores as prov
 from telezapp.nucleo.ia import video as quadros_de_video
 from telezapp.nucleo.ia.provedores import ErroIA, Midia
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.ia")
 
@@ -85,14 +86,14 @@ def _mime(caminho, dados, genero):
 def carregar_midia(caminho, genero, mime=None, provedor=""):
     """Midia pronta para enviar. ErroIA se o arquivo nao serve."""
     if genero not in cat.GENEROS:
-        raise ErroIA("genero", "Tipo de arquivo desconhecido.")
+        raise ErroIA("genero", tr("Tipo de arquivo desconhecido."))
     try:
         tamanho = os.path.getsize(caminho)
     except OSError:
-        raise ErroIA("arquivo", "O arquivo não está no computador. Baixe a "
-                                "mídia antes.")
+        raise ErroIA("arquivo", tr("O arquivo não está no computador. Baixe a "
+                                "mídia antes."))
     if tamanho == 0:
-        raise ErroIA("arquivo", "O arquivo está vazio.")
+        raise ErroIA("arquivo", tr("O arquivo está vazio."))
     if provedor == "muse":
         # o arquivo vai pela conversa do WhatsApp: quem limita e o
         # proprio WhatsApp, nao um teto nosso
@@ -146,16 +147,16 @@ def enviar_pela_rede(pedido):
             detalhe = ""
         raise _erro_http(e.code, detalhe)
     except TimeoutError:
-        raise ErroIA("tempo", "O provedor demorou demais para responder.")
+        raise ErroIA("tempo", tr("O provedor demorou demais para responder."))
     except (urllib.error.URLError, OSError):
-        raise ErroIA("rede", "Não consegui falar com o provedor. Veja a "
-                             "conexão com a internet.")
+        raise ErroIA("rede", tr("Não consegui falar com o provedor. Veja a "
+                             "conexão com a internet."))
     if len(bruto) > cat.MAX_RESPOSTA_BYTES:
-        raise ErroIA("resposta", "A resposta do provedor veio grande demais.")
+        raise ErroIA("resposta", tr("A resposta do provedor veio grande demais."))
     try:
         return json.loads(bruto.decode("utf-8"))
     except ValueError:
-        raise ErroIA("resposta", "A resposta do provedor não é válida.")
+        raise ErroIA("resposta", tr("A resposta do provedor não é válida."))
 
 
 def _motivo(detalhe):
@@ -191,26 +192,26 @@ def _erro_http(codigo, detalhe=""):
                  "payment required", "out of credits")
     # o Gemini responde 400, e nao 401, a uma chave que nao vale
     if codigo in (401, 403) or any(t in texto for t in chave_ruim):
-        return ErroIA("chave", "O provedor recusou a chave. Confira a chave "
-                               "em Configurações, Inteligência artificial.")
+        return ErroIA("chave", tr("O provedor recusou a chave. Confira a chave "
+                               "em Configurações, Inteligência artificial."))
     if codigo == 402 or (codigo in (400, 429) and any(
             t in texto for t in sem_saldo)):
-        return ErroIA("saldo", "A conta do provedor está sem créditos ou "
+        return ErroIA("saldo", tr("A conta do provedor está sem créditos ou "
                                "passou da cota%s Veja o saldo e o plano no "
-                               "site do provedor." % motivo)
+                               "site do provedor.") % motivo)
     if codigo == 429:
-        return ErroIA("limite", "O provedor limitou o uso (muitos pedidos em "
+        return ErroIA("limite", tr("O provedor limitou o uso (muitos pedidos em "
                                 "pouco tempo)%s Tente de novo daqui a "
-                                "pouco." % motivo)
+                                "pouco.") % motivo)
     if codigo == 413 or (codigo in (400, 422) and _diz_tamanho(texto)):
-        return ErroIA("grande", "O arquivo é grande demais para este "
-                                "provedor%s" % motivo, http=codigo)
+        return ErroIA("grande", tr("O arquivo é grande demais para este "
+                                "provedor%s") % motivo, http=codigo)
     if codigo in (400, 404, 422):
-        return ErroIA("pedido", "O provedor não aceitou o pedido (erro %d)%s "
-                                "Confira o modelo escolhido." % (
+        return ErroIA("pedido", tr("O provedor não aceitou o pedido (erro %d)%s "
+                                "Confira o modelo escolhido.") % (
                                     codigo, motivo))
-    return ErroIA("provedor", "O provedor está com problemas (erro %d)%s "
-                              "Tente de novo mais tarde." % (codigo, motivo),
+    return ErroIA("provedor", tr("O provedor está com problemas (erro %d)%s "
+                              "Tente de novo mais tarde.") % (codigo, motivo),
                   http=codigo)
 
 
@@ -220,15 +221,15 @@ def executar(genero, caminho, provedor, chave, modelo, perfil="medio",
     ordem: se um nao existe mais ou o limite de uso dele acabou, tenta o
     proximo. Devolve o Resultado."""
     if provedor not in cat.PROVEDORES:
-        raise ErroIA("provedor", "Escolha um provedor em Configurações, "
-                                 "Inteligência artificial.")
+        raise ErroIA("provedor", tr("Escolha um provedor em Configurações, "
+                                 "Inteligência artificial."))
     if not chave:
-        raise ErroIA("chave", "Falta a chave de %s em Configurações, "
-                              "Inteligência artificial." %
+        raise ErroIA("chave", tr("Falta a chave de %s em Configurações, "
+                              "Inteligência artificial.") %
                      cat.PROVEDORES[provedor].nome)
     if not cat.aceita(provedor, genero):
-        raise ErroIA("nao_aceita", "%s não faz isso com este tipo de "
-                                   "arquivo." % cat.PROVEDORES[provedor].nome)
+        raise ErroIA("nao_aceita", tr("%s não faz isso com este tipo de "
+                                   "arquivo.") % cat.PROVEDORES[provedor].nome)
     quadros, instrucoes, pergunta = 0, None, None
     if genero == "video" and not _video_inteiro(provedor, caminho):
         # sem o video inteiro: os quadros espalhados, numa imagem so
@@ -401,9 +402,9 @@ def _em_ordem_com_externos(genero, caminho, ordem, chave_de, modelos, perfil,
             log.exception(nome)
     if ultimo is not None:
         raise ultimo
-    raise ErroIA("provedor", "Nenhum provedor com chave está ligado para "
+    raise ErroIA("provedor", tr("Nenhum provedor com chave está ligado para "
                              "isso. Escolha e ordene os provedores em "
-                             "Configurações, Inteligência artificial.")
+                             "Configurações, Inteligência artificial."))
 
 
 def executar_meta(genero, caminho, perfil, meta, mime=None,
@@ -414,8 +415,8 @@ def executar_meta(genero, caminho, perfil, meta, mime=None,
     nome = getattr(meta, "nome", "Meta AI")
     provedor_limite = getattr(meta, "provedor_limite", "meta")
     if genero not in ("audio", "imagem", "figurinha", "video", "pdf"):
-        raise ErroIA("nao_aceita", "%s não faz isso com este tipo de "
-                                   "arquivo." % nome)
+        raise ErroIA("nao_aceita", tr("%s não faz isso com este tipo de "
+                                   "arquivo.") % nome)
     quadros = 0
     if genero == "video" and getattr(meta, "video_inteiro", False):
         # um bot que recebe o video como ele e
@@ -435,7 +436,7 @@ def executar_meta(genero, caminho, perfil, meta, mime=None,
         pergunta = prompts.primeira_pergunta(genero)
     texto = meta(midia, instrucoes, pergunta)
     if not (texto or "").strip():
-        raise ErroIA("vazia", "%s não respondeu." % nome)
+        raise ErroIA("vazia", tr("%s não respondeu.") % nome)
     return Resultado(texto.strip(), nome, "", bool(quadros))
 
 
@@ -447,9 +448,9 @@ def _fala_do_video(caminho, ordem_audio, chave_de, modelos, perfil, enviar):
                                modelos, perfil, enviar, None, "video/mp4")
     except ErroIA as e:
         if e.codigo == "vazia":
-            return "Fala no vídeo: não encontrei fala."
-        return "Fala no vídeo: não consegui transcrever. %s" % e.texto
-    return "Fala no vídeo (%s): %s" % (t.provedor, t.texto)
+            return tr("Fala no vídeo: não encontrei fala.")
+        return tr("Fala no vídeo: não consegui transcrever. %s") % e.texto
+    return tr("Fala no vídeo (%s): %s") % (t.provedor, t.texto)
 
 
 def _executar_em_ordem(genero, caminho, ordem, chave_de, modelos, perfil,
@@ -481,9 +482,9 @@ def _executar_em_ordem(genero, caminho, ordem, chave_de, modelos, perfil,
                 falhas.append(_falha(cat.PROVEDORES[provedor].nome, e))
     if ultimo is not None:
         raise ultimo
-    raise ErroIA("provedor", "Nenhum provedor com chave está ligado para "
+    raise ErroIA("provedor", tr("Nenhum provedor com chave está ligado para "
                              "isso. Escolha e ordene os provedores em "
-                             "Configurações, Inteligência artificial.")
+                             "Configurações, Inteligência artificial."))
 
 
 def preparar_texto(operacao, texto, contexto="", tom="natural",
@@ -509,14 +510,14 @@ def executar_texto(operacao, texto, provedor, chave, modelo, contexto="",
     """Corrige, redige ou resume o texto. `modelo` e um nome ou uma lista, em
     ordem, como em `executar`. Devolve o Resultado."""
     if provedor not in cat.PROVEDORES:
-        raise ErroIA("provedor", "Escolha um provedor em Configurações, "
-                                 "Inteligência artificial.")
+        raise ErroIA("provedor", tr("Escolha um provedor em Configurações, "
+                                 "Inteligência artificial."))
     if not chave:
-        raise ErroIA("chave", "Falta a chave de %s em Configurações, "
-                              "Inteligência artificial." %
+        raise ErroIA("chave", tr("Falta a chave de %s em Configurações, "
+                              "Inteligência artificial.") %
                      cat.PROVEDORES[provedor].nome)
     if not cat.aceita(provedor, "texto"):
-        raise ErroIA("nao_aceita", "%s não faz isso com texto." %
+        raise ErroIA("nao_aceita", tr("%s não faz isso com texto.") %
                      cat.PROVEDORES[provedor].nome)
     instrucoes, pergunta = preparar_texto(operacao, texto, contexto, tom,
                                           destino, idioma=idioma)
@@ -564,7 +565,7 @@ def executar_texto_em_ordem(operacao, texto, ordem, chave_de, modelos,
                 ultimo = ErroIA(e.codigo, "%s: %s" % (nome, e.texto))
                 continue
             if not (resposta or "").strip():
-                ultimo = ErroIA("vazia", "%s não respondeu." % nome)
+                ultimo = ErroIA("vazia", tr("%s não respondeu.") % nome)
                 continue
             return Resultado(resposta.strip(), nome, "")
         if provedor not in cat.PROVEDORES or not cat.aceita(provedor,
@@ -587,20 +588,20 @@ def executar_texto_em_ordem(operacao, texto, ordem, chave_de, modelos,
                 cat.PROVEDORES[provedor].nome, e.texto))
     if ultimo is not None:
         raise ultimo
-    raise ErroIA("provedor", "Nenhum provedor com chave está ligado para "
+    raise ErroIA("provedor", tr("Nenhum provedor com chave está ligado para "
                              "isso. Escolha e ordene os provedores em "
-                             "Configurações, Inteligência artificial.")
+                             "Configurações, Inteligência artificial."))
 
 
 def listar_modelos(provedor, chave, enviar=enviar_pela_rede):
     """Os modelos que o provedor oferece a essa chave."""
     if not chave:
-        raise ErroIA("chave", "Digite ou guarde a chave antes de obter os "
-                              "modelos.")
+        raise ErroIA("chave", tr("Digite ou guarde a chave antes de obter os "
+                              "modelos."))
     lista = prov.ler_modelos(provedor, enviar(
         prov.pedido_de_modelos(provedor, chave)))
     if not lista:
-        raise ErroIA("vazia", "O provedor não listou nenhum modelo.")
+        raise ErroIA("vazia", tr("O provedor não listou nenhum modelo."))
     return lista
 
 

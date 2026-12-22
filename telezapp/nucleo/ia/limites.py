@@ -17,6 +17,7 @@ fontes, sem numero inventado:
 Sem wxPython, rede ou disco: quem usa passa o que guardar (`carregar`)."""
 import threading
 import time
+from telezapp.nucleo.traducao import tr
 
 MB = 1024 * 1024
 TETO = 100 * MB           # nada maior que isso e lido para a memoria
@@ -158,8 +159,8 @@ def aprender_aceite(provedor, genero, tamanho, agora=None):
 
 def texto_de_limite(tamanho, limite_bytes, origem, nome):
     """A frase dita quando o arquivo passa do limite."""
-    por = {"documentação": " (segundo a documentação do provedor)",
-           "recusa": " (o provedor já recusou um arquivo desse tamanho)",
+    por = {"documentação": tr(" (segundo a documentação do provedor)"),
+           "recusa": tr(" (o provedor já recusou um arquivo desse tamanho)"),
            "teto": ""}.get(origem, "")
-    return ("O arquivo tem %.1f MB e o limite para enviar a %s é %.1f MB%s."
+    return (tr("O arquivo tem %.1f MB e o limite para enviar a %s é %.1f MB%s.")
             % (tamanho / MB, nome, limite_bytes / MB, por))

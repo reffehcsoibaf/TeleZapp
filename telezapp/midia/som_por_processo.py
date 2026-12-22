@@ -27,6 +27,7 @@ from ctypes import (POINTER, Structure, WINFUNCTYPE, byref, c_int, c_int64,
                     c_long, c_uint32, c_uint64, c_ulong, c_void_p, wintypes)
 
 import numpy as np
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.som_por_processo")
 
@@ -204,7 +205,7 @@ class CapturaPorProcesso:
     `ler()` e `fechar()`, como as fontes de som do TeleZapp. Tudo roda na
     thread que a abre (ela precisa ter o COM iniciado: `abrir` faz isso)."""
 
-    nome = "Todo o som do computador, menos o do TeleZapp"
+    nome = n_("Todo o som do computador, menos o do TeleZapp")
     exato = True
 
     def __init__(self, pid=None, taxa=TAXA, amostras=AMOSTRAS):
@@ -212,8 +213,8 @@ class CapturaPorProcesso:
         16 kHz e 960 amostras para o WhatsApp; o Telegram usa 48 kHz e
         quadros de 10 ms."""
         if not disponivel():
-            raise ErroPorProcesso("O Windows desta máquina não tem o "
-                                  "loopback por processo.")
+            raise ErroPorProcesso(tr("O Windows desta máquina não tem o "
+                                  "loopback por processo."))
         self._pid = pid or os.getpid()
         self._cliente = self._captura = None
         self._com = False
@@ -258,10 +259,10 @@ class CapturaPorProcesso:
                 "ActivateAudioInterfaceAsync")
         try:
             if not ativacao.pronto.wait(_TEMPO_PARA_ATIVAR_S):
-                raise ErroPorProcesso("O Windows não respondeu à ativação.")
-            _checar(ativacao.hr, "ativar o áudio do computador")
+                raise ErroPorProcesso(tr("O Windows não respondeu à ativação."))
+            _checar(ativacao.hr, tr("ativar o áudio do computador"))
             if not ativacao.cliente:
-                raise ErroPorProcesso("Sem cliente de áudio.")
+                raise ErroPorProcesso(tr("Sem cliente de áudio."))
             self._cliente = self._consultar(ativacao.cliente,
                                             IID_AUDIOCLIENT)
         finally:

@@ -1562,7 +1562,7 @@ OPCOES = (
 )
 
 from telezapp.nucleo import aparencia as _aparencia  # noqa: E402
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import composto, n_, tr
 if _aparencia.MODO_VISUAL_DISPONIVEL:
     _pos = next(i for i, o in enumerate(OPCOES) if o.chave == "tamanho_letra")
     OPCOES = OPCOES[:_pos] + (OPCAO_MODO_EXIBICAO,) + OPCOES[_pos:]
@@ -1573,101 +1573,101 @@ if _aparencia.MODO_VISUAL_DISPONIVEL:
 # um arquivo de som (WAV, Ogg, MP3, FLAC...).
 EVENTOS_SOM = (
     ("nova", "mensagem recebida",
-     "O som geral de mensagem nova numa conversa que não é a aberta. Os sons "
+     n_("O som geral de mensagem nova numa conversa que não é a aberta. Os sons "
      "de mensagem individual, de grupo, de canal e de comunidade seguem este "
-     "até receberem um som próprio."),
+     "até receberem um som próprio.")),
     ("nova_pessoal", "mensagem individual recebida",
-     "Tocado quando chega uma mensagem numa conversa com uma pessoa que não "
+     n_("Tocado quando chega uma mensagem numa conversa com uma pessoa que não "
      "está aberta. Sem um som próprio no pacote, toca o de mensagem "
-     "recebida."),
+     "recebida.")),
     ("nova_canal", "mensagem recebida num canal",
-     "Tocado quando chega uma mensagem num canal que não está aberto. Sem um "
-     "som próprio no pacote, toca o de mensagem recebida."),
+     n_("Tocado quando chega uma mensagem num canal que não está aberto. Sem um "
+     "som próprio no pacote, toca o de mensagem recebida.")),
     ("nova_comunidade", "mensagem recebida numa comunidade",
-     "Tocado quando chega uma mensagem numa comunidade do WhatsApp ou num "
+     n_("Tocado quando chega uma mensagem numa comunidade do WhatsApp ou num "
      "grupo dela, sem estar aberta. Sem um som próprio no pacote, toca o de "
-     "mensagem recebida num grupo."),
+     "mensagem recebida num grupo.")),
     ("enviada", "mensagem enviada",
-     "Tocado quando uma mensagem, um arquivo ou uma tarefa em segundo plano "
-     "(salvar a conversa, fazer o backup) termina bem."),
+     n_("Tocado quando uma mensagem, um arquivo ou uma tarefa em segundo plano "
+     "(salvar a conversa, fazer o backup) termina bem.")),
     ("erro", "erro",
-     "Tocado quando algo não pôde ser feito, como um envio que falhou."),
+     n_("Tocado quando algo não pôde ser feito, como um envio que falhou.")),
     ("conectado", "conta conectada",
-     "Tocado quando uma conta termina de conectar."),
+     n_("Tocado quando uma conta termina de conectar.")),
     ("pronto", "código ou QR pronto",
-     "Tocado quando o código de pareamento ou o QR Code fica pronto."),
+     n_("Tocado quando o código de pareamento ou o QR Code fica pronto.")),
     ("atualizado", "QR Code atualizado",
-     "Tocado quando o QR Code do pareamento é trocado por um novo."),
+     n_("Tocado quando o QR Code do pareamento é trocado por um novo.")),
     ("toque", "toque de chamada recebida",
-     "Repetido enquanto uma chamada está tocando para você."),
+     n_("Repetido enquanto uma chamada está tocando para você.")),
     ("desligada", "chamada encerrada",
-     "Tocado quando uma chamada termina."),
+     n_("Tocado quando uma chamada termina.")),
     ("nova_aberta", "mensagem recebida na conversa aberta",
-     "Tocado quando chega uma mensagem na conversa que você está vendo. "
+     n_("Tocado quando chega uma mensagem na conversa que você está vendo. "
      "Com o som padrão, toca o mesmo som de mensagem recebida (e segue a "
-     "escolha dele)."),
+     "escolha dele).")),
     ("nova_grupo", "mensagem recebida num grupo",
-     "Tocado quando chega uma mensagem num grupo que não está aberto. Com o "
-     "som padrão, toca o mesmo som de mensagem recebida."),
+     n_("Tocado quando chega uma mensagem num grupo que não está aberto. Com o "
+     "som padrão, toca o mesmo som de mensagem recebida.")),
     ("desconectada", "conta desconectada",
-     "Tocado quando uma conta que estava conectada cai."),
+     n_("Tocado quando uma conta que estava conectada cai.")),
     ("reconectada", "conta reconectada",
-     "Tocado quando uma conta que tinha caído volta a conectar. Com o som "
-     "padrão, toca o mesmo som de conta conectada."),
+     n_("Tocado quando uma conta que tinha caído volta a conectar. Com o som "
+     "padrão, toca o mesmo som de conta conectada.")),
     ("falha_envio", "mensagem ou arquivo que não saiu",
-     "Tocado quando um envio falha. Com o som padrão, toca o mesmo som de "
-     "erro."),
+     n_("Tocado quando um envio falha. Com o som padrão, toca o mesmo som de "
+     "erro.")),
     ("download_pronto", "download de mídia concluído",
-     "Tocado quando uma mídia que você pediu para baixar termina. Os "
-     "downloads automáticos não tocam."),
+     n_("Tocado quando uma mídia que você pediu para baixar termina. Os "
+     "downloads automáticos não tocam.")),
     ("tarefa_pronta", "backup, restauração ou conversa salva",
-     "Tocado quando terminam tarefas longas, como fazer o backup, restaurar "
+     n_("Tocado quando terminam tarefas longas, como fazer o backup, restaurar "
      "ou salvar o conteúdo de uma conversa, e quando a atualização da lista "
      "de conversas (F5) termina. Com o som padrão, toca o mesmo som de "
-     "mensagem enviada."),
+     "mensagem enviada.")),
     ("mencao_ou_resposta", "menção ou resposta a você num grupo",
-     "Tocado quando chega, num grupo, uma mensagem que cita você com @ ou "
+     n_("Tocado quando chega, num grupo, uma mensagem que cita você com @ ou "
      "que responde a uma mensagem sua. Substitui o som de mensagem recebida "
      "num grupo para essa mensagem e não depende do som de mensagem "
      "recebida (desative este evento se não quiser). Não toca em grupo "
-     "arquivado, trancado ou silenciado que não esteja aberto."),
+     "arquivado, trancado ou silenciado que não esteja aberto.")),
     ("reacao_recebida", "reação a uma mensagem sua",
-     "Tocado quando alguém reage com um emoji a uma mensagem sua (não toca "
+     n_("Tocado quando alguém reage com um emoji a uma mensagem sua (não toca "
      "em conversa arquivada, trancada ou silenciada, nem para a sua própria "
      "reação). A fala da reação continua sendo a opção Falar reações às "
-     "minhas mensagens, em Interface, Conteúdo falado."),
+     "minhas mensagens, em Interface, Conteúdo falado.")),
     ("chamada_gravando", "gravação de chamada iniciada",
-     "Tocado quando a gravação de uma chamada começa, se a opção de bipes "
+     n_("Tocado quando a gravação de uma chamada começa, se a opção de bipes "
      "da gravação de chamadas estiver marcada. O som padrão são três bipes "
-     "que sobem."),
+     "que sobem.")),
     ("chamada_gravada", "gravação de chamada terminada",
-     "Tocado quando a gravação de uma chamada termina, se a opção de bipes "
+     n_("Tocado quando a gravação de uma chamada termina, se a opção de bipes "
      "da gravação de chamadas estiver marcada. O som padrão são três bipes "
-     "que descem."),
+     "que descem.")),
     ("gravando", "gravação de voz iniciada",
-     "Tocado quando começa a gravação de uma nota de voz ou do som do "
+     n_("Tocado quando começa a gravação de uma nota de voz ou do som do "
      "computador, pelo atalho ou pela janela de gravação. É curto, para não "
-     "entrar na gravação."),
+     "entrar na gravação.")),
     ("gravacao_parada", "gravação de voz parada",
-     "Tocado quando você para a gravação. Com o som padrão, toca o mesmo "
-     "som de mensagem enviada."),
+     n_("Tocado quando você para a gravação. Com o som padrão, toca o mesmo "
+     "som de mensagem enviada.")),
     ("voto_enquete", "voto numa enquete sua",
-     "Tocado quando alguém vota numa enquete que você criou (não toca para "
+     n_("Tocado quando alguém vota numa enquete que você criou (não toca para "
      "o seu próprio voto, nem em conversa arquivada, trancada ou "
-     "silenciada)."),
+     "silenciada).")),
     ("voto_enviado", "voto seu enviado numa enquete",
-     "Tocado quando o seu voto numa enquete é enviado. Com o som padrão, "
-     "toca o mesmo som de mensagem enviada."),
+     n_("Tocado quando o seu voto numa enquete é enviado. Com o som padrão, "
+     "toca o mesmo som de mensagem enviada.")),
     ("escondido", "janela escondida em segundo plano",
-     "Tocado quando a janela some e o TeleZapp segue rodando em segundo "
-     "plano."),
+     n_("Tocado quando a janela some e o TeleZapp segue rodando em segundo "
+     "plano.")),
     ("voltou", "janela trazida de volta",
-     "Tocado quando a janela volta do segundo plano, pelo ícone ou pelo "
-     "atalho global."),
+     n_("Tocado quando a janela volta do segundo plano, pelo ícone ou pelo "
+     "atalho global.")),
     ("limite_da_lista", "início ou fim de uma lista",
-     "Tocado quando você aperta a seta para cima no primeiro item ou a seta "
+     n_("Tocado quando você aperta a seta para cima no primeiro item ou a seta "
      "para baixo no último, em qualquer lista do programa: conversas, "
-     "mensagens e as listas das janelas. É um toque curto e grave."),
+     "mensagens e as listas das janelas. É um toque curto e grave.")),
 )
 def _opcoes_de_ia():
     from telezapp.nucleo.ia import catalogo
@@ -1803,22 +1803,28 @@ OPCOES = OPCOES + (
 # Perguntas de confirmacao que a pessoa pode desligar (botao Confirmacoes da
 # categoria Interface). As que protegem a conta e os dados (excluir conta,
 # restaurar, desinstalar, enviar a uma IA, permissoes de robos) nao entram.
-_SEM_PERGUNTA_APAGA_MENOS = (
+_SEM_PERGUNTA_APAGA_MENOS = n_(
     " Desmarcada, o TeleZapp apaga sem perguntar e faz a escolha que menos "
     "apaga: ")
 OPCOES = OPCOES + (
     Opcao("confirmar_apagar_mensagens", "Perguntar antes de apagar mensagens",
           "Interface", True,
-          "Ao apagar uma mensagem, ou várias marcadas, o TeleZapp pergunta "
-          "antes e, nas suas, se é para todos ou só para você."
-          + _SEM_PERGUNTA_APAGA_MENOS + "as suas mensagens saem só para "
-          "você, nunca para todos.", grupo="Confirmações"),
+          composto(
+              n_("Ao apagar uma mensagem, ou várias marcadas, o TeleZapp "
+                 "pergunta antes e, nas suas, se é para todos ou só para "
+                 "você."),
+              fim=(_SEM_PERGUNTA_APAGA_MENOS,
+                   n_("as suas mensagens saem só para você, nunca para "
+                      "todos."))), grupo="Confirmações"),
     Opcao("confirmar_apagar_conversas", "Perguntar antes de apagar conversas",
           "Interface", True,
-          "Ao apagar uma conversa, ou várias marcadas, o TeleZapp pergunta "
-          "antes e, quando dá para apagar também no celular, se é aqui e no "
-          "celular ou só aqui." + _SEM_PERGUNTA_APAGA_MENOS + "a conversa "
-          "sai só deste computador. Sair de um grupo continua perguntando.",
+          composto(
+              n_("Ao apagar uma conversa, ou várias marcadas, o TeleZapp "
+                 "pergunta antes e, quando dá para apagar também no celular, "
+                 "se é aqui e no celular ou só aqui."),
+              fim=(_SEM_PERGUNTA_APAGA_MENOS,
+                   n_("a conversa sai só deste computador. Sair de um grupo "
+                      "continua perguntando."))),
           grupo="Confirmações"),
     Opcao("confirmar_limpeza", "Perguntar antes de limpar mídias e mensagens",
           "Interface", True,
@@ -1929,10 +1935,10 @@ def _com_variantes_por_servico(eventos):
                 continue                   # o Telegram nao tem comunidades
             saida.append((
                 "%s_%s" % (nome, servico),
-                "%s (%s)" % (rotulo, nomes[servico]),
-                "Só para o %s. Sem um som próprio no pacote, toca o de %s; "
-                "desativado, esse serviço fica sem este som." % (
-                    nomes[servico], rotulo)))
+                composto("%s (%s)", rotulo, nomes[servico]),
+                composto(n_("Só para o %s. Sem um som próprio no pacote, "
+                            "toca o de %s; desativado, esse serviço fica sem "
+                            "este som."), nomes[servico], rotulo)))
     return tuple(saida)
 
 

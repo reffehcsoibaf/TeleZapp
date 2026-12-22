@@ -7,6 +7,7 @@ processado, com a pessoa escolhendo. O resultado fica guardado na mensagem,
 entao o que ja foi feito nao gasta de novo.
 """
 from dataclasses import dataclass, field
+from telezapp.nucleo.traducao import tr
 
 GENEROS = ("audio", "imagem", "figurinha")  # video e PDF ficam so a pedido
 LIMITE = 50                                 # midias processadas por resumo
@@ -52,18 +53,18 @@ def contagem(mensagens, genero_de):
 
 def pergunta(plano, genero_de):
     """O texto da janela que pergunta se processa as midias."""
-    texto = "Há %s sem transcrição ou descrição" % contagem(
+    texto = tr("Há %s sem transcrição ou descrição") % contagem(
         plano.processar + plano.fora, genero_de)
     if plano.prontas:
-        texto += " (e %d já %s)" % (
+        texto += tr(" (e %d já %s)") % (
             len(plano.prontas),
             "processada" if len(plano.prontas) == 1 else "processadas")
-    texto += ". Processar %d para um resumo mais completo? Elas são enviadas " \
+    texto += tr(". Processar %d para um resumo mais completo? Elas são enviadas " \
              "ao provedor de inteligência artificial, o que pode gastar a sua " \
-             "cota e levar alguns minutos." % len(plano.processar)
+             "cota e levar alguns minutos.") % len(plano.processar)
     if plano.fora:
-        texto += " As %d mais antigas ficam de fora: o limite é de %d por " \
-                 "resumo." % (len(plano.fora), LIMITE)
+        texto += tr(" As %d mais antigas ficam de fora: o limite é de %d por " \
+                 "resumo.") % (len(plano.fora), LIMITE)
     return texto
 
 
@@ -72,8 +73,8 @@ def aviso_final(falhas, fora):
     faltam = falhas + fora
     if not faltam:
         return ""
-    return ("1 mídia ficou de fora deste resumo." if faltam == 1 else
-            "%d mídias ficaram de fora deste resumo." % faltam)
+    return (tr("1 mídia ficou de fora deste resumo.") if faltam == 1 else
+            tr("%d mídias ficaram de fora deste resumo.") % faltam)
 
 
 class LoteDeResumo:

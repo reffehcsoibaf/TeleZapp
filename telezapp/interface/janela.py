@@ -577,7 +577,7 @@ class _IaParaConfig:
         finally:
             self._voltar_url(provedor)
         return True, tr("%s respondeu: a chave e o modelo funcionam.") % \
-            cat_ia.PROVEDORES[provedor].nome
+            tr(cat_ia.PROVEDORES[provedor].nome)
 
 
 class _PrivacidadeParaConfig:
@@ -6145,8 +6145,8 @@ class Janela(wx.Frame):
             self.fala.falar(erro, interromper=True)
             return
         self._buscando_antigas.add(chave)
-        self.SetStatusText(prov.AVISO_MAIS_ANTIGAS)
-        self.fala.falar(prov.AVISO_MAIS_ANTIGAS, interromper=True)
+        self.SetStatusText(tr(prov.AVISO_MAIS_ANTIGAS))
+        self.fala.falar(tr(prov.AVISO_MAIS_ANTIGAS), interromper=True)
 
     def _mostrar_mais_antigas(self, novas):
         self._preencher_mensagens()
@@ -8059,7 +8059,7 @@ class Janela(wx.Frame):
         if self.cfg.get("chamada_gravar_bipes"):
             bipe("chamada_gravada")
         if e.erro:
-            self.fala.falar(e.erro)
+            self.fala.falar(tr(e.erro))
             return
         self.fala.falar(ch.fala_gravacao_salva(e.caminho))
 
@@ -10266,7 +10266,7 @@ class Janela(wx.Frame):
             return
         if self.banco.foi_limpa(x.conta_id, x.conversa_id, x.id):
             bipe("erro")
-            self.fala.falar(TEXTO_LIMPA, interromper=True)
+            self.fala.falar(tr(TEXTO_LIMPA), interromper=True)
             return
         provedor = self.contas.provedor(x.conta_id) if self.contas else None
         if provedor is None or not hasattr(provedor,
@@ -10425,7 +10425,7 @@ class Janela(wx.Frame):
         if not caminho:
             if self.banco.foi_limpa(x.conta_id, x.conversa_id, x.id):
                 bipe("erro")
-                self.fala.falar(TEXTO_LIMPA, interromper=True)
+                self.fala.falar(tr(TEXTO_LIMPA), interromper=True)
                 return
             self._bme_pendentes[x.chave] = x
             self.midias.baixar(x)
@@ -10535,7 +10535,7 @@ class Janela(wx.Frame):
             nomes = ", ".join(
                 tr("o Muse (o arquivo vai para a conversa dele no seu "
                 "WhatsApp)") if p == externos_ia.MUSE
-                else cat_ia.PROVEDORES[p].nome for p in novos)
+                else tr(cat_ia.PROVEDORES[p].nome) for p in novos)
             r = wx.MessageBox(
                 tr("Para isso o TeleZapp envia o arquivo (a voz, a imagem, o "
                 "vídeo ou o PDF) para %s, serviço%s de terceiros, com a sua "
@@ -10556,7 +10556,7 @@ class Janela(wx.Frame):
             if self.banco.foi_limpa(x.conta_id, x.conversa_id, x.id):
                 if not auto:
                     bipe("erro")
-                    self.fala.falar(TEXTO_LIMPA, interromper=True)
+                    self.fala.falar(tr(TEXTO_LIMPA), interromper=True)
                 return
             self._ia_pendentes[x.chave] = (x, auto)
             if auto:
@@ -10581,7 +10581,7 @@ class Janela(wx.Frame):
                               if externos[primeiro].nome.startswith("Bot")
                               else "a " + externos[primeiro].nome)
                              if primeiro in externos else
-                             cat_ia.PROVEDORES[primeiro].nome),
+                             tr(cat_ia.PROVEDORES[primeiro].nome)),
                             interromper=not em_fila)
 
         def trabalho():
@@ -10639,7 +10639,7 @@ class Janela(wx.Frame):
             nomes = ", ".join(
                 tr("o Muse (a imagem vai para a conversa dele no seu "
                 "WhatsApp)") if p == externos_ia.MUSE
-                else cat_ia.PROVEDORES[p].nome for p in novos)
+                else tr(cat_ia.PROVEDORES[p].nome) for p in novos)
             r = wx.MessageBox(
                 tr("Para isso o TeleZapp envia a imagem para %s, serviço%s de "
                 "terceiros, com a sua chave. O que eles fazem com os dados "
@@ -10658,7 +10658,7 @@ class Janela(wx.Frame):
         primeiro = total[0]
         self.fala.falar(tr("Enviando para %s. Aviso quando terminar.") %
                         (externos[primeiro].nome if primeiro in externos else
-                         cat_ia.PROVEDORES[primeiro].nome),
+                         tr(cat_ia.PROVEDORES[primeiro].nome)),
                         interromper=True)
 
         def trabalho():
@@ -10803,7 +10803,7 @@ class Janela(wx.Frame):
             nomes = ", ".join(
                 tr("o Muse (o texto vai para a conversa dele no seu "
                 "WhatsApp)") if p == externos.MUSE
-                else cat_ia.PROVEDORES[p].nome for p in novos)
+                else tr(cat_ia.PROVEDORES[p].nome) for p in novos)
             r = wx.MessageBox(
                 tr("Para isso o TeleZapp envia o texto (o que você digitou, a "
                 "mensagem ou o final da conversa aberta) para %s, serviço%s "
@@ -10823,7 +10823,7 @@ class Janela(wx.Frame):
         self._ia_texto_ocupada = True
         self.fala.falar(tr("Enviando para %s. Aviso quando terminar.") %
                         (tr("o Muse") if total[0] == externos.MUSE
-                         else cat_ia.PROVEDORES[total[0]].nome),
+                         else tr(cat_ia.PROVEDORES[total[0]].nome)),
                         interromper=True)
 
         def trabalho():
@@ -11138,7 +11138,7 @@ class Janela(wx.Frame):
         novos = [p for p in dict.fromkeys(usados) if p not in consentidos]
         if not novos:
             return True
-        nomes = ", ".join(cat_ia.PROVEDORES[p].nome for p in novos)
+        nomes = ", ".join(tr(cat_ia.PROVEDORES[p].nome) for p in novos)
         r = wx.MessageBox(
             tr("Para isso o TeleZapp envia as mídias para %s, "
             "serviço%s de terceiros, com a sua chave. O que eles fazem com os "
@@ -12503,7 +12503,7 @@ class Janela(wx.Frame):
         if self.midias is None or x.id.startswith("local-"):
             return
         if self.banco.foi_limpa(x.conta_id, x.conversa_id, x.id):
-            self._avisar_apagado(tr("O conteúdo foi apagado. ") + TEXTO_LIMPA)
+            self._avisar_apagado(tr("O conteúdo foi apagado. ") + tr(TEXTO_LIMPA))
             return
         caminho = self.midias.caminho(x)
         if not caminho:
@@ -14795,7 +14795,7 @@ class Janela(wx.Frame):
             return
         if self.banco.foi_limpa(x.conta_id, x.conversa_id, x.id):
             bipe("erro")
-            self.fala.falar(TEXTO_LIMPA, interromper=True)
+            self.fala.falar(tr(TEXTO_LIMPA), interromper=True)
             return
         caminho = self.midias.caminho(x)
         if caminho:
@@ -15404,11 +15404,11 @@ class Janela(wx.Frame):
             if em_fila:
                 # a janela de erro viria uma por item e travaria a fila;
                 # o resumo no fim ja diz quantas falharam
-                self.fala.falar(e.erro, interromper=False)
+                self.fala.falar(tr(e.erro), interromper=False)
             elif pedida or not e.automatica:
                 bipe("erro")
-                self.fala.falar(e.erro, interromper=True)
-                wx.MessageBox(e.erro, NOME, wx.OK | wx.ICON_WARNING, self)
+                self.fala.falar(tr(e.erro), interromper=True)
+                wx.MessageBox(tr(e.erro), NOME, wx.OK | wx.ICON_WARNING, self)
             return
         self.SetStatusText(tr("Mídia baixada."))
         # o botao "Baixar a midia" da mensagem vira "Salvar a midia"
@@ -16032,7 +16032,7 @@ class Janela(wx.Frame):
             return
         if "conversas" in partes and "contas" not in partes:
             r = wx.MessageBox(
-                backup.AVISO_CONVERSAS_SEM_CONTAS + (
+                tr(backup.AVISO_CONVERSAS_SEM_CONTAS) + (
                     tr(" Marque Contas e sessões na lista, se puder.")
                     if "contas" in manifesto.partes else
                     tr(" Este backup não tem as contas.")) +
@@ -16098,7 +16098,7 @@ class Janela(wx.Frame):
                       chaves_ia)
         if espera:
             texto += (tr(" O resto (%s) troca quando o %s abrir de novo.") % (
-                ", ".join(backup.NOMES_PARTES[p].split(" (")[0].split(",")[0]
+                ", ".join(tr(backup.NOMES_PARTES[p]).split(" (")[0].split(",")[0]
                           .lower() for p in espera), NOME))
         if "conversas" in espera and "contas" not in espera and (
                 backup.conversas_sem_conta(config.pasta_dados(), [
@@ -16341,7 +16341,7 @@ class Janela(wx.Frame):
         if not manual:
             return
         wx.MessageBox(
-            copia_oficial.TEXTOS_DO_ESTADO[estado] +
+            tr(copia_oficial.TEXTOS_DO_ESTADO[estado]) +
             tr("\n\nEsta cópia não busca atualizações."), NOME,
             wx.OK | wx.ICON_INFORMATION, self)
 
@@ -16575,14 +16575,14 @@ class Janela(wx.Frame):
         funcao()
 
     def _sobre(self):
-        conferida = copia_oficial.TEXTOS_DO_ESTADO.get(
-            self._copia_conferida, tr("Ainda estou conferindo esta cópia."))
+        conferida = tr(copia_oficial.TEXTOS_DO_ESTADO.get(
+            self._copia_conferida, tr("Ainda estou conferindo esta cópia.")))
         wx.MessageBox(
             tr("%s %s\n%s\nCliente de WhatsApp e Telegram feito para leitores "
             "de tela.\nSoftware experimental: use por sua conta e risco.\n"
             "Software livre sob a licença GPL versão 3 ou "
             "posterior.\n%s\nDados guardados em: %s") % (
-                NOME, VERSAO, conferida, copia_oficial.AVISO_CANAIS,
+                NOME, VERSAO, conferida, tr(copia_oficial.AVISO_CANAIS),
                 config.pasta_dados()),
             tr("Sobre o %s") % NOME, wx.OK | wx.ICON_INFORMATION, self)
 

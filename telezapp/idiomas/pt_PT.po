@@ -2875,7 +2875,7 @@ msgid "&Tipo de backup"
 msgstr "&Tipo de backup"
 
 msgid "Com senha, o arquivo é cifrado (AES-256) e as chaves dos provedores de IA vão junto, se a parte de configurações estiver marcada. Sem senha, as chaves ficam de fora."
-msgstr "Com palavra-passe, o ficheiro é cifrado (AES-256) e as chaves dos provedores de IA vão junto, se a parte de definições estiver marcada. Sem palavra-passe, as chaves ficam de fora."
+msgstr "Com palavra-passe, o ficheiro é cifrado (AES-256) e as chaves dos fornecedores de IA vão junto, se a parte de definições estiver marcada. Sem palavra-passe, as chaves ficam de fora."
 
 msgid "Senha do backup (deixe em branco para não usar senha)"
 msgstr "Palavra-passe do backup (deixe em branco para não usar palavra-passe)"
@@ -3532,7 +3532,7 @@ msgid "Tarefa"
 msgstr "Tarefa"
 
 msgid "Provedores"
-msgstr "Provedores"
+msgstr "Fornecedores"
 
 msgid "Configurar..."
 msgstr "Configurar..."
@@ -3565,13 +3565,13 @@ msgid "ativado, posição %d de %d"
 msgstr "ativado, posição %d de %d"
 
 msgid "Ative o provedor para pôr na ordem."
-msgstr "Ative o provedor para pôr na ordem."
+msgstr "Ative o fornecedor para pôr na ordem."
 
 msgid "Não dá para mover mais nessa direção."
 msgstr "Não dá para mover mais nessa direção."
 
 msgid "O Muse não tem chave nem número para configurar: ele usa a conversa dele na sua conta do WhatsApp conectada, que precisa estar vinculada ao Muse e a conversa precisa existir. Marque para ligar, em cada tarefa que quiser. Privacidade: cada arquivo ou texto vai para essa conversa, e o pedido e a resposta ficam nela. A resposta pode demorar mais que a dos outros provedores. Dica para videos: a transcricao automatica do som pode inventar texto quando ha muito ruido e pouca fala. Para evitar, peca ao seu Muse, na conversa com ele, para instalar um transcritor local e conferir com ele as transcricoes estranhas antes de responder. Exemplo do que dizer: Muse, instala um transcritor local e, quando uma transcricao vier estranha, repetida ou fora de contexto, confere com ele antes de me entregar."
-msgstr "O Muse não tem chave nem número para configurar: ele usa a conversa dele na sua conta do WhatsApp ligada, que precisa estar vinculada ao Muse e a conversa precisa existir. Marque para ligar, em cada tarefa que quiser. Privacidade: cada ficheiro ou texto vai para essa conversa, e o pedido e a resposta ficam nela. A resposta pode demorar mais que a dos outros provedores. Dica para videos: a transcricao automatica do som pode inventar texto quando ha muito ruido e pouca fala. Para evitar, peca ao seu Muse, na conversa com ele, para instalar um transcritor local e conferir com ele as transcricoes estranhas antes de responder. Exemplo do que dizer: Muse, instala um transcritor local e, quando uma transcricao vier estranha, repetida ou fora de contexto, confere com ele antes de me entregar."
+msgstr "O Muse não tem chave nem número para configurar: ele usa a conversa dele na sua conta do WhatsApp ligada, que precisa estar vinculada ao Muse e a conversa precisa existir. Marque para ligar, em cada tarefa que quiser. Privacidade: cada ficheiro ou texto vai para essa conversa, e o pedido e a resposta ficam nela. A resposta pode demorar mais que a dos outros fornecedores. Dica para videos: a transcricao automatica do som pode inventar texto quando ha muito ruido e pouca fala. Para evitar, peca ao seu Muse, na conversa com ele, para instalar um transcritor local e conferir com ele as transcricoes estranhas antes de responder. Exemplo do que dizer: Muse, instala um transcritor local e, quando uma transcricao vier estranha, repetida ou fora de contexto, confere com ele antes de me entregar."
 
 msgid "Quem pode ver meu status (só leitura; para mudar, use o celular):"
 msgstr "Quem pode ver meu estado (só leitura; para mudar, use o telemóvel):"
@@ -3673,13 +3673,13 @@ msgid "Escolher a pasta..."
 msgstr "Escolher a pasta..."
 
 msgid "Provedores de cada tarefa. Escolha a tarefa e, na lista, use Espaço para ativar ou desativar cada provedor, Configurar para a chave e o modelo (ou o @nome do bot) e Subir e Descer para a ordem em que são tentados. Se um falhar, o TeleZapp passa para o próximo. Sem nenhum ativado, a tarefa fica desligada. Os bots são serviços de terceiros: cada arquivo (ou texto, no tradutor) vai para quem os mantém, pela sua conta, e o pedido e a resposta ficam na sua conversa com eles. Ative só se aceita isso. O bot tradutor só traduz: ativado, é tentado antes dos provedores ao traduzir. O Muse também aparece nas listas de texto e de tradução, pela conversa dele no seu WhatsApp."
-msgstr "Provedores de cada tarefa. Escolha a tarefa e, na lista, use Espaço para ativar ou desativar cada provedor, Configurar para a chave e o modelo (ou o @nome do bot) e Subir e Descer para a ordem em que são tentados. Se um falhar, o TeleZapp passa para o próximo. Sem nenhum ativado, a tarefa fica desligada. Os bots são serviços de terceiros: cada ficheiro (ou texto, no tradutor) vai para quem os mantém, pela sua conta, e o pedido e a resposta ficam na sua conversa com eles. Ative só se aceita isso. O bot tradutor só traduz: ativado, é tentado antes dos provedores ao traduzir. O Muse também aparece nas listas de texto e de tradução, pela conversa dele no seu WhatsApp."
+msgstr "Fornecedores de cada tarefa. Escolha a tarefa e, na lista, use Espaço para ativar ou desativar cada fornecedor, Configurar para a chave e o modelo (ou o @nome do bot) e Subir e Descer para a ordem em que são tentados. Se um falhar, o TeleZapp passa para o próximo. Sem nenhum ativado, a tarefa fica desligada. Os bots são serviços de terceiros: cada ficheiro (ou texto, no tradutor) vai para quem os mantém, pela sua conta, e o pedido e a resposta ficam na sua conversa com eles. Ative só se aceita isso. O bot tradutor só traduz: ativado, é tentado antes dos fornecedores ao traduzir. O Muse também aparece nas listas de texto e de tradução, pela conversa dele no seu WhatsApp."
 
 msgid "Tarefa:"
 msgstr "Tarefa:"
 
 msgid "Provedores (Espaço ativa e desativa):"
-msgstr "Provedores (Espaço ativa e desativa):"
+msgstr "Fornecedores (Espaço ativa e desativa):"
 
 msgid "pela conversa dele no WhatsApp"
 msgstr "pela conversa dele no WhatsApp"
@@ -3712,7 +3712,7 @@ msgid "O endereço precisa começar com https:// (ou http:// para este computado
 msgstr "O endereço precisa começar com https:// (ou http:// para este computador, como o Ollama) e não pode ter utilizador, palavra-passe nem parâmetros."
 
 msgid "Escolha o modelo do provedor. Use Obter modelos ou digite o nome."
-msgstr "Escolha o modelo do provedor. Use Obter modelos ou digite o nome."
+msgstr "Escolha o modelo do fornecedor. Use Obter modelos ou digite o nome."
 
 msgid "Nenhuma configuração encontrada."
 msgstr "Nenhuma definição encontrada."
@@ -3736,7 +3736,7 @@ msgid "Conta:"
 msgstr "Conta:"
 
 msgid "Endereço do provedor (o início da API, por exemplo https://api.deepseek.com/v1; com http:// só vale para este computador, como http://localhost:11434/v1 do Ollama):"
-msgstr "Endereço do provedor (o início da API, por exemplo https://api.deepseek.com/v1; com http:// só vale para este computador, como http://localhost:11434/v1 do Ollama):"
+msgstr "Endereço do fornecedor (o início da API, por exemplo https://api.deepseek.com/v1; com http:// só vale para este computador, como http://localhost:11434/v1 do Ollama):"
 
 msgid "Chave (vazio mantém a atual; ela fica cifrada neste computador e não vai no backup)%s:"
 msgstr "Chave (vazio mantém a atual; ela fica cifrada neste computador e não vai no backup)%s:"
@@ -6382,7 +6382,7 @@ msgid "%s sem mídia"
 msgstr "%s sem multimédia"
 
 msgid "%s sem provedor"
-msgstr "%s sem provedor"
+msgstr "%s sem fornecedor"
 
 msgid "o Windows recusou abrir"
 msgstr "o Windows recusou abrir"
@@ -6559,7 +6559,7 @@ msgid "Cancelada."
 msgstr "Cancelada."
 
 msgid "Algo deu errado ao falar com o provedor."
-msgstr "Algo deu errado ao falar com o provedor."
+msgstr "Algo deu errado ao falar com o fornecedor."
 
 msgid "o Muse (a imagem vai para a conversa dele no seu WhatsApp)"
 msgstr "o Muse (a imagem vai para a conversa dele no seu WhatsApp)"
@@ -7414,10 +7414,10 @@ msgid "%s: restaurar o padrão"
 msgstr "%s: restaurar o padrão"
 
 msgid "Leva à lista de provedores desta tarefa."
-msgstr "Leva à lista de provedores desta tarefa."
+msgstr "Leva à lista de fornecedores desta tarefa."
 
 msgid "Abre a janela deste provedor."
-msgstr "Abre a janela deste provedor."
+msgstr "Abre a janela deste fornecedor."
 
 msgid "Privacidade: "
 msgstr "Privacidade: "
@@ -8302,7 +8302,7 @@ msgid "Enter nas mídias"
 msgstr "Enter na multimédia"
 
 msgid "O que o Enter faz numa mensagem de voz ou áudio. Transcrever usa os provedores de Inteligência artificial e, se a transcrição já existe, só a mostra. Control O sempre reproduz e Control B sempre só baixa."
-msgstr "O que o Enter faz numa mensagem de voz ou áudio. Transcrever usa os provedores de Inteligência artificial e, se a transcrição já existe, só a mostra. Control O sempre reproduz e Control B sempre só transfere."
+msgstr "O que o Enter faz numa mensagem de voz ou áudio. Transcrever usa os fornecedores de Inteligência artificial e, se a transcrição já existe, só a mostra. Control O sempre reproduz e Control B sempre só transfere."
 
 msgid "Reproduzir (baixa antes, se preciso)"
 msgstr "Reproduzir (transfere antes, se preciso)"
@@ -8317,7 +8317,7 @@ msgid "O que o Enter faz numa foto ou figurinha"
 msgstr "O que o Enter faz numa foto ou autocolante"
 
 msgid "O que o Enter faz numa foto ou figurinha. Descrever usa os provedores de Inteligência artificial e, se a descrição já existe, só a mostra."
-msgstr "O que o Enter faz numa foto ou autocolante. Descrever usa os provedores de Inteligência artificial e, se a descrição já existe, só a mostra."
+msgstr "O que o Enter faz numa foto ou autocolante. Descrever usa os fornecedores de Inteligência artificial e, se a descrição já existe, só a mostra."
 
 msgid "Abrir (baixa antes, se preciso)"
 msgstr "Abrir (transfere antes, se preciso)"
@@ -8329,13 +8329,13 @@ msgid "O que o Enter faz num vídeo"
 msgstr "O que o Enter faz num vídeo"
 
 msgid "O que o Enter faz num vídeo. Descrever usa o provedor de Inteligência artificial que aceita vídeo e, se a descrição já existe, só a mostra."
-msgstr "O que o Enter faz num vídeo. Descrever usa o provedor de Inteligência artificial que aceita vídeo e, se a descrição já existe, só a mostra."
+msgstr "O que o Enter faz num vídeo. Descrever usa o fornecedor de Inteligência artificial que aceita vídeo e, se a descrição já existe, só a mostra."
 
 msgid "O que o Enter faz num PDF"
 msgstr "O que o Enter faz num PDF"
 
 msgid "O que o Enter faz num documento PDF. Converter usa os provedores de Inteligência artificial e, se o texto já existe, só o mostra."
-msgstr "O que o Enter faz num documento PDF. Converter usa os provedores de Inteligência artificial e, se o texto já existe, só o mostra."
+msgstr "O que o Enter faz num documento PDF. Converter usa os fornecedores de Inteligência artificial e, se o texto já existe, só o mostra."
 
 msgid "Converter em texto acessível (ou mostrar o texto)"
 msgstr "Converter em texto acessível (ou mostrar o texto)"
@@ -8656,13 +8656,13 @@ msgid "Inteligência artificial"
 msgstr "Inteligência artificial"
 
 msgid "O idioma em que a inteligência artificial responde: descrições de imagem, vídeo e PDF, audiodescrição, resumos e textos redigidos saem na variante escolhida, em todos os provedores, incluindo o Muse e a Meta AI. A transcrição de áudio segue a língua falada, sem traduzir. Traduzir para português passa a oferecer também a variante de Portugal. A interface do TeleZapp continua em português do Brasil por enquanto."
-msgstr "O idioma em que a inteligência artificial responde: descrições de imagem, vídeo e PDF, audiodescrição, resumos e textos redigidos saem na variante escolhida, em todos os provedores, incluindo o Muse e a Meta AI. A transcrição de áudio segue a língua falada, sem traduzir. Traduzir para português passa a oferecer também a variante de Portugal. A interface do TeleZapp continua em português do Brasil por enquanto."
+msgstr "O idioma em que a inteligência artificial responde: descrições de imagem, vídeo e PDF, audiodescrição, resumos e textos redigidos saem na variante escolhida, em todos os fornecedores, incluindo o Muse e a Meta AI. A transcrição de áudio segue a língua falada, sem traduzir. Traduzir para português passa a oferecer também a variante de Portugal. A interface do TeleZapp continua em português do Brasil por enquanto."
 
 msgid "Tamanho das descrições"
 msgstr "Tamanho das descrições"
 
 msgid "Quanto o provedor escreve ao descrever imagens, figurinhas e vídeos. Transcrições e PDFs sempre saem completos."
-msgstr "Quanto o provedor escreve ao descrever imagens, autocolantes e vídeos. Transcrições e PDFs sempre saem completos."
+msgstr "Quanto o fornecedor escreve ao descrever imagens, autocolantes e vídeos. Transcrições e PDFs sempre saem completos."
 
 msgid "Curto: um parágrafo"
 msgstr "Curto: um parágrafo"
@@ -8728,7 +8728,7 @@ msgid "Transcrever sozinho voz e áudio"
 msgstr "Transcrever sozinho voz e áudio"
 
 msgid "Nas conversas em que você ligou a transcrição e descrição automáticas (menu de contexto da conversa), transcreve as mensagens de voz e os áudios que chegam, usando os provedores da transcrição. A mídia é baixada sozinha. Os arquivos vão para o provedor, que pode cobrar da sua chave."
-msgstr "Nas conversas em que você ligou a transcrição e descrição automáticas (menu de contexto da conversa), transcreve as mensagens de voz e os áudios que chegam, usando os provedores da transcrição. A multimédia é transferida sozinha. Os ficheiros vão para o provedor, que pode cobrar da sua chave."
+msgstr "Nas conversas em que você ligou a transcrição e descrição automáticas (menu de contexto da conversa), transcreve as mensagens de voz e os áudios que chegam, usando os fornecedores da transcrição. A multimédia é transferida sozinha. Os ficheiros vão para o fornecedor, que pode cobrar da sua chave."
 
 msgid "Descrever sozinho fotos e figurinhas"
 msgstr "Descrever sozinho fotos e autocolantes"
@@ -8752,19 +8752,19 @@ msgid "Bot do Telegram para traduzir"
 msgstr "Bot do Telegram para traduzir"
 
 msgid "O @nome do bot do Telegram que traduz. Marcado na lista de provedores de tradução, \"Traduzir o texto digitado\" e \"Traduzir a mensagem selecionada\" tentam primeiro esse bot, pela sua conta do Telegram, sem abrir janela. O TeleZapp pergunta o idioma, manda o texto como uma mensagem comum e, se o bot pedir para escolher o idioma por botões, aperta o botão desse idioma e espera a tradução. O bot tem de responder sozinho, sem comando. Se ele não responder a tempo, ou não tiver o botão do idioma, vale a ordem dos provedores, como sempre. Privacidade: o bot é um serviço de terceiros, que não é do TeleZapp nem do Telegram. O texto vai para quem mantém o bot, pela sua conta do Telegram, e o que ele faz com os dados depende dele. O pedido e a resposta ficam na sua conversa com o bot. Marque só se aceita isso, e evite com textos sensíveis. Precisa de uma conta do Telegram conectada."
-msgstr "O @nome do bot do Telegram que traduz. Marcado na lista de provedores de tradução, \"Traduzir o texto digitado\" e \"Traduzir a mensagem selecionada\" tentam primeiro esse bot, pela sua conta do Telegram, sem abrir janela. O TeleZapp pergunta o idioma, manda o texto como uma mensagem comum e, se o bot pedir para escolher o idioma por botões, carrega no botão desse idioma e espera a tradução. O bot tem de responder sozinho, sem comando. Se ele não responder a tempo, ou não tiver o botão do idioma, vale a ordem dos provedores, como sempre. Privacidade: o bot é um serviço de terceiros, que não é do TeleZapp nem do Telegram. O texto vai para quem mantém o bot, pela sua conta do Telegram, e o que ele faz com os dados depende dele. O pedido e a resposta ficam na sua conversa com o bot. Marque só se aceita isso, e evite com textos sensíveis. Precisa de uma conta do Telegram ligada."
+msgstr "O @nome do bot do Telegram que traduz. Marcado na lista de fornecedores de tradução, \"Traduzir o texto digitado\" e \"Traduzir a mensagem selecionada\" tentam primeiro esse bot, pela sua conta do Telegram, sem abrir janela. O TeleZapp pergunta o idioma, manda o texto como uma mensagem comum e, se o bot pedir para escolher o idioma por botões, carrega no botão desse idioma e espera a tradução. O bot tem de responder sozinho, sem comando. Se ele não responder a tempo, ou não tiver o botão do idioma, vale a ordem dos fornecedores, como sempre. Privacidade: o bot é um serviço de terceiros, que não é do TeleZapp nem do Telegram. O texto vai para quem mantém o bot, pela sua conta do Telegram, e o que ele faz com os dados depende dele. O pedido e a resposta ficam na sua conversa com o bot. Marque só se aceita isso, e evite com textos sensíveis. Precisa de uma conta do Telegram ligada."
 
 msgid "Bot do Telegram para descrever e transcrever"
 msgstr "Bot do Telegram para descrever e transcrever"
 
 msgid "O @nome do bot do Telegram que recebe os arquivos quando ele está marcado na lista de provedores de voz e áudio, imagens e figurinhas ou vídeos. O bot tem de responder sozinho ao arquivo, sem comando. Precisa de uma conta do Telegram conectada. Privacidade: o bot é um serviço de terceiros; cada arquivo vai para quem o mantém, pela sua conta, e o pedido e a resposta ficam na sua conversa com ele."
-msgstr "O @nome do bot do Telegram que recebe os ficheiros quando ele está marcado na lista de provedores de voz e áudio, imagens e autocolantes ou vídeos. O bot tem de responder sozinho ao ficheiro, sem comando. Precisa de uma conta do Telegram ligada. Privacidade: o bot é um serviço de terceiros; cada ficheiro vai para quem o mantém, pela sua conta, e o pedido e a resposta ficam na sua conversa com ele."
+msgstr "O @nome do bot do Telegram que recebe os ficheiros quando ele está marcado na lista de fornecedores de voz e áudio, imagens e autocolantes ou vídeos. O bot tem de responder sozinho ao ficheiro, sem comando. Precisa de uma conta do Telegram ligada. Privacidade: o bot é um serviço de terceiros; cada ficheiro vai para quem o mantém, pela sua conta, e o pedido e a resposta ficam na sua conversa com ele."
 
 msgid "Número do bot do WhatsApp para descrever e transcrever"
 msgstr "Número do bot do WhatsApp para descrever e transcrever"
 
 msgid "O número (com código do país e DDD) do bot do WhatsApp que recebe os arquivos quando ele está marcado na lista de provedores de voz e áudio, imagens e figurinhas ou vídeos. O bot tem de responder sozinho ao arquivo, sem comando. Precisa de uma conta do WhatsApp conectada. Privacidade: o bot é um serviço de terceiros; cada arquivo vai para quem o mantém, e o pedido e a resposta ficam na sua conversa com ele."
-msgstr "O número (com código do país e DDD) do bot do WhatsApp que recebe os ficheiros quando ele está marcado na lista de provedores de voz e áudio, imagens e autocolantes ou vídeos. O bot tem de responder sozinho ao ficheiro, sem comando. Precisa de uma conta do WhatsApp ligada. Privacidade: o bot é um serviço de terceiros; cada ficheiro vai para quem o mantém, e o pedido e a resposta ficam na sua conversa com ele."
+msgstr "O número (com código do país e DDD) do bot do WhatsApp que recebe os ficheiros quando ele está marcado na lista de fornecedores de voz e áudio, imagens e autocolantes ou vídeos. O bot tem de responder sozinho ao ficheiro, sem comando. Precisa de uma conta do WhatsApp ligada. Privacidade: o bot é um serviço de terceiros; cada ficheiro vai para quem o mantém, e o pedido e a resposta ficam na sua conversa com ele."
 
 msgid "Não cortar os sons dos avisos"
 msgstr "Não cortar os sons dos avisos"
@@ -10014,3 +10014,1964 @@ msgstr "multimédia"
 
 msgid "%s ainda não baixado(a)"
 msgstr "%s ainda não transferido(a)"
+
+# ---- mensagens de erro, avisos, sons e textos dos serviços
+
+msgid " Desmarcada, o TeleZapp apaga sem perguntar e faz a escolha que menos apaga: "
+msgstr " Desmarcada, o TeleZapp apaga sem perguntar e faz a escolha que menos apaga: "
+
+msgid "Ao apagar uma mensagem, ou várias marcadas, o TeleZapp pergunta antes e, nas suas, se é para todos ou só para você."
+msgstr "Ao apagar uma mensagem, ou várias marcadas, o TeleZapp pergunta antes e, nas suas, se é para todos ou só para si."
+
+msgid "Ao apagar uma conversa, ou várias marcadas, o TeleZapp pergunta antes e, quando dá para apagar também no celular, se é aqui e no celular ou só aqui."
+msgstr "Ao apagar uma conversa, ou várias marcadas, o TeleZapp pergunta antes e, quando dá para apagar também no telemóvel, se é aqui e no telemóvel ou só aqui."
+
+msgid "as suas mensagens saem só para você, nunca para todos."
+msgstr "as suas mensagens saem só para si, nunca para todos."
+
+msgid "a conversa sai só deste computador. Sair de um grupo continua perguntando."
+msgstr "a conversa sai só deste computador. Sair de um grupo continua a perguntar."
+
+msgid "Só para o %s. Sem um som próprio no pacote, toca o de %s; desativado, esse serviço fica sem este som."
+msgstr "Só para o %s. Sem um som próprio no pacote, toca o de %s; desativado, esse serviço fica sem este som."
+
+msgid "Este instalador está incompleto: o pacote do programa não foi encontrado. Baixe de novo."
+msgstr "Este instalador está incompleto: o pacote do programa não foi encontrado. Transfira-o de novo."
+
+msgid "Erro no instalador do TeleZapp:\n"
+msgstr "Erro no instalador do TeleZapp:\n"
+
+msgid "O %s não conseguiu carregar os componentes. Rode o iniciar-telezapp.bat de novo. Detalhes no log:\n%s"
+msgstr "O %s não conseguiu carregar os componentes. Execute o iniciar-telezapp.bat de novo. Detalhes no registo:\n%s"
+
+msgid "A atualização não terminou, porque a pasta do %s estava em uso, e esta continua sendo a versão %s. Feche o programa, confira no Gerenciador de Tarefas se ele não ficou aberto e tente de novo. Se continuar, baixe o instalador na página do projeto."
+msgstr "A atualização não terminou, porque a pasta do %s estava em uso, e esta continua a ser a versão %s. Feche o programa, verifique no Gestor de Tarefas se ele não ficou aberto e tente de novo. Se continuar, transfira o instalador na página do projeto."
+
+msgid "O %s já está aberto."
+msgstr "O %s já está aberto."
+
+msgid "O %s não conseguiu terminar de restaurar o backup. O que havia antes está na pasta antes-da-restauracao, dentro da pasta de dados. Detalhes no log:\n%s"
+msgstr "O %s não conseguiu terminar o restauro do backup. O que havia antes está na pasta antes-da-restauracao, dentro da pasta de dados. Detalhes no registo:\n%s"
+
+msgid "O %s não conseguiu conferir a proteção ao entrar e não vai abrir. Detalhes no log:\n%s"
+msgstr "O %s não conseguiu verificar a proteção ao entrar e não vai abrir. Detalhes no registo:\n%s"
+
+msgid "O %s não conseguiu abrir a janela. Detalhes no log:\n%s"
+msgstr "O %s não conseguiu abrir a janela. Detalhes no registo:\n%s"
+
+msgid "de conversas"
+msgstr "de conversas"
+
+msgid "da conta %s"
+msgstr "da conta %s"
+
+msgid "Não consegui abrir a pasta da conta %s: %s"
+msgstr "Não consegui abrir a pasta da conta %s: %s"
+
+msgid " (obrigatório)"
+msgstr " (obrigatório)"
+
+msgid "Padrão do Windows"
+msgstr "Predefinição do Windows"
+
+msgid "O arquivo não foi encontrado."
+msgstr "O ficheiro não foi encontrado."
+
+msgid "O arquivo está vazio."
+msgstr "O ficheiro está vazio."
+
+msgid "O arquivo tem %s; o limite para enviar é 2 GB."
+msgstr "O ficheiro tem %s; o limite para enviar é 2 GB."
+
+msgid "%s é um atalho do Google Drive, não um arquivo de verdade. Abra-o no Google, baixe como PDF ou Word e envie o baixado."
+msgstr "%s é um atalho do Google Drive, não um ficheiro de verdade. Abra-o no Google, transfira-o como PDF ou Word e envie o ficheiro transferido."
+
+msgid "Não consegui ler o arquivo. Se ele está só na nuvem (Google Drive, OneDrive) ou aberto em outro programa, baixe-o ou feche-o e tente de novo."
+msgstr "Não consegui ler o ficheiro. Se ele está só na nuvem (Google Drive, OneDrive) ou aberto noutro programa, transfira-o ou feche-o e tente de novo."
+
+msgid "A gravação não está em M4A (AAC)."
+msgstr "A gravação não está em M4A (AAC)."
+
+msgid "Não consegui converter %s para enviar como áudio (%s)."
+msgstr "Não consegui converter %s para enviar como áudio (%s)."
+
+msgid "A gravação não está em Ogg/Opus."
+msgstr "A gravação não está em Ogg/Opus."
+
+msgid "Este vídeo usa o formato HEVC (H.265) e pode não tocar em todos os celulares."
+msgstr "Este vídeo usa o formato HEVC (H.265) e pode não reproduzir em todos os telemóveis."
+
+msgid "O microfone não aceitou nenhuma taxa de gravação conhecida."
+msgstr "O microfone não aceitou nenhuma taxa de gravação conhecida."
+
+msgid "Não consegui capturar o som do computador (%s)."
+msgstr "Não consegui capturar o som do computador (%s)."
+
+msgid "A captura de áudio demorou demais para começar."
+msgstr "A captura de áudio demorou demasiado a começar."
+
+msgid "Nada foi gravado."
+msgstr "Nada foi gravado."
+
+msgid "Não encontrei nenhum microfone. Conecte um microfone ou ative um nas configurações de som do Windows."
+msgstr "Não encontrei nenhum microfone. Ligue um microfone ou ative um nas definições de som do Windows."
+
+msgid "Não encontrei uma saída de som para capturar. Confira se há alto-falantes ou fones ativos nas configurações de som do Windows."
+msgstr "Não encontrei uma saída de som para capturar. Verifique se há altifalantes ou auscultadores ativos nas definições de som do Windows."
+
+msgid "Não consegui carregar o sistema de áudio (%s)."
+msgstr "Não consegui carregar o sistema de áudio (%s)."
+
+msgid "Não consegui abrir o microfone (%s). Veja, nas configurações do Windows, em Privacidade e segurança, Microfone, se os aplicativos de área de trabalho podem usá-lo."
+msgstr "Não consegui abrir o microfone (%s). Veja, nas definições do Windows, em Privacidade e segurança, Microfone, se as aplicações de ambiente de trabalho o podem usar."
+
+msgid "Não consegui carregar a captura do som do computador (%s)."
+msgstr "Não consegui carregar a captura do som do computador (%s)."
+
+msgid "Não consegui salvar a gravação (%s)."
+msgstr "Não consegui guardar a gravação (%s)."
+
+msgid "Não consegui abrir a captura de áudio (%s)."
+msgstr "Não consegui abrir a captura de áudio (%s)."
+
+msgid "A gravação falhou (%s)."
+msgstr "A gravação falhou (%s)."
+
+msgid "Não consegui preparar a gravação (%s)."
+msgstr "Não consegui preparar a gravação (%s)."
+
+msgid "Todo o som do computador, menos o do TeleZapp"
+msgstr "Todo o som do computador, menos o do TeleZapp"
+
+msgid "O Windows desta máquina não tem o loopback por processo."
+msgstr "O Windows deste computador não tem o loopback por processo."
+
+msgid "ativar o áudio do computador"
+msgstr "ativar o áudio do computador"
+
+msgid "O Windows não respondeu à ativação."
+msgstr "O Windows não respondeu à ativação."
+
+msgid "Sem cliente de áudio."
+msgstr "Sem cliente de áudio."
+
+msgid "%s às %s"
+msgstr "%s às %s"
+
+msgid "(mensagem sem texto)"
+msgstr "(mensagem sem texto)"
+
+msgid " (passou da hora, não enviada)"
+msgstr " (passou da hora, não enviada)"
+
+msgid "Não entendi a data. Use, por exemplo, hoje, amanhã, 25/12/2026 ou só os números, como 25122026."
+msgstr "Não percebi a data. Use, por exemplo, hoje, amanhã, 25/12/2026 ou só os números, como 25122026."
+
+msgid "Não entendi a hora. Use, por exemplo, 14:30, 1430 ou 9."
+msgstr "Não percebi a hora. Use, por exemplo, 14:30, 1430 ou 9."
+
+msgid "Esse horário já passou ou está perto demais. Escolha pelo menos um minuto à frente."
+msgstr "Essa hora já passou ou está demasiado perto. Escolha pelo menos um minuto à frente."
+
+msgid "Só dá para agendar até um ano à frente."
+msgstr "Só dá para agendar até um ano à frente."
+
+msgid "amanhã às %s"
+msgstr "amanhã às %s"
+
+msgid "%s, %s às %s"
+msgstr "%s, %s às %s"
+
+msgid "Enter envia a mensagem e abre os itens"
+msgstr "Enter envia a mensagem e abre os itens"
+
+msgid "Espaço marca e aperta botões"
+msgstr "Espaço marca e prime botões"
+
+msgid "Alt Enter mostra os detalhes da mensagem"
+msgstr "Alt Enter mostra os detalhes da mensagem"
+
+msgid "Alt Tab troca de programa no Windows"
+msgstr "Alt Tab troca de programa no Windows"
+
+msgid "Shift F10 abre o menu de contexto"
+msgstr "Shift F10 abre o menu de contexto"
+
+msgid "Control Alt Delete é do Windows"
+msgstr "Control Alt Delete é do Windows"
+
+msgid "Alt Esc troca de programa no Windows"
+msgstr "Alt Esc troca de programa no Windows"
+
+msgid "Alt Espaço abre o menu da janela"
+msgstr "Alt Espaço abre o menu da janela"
+
+msgid "Seta para cima"
+msgstr "Seta para cima"
+
+msgid "Seta para baixo"
+msgstr "Seta para baixo"
+
+msgid "Seta para a esquerda"
+msgstr "Seta para a esquerda"
+
+msgid "Seta para a direita"
+msgstr "Seta para a direita"
+
+msgid "Espaço"
+msgstr "Espaço"
+
+msgid "vírgula"
+msgstr "vírgula"
+
+msgid "ponto"
+msgstr "ponto"
+
+msgid "ponto e vírgula"
+msgstr "ponto e vírgula"
+
+msgid "barra"
+msgstr "barra"
+
+msgid "barra invertida"
+msgstr "barra invertida"
+
+msgid "menos"
+msgstr "menos"
+
+msgid "igual"
+msgstr "igual"
+
+msgid "crase"
+msgstr "acento grave"
+
+msgid "apóstrofo"
+msgstr "apóstrofo"
+
+msgid "abre colchete"
+msgstr "abrir parêntese reto"
+
+msgid "fecha colchete"
+msgstr "fechar parêntese reto"
+
+msgid "Essa combinação de teclas não é válida."
+msgstr "Essa combinação de teclas não é válida."
+
+msgid "Use Control ou Alt junto com a tecla (ou uma tecla de F1 a F12), para não atrapalhar quem digita."
+msgstr "Use Control ou Alt juntamente com a tecla (ou uma tecla de F1 a F12), para não atrapalhar quem escreve."
+
+msgid "o Windows não confiou no certificado do GitHub; confira a data e a hora do computador e o antivírus, ou baixe o instalador pelo navegador, na página de download"
+msgstr "o Windows não confiou no certificado do GitHub; verifique a data e a hora do computador e o antivírus, ou transfira o instalador pelo navegador, na página de transferência"
+
+msgid "o GitHub demorou demais para responder"
+msgstr "o GitHub demorou demasiado a responder"
+
+msgid "não achei o endereço do GitHub; confira a conexão com a internet e o DNS"
+msgstr "não encontrei o endereço do GitHub; verifique a ligação à internet e o DNS"
+
+msgid "a resposta do GitHub veio em um formato inesperado"
+msgstr "a resposta do GitHub veio num formato inesperado"
+
+msgid "a conexão com o GitHub falhou (%s)"
+msgstr "a ligação ao GitHub falhou (%s)"
+
+msgid "o GitHub limitou as consultas feitas a partir deste endereço de internet; tente de novo daqui a uma hora"
+msgstr "o GitHub limitou as consultas feitas a partir deste endereço de internet; tente de novo daqui a uma hora"
+
+msgid "o GitHub respondeu com o erro %d"
+msgstr "o GitHub respondeu com o erro %d"
+
+msgid "Não consegui consultar o GitHub: %s."
+msgstr "Não consegui consultar o GitHub: %s."
+
+msgid "As novidades estão na página da versão: "
+msgstr "As novidades estão na página da versão: "
+
+msgid "Esta versão não tem o arquivo para atualização automática."
+msgstr "Esta versão não tem o ficheiro para atualização automática."
+
+msgid "O endereço do download não é do GitHub."
+msgstr "O endereço da transferência não é do GitHub."
+
+msgid "O arquivo baixado não confere com o SHA-256 publicado, então não foi usado."
+msgstr "O ficheiro transferido não corresponde ao SHA-256 publicado, por isso não foi usado."
+
+msgid "O arquivo de conferência da versão %s não está no formato esperado."
+msgstr "O ficheiro de verificação da versão %s não está no formato esperado."
+
+msgid "O arquivo da atualização está corrompido."
+msgstr "O ficheiro da atualização está corrompido."
+
+msgid "Não consegui baixar a atualização (%s). Tente de novo."
+msgstr "Não consegui transferir a atualização (%s). Tente de novo."
+
+msgid "Não consegui baixar a atualização: %s."
+msgstr "Não consegui transferir a atualização: %s."
+
+msgid "O arquivo da atualização não tem o %s."
+msgstr "O ficheiro da atualização não tem o %s."
+
+msgid "O arquivo da atualização tem caminhos inválidos."
+msgstr "O ficheiro da atualização tem caminhos inválidos."
+
+msgid "As conversas só aparecem junto da conta a que pertencem. Sem as contas e sessões, elas ficam guardadas, mas não aparecem em outra instalação nem depois de parear a conta de novo."
+msgstr "As conversas só aparecem junto da conta a que pertencem. Sem as contas e sessões, ficam guardadas, mas não aparecem noutra instalação nem depois de emparelhar a conta de novo."
+
+msgid "Configurações do TeleZapp (as opções da janela de Configurações, fora os atalhos e os sons)"
+msgstr "Definições do TeleZapp (as opções da janela de Definições, exceto os atalhos e os sons)"
+
+msgid "Atalhos personalizados (as teclas que você escolheu)"
+msgstr "Atalhos personalizados (as teclas que escolheu)"
+
+msgid "Configurações de sons (o pacote escolhido, os sons ligados e desligados e os sons que você importou)"
+msgstr "Definições de sons (o pacote escolhido, os sons ligados e desligados e os sons que importou)"
+
+msgid "Filtros personalizados da lista de conversas"
+msgstr "Filtros personalizados da lista de conversas"
+
+msgid "Contas e sessões, com o código secreto das conversas trancadas (dão acesso às suas contas)"
+msgstr "Contas e sessões, com o código secreto das conversas trancadas (dão acesso às suas contas)"
+
+msgid "Mídias baixadas"
+msgstr "Multimédia transferida"
+
+msgid "Escolha pelo menos uma parte para o backup."
+msgstr "Escolha pelo menos uma parte para o backup."
+
+msgid "Escolha pelo menos uma conta para o backup."
+msgstr "Escolha pelo menos uma conta para o backup."
+
+msgid "Este arquivo não é um backup do TeleZapp."
+msgstr "Este ficheiro não é um backup do TeleZapp."
+
+msgid "O backup tem um caminho inválido."
+msgstr "O backup tem um caminho inválido."
+
+msgid "Escolha pelo menos uma conta para restaurar."
+msgstr "Escolha pelo menos uma conta para restaurar."
+
+msgid "Copiando as configurações"
+msgstr "A copiar as definições"
+
+msgid "O backup está danificado."
+msgstr "O backup está danificado."
+
+msgid "Este backup é de só algumas contas e foi feito com os dados em um banco único, mas o TeleZapp está com os dados de cada conta em pasta separada. Desmarque a separação em Gerenciar contas, reabra o TeleZapp e restaure de novo."
+msgstr "Este backup é só de algumas contas e foi feito com os dados numa única base de dados, mas o TeleZapp está com os dados de cada conta numa pasta separada. Desmarque a separação em Gerir contas, reabra o TeleZapp e restaure de novo."
+
+msgid "O backup está danificado (%s)."
+msgstr "O backup está danificado (%s)."
+
+msgid "Copiando as mídias"
+msgstr "A copiar a multimédia"
+
+msgid "O Be My Eyes não está instalado."
+msgstr "O Be My Eyes não está instalado."
+
+msgid "Estilo de vida"
+msgstr "Estilo de vida"
+
+msgid "Em alta"
+msgstr "Em alta"
+
+msgid "Nenhum canal encontrado."
+msgstr "Nenhum canal encontrado."
+
+msgid "%s não tem publicações para mostrar."
+msgstr "%s não tem publicações para mostrar."
+
+msgid "Últimas %d publicações de %s, da mais nova para a mais antiga."
+msgstr "Últimas %d publicações de %s, da mais recente para a mais antiga."
+
+msgid "Canal sem nome"
+msgstr "Canal sem nome"
+
+msgid "você já segue"
+msgstr "já segue"
+
+msgid " (%d visualizações)"
+msgstr " (%d visualizações)"
+
+msgid "Aviso de mensagem nova"
+msgstr "Aviso de mensagem nova"
+
+msgid "módulo não instalado"
+msgstr "módulo não instalado"
+
+msgid "A conta %s não conecta: %s"
+msgstr "A conta %s não se liga: %s"
+
+msgid "Não foi possível iniciar a conta %s."
+msgstr "Não foi possível iniciar a conta %s."
+
+msgid "Os canais oficiais do TeleZapp são a página do projeto (%s) e as atualizações feitas pelo próprio programa. Cópias obtidas fora deles não são de responsabilidade de Fábio Scheffer Moraes."
+msgstr "Os canais oficiais do TeleZapp são a página do projeto (%s) e as atualizações feitas pelo próprio programa. Cópias obtidas fora deles não são da responsabilidade de Fábio Scheffer Moraes."
+
+msgid "Os arquivos do programa conferem com a versão publicada. Se você recebeu o TeleZapp de outra pessoa, confira também o instalador na página do projeto."
+msgstr "Os ficheiros do programa correspondem à versão publicada. Se recebeu o TeleZapp de outra pessoa, verifique também o instalador na página do projeto."
+
+msgid "Atenção: esta cópia é diferente da versão publicada. Ela pode ter sido alterada."
+msgstr "Atenção: esta cópia é diferente da versão publicada. Pode ter sido alterada."
+
+msgid "Atenção: esta versão não está entre as publicadas."
+msgstr "Atenção: esta versão não está entre as publicadas."
+
+msgid "Não consegui conferir esta cópia agora. Confira a conexão com a internet."
+msgstr "Não consegui verificar esta cópia agora. Verifique a ligação à internet."
+
+msgid "Esta cópia roda pelo código-fonte, então não há o que conferir."
+msgstr "Esta cópia é executada a partir do código-fonte, por isso não há o que verificar."
+
+msgid "%s\n\nEsta cópia não recebe atualizações. Para ter a versão oficial, baixe de %s.\n\n%s"
+msgstr "%s\n\nEsta cópia não recebe atualizações. Para ter a versão oficial, transfira de %s.\n\n%s"
+
+msgid "do grupo"
+msgstr "do grupo"
+
+msgid "Novo grupo"
+msgstr "Novo grupo"
+
+msgid "do canal"
+msgstr "do canal"
+
+msgid "da comunidade"
+msgstr "da comunidade"
+
+msgid "Esta conta não cria %s."
+msgstr "Esta conta não cria %s."
+
+msgid "O nome %s passa de %d letras (tem %d)."
+msgstr "O nome %s ultrapassa %d letras (tem %d)."
+
+msgid "A descrição passa de %d letras (tem %d)."
+msgstr "A descrição ultrapassa %d letras (tem %d)."
+
+msgid "só dá para publicar texto, foto, vídeo ou voz"
+msgstr "só dá para publicar texto, foto, vídeo ou voz"
+
+msgid "mensagem sem conteúdo"
+msgstr "mensagem sem conteúdo"
+
+msgid "no Telegram a história precisa de foto ou vídeo"
+msgstr "no Telegram a história precisa de foto ou vídeo"
+
+msgid "texto com mais de %d letras"
+msgstr "texto com mais de %d letras"
+
+msgid "legenda com mais de %d letras"
+msgstr "legenda com mais de %d letras"
+
+msgid "sem data"
+msgstr "sem data"
+
+msgid "Conversa com %s (%s)\nSalva em %s\n%d mensagens, %d mídias\n\n"
+msgstr "Conversa com %s (%s)\nGuardada em %s\n%d mensagens, %d ficheiros multimédia\n\n"
+
+msgid ", fim do %s"
+msgstr ", fim do %s"
+
+msgid "Entrar no grupo (link de convite)"
+msgstr "Entrar no grupo (ligação de convite)"
+
+msgid "Esta cópia já está nessa pasta."
+msgstr "Esta cópia já está nessa pasta."
+
+msgid "Escolha uma pasta fora da pasta do programa."
+msgstr "Escolha uma pasta fora da pasta do programa."
+
+msgid "Escolha um lugar fora da pasta do programa."
+msgstr "Escolha um local fora da pasta do programa."
+
+msgid "Não consegui criar o atalho %s."
+msgstr "Não consegui criar o atalho %s."
+
+msgid "Não achei o %s em %s."
+msgstr "Não encontrei o %s em %s."
+
+msgid "Não consegui criar a entrada em Aplicativos instalados."
+msgstr "Não consegui criar a entrada em Aplicações instaladas."
+
+msgid "A pasta %s já existe e não está vazia. Escolha outro lugar ou apague essa pasta."
+msgstr "A pasta %s já existe e não está vazia. Escolha outro local ou apague essa pasta."
+
+msgid "Isto não é uma instalação do %s."
+msgstr "Isto não é uma instalação do %s."
+
+msgid "Não consegui trocar a instalação que já existe em %s. Feche o TeleZapp instalado e tente de novo."
+msgstr "Não consegui substituir a instalação que já existe em %s. Feche o TeleZapp instalado e tente de novo."
+
+msgid "Mídias por tipo:"
+msgstr "Multimédia por tipo:"
+
+msgid "Mensagens de texto: %d."
+msgstr "Mensagens de texto: %d."
+
+msgid "Mídias baixadas: %d no total, ocupando %s."
+msgstr "Ficheiros multimédia transferidos: %d no total, a ocupar %s."
+
+msgid "Esse nome não existe: o robô ou canal pode ter sido apagado ou trocado de nome."
+msgstr "Esse nome não existe: o robô ou canal pode ter sido apagado ou mudado de nome."
+
+msgid "O nome do link não é um nome válido do Telegram."
+msgstr "O nome da ligação não é um nome válido do Telegram."
+
+msgid "O Telegram não respondeu. Tente de novo em instantes."
+msgstr "O Telegram não respondeu. Tente de novo dentro de instantes."
+
+msgid "O Telegram pediu para esperar%s antes de buscar de novo."
+msgstr "O Telegram pediu para esperar%s antes de pesquisar de novo."
+
+msgid "Este é o ponto de quando a localização foi enviada. O movimento só aparece no celular."
+msgstr "Este é o ponto de quando a localização foi enviada. O movimento só aparece no telemóvel."
+
+msgid "Ver localização em tempo real"
+msgstr "Ver localização em tempo real"
+
+msgid "Andou %s para o %s."
+msgstr "Andou %s para o %s."
+
+msgid "%s parou de compartilhar a localização."
+msgstr "%s deixou de partilhar a localização."
+
+msgid "%.1f quilômetros"
+msgstr "%.1f quilómetros"
+
+msgid "Compartilhamento encerrado. Esta é a última posição recebida."
+msgstr "Partilha terminada. Esta é a última posição recebida."
+
+msgid "Sem posição recebida."
+msgstr "Sem posição recebida."
+
+msgid "Compartilhando sem prazo para acabar."
+msgstr "A partilhar sem prazo para terminar."
+
+msgid "Última atualização às %s."
+msgstr "Última atualização às %s."
+
+msgid "Último movimento: "
+msgstr "Último movimento: "
+
+msgid "Compartilhando até %s."
+msgstr "A partilhar até %s."
+
+msgid "Todos do grupo"
+msgstr "Todos do grupo"
+
+msgid "Esta mídia foi limpada e só volta com um novo pareamento da conta."
+msgstr "Esta multimédia foi limpa e só volta com um novo emparelhamento da conta."
+
+msgid "O celular parou de responder. Desbloqueie o celular e deixe o WhatsApp aberto: os downloads continuam sozinhos quando ele voltar."
+msgstr "O telemóvel deixou de responder. Desbloqueie o telemóvel e deixe o WhatsApp aberto: as transferências continuam sozinhas quando ele voltar."
+
+msgid "Não foi possível baixar a mídia. Os detalhes estão no log."
+msgstr "Não foi possível transferir a multimédia. Os detalhes estão no registo."
+
+msgid "as mídias"
+msgstr "a multimédia"
+
+msgid "A conta não está ativa."
+msgstr "A conta não está ativa."
+
+msgid "Não há espaço livre suficiente para levar os dados de %s para %s: faltam cerca de %.1f GB. Liberte espaço nesse disco (ou escolha outra pasta em Gerenciar contas) e abra o TeleZapp de novo. Nada foi mexido: seus dados continuam onde estavam."
+msgstr "Não há espaço livre suficiente para levar os dados de %s para %s: faltam cerca de %.1f GB. Liberte espaço nesse disco (ou escolha outra pasta em Gerir contas) e abra o TeleZapp de novo. Nada foi alterado: os seus dados continuam onde estavam."
+
+msgid "A cópia de %s não conferiu."
+msgstr "A cópia de %s não correspondeu ao original."
+
+msgid "uma ação"
+msgstr "uma ação"
+
+msgid "O Muse pede permissão: %s"
+msgstr "O Muse pede permissão: %s"
+
+msgid "Ação: %s."
+msgstr "Ação: %s."
+
+msgid "Chamadas do WhatsApp"
+msgstr "Chamadas do WhatsApp"
+
+msgid "Ligar e atender chamadas de voz e vídeo do WhatsApp, em grupo e por link, com cancelamento de eco."
+msgstr "Fazer e atender chamadas de voz e vídeo do WhatsApp, em grupo e por ligação, com cancelamento de eco."
+
+msgid "Conversar pelo Telegram: mensagens, grupos, canais e robôs."
+msgstr "Conversar pelo Telegram: mensagens, grupos, canais e robôs."
+
+msgid "Chamadas e chat de voz do Telegram"
+msgstr "Chamadas e conversa de voz do Telegram"
+
+msgid "Ligar e atender chamadas do Telegram e entrar nos chats de voz."
+msgstr "Fazer e atender chamadas do Telegram e entrar nas conversas de voz."
+
+msgid "Imagem e vídeo (OpenCV)"
+msgstr "Imagem e vídeo (OpenCV)"
+
+msgid "Ler código QR (arquivo e câmera), preparar fotos de perfil e de grupo, mostrar o vídeo das chamadas e descrever vídeos com IA."
+msgstr "Ler código QR (ficheiro e câmara), preparar fotos de perfil e de grupo, mostrar o vídeo das chamadas e descrever vídeos com IA."
+
+msgid "Este módulo é compartilhado entre o WhatsApp e o Telegram: sem ele, os dois perdem a leitura de QR, a troca de foto de perfil e de grupo, o vídeo das chamadas e a descrição de vídeo por IA."
+msgstr "Este módulo é partilhado entre o WhatsApp e o Telegram: sem ele, os dois perdem a leitura de QR, a troca de foto de perfil e de grupo, o vídeo das chamadas e a descrição de vídeo por IA."
+
+msgid "Isto precisa dos módulos %s, que não estão instalados. Para instalar, execute o instalador do TeleZapp de novo e marque os módulos."
+msgstr "Isto precisa dos módulos %s, que não estão instalados. Para instalar, execute de novo o instalador do TeleZapp e marque os módulos."
+
+msgid "Isto precisa do módulo %s, que não está instalado. Para instalar, execute o instalador do TeleZapp de novo e marque o módulo."
+msgstr "Isto precisa do módulo %s, que não está instalado. Para instalar, execute de novo o instalador do TeleZapp e marque o módulo."
+
+msgid "Ordem alfabética"
+msgstr "Ordem alfabética"
+
+msgid "Digite um nome para o pacote."
+msgstr "Escreva um nome para o pacote."
+
+msgid "O nome não pode passar de 40 letras nem ter \\ / : * ? \" < > |."
+msgstr "O nome não pode ter mais de 40 letras nem incluir \\ / : * ? \" < > |."
+
+msgid "Já existe um pacote com este nome."
+msgstr "Já existe um pacote com este nome."
+
+msgid "Este pacote não pode ser excluído."
+msgstr "Este pacote não pode ser eliminado."
+
+msgid "som: o mesmo de "
+msgstr "som: o mesmo de "
+
+msgid "bip do sistema"
+msgstr "bip do sistema"
+
+msgid "Não consegui importar %s: %s"
+msgstr "Não consegui importar %s: %s"
+
+msgid "até 139 caracteres"
+msgstr "até 139 caracteres"
+
+msgid "até 70 caracteres, ou 140 com Premium"
+msgstr "até 70 caracteres, ou 140 com Premium"
+
+msgid "O arquivo não é uma imagem que o TeleZapp leia (use JPG, PNG, BMP ou WebP)."
+msgstr "O ficheiro não é uma imagem que o TeleZapp consiga ler (use JPG, PNG, BMP ou WebP)."
+
+msgid "Não consegui preparar a foto."
+msgstr "Não consegui preparar a foto."
+
+msgid "%s passa de %d caracteres (tem %d)."
+msgstr "%s ultrapassa %d caracteres (tem %d)."
+
+msgid "Não consegui mudar %s: %s"
+msgstr "Não consegui alterar %s: %s"
+
+msgid "Não consegui abrir o arquivo."
+msgstr "Não consegui abrir o ficheiro."
+
+msgid "Mensagens do WhatsApp e do Telegram, feito para leitores de tela."
+msgstr "Mensagens do WhatsApp e do Telegram, feito para leitores de ecrã."
+
+msgid "Escreva o texto, escolha uma foto ou vídeo ou grave a voz."
+msgstr "Escreva o texto, escolha uma foto ou vídeo ou grave a voz."
+
+msgid "No Telegram a história precisa de uma foto ou de um vídeo; o texto vai de legenda."
+msgstr "No Telegram a história precisa de uma foto ou de um vídeo; o texto vai como legenda."
+
+msgid "No Telegram a história não aceita mensagem de voz; use uma foto ou um vídeo."
+msgstr "No Telegram a história não aceita mensagem de voz; use uma foto ou um vídeo."
+
+msgid "A mensagem de voz não leva texto. Apague o texto ou tire a gravação."
+msgstr "A mensagem de voz não leva texto. Apague o texto ou remova a gravação."
+
+msgid "Só dá para publicar foto ou vídeo. Escolha um arquivo JPG, PNG, WEBP, MP4 ou MOV."
+msgstr "Só dá para publicar foto ou vídeo. Escolha um ficheiro JPG, PNG, WEBP, MP4 ou MOV."
+
+msgid "O texto passa de %d letras (tem %d)."
+msgstr "O texto ultrapassa %d letras (tem %d)."
+
+msgid "Não foi identificado nenhum dispositivo de biometria neste computador."
+msgstr "Não foi identificado nenhum dispositivo de biometria neste computador."
+
+msgid "Não foi identificado nenhum dispositivo de localização neste computador."
+msgstr "Não foi identificado nenhum dispositivo de localização neste computador."
+
+msgid "O Windows não deixou o TeleZapp usar a localização. Veja em Configurações do Windows, Privacidade e segurança, Localização."
+msgstr "O Windows não deixou o TeleZapp usar a localização. Veja nas Definições do Windows, Privacidade e segurança, Localização."
+
+msgid "Contato: seu usuário do Telegram, como @fulano (não use o número)"
+msgstr "Contacto: o seu utilizador do Telegram, como @fulano (não use o número)"
+
+msgid "Contato: seu número de WhatsApp com DDD"
+msgstr "Contacto: o seu número de WhatsApp com indicativo"
+
+msgid "Contato: seu endereço de e-mail"
+msgstr "Contacto: o seu endereço de e-mail"
+
+msgid "Esse número não parece do Brasil. Ele deve ter o DDD e mais 8 ou 9 dígitos, como 21 99999-8888. Confira se não falta ou sobra algum dígito."
+msgstr "Esse número não parece do Brasil. Deve ter o DDD e mais 8 ou 9 dígitos, como 21 99999-8888. Verifique se não falta ou sobra algum dígito."
+
+msgid "No Telegram escreva o seu @usuario, como @fulano. Número de telefone não funciona aqui; se preferir usar o número, escolha WhatsApp."
+msgstr "No Telegram escreva o seu @utilizador, como @fulano. O número de telefone não funciona aqui; se preferir usar o número, escolha WhatsApp."
+
+msgid "Escreva o usuário do Telegram, como @fulano (de 5 a 32 letras, números ou _)."
+msgstr "Escreva o utilizador do Telegram, como @fulano (de 5 a 32 letras, números ou _)."
+
+msgid "Para relatar um problema os logs são obrigatórios. Use Enviar com os logs."
+msgstr "Para relatar um problema os registos são obrigatórios. Use Enviar com os registos."
+
+msgid "Não achei logs para enviar. Um relato de problema precisa deles: abra o programa, repita o que aconteceu e envie de novo."
+msgstr "Não encontrei registos para enviar. Um relato de problema precisa deles: abra o programa, repita o que aconteceu e envie de novo."
+
+msgid "Não achei logs para enviar. Escreva a descrição."
+msgstr "Não encontrei registos para enviar. Escreva a descrição."
+
+msgid "Esse número não parece de Portugal. Ele deve ter 9 dígitos e começar com 9 (celular) ou 2, como +351 912 345 678. Confira se não falta ou sobra algum dígito."
+msgstr "Esse número não parece de Portugal. Deve ter 9 dígitos e começar por 9 (telemóvel) ou 2, como +351 912 345 678. Verifique se não falta ou sobra algum dígito."
+
+msgid "Escreva o e-mail completo, como nome@exemplo.com."
+msgstr "Escreva o e-mail completo, como nome@exemplo.com."
+
+msgid "Escreva o número com DDD, como 21 99999-8888. Fora do Brasil, comece com + e o código do país."
+msgstr "Escreva o número com indicativo, como +351 912 345 678. Para o Brasil, use o DDD, como 21 99999-8888."
+
+msgid "Não consegui enviar agora. Confira a internet e tente de novo."
+msgstr "Não consegui enviar agora. Verifique a internet e tente de novo."
+
+msgid "O envio foi recusado (erro %d)."
+msgstr "O envio foi recusado (erro %d)."
+
+msgid "Há %s sem transcrição ou descrição"
+msgstr "Há %s sem transcrição ou descrição"
+
+msgid ". Processar %d para um resumo mais completo? Elas são enviadas ao provedor de inteligência artificial, o que pode gastar a sua cota e levar alguns minutos."
+msgstr ". Processar %d para um resumo mais completo? São enviados ao fornecedor de inteligência artificial, o que pode gastar a sua quota e demorar alguns minutos."
+
+msgid "1 mídia ficou de fora deste resumo."
+msgstr "1 ficheiro multimédia ficou de fora deste resumo."
+
+msgid " (e %d já %s)"
+msgstr " (e %d já %s)"
+
+msgid " As %d mais antigas ficam de fora: o limite é de %d por resumo."
+msgstr " Os %d mais antigos ficam de fora: o limite é de %d por resumo."
+
+msgid "%d mídias ficaram de fora deste resumo."
+msgstr "%d ficheiros multimédia ficaram de fora deste resumo."
+
+msgid "Isso são %d envios pelo WhatsApp. Para não fazer o WhatsApp restringir a sua conta, saem logo, com uma pausa de poucos segundos, até %d mensagens por conversa e para até %d conversas por vez (%d envios). Os outros %d ficam numa fila e saem devagar, cerca de 4 por minuto. No total levam cerca de %s. Mantenha o TeleZapp aberto (pode ficar em segundo plano). Continuar?"
+msgstr "Isto são %d envios pelo WhatsApp. Para o WhatsApp não restringir a sua conta, saem logo, com uma pausa de poucos segundos, até %d mensagens por conversa e para até %d conversas de cada vez (%d envios). Os outros %d ficam numa fila e saem devagar, cerca de 4 por minuto. No total demoram cerca de %s. Mantenha o TeleZapp aberto (pode ficar em segundo plano). Continuar?"
+
+msgid "País, em duas letras (como BR)"
+msgstr "País, em duas letras (como PT)"
+
+msgid "CEP ou código postal"
+msgstr "Código postal"
+
+msgid "Os dados do %(nome)s (conversas, sessões e mídias) estão em %(onde)s, na pasta:\n%(pasta)s\n\nNesse tipo de disco o banco de conversas pode se danificar. Para evitar:\n- Feche o %(nome)s (Ferramentas, Sair) antes de ejetar ou desconectar o disco; use \"Remover com segurança\" do Windows.\n- Não deixe o computador entrar em suspensão com o %(nome)s aberto.\n- Não copie a pasta de dados com o programa aberto: para levar para outro lugar, use Backup e Restaurar.\n- Faça backup de vez em quando.\n\nPara não ver este aviso ao abrir, desmarque \"Avisar quando os dados estão em disco externo\" em Configurações, Sistema."
+msgstr "Os dados do %(nome)s (conversas, sessões e multimédia) estão em %(onde)s, na pasta:\n%(pasta)s\n\nNesse tipo de disco a base de dados de conversas pode danificar-se. Para o evitar:\n- Feche o %(nome)s (Ferramentas, Sair) antes de ejetar ou desligar o disco; use \"Remover com segurança\" do Windows.\n- Não deixe o computador entrar em suspensão com o %(nome)s aberto.\n- Não copie a pasta de dados com o programa aberto: para a levar para outro local, use Backup e Restaurar.\n- Faça um backup de vez em quando.\n\nPara não ver este aviso ao abrir, desmarque \"Avisar quando os dados estão em disco externo\" em Definições, Sistema."
+
+msgid "O banco de conversas %(onde)s está com defeito (o SQLite diz: %(detalhe)s).\n\nIsso pode fazer conversas não abrirem e mensagens ou mídias faltarem. O que fazer:\n- Não apague nem mova nada na pasta de dados.\n- Feche o %(nome)s. Se os dados estão em disco externo, verifique o disco no Windows (propriedades do disco, Ferramentas, Verificar).\n- Se você tem um backup feito antes do problema, restaure-o (Backup, Restaurar).\n- Mande um relato em Ajuda, Feedback, com os logs, para eu ver se dá para recuperar as conversas."
+msgstr "A base de dados de conversas %(onde)s está com defeito (o SQLite diz: %(detalhe)s).\n\nIsso pode fazer com que conversas não abram e faltem mensagens ou multimédia. O que fazer:\n- Não apague nem mova nada na pasta de dados.\n- Feche o %(nome)s. Se os dados estão em disco externo, verifique o disco no Windows (propriedades do disco, Ferramentas, Verificar).\n- Se tem um backup feito antes do problema, restaure-o (Backup, Restaurar).\n- Envie um relato em Ajuda, Feedback, com os registos, para eu ver se dá para recuperar as conversas."
+
+msgid "um disco removível (como um pendrive)"
+msgstr "um disco amovível (como uma pen)"
+
+msgid "um disco externo (ligado por USB)"
+msgstr "um disco externo (ligado por USB)"
+
+msgid "um disco de rede"
+msgstr "um disco de rede"
+
+msgid "arquivo ausente"
+msgstr "ficheiro em falta"
+
+msgid "A frase já está ligada."
+msgstr "A frase já está ligada."
+
+msgid "Tecla de edição de texto: move o cursor, seleciona, apaga, copia, cola ou desfaz, como em qualquer campo do Windows"
+msgstr "Tecla de edição de texto: move o cursor, seleciona, apaga, copia, cola ou anula, como em qualquer campo do Windows"
+
+msgid "Vai para o próximo controle da janela"
+msgstr "Vai para o controlo seguinte da janela"
+
+msgid "Volta ao controle anterior da janela"
+msgstr "Volta ao controlo anterior da janela"
+
+msgid "Abre o menu de contexto do item em foco"
+msgstr "Abre o menu de contexto do item em foco"
+
+msgid "Abre o menu da janela"
+msgstr "Abre o menu da janela"
+
+msgid "Fecha a janela do Windows; no treinamento nada é fechado"
+msgstr "Fecha a janela do Windows; no treino nada é fechado"
+
+msgid "Troca de programa no Windows"
+msgstr "Troca de programa no Windows"
+
+msgid "Vai para o item anterior da lista"
+msgstr "Vai para o item anterior da lista"
+
+msgid "Vai para o próximo item da lista"
+msgstr "Vai para o item seguinte da lista"
+
+msgid "Vai para o primeiro item da lista"
+msgstr "Vai para o primeiro item da lista"
+
+msgid "Vai para o último item da lista"
+msgstr "Vai para o último item da lista"
+
+msgid "Sobe uma página na lista"
+msgstr "Sobe uma página na lista"
+
+msgid "Desce uma página na lista"
+msgstr "Desce uma página na lista"
+
+msgid "Abre a conversa selecionada"
+msgstr "Abre a conversa selecionada"
+
+msgid "Apaga a conversa selecionada, depois de perguntar"
+msgstr "Apaga a conversa selecionada, depois de perguntar"
+
+msgid "Liga o modo de seleção e marca a conversa em foco; com o modo ligado, Espaço marca ou desmarca"
+msgstr "Liga o modo de seleção e marca a conversa em foco; com o modo ligado, Espaço marca ou desmarca"
+
+msgid "Com o modo de seleção ligado, marca todas as conversas"
+msgstr "Com o modo de seleção ligado, marca todas as conversas"
+
+msgid "Mostra os detalhes da mensagem ou, no marcador de mensagens novas, vai para elas"
+msgstr "Mostra os detalhes da mensagem ou, no marcador de mensagens novas, vai para elas"
+
+msgid "Apaga a mensagem selecionada, depois de perguntar"
+msgstr "Apaga a mensagem selecionada, depois de perguntar"
+
+msgid "Liga o modo de seleção e marca a mensagem em foco; com o modo ligado, Espaço marca ou desmarca"
+msgstr "Liga o modo de seleção e marca a mensagem em foco; com o modo ligado, Espaço marca ou desmarca"
+
+msgid "Com o modo de seleção ligado, marca todas as mensagens"
+msgstr "Com o modo de seleção ligado, marca todas as mensagens"
+
+msgid "Esta tecla não faz nada no TeleZapp."
+msgstr "Esta tecla não faz nada no TeleZapp."
+
+msgid "Envia a mensagem"
+msgstr "Envia a mensagem"
+
+msgid "Quebra a linha; só Control Enter envia"
+msgstr "Muda de linha; só Control Enter envia"
+
+msgid "Pula para o próximo item que começa com %s"
+msgstr "Salta para o item seguinte que começa por %s"
+
+msgid "Escreve %s na caixa de mensagem"
+msgstr "Escreve %s na caixa de mensagem"
+
+msgid "Esta combinação não faz nada no TeleZapp"
+msgstr "Esta combinação não faz nada no TeleZapp"
+
+msgid "Estas são as informações que o TeleZapp enviaria, no máximo uma vez por dia. Não vai nenhuma mensagem, nome, telefone, arquivo nem registro (log)."
+msgstr "Estas são as informações que o TeleZapp enviaria, no máximo uma vez por dia. Não vai nenhuma mensagem, nome, telefone, ficheiro nem registo (log)."
+
+msgid "As medidas de uso (tempos, quedas, ações lentas, erros) se acumulam enquanto você usa o programa e são enviadas na abertura seguinte. Logo depois de abrir, várias aparecem vazias ou ainda não medidas."
+msgstr "As medidas de utilização (tempos, quedas, ações lentas, erros) acumulam-se enquanto usa o programa e são enviadas na abertura seguinte. Logo depois de abrir, várias aparecem vazias ou ainda não medidas."
+
+msgid "Versão do programa: %s"
+msgstr "Versão do programa: %s"
+
+msgid "Leitor de tela: %s"
+msgstr "Leitor de ecrã: %s"
+
+msgid "Quantidade de conversas (faixa): %s"
+msgstr "Quantidade de conversas (intervalo): %s"
+
+msgid "Tempo de abertura: %s"
+msgstr "Tempo de abertura: %s"
+
+msgid "Ações da janela que demoraram mais de 0,2 s (sem contar o tempo de menus e janelas abertos esperando você; \"%s\" são as vezes em que a janela ficou sem responder): %s"
+msgstr "Ações da janela que demoraram mais de 0,2 s (sem contar o tempo de menus e janelas abertos à sua espera; \"%s\" são as vezes em que a janela ficou sem responder): %s"
+
+msgid "Ações da janela que deram erro: %s"
+msgstr "Ações da janela que deram erro: %s"
+
+msgid "Chamadas (uma amostra de até %d, as com problema na frente; nunca vão nomes, números, ids nem os relays): %s"
+msgstr "Chamadas (uma amostra de até %d, as com problema primeiro; nunca vão nomes, números, ids nem os relays): %s"
+
+msgid "Programas usados: Python %s, wxPython %s, neonize %s, Telethon %s; processador %s com %s núcleos"
+msgstr "Programas usados: Python %s, wxPython %s, neonize %s, Telethon %s; processador %s com %s núcleos"
+
+msgid "Quedas de conexão desde o último envio: %s"
+msgstr "Quedas de ligação desde o último envio: %s"
+
+msgid "Causa das quedas do WhatsApp: %s"
+msgstr "Causa das quedas do WhatsApp: %s"
+
+msgid "Avisos e erros do registro, só a contagem por módulo, sem o texto: %s"
+msgstr "Avisos e erros do registo, só a contagem por módulo, sem o texto: %s"
+
+msgid "Conferência do banco ao abrir: %s"
+msgstr "Verificação da base de dados ao abrir: %s"
+
+msgid "A vez anterior terminou sem fechar normalmente: %s"
+msgstr "A vez anterior terminou sem fechar normalmente: %s"
+
+msgid "Identificador anônimo desta instalação (sorteado, sem ligação com contas ou números): %s"
+msgstr "Identificador anónimo desta instalação (sorteado, sem relação com contas ou números): %s"
+
+msgid "ainda não medido"
+msgstr "ainda não medido"
+
+msgid "Tempo de %s: %s s"
+msgstr "Tempo de %s: %s s"
+
+msgid "ainda não feita"
+msgstr "ainda não feita"
+
+msgid ", rodando do código"
+msgstr ", a executar a partir do código"
+
+msgid "%s em %s s, tamanho %s"
+msgstr "%s em %s s, tamanho %s"
+
+msgid ", em grupo"
+msgstr ", em grupo"
+
+msgid "%d de %s"
+msgstr "%d de %s"
+
+msgid "Provedor personalizado (compatível com OpenAI)"
+msgstr "Fornecedor personalizado (compatível com OpenAI)"
+
+msgid "Meta AI (pela conta do WhatsApp)"
+msgstr "Meta AI (pela conta do WhatsApp)"
+
+msgid "Muse (pela conversa do WhatsApp)"
+msgstr "Muse (pela conversa do WhatsApp)"
+
+msgid "Bot tradutor do Telegram (só traduz)"
+msgstr "Bot tradutor do Telegram (só traduz)"
+
+msgid "O Gemini não confirmou o arquivo enviado."
+msgstr "O Gemini não confirmou o ficheiro enviado."
+
+msgid "O Gemini não conseguiu preparar este arquivo."
+msgstr "O Gemini não conseguiu preparar este ficheiro."
+
+msgid "O envio do arquivo ao Gemini demorou demais."
+msgstr "O envio do ficheiro ao Gemini demorou demasiado."
+
+msgid "Não consegui falar com o provedor. Veja a conexão com a internet."
+msgstr "Não consegui contactar o fornecedor. Verifique a ligação à internet."
+
+msgid "A resposta do provedor não é válida."
+msgstr "A resposta do fornecedor não é válida."
+
+msgid "O Gemini demorou demais para preparar o arquivo."
+msgstr "O Gemini demorou demasiado a preparar o ficheiro."
+
+msgid "O arquivo tem %.1f MB e o limite para enviar a %s é %.1f MB%s."
+msgstr "O ficheiro tem %.1f MB e o limite para enviar a %s é %.1f MB%s."
+
+msgid " (segundo a documentação do provedor)"
+msgstr " (segundo a documentação do fornecedor)"
+
+msgid " (o provedor já recusou um arquivo desse tamanho)"
+msgstr " (o fornecedor já recusou um ficheiro desse tamanho)"
+
+msgid "Falta o endereço do provedor personalizado (https://...) em Configurações, Inteligência artificial."
+msgstr "Falta o endereço do fornecedor personalizado (https://...) em Definições, Inteligência artificial."
+
+msgid "Escolha o modelo do provedor personalizado em Configurações, Inteligência artificial."
+msgstr "Escolha o modelo do fornecedor personalizado em Definições, Inteligência artificial."
+
+msgid "Digite o endereço do provedor personalizado (https://...)."
+msgstr "Escreva o endereço do fornecedor personalizado (https://...)."
+
+msgid "Este provedor não faz isso com este tipo de arquivo."
+msgstr "Este fornecedor não faz isso com este tipo de ficheiro."
+
+msgid "Este provedor só vê os quadros do vídeo, não o arquivo."
+msgstr "Este fornecedor só vê os fotogramas do vídeo, não o ficheiro."
+
+msgid "Este provedor não faz isso com texto."
+msgstr "Este fornecedor não faz isso com texto."
+
+msgid "O provedor não devolveu texto (em um áudio, talvez não haja fala)."
+msgstr "O fornecedor não devolveu texto (num áudio, talvez não haja fala)."
+
+msgid "A lista de modelos veio num formato inesperado."
+msgstr "A lista de modelos veio num formato inesperado."
+
+msgid "A resposta do provedor veio num formato inesperado."
+msgstr "A resposta do fornecedor veio num formato inesperado."
+
+msgid "O provedor não terminou a resposta."
+msgstr "O fornecedor não terminou a resposta."
+
+msgid "O provedor recusou este conteúdo."
+msgstr "O fornecedor recusou este conteúdo."
+
+msgid "A resposta passou do limite e foi cortada."
+msgstr "A resposta ultrapassou o limite e foi cortada."
+
+msgid "Nenhum provedor com chave está ligado para isso. Escolha e ordene os provedores em Configurações, Inteligência artificial."
+msgstr "Nenhum fornecedor com chave está ligado para isso. Escolha e ordene os fornecedores em Definições, Inteligência artificial."
+
+msgid "Fala no vídeo (%s): %s"
+msgstr "Fala no vídeo (%s): %s"
+
+msgid "Tipo de arquivo desconhecido."
+msgstr "Tipo de ficheiro desconhecido."
+
+msgid "A resposta do provedor veio grande demais."
+msgstr "A resposta do fornecedor veio demasiado grande."
+
+msgid "O provedor recusou a chave. Confira a chave em Configurações, Inteligência artificial."
+msgstr "O fornecedor recusou a chave. Verifique a chave em Definições, Inteligência artificial."
+
+msgid "O provedor está com problemas (erro %d)%s Tente de novo mais tarde."
+msgstr "O fornecedor está com problemas (erro %d)%s Tente de novo mais tarde."
+
+msgid "Escolha um provedor em Configurações, Inteligência artificial."
+msgstr "Escolha um fornecedor em Definições, Inteligência artificial."
+
+msgid "Digite ou guarde a chave antes de obter os modelos."
+msgstr "Escreva ou guarde a chave antes de obter os modelos."
+
+msgid "O provedor não listou nenhum modelo."
+msgstr "O fornecedor não listou nenhum modelo."
+
+msgid "O arquivo não está no computador. Baixe a mídia antes."
+msgstr "O ficheiro não está no computador. Transfira a multimédia antes."
+
+msgid "O provedor demorou demais para responder."
+msgstr "O fornecedor demorou demasiado a responder."
+
+msgid "A conta do provedor está sem créditos ou passou da cota%s Veja o saldo e o plano no site do provedor."
+msgstr "A conta do fornecedor está sem créditos ou ultrapassou a quota%s Veja o saldo e o plano no site do fornecedor."
+
+msgid "O provedor limitou o uso (muitos pedidos em pouco tempo)%s Tente de novo daqui a pouco."
+msgstr "O fornecedor limitou a utilização (muitos pedidos em pouco tempo)%s Tente de novo daqui a pouco."
+
+msgid "O arquivo é grande demais para este provedor%s"
+msgstr "O ficheiro é demasiado grande para este fornecedor%s"
+
+msgid "O provedor não aceitou o pedido (erro %d)%s Confira o modelo escolhido."
+msgstr "O fornecedor não aceitou o pedido (erro %d)%s Verifique o modelo escolhido."
+
+msgid "Falta a chave de %s em Configurações, Inteligência artificial."
+msgstr "Falta a chave de %s em Definições, Inteligência artificial."
+
+msgid "%s não faz isso com este tipo de arquivo."
+msgstr "%s não faz isso com este tipo de ficheiro."
+
+msgid "%s não respondeu."
+msgstr "%s não respondeu."
+
+msgid "Fala no vídeo: não encontrei fala."
+msgstr "Fala no vídeo: não encontrei fala."
+
+msgid "Fala no vídeo: não consegui transcrever. %s"
+msgstr "Fala no vídeo: não consegui transcrever. %s"
+
+msgid "%s não faz isso com texto."
+msgstr "%s não faz isso com texto."
+
+msgid "Não consegui montar a imagem do vídeo."
+msgstr "Não consegui montar a imagem do vídeo."
+
+msgid "Não consegui abrir o vídeo."
+msgstr "Não consegui abrir o vídeo."
+
+msgid "Não consegui ler os quadros do vídeo. O formato pode não ser suportado."
+msgstr "Não consegui ler os fotogramas do vídeo. O formato pode não ser suportado."
+
+msgid "Este computador não tem o leitor de vídeo necessário para descrever o vídeo."
+msgstr "Este computador não tem o leitor de vídeo necessário para descrever o vídeo."
+
+msgid "Não há mensagens mais antigas para buscar neste serviço."
+msgstr "Não há mensagens mais antigas para procurar neste serviço."
+
+msgid "Este serviço não faz essa busca."
+msgstr "Este serviço não faz essa pesquisa."
+
+msgid "Este serviço não faz busca global."
+msgstr "Este serviço não faz pesquisa global."
+
+msgid "Este serviço não busca canais."
+msgstr "Este serviço não pesquisa canais."
+
+msgid "Este serviço não faz isso."
+msgstr "Este serviço não faz isso."
+
+msgid "Esta conta não administra grupos por aqui."
+msgstr "Esta conta não administra grupos por aqui."
+
+msgid "Esta conta não gerencia pedidos de entrada."
+msgstr "Esta conta não gere pedidos de entrada."
+
+msgid "Esta conta não mostra a foto do grupo."
+msgstr "Esta conta não mostra a foto do grupo."
+
+msgid "Esta conta não mostra a foto do contato."
+msgstr "Esta conta não mostra a foto do contacto."
+
+msgid "Esta conta não tem pastas."
+msgstr "Esta conta não tem pastas."
+
+msgid "Esta conta não gerencia canais por aqui."
+msgstr "Esta conta não gere canais por aqui."
+
+msgid "Esta conta não cria grupos, canais ou comunidades."
+msgstr "Esta conta não cria grupos, canais ou comunidades."
+
+msgid "Esta conta não cria tópicos."
+msgstr "Esta conta não cria tópicos."
+
+msgid "Esta conta não entra em grupos por aqui."
+msgstr "Esta conta não entra em grupos por aqui."
+
+msgid "Esta conta não edita o perfil por aqui."
+msgstr "Esta conta não edita o perfil por aqui."
+
+msgid "Este serviço ainda não baixa mídias."
+msgstr "Este serviço ainda não transfere multimédia."
+
+msgid "Não encontrei nenhuma tela para compartilhar."
+msgstr "Não encontrei nenhum ecrã para partilhar."
+
+msgid "Não consegui capturar o som do computador."
+msgstr "Não consegui capturar o som do computador."
+
+msgid "Não encontrei nenhuma câmera neste computador. Ligando só com a voz."
+msgstr "Não encontrei nenhuma câmara neste computador. A ligar só com a voz."
+
+msgid "Não consegui compartilhar a tela."
+msgstr "Não consegui partilhar o ecrã."
+
+msgid "Não consegui compartilhar o som do computador."
+msgstr "Não consegui partilhar o som do computador."
+
+msgid "Não consegui encerrar a chamada atual. A chamada em espera continua tocando."
+msgstr "Não consegui terminar a chamada atual. A chamada em espera continua a tocar."
+
+msgid "Não consegui ligar a câmera."
+msgstr "Não consegui ligar a câmara."
+
+msgid "Esta chamada é de um grupo. Com as chamadas em grupo desligadas, o WhatsApp costuma recusar o atendimento. Para tentar entrar, marque Chamadas em grupo do WhatsApp em Configurações, Recursos experimentais."
+msgstr "Esta chamada é de um grupo. Com as chamadas em grupo desligadas, o WhatsApp costuma recusar o atendimento. Para tentar entrar, marque Chamadas em grupo do WhatsApp em Definições, Funcionalidades experimentais."
+
+msgid "A chamada foi atendida, mas o som do outro lado não chegou. Ligando de volta para a pessoa."
+msgstr "A chamada foi atendida, mas o som do outro lado não chegou. A ligar de volta para a pessoa."
+
+msgid "A chamada foi atendida, mas o som do outro lado não chegou. Pode ser a rede ou o firewall do Windows bloqueando o áudio da chamada. Veja se o TeleZapp está liberado no firewall e tente de novo."
+msgstr "A chamada foi atendida, mas o som do outro lado não chegou. Pode ser a rede ou a firewall do Windows a bloquear o áudio da chamada. Veja se o TeleZapp está autorizado na firewall e tente de novo."
+
+msgid "Não consegui entrar na chamada por link."
+msgstr "Não consegui entrar na chamada por ligação."
+
+msgid "Esse link de chamada não vale mais ou está incorreto."
+msgstr "Essa ligação de chamada já não é válida ou está incorreta."
+
+msgid "A DLL não respondeu."
+msgstr "A DLL não respondeu."
+
+msgid "Não consegui entrar na chamada em grupo."
+msgstr "Não consegui entrar na chamada em grupo."
+
+msgid "As chamadas por link não estão disponíveis."
+msgstr "As chamadas por ligação não estão disponíveis."
+
+msgid "Não foi possível atender a chamada."
+msgstr "Não foi possível atender a chamada."
+
+msgid "Resposta ilegível da DLL."
+msgstr "Resposta ilegível da DLL."
+
+msgid "Não foi possível ligar: %s"
+msgstr "Não foi possível ligar: %s"
+
+msgid "Não consegui salvar a gravação da chamada."
+msgstr "Não consegui guardar a gravação da chamada."
+
+msgid "Não encontrei nenhuma câmera neste computador."
+msgstr "Não encontrei nenhuma câmara neste computador."
+
+msgid "O WhatsApp recusou a entrada nesta chamada em grupo (%s). O TeleZapp só entra em chamadas em grupo comuns por voz, sem vídeo."
+msgstr "O WhatsApp recusou a entrada nesta chamada em grupo (%s). O TeleZapp só entra em chamadas em grupo comuns por voz, sem vídeo."
+
+msgid "Esta era uma chamada em grupo, e o WhatsApp recusa o atendimento como chamada comum (%s). Para tentar entrar, marque Chamadas em grupo do WhatsApp e Entrar em chamadas em grupo que já começaram, em Configurações, Recursos experimentais. O vídeo só existe nas chamadas por link; nas chamadas em grupo comuns o TeleZapp só usa voz."
+msgstr "Esta era uma chamada em grupo, e o WhatsApp recusa o atendimento como chamada comum (%s). Para tentar entrar, marque Chamadas em grupo do WhatsApp e Entrar em chamadas em grupo que já começaram, em Definições, Funcionalidades experimentais. O vídeo só existe nas chamadas por ligação; nas chamadas em grupo comuns o TeleZapp só usa voz."
+
+msgid "Mais um participante ligou o vídeo."
+msgstr "Mais um participante ligou o vídeo."
+
+msgid "Não consegui passar a chamada para vídeo."
+msgstr "Não consegui passar a chamada para vídeo."
+
+msgid "%s reagiu com %s."
+msgstr "%s reagiu com %s."
+
+msgid "O anfitrião não deixou você entrar na chamada."
+msgstr "O anfitrião não o deixou entrar na chamada."
+
+msgid "%s baixou a mão."
+msgstr "%s baixou a mão."
+
+msgid "%s começou a compartilhar a tela."
+msgstr "%s começou a partilhar o ecrã."
+
+msgid "%s parou de compartilhar a tela."
+msgstr "%s parou de partilhar o ecrã."
+
+msgid "O chat de voz não está disponível neste computador."
+msgstr "A conversa de voz não está disponível neste computador."
+
+msgid "Já há uma chamada em andamento. Saia dela antes de entrar em um chat de voz."
+msgstr "Já há uma chamada em curso. Saia dela antes de entrar numa conversa de voz."
+
+msgid "O chat de voz está agendado e ainda não começou."
+msgstr "A conversa de voz está agendada e ainda não começou."
+
+msgid "O administrador não liberou o seu microfone. Use Levantar a mão para pedir a vez."
+msgstr "O administrador não autorizou o seu microfone. Use Levantar a mão para pedir a palavra."
+
+msgid "O administrador não liberou a sua fala."
+msgstr "O administrador não autorizou que fale."
+
+msgid "Não consegui consultar o chat de voz desta conversa."
+msgstr "Não consegui consultar a conversa de voz deste chat."
+
+msgid "Não consegui mudar o microfone."
+msgstr "Não consegui alterar o microfone."
+
+msgid "levantar a mão"
+msgstr "levantar a mão"
+
+msgid "baixar a mão"
+msgstr "baixar a mão"
+
+msgid "O convite expirou. Peça um link novo a quem o enviou."
+msgstr "O convite expirou. Peça uma ligação nova a quem o enviou."
+
+msgid "O link de convite não é válido ou foi cancelado."
+msgstr "A ligação de convite não é válida ou foi cancelada."
+
+msgid "Esse nome não existe no Telegram: o grupo, canal ou robô pode ter sido apagado ou trocado de nome."
+msgstr "Esse nome não existe no Telegram: o grupo, canal ou robô pode ter sido apagado ou mudado de nome."
+
+msgid "Este grupo ou canal é privado ou você foi removido dele. Só entra com um link de convite."
+msgstr "Este grupo ou canal é privado ou foi removido dele. Só se entra com uma ligação de convite."
+
+msgid "O Telegram não respondeu agora. Tente de novo em instantes."
+msgstr "O Telegram não respondeu agora. Tente de novo dentro de instantes."
+
+msgid "Não consegui consultar o convite (%s)."
+msgstr "Não consegui consultar o convite (%s)."
+
+msgid "mensagens de voz"
+msgstr "mensagens de voz"
+
+msgid "vídeos redondos"
+msgstr "vídeos redondos"
+
+msgid "resultados de robôs"
+msgstr "resultados de robôs"
+
+msgid "o Telegram pediu para esperar antes de enviar de novo"
+msgstr "o Telegram pediu para esperar antes de enviar de novo"
+
+msgid "você está impedido de enviar mensagens (o Telegram restringiu sua conta neste grupo ou canal)"
+msgstr "está impedido de enviar mensagens (o Telegram restringiu a sua conta neste grupo ou canal)"
+
+msgid "só administradores podem enviar mensagens aqui, ou você não tem permissão para escrever nesta conversa"
+msgstr "só os administradores podem enviar mensagens aqui, ou não tem permissão para escrever nesta conversa"
+
+msgid "o Telegram não permite que você envie isto nesta conversa (permissão negada)"
+msgstr "o Telegram não permite que envie isto nesta conversa (permissão negada)"
+
+msgid "o Telegram está com falha nos servidores dele agora. Tente de novo daqui a pouco"
+msgstr "o Telegram está com uma falha nos servidores dele agora. Tente de novo daqui a pouco"
+
+msgid "erro do Telegram (%s)"
+msgstr "erro do Telegram (%s)"
+
+msgid "O Telegram pediu para esperar%s antes de consultar de novo."
+msgstr "O Telegram pediu para esperar%s antes de consultar de novo."
+
+msgid "Não consegui ler o seu perfil no Telegram."
+msgstr "Não consegui ler o seu perfil no Telegram."
+
+msgid "Não consegui salvar o perfil no Telegram."
+msgstr "Não consegui guardar o perfil no Telegram."
+
+msgid "Não consegui ler a lista de bloqueados do Telegram."
+msgstr "Não consegui ler a lista de bloqueados do Telegram."
+
+msgid "Não consegui ver se a pessoa está bloqueada no Telegram."
+msgstr "Não consegui ver se a pessoa está bloqueada no Telegram."
+
+msgid "Você entrou."
+msgstr "Entrou."
+
+msgid "Ação desconhecida."
+msgstr "Ação desconhecida."
+
+msgid "Esta conversa não tem mensagens mais antigas para buscar."
+msgstr "Esta conversa não tem mensagens mais antigas para procurar."
+
+msgid "este grupo está em modo lento: só dá para enviar uma mensagem a cada intervalo definido pelos administradores%s"
+msgstr "este grupo está em modo lento: só dá para enviar uma mensagem a cada intervalo definido pelos administradores%s"
+
+msgid "o texto é grande demais para o bot"
+msgstr "o texto é demasiado grande para o bot"
+
+msgid "a conta do Telegram não está conectada"
+msgstr "a conta do Telegram não está ligada"
+
+msgid "já há um pedido ao bot em andamento"
+msgstr "já há um pedido ao bot em curso"
+
+msgid "o bot não respondeu a tempo (esperei %d segundos). Ele pode estar fora do ar; escolha outro provedor de descrição em Configurações, Inteligência artificial"
+msgstr "o bot não respondeu a tempo (esperei %d segundos). Pode estar indisponível; escolha outro fornecedor de descrição em Definições, Inteligência artificial"
+
+msgid "A conta do Telegram não está conectada."
+msgstr "A conta do Telegram não está ligada."
+
+msgid "Esta opção não existe no Telegram."
+msgstr "Esta opção não existe no Telegram."
+
+msgid "Só dá para bloquear pessoas."
+msgstr "Só dá para bloquear pessoas."
+
+msgid "O Telegram não aceitou bloquear a pessoa."
+msgstr "O Telegram não aceitou bloquear a pessoa."
+
+msgid "O Telegram não aceitou desbloquear a pessoa."
+msgstr "O Telegram não aceitou desbloquear a pessoa."
+
+msgid "Não achei esta conversa no Telegram."
+msgstr "Não encontrei esta conversa no Telegram."
+
+msgid "Não achei a pasta (pastas compartilhadas não podem ser mudadas aqui)."
+msgstr "Não encontrei a pasta (as pastas partilhadas não podem ser alteradas aqui)."
+
+msgid "Conversa colocada na pasta."
+msgstr "Conversa colocada na pasta."
+
+msgid "Conversa tirada da pasta."
+msgstr "Conversa retirada da pasta."
+
+msgid "O Telegram não respondeu."
+msgstr "O Telegram não respondeu."
+
+msgid " Não consegui adicionar: %s."
+msgstr " Não consegui adicionar: %s."
+
+msgid "Este post não tem grupo de comentários."
+msgstr "Esta publicação não tem grupo de comentários."
+
+msgid "Sem conexão com o Telegram."
+msgstr "Sem ligação ao Telegram."
+
+msgid "O Telegram não tem mais a mídia desta mensagem."
+msgstr "O Telegram já não tem a multimédia desta mensagem."
+
+msgid "O Telegram não respondeu. A mensagem não foi agendada."
+msgstr "O Telegram não respondeu. A mensagem não foi agendada."
+
+msgid "O Telegram não respondeu. O arquivo não foi agendado."
+msgstr "O Telegram não respondeu. O ficheiro não foi agendado."
+
+msgid "os administradores deste grupo não permitem enviar %s. Envie outro tipo de conteúdo ou peça a um administrador que libere"
+msgstr "os administradores deste grupo não permitem enviar %s. Envie outro tipo de conteúdo ou peça a um administrador que o permita"
+
+msgid "Número inválido. Use DDD e número, por exemplo 51 99999 8888."
+msgstr "Número inválido. Use o indicativo e o número, por exemplo +351 912 345 678."
+
+msgid "O Telegram não reconheceu esse número."
+msgstr "O Telegram não reconheceu esse número."
+
+msgid "Código incorreto. Confira e digite de novo."
+msgstr "Código incorreto. Verifique e escreva de novo."
+
+msgid "O código expirou. Um novo código foi enviado."
+msgstr "O código expirou. Foi enviado um novo código."
+
+msgid "Senha incorreta. Tente de novo."
+msgstr "Palavra-passe incorreta. Tente de novo."
+
+msgid "O Telegram não aceitou a mudança da pasta."
+msgstr "O Telegram não aceitou a alteração da pasta."
+
+msgid "Não consegui baixar a foto."
+msgstr "Não consegui transferir a foto."
+
+msgid "%s não tem foto (ou ela não está visível)."
+msgstr "%s não tem foto (ou ela não está visível)."
+
+msgid "O pedido para entrar foi enviado. Um administrador precisa aprovar."
+msgstr "O pedido para entrar foi enviado. Um administrador precisa de o aprovar."
+
+msgid "Você já está neste grupo ou canal."
+msgstr "Já está neste grupo ou canal."
+
+msgid "Nome do grupo mudado."
+msgstr "Nome do grupo alterado."
+
+msgid "Descrição do grupo mudada."
+msgstr "Descrição do grupo alterada."
+
+msgid "Deixou de ser administrador."
+msgstr "Deixou de ser administrador."
+
+msgid "Você saiu do grupo."
+msgstr "Saiu do grupo."
+
+msgid "Você deixou de seguir o canal."
+msgstr "Deixou de seguir o canal."
+
+msgid "enquete sem opções"
+msgstr "sondagem sem opções"
+
+msgid "Este post não aceita comentários."
+msgstr "Esta publicação não aceita comentários."
+
+msgid "O Telegram não respondeu a tempo."
+msgstr "O Telegram não respondeu a tempo."
+
+msgid "Esta conversa não tem mensagens mais antigas."
+msgstr "Esta conversa não tem mensagens mais antigas."
+
+msgid "na última semana"
+msgstr "na última semana"
+
+msgid "no último mês"
+msgstr "no último mês"
+
+msgid ". Você poderá enviar de novo daqui a %s"
+msgstr ". Poderá enviar de novo daqui a %s"
+
+msgid "Abrir ou entrar em @%s"
+msgstr "Abrir ou entrar em @%s"
+
+msgid "o bot não respondeu (%s)"
+msgstr "o bot não respondeu (%s)"
+
+msgid "Esta opção exige Telegram Premium."
+msgstr "Esta opção exige Telegram Premium."
+
+msgid "Pasta sem nome"
+msgstr "Pasta sem nome"
+
+msgid "Você mudou as mensagens temporárias de %s: %s."
+msgstr "Alterou as mensagens temporárias de %s: %s."
+
+msgid "Mudaram as mensagens temporárias de %s: %s."
+msgstr "Alteraram as mensagens temporárias de %s: %s."
+
+msgid "O Telegram não deixou entrar (%s)."
+msgstr "O Telegram não deixou entrar (%s)."
+
+msgid "Agora só administradores editam o grupo."
+msgstr "Agora só os administradores editam o grupo."
+
+msgid "Digite @usuário ou o telefone com país."
+msgstr "Escreva @utilizador ou o telefone com o indicativo do país."
+
+msgid "Agora é administrador."
+msgstr "Agora é administrador."
+
+msgid "O Telegram não aceitou (%s)."
+msgstr "O Telegram não aceitou (%s)."
+
+msgid "Som do canal reativado."
+msgstr "Som do canal reativado."
+
+msgid "O Telegram não deixou criar (%s)."
+msgstr "O Telegram não deixou criar (%s)."
+
+msgid "Você não tem permissão para criar tópicos neste grupo."
+msgstr "Não tem permissão para criar tópicos neste grupo."
+
+msgid "Este grupo não está dividido em tópicos, ou o Telegram recusou o nome."
+msgstr "Este grupo não está dividido em tópicos, ou o Telegram recusou o nome."
+
+msgid "O Telegram não deixou criar o tópico (%s)."
+msgstr "O Telegram não deixou criar o tópico (%s)."
+
+msgid "O Telegram pediu para esperar %d segundos antes de buscar de novo."
+msgstr "O Telegram pediu para esperar %d segundos antes de pesquisar de novo."
+
+msgid "Não consegui buscar no Telegram (%s)."
+msgstr "Não consegui pesquisar no Telegram (%s)."
+
+msgid "Não consegui buscar pessoas, grupos e canais."
+msgstr "Não consegui pesquisar pessoas, grupos e canais."
+
+msgid "Não consegui buscar as mensagens mais antigas."
+msgstr "Não consegui procurar as mensagens mais antigas."
+
+msgid "O Telegram não entregou a mídia (%s)."
+msgstr "O Telegram não entregou a multimédia (%s)."
+
+msgid "o Telegram não aceitou esse nome."
+msgstr "o Telegram não aceitou esse nome."
+
+msgid "passou do limite do Telegram (70 caracteres; 140 com Premium)."
+msgstr "ultrapassou o limite do Telegram (70 caracteres; 140 com Premium)."
+
+msgid "o Telegram não aceitou essa imagem."
+msgstr "o Telegram não aceitou essa imagem."
+
+msgid "Não consegui mudar as mensagens temporárias (%s)."
+msgstr "Não consegui alterar as mensagens temporárias (%s)."
+
+msgid "Agora só administradores enviam mensagens."
+msgstr "Agora só os administradores enviam mensagens."
+
+msgid "você não segue este canal"
+msgstr "não segue este canal"
+
+msgid "o bot pede para escolher o idioma e não achei o botão de %s"
+msgstr "o bot pede para escolher o idioma e não encontrei o botão de %s"
+
+msgid "o Telegram pediu para esperar %d segundos."
+msgstr "o Telegram pediu para esperar %d segundos."
+
+msgid "o Telegram não aceitou (%s)."
+msgstr "o Telegram não aceitou (%s)."
+
+msgid "O Telegram não fez a busca de posts públicos agora (%s). Ela tem limite por dia."
+msgstr "O Telegram não fez a pesquisa de publicações públicas agora (%s). Tem um limite diário."
+
+msgid " (só no aplicativo oficial)"
+msgstr " (só na aplicação oficial)"
+
+msgid "O celular não conseguiu ler o pedido, porque a conexão segura entre ele e o TeleZapp está com defeito. No celular, em Aparelhos conectados, desconecte o TeleZapp. Depois, conecte esta conta de novo em Ferramentas, Gerenciar contas."
+msgstr "O telemóvel não conseguiu ler o pedido, porque a ligação segura entre ele e o TeleZapp está com defeito. No telemóvel, em Dispositivos associados, desligue o TeleZapp. Depois, ligue esta conta de novo em Ferramentas, Gerir contas."
+
+msgid "A mídia expirou no WhatsApp e o celular não respondeu. Confira se ele está ligado e com internet, abra o WhatsApp nele e tente de novo em alguns minutos."
+msgstr "A multimédia expirou no WhatsApp e o telemóvel não respondeu. Verifique se está ligado e com internet, abra o WhatsApp nele e tente de novo dentro de alguns minutos."
+
+msgid "Não consegui pedir as mensagens ao celular."
+msgstr "Não consegui pedir as mensagens ao telemóvel."
+
+msgid "Abra o WhatsApp no celular para buscar mensagens mais antigas."
+msgstr "Abra o WhatsApp no telemóvel para procurar mensagens mais antigas."
+
+msgid "Só as recentes (padrão do WhatsApp)"
+msgstr "Só as recentes (predefinição do WhatsApp)"
+
+msgid "Últimos 30 dias"
+msgstr "Últimos 30 dias"
+
+msgid "Últimos 6 meses"
+msgstr "Últimos 6 meses"
+
+msgid "Último ano"
+msgstr "Último ano"
+
+msgid "Todo o histórico (pode demorar e ocupar bastante espaço)"
+msgstr "Todo o histórico (pode demorar e ocupar bastante espaço)"
+
+msgid "O WhatsApp não gerou o código (%s%s). Confira o número ou use o QR Code."
+msgstr "O WhatsApp não gerou o código (%s%s). Verifique o número ou use o QR Code."
+
+msgid "aberta em outro lugar"
+msgstr "aberta noutro local"
+
+msgid "Você agora segue o canal."
+msgstr "Agora segue o canal."
+
+msgid "Você entrou no grupo."
+msgstr "Entrou no grupo."
+
+msgid "Este número não está registrado no WhatsApp."
+msgstr "Este número não está registado no WhatsApp."
+
+msgid "o bot do WhatsApp"
+msgstr "o bot do WhatsApp"
+
+msgid "Esta versão do componente do WhatsApp não faz essa busca."
+msgstr "Esta versão do componente do WhatsApp não faz essa pesquisa."
+
+msgid "Esta conversa não tem busca de mensagens."
+msgstr "Esta conversa não tem pesquisa de mensagens."
+
+msgid "Não há mensagem na conversa para servir de referência."
+msgstr "Não há mensagem na conversa para servir de referência."
+
+msgid "Já estou buscando as mensagens desta conversa."
+msgstr "Já estou a procurar as mensagens desta conversa."
+
+msgid "Só os grupos têm movimentação de membros."
+msgstr "Só os grupos têm movimentação de membros."
+
+msgid "Não há mensagem no grupo para servir de referência."
+msgstr "Não há mensagem no grupo para servir de referência."
+
+msgid "Já estou buscando as mensagens deste grupo."
+msgstr "Já estou a procurar as mensagens deste grupo."
+
+msgid "O celular não respondeu ao pedido de mensagens que faltam. Ele precisa estar ligado e com internet."
+msgstr "O telemóvel não respondeu ao pedido de mensagens em falta. Precisa de estar ligado e com internet."
+
+msgid "Esta versão do componente do WhatsApp ainda não entra em grupos de comunidades. Entre pelo celular."
+msgstr "Esta versão do componente do WhatsApp ainda não entra em grupos de comunidades. Entre pelo telemóvel."
+
+msgid "Sem conexão com o WhatsApp."
+msgstr "Sem ligação ao WhatsApp."
+
+msgid "Aprovar ou recusar pedidos precisa da DLL de teste nova do neonize (0.5.2-winzapp-teste.2). Veja a Ajuda."
+msgstr "Aprovar ou recusar pedidos precisa da DLL de teste nova do neonize (0.5.2-winzapp-teste.2). Veja a Ajuda."
+
+msgid "Nenhum pedido escolhido."
+msgstr "Nenhum pedido escolhido."
+
+msgid " %d não deu certo."
+msgstr " %d não resultaram."
+
+msgid "A conta do WhatsApp não está conectada."
+msgstr "A conta do WhatsApp não está ligada."
+
+msgid "Esta versão do componente do WhatsApp não busca canais."
+msgstr "Esta versão do componente do WhatsApp não pesquisa canais."
+
+msgid "A busca de canais não deu resultado."
+msgstr "A pesquisa de canais não deu resultado."
+
+msgid "Você agora segue o canal %s."
+msgstr "Agora segue o canal %s."
+
+msgid "Esta versão do componente do WhatsApp não faz esse ajuste."
+msgstr "Esta versão do componente do WhatsApp não faz esse ajuste."
+
+msgid "Conversa colocada na lista."
+msgstr "Conversa colocada na lista."
+
+msgid "Conversa tirada da lista."
+msgstr "Conversa retirada da lista."
+
+msgid "sem conexão com o WhatsApp"
+msgstr "sem ligação ao WhatsApp"
+
+msgid "Esta versão do componente do WhatsApp ainda não vota em enquetes de canais. Vote pelo celular."
+msgstr "Esta versão do componente do WhatsApp ainda não vota em sondagens de canais. Vote pelo telemóvel."
+
+msgid "Esta enquete chegou antes do TeleZapp guardar o número que o WhatsApp precisa para o voto. Vote pelo celular; as próximas enquetes do canal já funcionam."
+msgstr "Esta sondagem chegou antes de o TeleZapp guardar o número de que o WhatsApp precisa para o voto. Vote pelo telemóvel; as próximas sondagens do canal já funcionam."
+
+msgid "Esta mídia chegou antes do TeleZapp guardar os dados para baixá-la. Só as mídias recebidas daqui para a frente, ou do histórico de um novo pareamento, podem ser baixadas."
+msgstr "Esta multimédia chegou antes de o TeleZapp guardar os dados para a transferir. Só se pode transferir a multimédia recebida daqui para a frente, ou a do histórico de um novo emparelhamento."
+
+msgid "Esta figurinha não tem áudio."
+msgstr "Este autocolante não tem áudio."
+
+msgid "A mídia expirou no WhatsApp."
+msgstr "A multimédia expirou no WhatsApp."
+
+msgid "Não consegui pedir a mídia ao celular."
+msgstr "Não consegui pedir a multimédia ao telemóvel."
+
+msgid "A mídia expirou no WhatsApp e o celular também não a tem mais."
+msgstr "A multimédia expirou no WhatsApp e o telemóvel também já não a tem."
+
+msgid "O celular não conseguiu enviar a mídia de novo."
+msgstr "O telemóvel não conseguiu enviar a multimédia de novo."
+
+msgid "O botão não traz o número do formulário."
+msgstr "O botão não traz o número do formulário."
+
+msgid "Este formulário consulta a empresa a cada tela e o TeleZapp ainda não dá suporte a esse conteúdo. Continue pelo celular ou pelo WhatsApp Web."
+msgstr "Este formulário consulta a empresa em cada ecrã e o TeleZapp ainda não suporta esse conteúdo. Continue pelo telemóvel ou pelo WhatsApp Web."
+
+msgid "o número do bot do WhatsApp não é válido"
+msgstr "o número do bot do WhatsApp não é válido"
+
+msgid "a conta do WhatsApp não está conectada"
+msgstr "a conta do WhatsApp não está ligada"
+
+msgid "já há um pedido à IA do WhatsApp em andamento"
+msgstr "já há um pedido à IA do WhatsApp em curso"
+
+msgid "Esta versão do componente do WhatsApp ainda não envia mídia para canais."
+msgstr "Esta versão do componente do WhatsApp ainda não envia multimédia para canais."
+
+msgid "Busca automática concluída em %s: encontrei %s, em %d %s."
+msgstr "Pesquisa automática concluída em %s: encontrei %s, em %d %s."
+
+msgid "Busca automática concluída em %s: não faltava nenhuma mensagem."
+msgstr "Pesquisa automática concluída em %s: não faltava nenhuma mensagem."
+
+msgid "O celular parou de responder à busca de mensagens que faltam. Até aqui encontrei %s."
+msgstr "O telemóvel deixou de responder à pesquisa de mensagens em falta. Até aqui encontrei %s."
+
+msgid "Movimentação dos membros%s: %s (conferi %d mensagens do celular)."
+msgstr "Movimentação dos membros%s: %s (verifiquei %d mensagens do telemóvel)."
+
+msgid "Encontrei %s (conferi %d mensagens do celular)."
+msgstr "Encontrei %s (verifiquei %d mensagens do telemóvel)."
+
+msgid "O celular não tem mensagens que faltem aqui (conferi %d mensagens)."
+msgstr "O telemóvel não tem mensagens que faltem aqui (verifiquei %d mensagens)."
+
+msgid " A busca parou no limite de %d rodadas; use de novo para continuar."
+msgstr " A pesquisa parou no limite de %d rondas; use de novo para continuar."
+
+msgid "Não consegui ler os pedidos de entrada (só administradores veem)."
+msgstr "Não consegui ler os pedidos de entrada (só os administradores os veem)."
+
+msgid "O WhatsApp recusou (erro %s)."
+msgstr "O WhatsApp recusou (erro %s)."
+
+msgid "O convite não vale mais ou foi cancelado."
+msgstr "O convite já não é válido ou foi cancelado."
+
+msgid "O link do canal não vale mais ou foi cancelado."
+msgstr "A ligação do canal já não é válida ou foi cancelada."
+
+msgid "O WhatsApp não deixou seguir o canal (o link pode ter sido cancelado)."
+msgstr "O WhatsApp não deixou seguir o canal (a ligação pode ter sido cancelada)."
+
+msgid "O WhatsApp devolveu uma resposta ilegível."
+msgstr "O WhatsApp devolveu uma resposta ilegível."
+
+msgid "O WhatsApp demorou demais para responder."
+msgstr "O WhatsApp demorou demasiado a responder."
+
+msgid "O WhatsApp recusou a busca de canais (%s)."
+msgstr "O WhatsApp recusou a pesquisa de canais (%s)."
+
+msgid "O WhatsApp não deixou seguir o canal."
+msgstr "O WhatsApp não deixou seguir o canal."
+
+msgid "O WhatsApp não deixou entrar (o convite pode ter expirado ou o grupo estar cheio)."
+msgstr "O WhatsApp não deixou entrar (o convite pode ter expirado ou o grupo estar cheio)."
+
+msgid "Foto do grupo mudada."
+msgstr "Foto do grupo alterada."
+
+msgid "O WhatsApp não aceitou agora: o estado das listas está fora de sincronia."
+msgstr "O WhatsApp não aceitou agora: o estado das listas está fora de sincronia."
+
+msgid "O WhatsApp não aceitou a mudança da lista."
+msgstr "O WhatsApp não aceitou a alteração da lista."
+
+msgid "Não consegui ler o seu perfil no WhatsApp."
+msgstr "Não consegui ler o seu perfil no WhatsApp."
+
+msgid "Não consegui ler a lista de bloqueados do WhatsApp."
+msgstr "Não consegui ler a lista de bloqueados do WhatsApp."
+
+msgid "não dá para fixar aqui"
+msgstr "não dá para afixar aqui"
+
+msgid "não consegui guardar uma cópia do arquivo"
+msgstr "não consegui guardar uma cópia do ficheiro"
+
+msgid "o WhatsApp não aceitou o cancelamento"
+msgstr "o WhatsApp não aceitou o cancelamento"
+
+msgid "essa mensagem já foi entregue"
+msgstr "essa mensagem já foi entregue"
+
+msgid "o horário precisa ficar de 10 minutos a 14 dias à frente"
+msgstr "a hora tem de ficar de 10 minutos a 14 dias à frente"
+
+msgid "não é uma enquete"
+msgstr "não é uma sondagem"
+
+msgid "O WhatsApp não entregou o áudio da figurinha. Ele pode ter expirado no servidor."
+msgstr "O WhatsApp não entregou o áudio do autocolante. Pode ter expirado no servidor."
+
+msgid "Não consegui baixar o formulário do WhatsApp."
+msgstr "Não consegui transferir o formulário do WhatsApp."
+
+msgid "a Meta AI pede que você aceite os termos de uso pelo celular"
+msgstr "a Meta AI pede que aceite os termos de utilização pelo telemóvel"
+
+msgid "%s não respondeu a tempo"
+msgstr "%s não respondeu a tempo"
+
+msgid "Buscando mensagens que faltam em %d %s. Aviso quando terminar."
+msgstr "A procurar mensagens em falta em %d %s. Aviso quando terminar."
+
+msgid " A busca parou no limite de %d rodadas, sem chegar aos %d dias."
+msgstr " A pesquisa parou no limite de %d rondas, sem chegar aos %d dias."
+
+msgid "O celular não tem mensagens mais antigas desta conversa."
+msgstr "O telemóvel não tem mensagens mais antigas desta conversa."
+
+msgid "falha na conexão"
+msgstr "falha na ligação"
+
+msgid "O WhatsApp não aceitou (%s)."
+msgstr "O WhatsApp não aceitou (%s)."
+
+msgid "O WhatsApp respondeu de um jeito que o TeleZapp não entende. A busca de canais pode ter mudado."
+msgstr "O WhatsApp respondeu de uma forma que o TeleZapp não entende. A pesquisa de canais pode ter mudado."
+
+msgid "O WhatsApp não mostrou as publicações deste canal (%s)."
+msgstr "O WhatsApp não mostrou as publicações deste canal (%s)."
+
+msgid "Você já está neste grupo."
+msgstr "Já está neste grupo."
+
+msgid "Agora quem entra pelo convite precisa da aprovação de um administrador."
+msgstr "Agora quem entra pelo convite precisa da aprovação de um administrador."
+
+msgid "Agora quem tem o link entra direto, sem aprovação."
+msgstr "Agora quem tem a ligação entra diretamente, sem aprovação."
+
+msgid "Agora só administradores adicionam membros."
+msgstr "Agora só os administradores adicionam membros."
+
+msgid "Escolha quem envia o histórico."
+msgstr "Escolha quem envia o histórico."
+
+msgid "Agora só administradores enviam o histórico de mensagens a quem entra."
+msgstr "Agora só os administradores enviam o histórico de mensagens a quem entra."
+
+msgid "Agora todos os membros podem enviar o histórico de mensagens a quem entra."
+msgstr "Agora todos os membros podem enviar o histórico de mensagens a quem entra."
+
+msgid "O WhatsApp não deixou criar (%s)."
+msgstr "O WhatsApp não deixou criar (%s)."
+
+msgid "O WhatsApp não aceitou bloquear a pessoa."
+msgstr "O WhatsApp não aceitou bloquear a pessoa."
+
+msgid "O WhatsApp não aceitou desbloquear a pessoa."
+msgstr "O WhatsApp não aceitou desbloquear a pessoa."
+
+msgid "sem o remetente da mensagem"
+msgstr "sem o remetente da mensagem"
+
+msgid "não consegui ler o arquivo"
+msgstr "não consegui ler o ficheiro"
+
+msgid "o arquivo agendado não existe mais"
+msgstr "o ficheiro agendado já não existe"
+
+msgid "O WhatsApp não entregou a mídia (%s). Ela pode ter expirado no servidor."
+msgstr "O WhatsApp não entregou a multimédia (%s). Pode ter expirado no servidor."
+
+msgid "listas de transmissão não aceitam envio pelo TeleZapp"
+msgstr "as listas de difusão não aceitam envio pelo TeleZapp"
+
+msgid "O celular não respondeu. Abra o WhatsApp no celular, com internet, e aperte Home de novo."
+msgstr "O telemóvel não respondeu. Abra o WhatsApp no telemóvel, com internet, e prima Home de novo."
+
+msgid "não encontrei avisos novos"
+msgstr "não encontrei avisos novos"
+
+msgid "O WhatsApp não aceitou esse ajuste (%s)."
+msgstr "O WhatsApp não aceitou esse ajuste (%s)."
+
+msgid "o WhatsApp não aceitou o agendamento (%s)"
+msgstr "o WhatsApp não aceitou o agendamento (%s)"
+
+msgid "sem o remetente da enquete"
+msgstr "sem o remetente da sondagem"
+
+msgid "O celular respondeu, mas não consegui ler as mensagens."
+msgstr "O telemóvel respondeu, mas não consegui ler as mensagens."
+
+msgid "encontrei %d aviso%s de entrada ou saída"
+msgstr "encontrei %d aviso%s de entrada ou saída"
+
+msgid "Busca automática: encontrei %s em %s."
+msgstr "Pesquisa automática: encontrei %s em %s."
+
+msgid "Abrir o formulário"
+msgstr "Abrir o formulário"
+
+msgid "sem motivo"
+msgstr "sem motivo"
+
+msgid "Digite o número com DDD e país."
+msgstr "Escreva o número com o indicativo do país."
+
+msgid "o WhatsApp não aceitou (%s)."
+msgstr "o WhatsApp não aceitou (%s)."
+
+msgid "O som geral de mensagem nova numa conversa que não é a aberta. Os sons de mensagem individual, de grupo, de canal e de comunidade seguem este até receberem um som próprio."
+msgstr "O som geral de mensagem nova numa conversa que não é a aberta. Os sons de mensagem individual, de grupo, de canal e de comunidade seguem este até receberem um som próprio."
+
+msgid "Tocado quando chega uma mensagem numa conversa com uma pessoa que não está aberta. Sem um som próprio no pacote, toca o de mensagem recebida."
+msgstr "Reproduzido quando chega uma mensagem numa conversa com uma pessoa que não está aberta. Sem um som próprio no pacote, toca o de mensagem recebida."
+
+msgid "Tocado quando chega uma mensagem num canal que não está aberto. Sem um som próprio no pacote, toca o de mensagem recebida."
+msgstr "Reproduzido quando chega uma mensagem num canal que não está aberto. Sem um som próprio no pacote, toca o de mensagem recebida."
+
+msgid "Tocado quando chega uma mensagem numa comunidade do WhatsApp ou num grupo dela, sem estar aberta. Sem um som próprio no pacote, toca o de mensagem recebida num grupo."
+msgstr "Reproduzido quando chega uma mensagem numa comunidade do WhatsApp ou num grupo dela, sem estar aberta. Sem um som próprio no pacote, toca o de mensagem recebida num grupo."
+
+msgid "Tocado quando uma mensagem, um arquivo ou uma tarefa em segundo plano (salvar a conversa, fazer o backup) termina bem."
+msgstr "Reproduzido quando uma mensagem, um ficheiro ou uma tarefa em segundo plano (guardar a conversa, fazer o backup) termina bem."
+
+msgid "Tocado quando algo não pôde ser feito, como um envio que falhou."
+msgstr "Reproduzido quando algo não pôde ser feito, como um envio que falhou."
+
+msgid "Tocado quando uma conta termina de conectar."
+msgstr "Reproduzido quando uma conta acaba de se ligar."
+
+msgid "Tocado quando o código de pareamento ou o QR Code fica pronto."
+msgstr "Reproduzido quando o código de emparelhamento ou o QR Code fica pronto."
+
+msgid "Tocado quando o QR Code do pareamento é trocado por um novo."
+msgstr "Reproduzido quando o QR Code do emparelhamento é substituído por um novo."
+
+msgid "Repetido enquanto uma chamada está tocando para você."
+msgstr "Repetido enquanto uma chamada está a tocar para si."
+
+msgid "Tocado quando uma chamada termina."
+msgstr "Reproduzido quando uma chamada termina."
+
+msgid "Tocado quando chega uma mensagem na conversa que você está vendo. Com o som padrão, toca o mesmo som de mensagem recebida (e segue a escolha dele)."
+msgstr "Reproduzido quando chega uma mensagem na conversa que está a ver. Com o som predefinido, toca o mesmo som de mensagem recebida (e segue a escolha dele)."
+
+msgid "Tocado quando chega uma mensagem num grupo que não está aberto. Com o som padrão, toca o mesmo som de mensagem recebida."
+msgstr "Reproduzido quando chega uma mensagem num grupo que não está aberto. Com o som predefinido, toca o mesmo som de mensagem recebida."
+
+msgid "Tocado quando uma conta que estava conectada cai."
+msgstr "Reproduzido quando uma conta que estava ligada cai."
+
+msgid "Tocado quando uma conta que tinha caído volta a conectar. Com o som padrão, toca o mesmo som de conta conectada."
+msgstr "Reproduzido quando uma conta que tinha caído volta a ligar-se. Com o som predefinido, toca o mesmo som de conta ligada."
+
+msgid "Tocado quando um envio falha. Com o som padrão, toca o mesmo som de erro."
+msgstr "Reproduzido quando um envio falha. Com o som predefinido, toca o mesmo som de erro."
+
+msgid "Tocado quando uma mídia que você pediu para baixar termina. Os downloads automáticos não tocam."
+msgstr "Reproduzido quando termina a transferência de multimédia que pediu. As transferências automáticas não tocam."
+
+msgid "Tocado quando terminam tarefas longas, como fazer o backup, restaurar ou salvar o conteúdo de uma conversa, e quando a atualização da lista de conversas (F5) termina. Com o som padrão, toca o mesmo som de mensagem enviada."
+msgstr "Reproduzido quando terminam tarefas longas, como fazer o backup, restaurar ou guardar o conteúdo de uma conversa, e quando a atualização da lista de conversas (F5) termina. Com o som predefinido, toca o mesmo som de mensagem enviada."
+
+msgid "Tocado quando chega, num grupo, uma mensagem que cita você com @ ou que responde a uma mensagem sua. Substitui o som de mensagem recebida num grupo para essa mensagem e não depende do som de mensagem recebida (desative este evento se não quiser). Não toca em grupo arquivado, trancado ou silenciado que não esteja aberto."
+msgstr "Reproduzido quando chega, num grupo, uma mensagem que o menciona com @ ou que responde a uma mensagem sua. Substitui o som de mensagem recebida num grupo para essa mensagem e não depende do som de mensagem recebida (desative este evento se não quiser). Não toca em grupo arquivado, trancado ou silenciado que não esteja aberto."
+
+msgid "Tocado quando alguém reage com um emoji a uma mensagem sua (não toca em conversa arquivada, trancada ou silenciada, nem para a sua própria reação). A fala da reação continua sendo a opção Falar reações às minhas mensagens, em Interface, Conteúdo falado."
+msgstr "Reproduzido quando alguém reage com um emoji a uma mensagem sua (não toca em conversa arquivada, trancada ou silenciada, nem para a sua própria reação). A fala da reação continua a ser a opção Falar reações às minhas mensagens, em Interface, Conteúdo falado."
+
+msgid "Tocado quando a gravação de uma chamada começa, se a opção de bipes da gravação de chamadas estiver marcada. O som padrão são três bipes que sobem."
+msgstr "Reproduzido quando a gravação de uma chamada começa, se a opção de bipes da gravação de chamadas estiver marcada. O som predefinido são três bipes que sobem."
+
+msgid "Tocado quando a gravação de uma chamada termina, se a opção de bipes da gravação de chamadas estiver marcada. O som padrão são três bipes que descem."
+msgstr "Reproduzido quando a gravação de uma chamada termina, se a opção de bipes da gravação de chamadas estiver marcada. O som predefinido são três bipes que descem."
+
+msgid "Tocado quando começa a gravação de uma nota de voz ou do som do computador, pelo atalho ou pela janela de gravação. É curto, para não entrar na gravação."
+msgstr "Reproduzido quando começa a gravação de uma nota de voz ou do som do computador, pelo atalho ou pela janela de gravação. É curto, para não entrar na gravação."
+
+msgid "Tocado quando você para a gravação. Com o som padrão, toca o mesmo som de mensagem enviada."
+msgstr "Reproduzido quando para a gravação. Com o som predefinido, toca o mesmo som de mensagem enviada."
+
+msgid "Tocado quando alguém vota numa enquete que você criou (não toca para o seu próprio voto, nem em conversa arquivada, trancada ou silenciada)."
+msgstr "Reproduzido quando alguém vota numa sondagem que criou (não toca para o seu próprio voto, nem em conversa arquivada, trancada ou silenciada)."
+
+msgid "Tocado quando o seu voto numa enquete é enviado. Com o som padrão, toca o mesmo som de mensagem enviada."
+msgstr "Reproduzido quando o seu voto numa sondagem é enviado. Com o som predefinido, toca o mesmo som de mensagem enviada."
+
+msgid "Tocado quando a janela some e o TeleZapp segue rodando em segundo plano."
+msgstr "Reproduzido quando a janela desaparece e o TeleZapp continua a funcionar em segundo plano."
+
+msgid "Tocado quando a janela volta do segundo plano, pelo ícone ou pelo atalho global."
+msgstr "Reproduzido quando a janela volta do segundo plano, pelo ícone ou pelo atalho global."
+
+msgid "Tocado quando você aperta a seta para cima no primeiro item ou a seta para baixo no último, em qualquer lista do programa: conversas, mensagens e as listas das janelas. É um toque curto e grave."
+msgstr "Reproduzido quando prime a seta para cima no primeiro item ou a seta para baixo no último, em qualquer lista do programa: conversas, mensagens e as listas das janelas. É um toque curto e grave."

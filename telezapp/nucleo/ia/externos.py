@@ -11,6 +11,7 @@ opcoes (config.py), em OPCAO_DO_BOT; a Meta AI e o Muse nao tem o que
 configurar (a conversa de cada um e achada na conta). OPCAO_LIGA guarda as
 antigas opcoes "Tentar primeiro por...", so lidas na migracao."""
 from telezapp.nucleo.ia import catalogo
+from telezapp.nucleo.traducao import n_, tr
 
 TELEGRAM, WHATSAPP = "bot:telegram", "bot:whatsapp"
 TRADUCAO = "bot:traducao"
@@ -18,9 +19,9 @@ META = "bot:meta"           # a Meta AI: sem @nome nem numero, usa a conta
 MUSE = "bot:muse"           # o Muse: sem numero, a conversa e achada pelo nome
 CHAVES = (TELEGRAM, WHATSAPP, META, MUSE, TRADUCAO)
 NOMES = {TELEGRAM: "Bot do Telegram", WHATSAPP: "Bot do WhatsApp",
-         META: "Meta AI (pela conta do WhatsApp)",
-         MUSE: "Muse (pela conversa do WhatsApp)",
-         TRADUCAO: "Bot tradutor do Telegram (só traduz)"}
+         META: n_("Meta AI (pela conta do WhatsApp)"),
+         MUSE: n_("Muse (pela conversa do WhatsApp)"),
+         TRADUCAO: n_("Bot tradutor do Telegram (só traduz)")}
 OPCAO_LIGA = {TELEGRAM: "ia_bot_primeiro", WHATSAPP: "ia_bot_whatsapp_primeiro",
               META: "ia_meta_primeiro", TRADUCAO: "ia_bot_traduzir"}
 # a opcao que guarda o @nome (ou o numero) de cada bot
@@ -38,7 +39,7 @@ def e_externo(chave):
 
 def da_tarefa(tarefa):
     """[(chave, nome)] dos que fazem a tarefa."""
-    return [(c, NOMES[c]) for c in CHAVES if tarefa in TAREFAS_DE[c]]
+    return [(c, tr(NOMES[c])) for c in CHAVES if tarefa in TAREFAS_DE[c]]
 
 
 def migrar(ordens, ligado, chaves=(TELEGRAM, WHATSAPP, META)):

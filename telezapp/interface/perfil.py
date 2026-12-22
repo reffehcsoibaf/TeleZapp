@@ -52,7 +52,7 @@ class DialogoPerfil(wx.Dialog):
             self.sobrenome = texto("sobrenome", tr("Sobrenome (opcional)"),
                                    lim["sobrenome"])
         self.recado = texto(
-            "recado", tr("Recado (%s)") % np_.DICA_DO_RECADO.get(servico, ""),
+            "recado", tr("Recado (%s)") % tr(np_.DICA_DO_RECADO.get(servico, "-")),
             lim["recado"])
         self.estado_foto = wx.StaticText(self, label=self._texto_da_foto())
         lay.Add(self.estado_foto, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)

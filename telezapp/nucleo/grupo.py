@@ -117,8 +117,8 @@ def entradas_de_links(texto, vistos=None):
     for codigo in RE_CONVITE_WHATSAPP.findall(texto or ""):
         if codigo not in vistos:
             vistos.add(codigo)
-            entradas.append({"tipo": "entrar", "rotulo": "Entrar no grupo "
-                             "(link de convite)", "codigo": codigo})
+            entradas.append({"tipo": "entrar", "rotulo": tr("Entrar no grupo "
+                             "(link de convite)"), "codigo": codigo})
     for codigo in RE_CANAL_WHATSAPP.findall(texto or ""):
         if codigo not in vistos:
             vistos.add(codigo)

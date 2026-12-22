@@ -22,6 +22,7 @@ from telezapp import config
 from telezapp.nucleo import chamadas as ch
 from telezapp.nucleo import chat_de_voz as cv
 from telezapp.nucleo import eventos as ev
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.chatdevoz")
 
@@ -203,20 +204,20 @@ class ChatDeVozTelegram:
         um, INICIA um (avisa os membros; so administradores podem)."""
         c = self.c
         if not self.disponivel:
-            self._aviso("O chat de voz não está disponível neste "
-                        "computador.")
+            self._aviso(tr("O chat de voz não está disponível neste "
+                        "computador."))
             return
         if self.sessao is not None or c.chamadas:
-            self._aviso("Já há uma chamada em andamento. Saia dela antes de "
-                        "entrar em um chat de voz.")
+            self._aviso(tr("Já há uma chamada em andamento. Saia dela antes de "
+                        "entrar em um chat de voz."))
             return
         try:
             info = await self._buscar_info(chat_id)
         except Exception as e:
             log.warning("consulta do chat de voz falhou: %s: %s",
                         type(e).__name__, str(e)[:200])
-            self._aviso("Não consegui consultar o chat de voz desta "
-                        "conversa.")
+            self._aviso(tr("Não consegui consultar o chat de voz desta "
+                        "conversa."))
             return
         if info is None or not info.ativo:
             if not criar:
@@ -226,7 +227,7 @@ class ChatDeVozTelegram:
         elif criar:
             criar = False                    # ja existe: so entra
         if info.agendada:
-            self._aviso("O chat de voz está agendado e ainda não começou.")
+            self._aviso(tr("O chat de voz está agendado e ainda não começou."))
             return
         if self.sessao is not None:        # outro pedido chegou nesse meio
             return
@@ -336,8 +337,8 @@ class ChatDeVozTelegram:
         if s is None or s.estado != cv.DENTRO or s.ouvinte:
             return
         if not mudo and s.admin_mudo:
-            self._aviso("O administrador não liberou o seu microfone. Use "
-                        "Levantar a mão para pedir a vez.")
+            self._aviso(tr("O administrador não liberou o seu microfone. Use "
+                        "Levantar a mão para pedir a vez."))
             return
         if s.chat_id in self.c._som:
             # o microfone entra no que montamos (som do computador): o
@@ -349,7 +350,7 @@ class ChatDeVozTelegram:
             await self._mutar(s.chat_id, mudo)
         except Exception:
             log.exception("erro ao silenciar no chat de voz")
-            self._aviso("Não consegui mudar o microfone.")
+            self._aviso(tr("Não consegui mudar o microfone."))
             return
         s.mudo = bool(mudo)
         self._publicar()
@@ -364,7 +365,7 @@ class ChatDeVozTelegram:
             log.warning("levantar a mão falhou: %s: %s", type(e).__name__,
                         str(e)[:200])
             self._aviso("Não consegui %s." % (
-                "levantar a mão" if sim else "baixar a mão"))
+                tr("levantar a mão") if sim else tr("baixar a mão")))
             return
         s.mao = bool(sim)
         self._publicar()
@@ -444,7 +445,7 @@ class ChatDeVozTelegram:
             self._aviso("Em uma live você só ouve.")
             return None
         if s.admin_mudo:
-            self._aviso("O administrador não liberou a sua fala.")
+            self._aviso(tr("O administrador não liberou a sua fala."))
             return None
         return s
 

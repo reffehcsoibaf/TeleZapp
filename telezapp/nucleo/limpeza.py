@@ -9,6 +9,7 @@ import time
 from dataclasses import dataclass, field
 
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import tr
 
 DIA = 86400
 MIDIAS, MENSAGENS = "midias", "mensagens"
@@ -208,10 +209,10 @@ def resumo_de_espaco(banco, n_conversas):
     total_n = sum(q for q, _ in por_tipo.values())
     total_b = sum(b for _, b in por_tipo.values())
     linhas = ["Conversas: %d." % n_conversas,
-              "Mensagens de texto: %d." % banco.contar_mensagens(m.TEXTO),
-              "Mídias baixadas: %d no total, ocupando %s." % (
+              tr("Mensagens de texto: %d.") % banco.contar_mensagens(m.TEXTO),
+              tr("Mídias baixadas: %d no total, ocupando %s.") % (
                   total_n, m.tamanho_legivel(total_b)),
-              "", "Mídias por tipo:"]
+              "", tr("Mídias por tipo:")]
     for rotulo, tipos in GRUPOS_TIPOS[1:]:
         q = sum(por_tipo.get(t, [0, 0])[0] for t in tipos)
         b = sum(por_tipo.get(t, [0, 0])[1] for t in tipos)

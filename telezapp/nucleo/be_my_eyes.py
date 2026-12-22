@@ -12,6 +12,7 @@ import shutil
 import sys
 import threading
 import time
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger(__name__)
 
@@ -251,7 +252,7 @@ def abrir(arquivo, classe=None):
     """Abre a imagem no Be My Eyes. True se o Windows aceitou."""
     classe = classe or classe_de_abrir()
     if not classe:
-        raise FileNotFoundError("O Be My Eyes não está instalado.")
+        raise FileNotFoundError(tr("O Be My Eyes não está instalado."))
     import ctypes
     from ctypes import wintypes
 

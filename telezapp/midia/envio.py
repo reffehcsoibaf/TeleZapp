@@ -13,6 +13,7 @@ from dataclasses import asdict, dataclass, fields, replace
 
 from telezapp.midia import mp4, opus
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import tr
 
 LIMITE_BYTES = 2000 * 1048576      # 2 GB: o teto dos dois servicos
 EXT_FOTO_ENVIAVEL = {".jpg", ".jpeg", ".png", ".webp"}
@@ -142,8 +143,8 @@ def converter_para_opus(anexo, pasta):
             os.remove(destino)
         except OSError:
             pass
-        raise ErroEnvio("Não consegui converter %s para enviar como áudio "
-                        "(%s)." % (anexo.nome, type(erro).__name__))
+        raise ErroEnvio(tr("Não consegui converter %s para enviar como áudio "
+                        "(%s).") % (anexo.nome, type(erro).__name__))
     return Anexo(destino, m.AUDIO, nome, MIME_VOZ, os.path.getsize(destino),
                  segundos, temporario=True)
 
@@ -224,12 +225,12 @@ EXT_ATALHO_GOOGLE = frozenset((".gdoc", ".gsheet", ".gslides", ".gdraw",
 
 def _preparar(caminho, voz, temporario, como_documento, nome=None):
     if not caminho or not os.path.isfile(caminho):
-        raise ErroEnvio("O arquivo não foi encontrado.")
+        raise ErroEnvio(tr("O arquivo não foi encontrado."))
     tamanho = os.path.getsize(caminho)
     if tamanho == 0:
-        raise ErroEnvio("O arquivo está vazio.")
+        raise ErroEnvio(tr("O arquivo está vazio."))
     if tamanho > LIMITE_BYTES:
-        raise ErroEnvio("O arquivo tem %s; o limite para enviar é 2 GB." %
+        raise ErroEnvio(tr("O arquivo tem %s; o limite para enviar é 2 GB.") %
                         m.tamanho_legivel(tamanho))
     ext = os.path.splitext(caminho)[1].lower()
     if not nome:
@@ -241,8 +242,8 @@ def _preparar(caminho, voz, temporario, como_documento, nome=None):
         # o Google Drive para computador mostra Docs, Planilhas e
         # Apresentacoes como atalhos de ~200 bytes que o Windows nao le
         raise ErroEnvio(
-            "%s é um atalho do Google Drive, não um arquivo de verdade. "
-            "Abra-o no Google, baixe como PDF ou Word e envie o baixado."
+            tr("%s é um atalho do Google Drive, não um arquivo de verdade. "
+            "Abra-o no Google, baixe como PDF ou Word e envie o baixado.")
             % nome)
     try:
         with open(caminho, "rb") as f:
@@ -250,9 +251,9 @@ def _preparar(caminho, voz, temporario, como_documento, nome=None):
     except OSError:
         # ex.: arquivo so na nuvem ou em uso por outro programa; melhor
         # avisar aqui do que falhar depois, ja na fila de envio
-        raise ErroEnvio("Não consegui ler o arquivo. Se ele está só na "
+        raise ErroEnvio(tr("Não consegui ler o arquivo. Se ele está só na "
                         "nuvem (Google Drive, OneDrive) ou aberto em outro "
-                        "programa, baixe-o ou feche-o e tente de novo.")
+                        "programa, baixe-o ou feche-o e tente de novo."))
 
     if como_documento and not voz:
         return Anexo(caminho, m.DOCUMENTO, nome, _mime(caminho), tamanho,
@@ -261,14 +262,14 @@ def _preparar(caminho, voz, temporario, como_documento, nome=None):
     if voz and ext == ".m4a":
         segundos = _duracao_m4a(caminho)
         if not segundos:
-            raise ErroEnvio("A gravação não está em M4A (AAC).")
+            raise ErroEnvio(tr("A gravação não está em M4A (AAC)."))
         return Anexo(caminho, m.VOZ, nome, MIME_VOZ_ESTEREO, tamanho,
                      segundos, temporario=temporario)
     if voz:
         try:
             segundos = int(round(opus.duracao_arquivo(caminho)))
         except (ValueError, OSError):
-            raise ErroEnvio("A gravação não está em Ogg/Opus.")
+            raise ErroEnvio(tr("A gravação não está em Ogg/Opus."))
         return Anexo(caminho, m.VOZ, nome, MIME_VOZ, tamanho, segundos,
                      temporario=temporario)
 
@@ -285,8 +286,8 @@ def _preparar(caminho, voz, temporario, como_documento, nome=None):
         except (mp4.NaoEMp4, OSError, ValueError):
             tipo = m.DOCUMENTO     # MKV, AVI...: documento
         else:
-            aviso = ("Este vídeo usa o formato HEVC (H.265) e pode não "
-                     "tocar em todos os celulares.") if info.hevc else ""
+            aviso = (tr("Este vídeo usa o formato HEVC (H.265) e pode não "
+                     "tocar em todos os celulares.")) if info.hevc else ""
             return Anexo(caminho, m.VIDEO, nome, "video/mp4", tamanho,
                          int(round(info.segundos)), info.largura,
                          info.altura, aviso, temporario)

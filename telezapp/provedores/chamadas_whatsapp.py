@@ -31,7 +31,7 @@ from telezapp.midia import som_pc as midia_som_pc
 from telezapp.midia import video as midia_video
 from telezapp.midia import prioridade
 from telezapp.nucleo import eventos as ev
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.chamadas")
 
@@ -42,10 +42,10 @@ ESPERA_DA_OFERTA_S = 2.0
 # Quanto tempo um convite de chamada em grupo continua valendo para entrar
 VALIDADE_DA_OFERTA_S = 3600
 TEXTO_GRUPO_SEM_A_CAIXA = (
-    "Esta chamada é de um grupo. Com as chamadas em grupo desligadas, o "
+    n_("Esta chamada é de um grupo. Com as chamadas em grupo desligadas, o "
     "WhatsApp costuma recusar o atendimento. Para tentar entrar, marque "
     "Chamadas em grupo do WhatsApp em Configurações, Recursos "
-    "experimentais.")
+    "experimentais."))
 
 BYTES_POR_QUADRO = 1920          # 960 amostras de 16 bits (60 ms a 16 kHz)
 TAXA = 16000
@@ -81,12 +81,12 @@ def definir_avisar_silencio(ligado):
     AVISAR_SILENCIO["ligado"] = bool(ligado)
 
 
-SEM_AUDIO_COM_RETORNO = ("A chamada foi atendida, mas o som do outro lado "
-                         "não chegou. Ligando de volta para a pessoa.")
-SEM_AUDIO = ("A chamada foi atendida, mas o som do outro lado não chegou. "
+SEM_AUDIO_COM_RETORNO = (n_("A chamada foi atendida, mas o som do outro lado "
+                         "não chegou. Ligando de volta para a pessoa."))
+SEM_AUDIO = (n_("A chamada foi atendida, mas o som do outro lado não chegou. "
              "Pode ser a rede ou o firewall do Windows bloqueando o áudio "
              "da chamada. Veja se o TeleZapp está liberado no firewall e "
-             "tente de novo.")
+             "tente de novo."))
 
 
 class Ponte:
@@ -252,11 +252,11 @@ class Ponte:
         buf = ctypes.create_string_buffer(1024)
         n = self.go.CallLinkCreate(self.uuid, 1 if video else 0, buf, 1024)
         if n <= 0:
-            return {"error": "A DLL não respondeu."}
+            return {"error": tr("A DLL não respondeu.")}
         try:
             return json.loads(buf.value.decode("utf-8"))
         except ValueError:
-            return {"error": "Resposta ilegível da DLL."}
+            return {"error": tr("Resposta ilegível da DLL.")}
 
     def suporta_grupo(self):
         return hasattr(self.go, "CallGroupDial")
@@ -274,11 +274,11 @@ class Ponte:
         buf = ctypes.create_string_buffer(tamanho)
         n = funcao(self.uuid, *args, buf, tamanho)
         if n <= 0:
-            return {"error": "A DLL não respondeu."}
+            return {"error": tr("A DLL não respondeu.")}
         try:
             return json.loads(buf.value.decode("utf-8"))
         except ValueError:
-            return {"error": "Resposta ilegível da DLL."}
+            return {"error": tr("Resposta ilegível da DLL.")}
 
     def ligar_grupo(self, grupo, video=False):
         """(id_da_chamada, erro): liga para todos os membros do grupo."""
@@ -344,7 +344,7 @@ class Ponte:
         else:
             n = self.go.CallDial(self.uuid, destino.encode(), buf, 1024)
         if n <= 0:
-            return "", "", "A DLL não respondeu."
+            return "", "", tr("A DLL não respondeu.")
         r = json.loads(buf.value.decode("utf-8"))
         if "call" not in r:
             return "", "", r.get("error", "erro desconhecido")
@@ -959,7 +959,7 @@ class ChamadasWhatsApp:
             self.ligacoes[cid] = lig
         self._publicar(c)
         if era_grupo and not self.grupo_ligado():
-            self._avisar(TEXTO_GRUPO_SEM_A_CAIXA)
+            self._avisar(tr(TEXTO_GRUPO_SEM_A_CAIXA))
 
     def _descartar_toques_parados(self):
         """Chamada recebida que toca ha mais que o limite sem ninguem atender
@@ -1085,25 +1085,25 @@ class ChamadasWhatsApp:
         elif razao.startswith("server") and (
                 lig.era_grupo or lig.call_id in self._vistos_de_grupo):
             motivo = ch.FALHA
-            erro = ("O WhatsApp recusou a entrada nesta chamada em grupo "
+            erro = (tr("O WhatsApp recusou a entrada nesta chamada em grupo "
                     "(%s). O TeleZapp só entra em chamadas em grupo "
-                    "comuns por voz, sem vídeo." % razao
+                    "comuns por voz, sem vídeo.") % razao
                     if self.grupo_ligado() else
-                    "Esta era uma chamada em grupo, e o WhatsApp recusa o "
+                    tr("Esta era uma chamada em grupo, e o WhatsApp recusa o "
                     "atendimento como chamada comum (%s). Para tentar "
                     "entrar, marque Chamadas em grupo do WhatsApp e Entrar "
                     "em chamadas em grupo que já começaram, em "
                     "Configurações, Recursos experimentais. O vídeo só existe "
                     "nas chamadas por link; nas chamadas em grupo comuns "
-                    "o TeleZapp só usa voz." % razao)
+                    "o TeleZapp só usa voz.") % razao)
         elif razao.startswith("server"):
             motivo, erro = ch.FALHA, ("O WhatsApp recusou a chamada (%s)."
                                       % razao)
         elif c.estado == ch.TOCANDO:
             motivo, erro = ch.PERDIDA, ""
         elif c.estado == ch.ESPERANDO:
-            motivo, erro = ch.FALHA, ("O anfitrião não deixou você entrar "
-                                      "na chamada.")
+            motivo, erro = ch.FALHA, (tr("O anfitrião não deixou você entrar "
+                                      "na chamada."))
         elif c.estado == ch.CHAMANDO:
             motivo = ch.RECUSADA if razao == "rejected" else ch.SEM_RESPOSTA
             erro = ""
@@ -1171,7 +1171,7 @@ class ChamadasWhatsApp:
         if erro:
             log.warning("não foi possível ligar: %s", erro)
             self._mudar(cid, ch.ENCERRADA, ch.FALHA,
-                        "Não foi possível ligar: %s" % erro)
+                        tr("Não foi possível ligar: %s") % erro)
             return
         with self._trava:
             lig.call_id = call_id
@@ -1362,7 +1362,7 @@ class ChamadasWhatsApp:
         if erro:
             log.warning("não consegui entrar na chamada em grupo: %s", erro)
             self._mudar(cid, ch.ENCERRADA, ch.FALHA,
-                        "Não consegui entrar na chamada em grupo.")
+                        tr("Não consegui entrar na chamada em grupo."))
             return
         with self._trava:
             lig.call_id = nova
@@ -1438,9 +1438,9 @@ class ChamadasWhatsApp:
         t = (texto or "").lower()
         if "expired" in t or "not found" in t or "invalid" in t or \
                 "revoked" in t or "404" in t or "item-not-found" in t:
-            return ("Esse link de chamada não vale mais ou está "
-                    "incorreto.")
-        return "Não consegui entrar na chamada por link."
+            return (tr("Esse link de chamada não vale mais ou está "
+                    "incorreto."))
+        return tr("Não consegui entrar na chamada por link.")
 
     # ---- sala de espera, reações e mão levantada (chamada por link)
     def _ao_controle_de_grupo(self, tipo, call_id, e):
@@ -1461,19 +1461,20 @@ class ChamadasWhatsApp:
         elif tipo == "reaction":
             if e.get("emoji") and not e.get("removed"):
                 self._avisar_e_guardar(
-                    lig, "%s reagiu com %s." % (quem, e["emoji"]))
+                    lig, tr("%s reagiu com %s.") % (quem, e["emoji"]))
         elif tipo == "hand":
             with self._trava:
                 if e.get("raised"):
                     lig.maos[e.get("who", "")] = quem
                 else:
                     lig.maos.pop(e.get("who", ""), None)
-            self._avisar_e_guardar(lig, "%s %s a mão." % (
-                quem, "levantou" if e.get("raised") else "baixou"))
+            self._avisar_e_guardar(lig, (
+                tr("%s levantou a mão.") if e.get("raised")
+                else tr("%s baixou a mão.")) % quem)
         elif tipo == "screen":
-            self._avisar_e_guardar(lig, "%s %s a tela." % (
-                quem, "começou a compartilhar" if e.get("active")
-                else "parou de compartilhar"))
+            self._avisar_e_guardar(lig, (tr("%s começou a compartilhar a tela.")
+                if e.get("active")
+                else tr("%s parou de compartilhar a tela.")) % quem)
 
     def _avisar_e_guardar(self, lig, texto):
         """Fala o aviso e o guarda no histórico da chamada (com a hora)."""
@@ -1646,7 +1647,7 @@ class ChamadasWhatsApp:
     def previa_do_link(self, codigo, video=False):
         """(texto, erro): o que o servidor diz do link antes de entrar."""
         if not self.suporta_link():
-            return {}, "As chamadas por link não estão disponíveis."
+            return {}, tr("As chamadas por link não estão disponíveis.")
         r = self.ponte.previa_link(codigo, video)
         if "error" in r:
             return {}, self._erro_do_link(r["error"])
@@ -1655,7 +1656,7 @@ class ChamadasWhatsApp:
     def criar_link(self, video=False):
         """(endereco, erro): cria um link de chamada que pode ser reusado."""
         if not self.suporta_link():
-            return "", "As chamadas por link não estão disponíveis."
+            return "", tr("As chamadas por link não estão disponíveis.")
         r = self.ponte.criar_link(video)
         if not r.get("url"):
             log.warning("não consegui criar o link de chamada: %s",
@@ -1683,7 +1684,7 @@ class ChamadasWhatsApp:
             return
         if not self.ponte.atender(lig.call_id):
             self._mudar(cid, ch.ENCERRADA, ch.FALHA,
-                        "Não foi possível atender a chamada.")
+                        tr("Não foi possível atender a chamada."))
 
     def _oferta_para_entrar(self, lig):
         """O convite guardado desta chamada em grupo, se da para entrar nela
@@ -1719,7 +1720,7 @@ class ChamadasWhatsApp:
                         "(%s); tentando o atendimento comum", erro)
             if not self.ponte.atender(call_id):
                 self._mudar(cid, ch.ENCERRADA, ch.FALHA,
-                            "Não foi possível atender a chamada.")
+                            tr("Não foi possível atender a chamada."))
             return
         log.info("chamada em grupo atendida entrando nela (%s)", call_id)
         with self._trava:
@@ -1864,7 +1865,7 @@ class ChamadasWhatsApp:
                 caminho = gravador.parar()
             except Exception:
                 log.exception("não consegui salvar a gravação da chamada")
-                erro = "Não consegui salvar a gravação da chamada."
+                erro = tr("Não consegui salvar a gravação da chamada.")
             self.barramento.publicar(ev.GravacaoDeChamada(
                 self.conta_id, str(cid), caminho, erro))
         threading.Thread(target=fechar, name="chamada-salvar-gravacao",
@@ -1979,7 +1980,7 @@ class ChamadasWhatsApp:
                     with self._trava:
                         lig.video_de[quem] = len(lig.video_de) + 1
                     self._avisar_e_guardar(
-                        lig, "Mais um participante ligou o vídeo.")
+                        lig, tr("Mais um participante ligou o vídeo."))
                 foco = lig.foco_video
                 for largura, altura, rgb in dec.decodificar(unidade):
                     if not lig.chamada.video_remoto:
@@ -2006,8 +2007,8 @@ class ChamadasWhatsApp:
         if not escolhida:
             log.warning("nenhuma câmera encontrada")
             self.barramento.publicar(ev.Aviso(
-                self.conta_id, "Não encontrei nenhuma câmera neste "
-                "computador.", False))
+                self.conta_id, tr("Não encontrei nenhuma câmera neste "
+                "computador."), False))
             return False
         lig.codificador = self.video.Codificador()
 
@@ -2046,8 +2047,8 @@ class ChamadasWhatsApp:
         if not lig.chamada.video:
             if not self.ponte.video(lig.call_id, VIDEO_PEDIR):
                 self.barramento.publicar(ev.Aviso(
-                    self.conta_id, "Não consegui passar a chamada para "
-                    "vídeo.", False))
+                    self.conta_id, tr("Não consegui passar a chamada para "
+                    "vídeo."), False))
                 return
             self._marcar_video(cid, lig, video=True)
             self._receber_video_em_segundo_plano(cid, lig)
@@ -2082,8 +2083,8 @@ class ChamadasWhatsApp:
             or (telas[0] if telas else None)
         if escolhida is None:
             self.barramento.publicar(ev.Aviso(
-                self.conta_id, "Não encontrei nenhuma tela para "
-                "compartilhar.", False))
+                self.conta_id, tr("Não encontrei nenhuma tela para "
+                "compartilhar."), False))
             return False
         if lig.camera is not None:      # a tela toma o lugar da camera
             self._parar_camera(lig)
@@ -2091,8 +2092,8 @@ class ChamadasWhatsApp:
         if not lig.chamada.video:
             if not self.ponte.video(lig.call_id, VIDEO_PEDIR):
                 self.barramento.publicar(ev.Aviso(
-                    self.conta_id, "Não consegui passar a chamada para "
-                    "vídeo.", False))
+                    self.conta_id, tr("Não consegui passar a chamada para "
+                    "vídeo."), False))
                 return False
             self._marcar_video(cid, lig, video=True)
             self._receber_video_em_segundo_plano(cid, lig)
@@ -2154,8 +2155,8 @@ class ChamadasWhatsApp:
         if getattr(captura, "erro", ""):
             self._parar_som_pc(lig)
             self.barramento.publicar(ev.Aviso(
-                self.conta_id, "Não consegui capturar o som do "
-                "computador.", False))
+                self.conta_id, tr("Não consegui capturar o som do "
+                "computador."), False))
             return False
         self._preparar_eco_do_som_pc(lig)
         self._marcar_compartilhamento(cid, lig, som_pc=True)

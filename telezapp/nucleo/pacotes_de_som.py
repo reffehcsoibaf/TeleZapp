@@ -15,6 +15,7 @@ import shutil
 
 from telezapp import config
 from telezapp.acessibilidade.fala import BIP, HERDA
+from telezapp.nucleo.traducao import tr
 
 # PADRAO e o pacote dos bips do sistema (id antigo, guardado nas configuracoes
 # de quem o escolheu; aparece como "Bips do sistema"). O que o usuario ve como
@@ -150,13 +151,13 @@ def nome_valido(nome, existentes=()):
     """(nome limpo, erro): "" no erro se serve como nome de pacote."""
     nome = " ".join((nome or "").split())
     if not nome:
-        return "", "Digite um nome para o pacote."
+        return "", tr("Digite um nome para o pacote.")
     if len(nome) > 40 or _PROIBIDOS.search(nome) or nome.endswith("."):
-        return "", ("O nome não pode passar de 40 letras nem ter "
-                    "\\ / : * ? \" < > |.")
+        return "", (tr("O nome não pode passar de 40 letras nem ter "
+                    "\\ / : * ? \" < > |."))
     if nome.lower() in {n.lower() for n in existentes} or \
             nome.lower() in {n.lower() for n in NOMES_FIXOS.values()}:
-        return "", "Já existe um pacote com este nome."
+        return "", tr("Já existe um pacote com este nome.")
     return nome, ""
 
 
@@ -427,10 +428,10 @@ class EstadoDeSons:
         if pacote_id != PADRAO:
             arq = self.arquivo(pacote_id, evento)
             if not arq and evento in EVENTOS_QUE_SEGUEM:
-                partes.append("som: o mesmo de " + dict(eventos())[HERDA[evento]])
+                partes.append(tr("som: o mesmo de ") + tr(dict(eventos())[HERDA[evento]]))
             else:
                 partes.append("som: " + (os.path.basename(arq) if arq
-                                         else "bip do sistema"))
+                                         else tr("bip do sistema")))
         return ", ".join(partes)
 
     def valor_para_ouvir(self, pacote_id, evento):
@@ -487,7 +488,7 @@ class EstadoDeSons:
     def excluir(self, pacote_id):
         """-> erro ("" se foi). Os dois pacotes da casa não se excluem."""
         if not editavel(pacote_id):
-            return "Este pacote não pode ser excluído."
+            return tr("Este pacote não pode ser excluído.")
         nome = nome_do_pacote(pacote_id)
         if nome in self.novos:
             self.novos.remove(nome)
@@ -517,7 +518,7 @@ class EstadoDeSons:
                 try:
                     importar_arquivo(pacote_id, evento, origem)
                 except OSError as e:
-                    erros.append("Não consegui importar %s: %s" % (
+                    erros.append(tr("Não consegui importar %s: %s") % (
                         os.path.basename(origem), e.strerror or type(e).__name__))
         existentes = {i for i, _ in listar()}
         resultado = {

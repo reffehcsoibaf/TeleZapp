@@ -66,13 +66,13 @@ class DialogoBuscaDeCanais(wx.Dialog):
         lay.Add(wx.StaticText(self, label=tr("&Categoria:")), 0,
                 wx.LEFT | wx.RIGHT, 8)
         self.categoria = wx.Choice(
-            self, choices=[r for _, r in cw.CATEGORIAS], name=tr("Categoria"))
+            self, choices=[tr(r) for _, r in cw.CATEGORIAS], name=tr("Categoria"))
         self.categoria.SetSelection(0)
         lay.Add(self.categoria, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         lay.Add(wx.StaticText(self, label=tr("&Lista, quando o texto está "
                               "vazio:")), 0, wx.LEFT | wx.RIGHT, 8)
         self.visao = wx.Choice(
-            self, choices=[r for _, r in cw.VISOES],
+            self, choices=[tr(r) for _, r in cw.VISOES],
             name=tr("Lista, quando o texto está vazio"))
         self.visao.SetSelection(0)
         lay.Add(self.visao, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)

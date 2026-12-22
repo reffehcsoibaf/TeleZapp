@@ -360,12 +360,12 @@ def pedido_de_permissao(dados):
         return None
     mostra = registro.get("display") or {}
     resumo = (mostra.get("purpose_summary") or mostra.get("action_description")
-              or mostra.get("action_label") or "uma ação")
-    linhas = ["O Muse pede permissão: %s" % resumo]
+              or mostra.get("action_label") or tr("uma ação"))
+    linhas = [tr("O Muse pede permissão: %s") % resumo]
     acao = " em ".join(x for x in (mostra.get("action_label"),
                                    mostra.get("display_name")) if x)
     if acao:
-        linhas.append("Ação: %s." % acao)
+        linhas.append(tr("Ação: %s.") % acao)
     estado = corpo.get("lifecycle") or "pending"
     acoes = []
     if estado == "pending":

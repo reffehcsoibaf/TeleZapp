@@ -12,7 +12,7 @@ class DialogoCriarConversa(wx.Dialog):
     def __init__(self, pai, tipo, contas):
         """contas: [(conta_id, rotulo, servico)] das contas conectadas que
         criam este tipo."""
-        super().__init__(pai, title=cc.NOMES[tipo][2],
+        super().__init__(pai, title=tr(cc.NOMES[tipo][2]),
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.tipo, self.contas = tipo, contas
         lay = wx.BoxSizer(wx.VERTICAL)

@@ -11,6 +11,7 @@ Gerado por ferramentas/empacotar.py. Pela linha de comando, `--pacote
 import os
 import sys
 import traceback
+from telezapp.nucleo.traducao import tr
 
 ARQUIVO = "TeleZapp.zip"
 
@@ -36,8 +37,8 @@ def main():
         app = wx.App(False)
         pacote = caminho_do_pacote()
         if not os.path.isfile(pacote):
-            wx.MessageBox("Este instalador está incompleto: o pacote do "
-                          "programa não foi encontrado. Baixe de novo.",
+            wx.MessageBox(tr("Este instalador está incompleto: o pacote do "
+                          "programa não foi encontrado. Baixe de novo."),
                           "TeleZapp", wx.OK | wx.ICON_ERROR)
             return 1
         mostrar_boas_vindas(
@@ -48,7 +49,7 @@ def main():
         try:
             import ctypes
             ctypes.windll.user32.MessageBoxW(
-                None, "Erro no instalador do TeleZapp:\n" +
+                None, tr("Erro no instalador do TeleZapp:\n") +
                 traceback.format_exc(), "TeleZapp", 0x10)
         except Exception:
             pass

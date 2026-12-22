@@ -128,7 +128,7 @@ class DialogoRelato(wx.Dialog):
         """`contato`: na abertura, o que ja estava guardado; ao trocar a via,
         None (o campo recebe a primeira conta da nova via, se houver)."""
         self.rotulo_contato.SetLabel(
-            relatos.DICAS[self._via()] + " (obrigatório)")
+            tr(relatos.DICAS[self._via()]) + tr(" (obrigatório)"))
         contas = self._contas_da_via()
         self.conta.Set([tr(OUTRO_CONTATO)] + ["%s, %s" % c for c in contas])
         self.conta.SetSelection(0)

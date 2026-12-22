@@ -14,6 +14,7 @@ solto e os endereços ficam como estão. O texto guardado e o que se copia não
 mudam: isto só vale para o que se lê e se ouve.
 """
 import re
+from telezapp.nucleo.traducao import tr
 
 ORIGINAL, ANUNCIAR, TIRAR = "original", "anunciar", "tirar"
 MODOS = (ORIGINAL, ANUNCIAR, TIRAR)
@@ -86,7 +87,7 @@ def aplicar(texto, modo):
             dentro = r.group(1)
             if not anunciar:
                 return dentro
-            fim = (", fim do %s" % nome) if _palavras(dentro) > \
+            fim = (tr(", fim do %s") % nome) if _palavras(dentro) > \
                 PALAVRAS_SEM_FIM else ""
             return "%s: %s%s" % (nome, dentro, fim)
         texto = padrao.sub(trocar, texto)

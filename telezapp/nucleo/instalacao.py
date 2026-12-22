@@ -25,6 +25,7 @@ import time
 from telezapp import NOME, VERSAO, config
 from telezapp.nucleo import modulos
 from telezapp.nucleo import pacote_de_modulos as pm
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.instalacao")
 
@@ -196,7 +197,7 @@ def _atalho(caminho_lnk, alvo, pasta_de_trabalho):
         env=env, capture_output=True, timeout=60,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if r.returncode != 0 or not os.path.isfile(caminho_lnk):
-        raise ErroInstalacao("Não consegui criar o atalho %s." %
+        raise ErroInstalacao(tr("Não consegui criar o atalho %s.") %
                              os.path.basename(caminho_lnk))
 
 
@@ -367,13 +368,13 @@ def instalar(programa, destino=None, atalho_menu=True, atalho_area=False,
     abrir). Devolve o caminho do executavel novo."""
     destino = os.path.abspath(destino or pasta_de_instalacao_padrao())
     if not os.path.isfile(os.path.join(programa, EXE)):
-        raise ErroInstalacao("Não achei o %s em %s." % (EXE, programa))
+        raise ErroInstalacao(tr("Não achei o %s em %s.") % (EXE, programa))
     if _igual(programa, destino):
-        raise ErroInstalacao("Esta cópia já está nessa pasta.")
+        raise ErroInstalacao(tr("Esta cópia já está nessa pasta."))
     if _igual(programa, os.path.dirname(destino)) or \
             os.path.normcase(destino).startswith(
                 os.path.normcase(os.path.abspath(programa)) + os.sep):
-        raise ErroInstalacao("Escolha uma pasta fora da pasta do programa.")
+        raise ErroInstalacao(tr("Escolha uma pasta fora da pasta do programa."))
     nova = destino + ".nova"
     antiga = None
     try:
@@ -398,8 +399,8 @@ def instalar(programa, destino=None, atalho_menu=True, atalho_area=False,
                 antiga = _guardar_pasta(destino, "antiga")
             except OSError:
                 raise ErroInstalacao(
-                    "Não consegui trocar a instalação que já existe em %s. "
-                    "Feche o TeleZapp instalado e tente de novo." % destino)
+                    tr("Não consegui trocar a instalação que já existe em %s. "
+                    "Feche o TeleZapp instalado e tente de novo.") % destino)
         os.rename(nova, destino)
     except BaseException:
         shutil.rmtree(nova, ignore_errors=True)
@@ -436,8 +437,8 @@ def instalar(programa, destino=None, atalho_menu=True, atalho_area=False,
         registrar(destino)
     except Exception as e:
         log.warning("registro de desinstalação: %s", e)
-        avisos.append("Não consegui criar a entrada em Aplicativos "
-                      "instalados.")
+        avisos.append(tr("Não consegui criar a entrada em Aplicativos "
+                      "instalados."))
     if progresso:
         progresso(100, "Instalado")
     return exe, avisos
@@ -449,15 +450,15 @@ def criar_portatil(programa, pasta_destino, levar_dados_de=None,
     """Cria `pasta_destino\\TeleZapp` com o programa e a pasta `dados` (vazia
     ou com os dados de `levar_dados_de`). Devolve o caminho da pasta."""
     if not os.path.isfile(os.path.join(programa, EXE)):
-        raise ErroInstalacao("Não achei o %s em %s." % (EXE, programa))
+        raise ErroInstalacao(tr("Não achei o %s em %s.") % (EXE, programa))
     alvo = os.path.join(os.path.abspath(pasta_destino), NOME)
     if os.path.exists(alvo) and os.listdir(alvo):
         raise ErroInstalacao(
-            "A pasta %s já existe e não está vazia. Escolha outro lugar ou "
-            "apague essa pasta." % alvo)
+            tr("A pasta %s já existe e não está vazia. Escolha outro lugar ou "
+            "apague essa pasta.") % alvo)
     if os.path.normcase(alvo).startswith(
             os.path.normcase(os.path.abspath(programa)) + os.sep):
-        raise ErroInstalacao("Escolha um lugar fora da pasta do programa.")
+        raise ErroInstalacao(tr("Escolha um lugar fora da pasta do programa."))
     try:
         if os.path.isdir(alvo):
             os.rmdir(alvo)
@@ -527,7 +528,7 @@ def desinstalar(programa=None, apagar_dados=False, dados=None):
     terminar: quem chama precisa fechar o programa de verdade em seguida."""
     programa = programa or pasta_do_programa()
     if not programa or modo(programa) != "instalado":
-        raise ErroInstalacao("Isto não é uma instalação do %s." % NOME)
+        raise ErroInstalacao(tr("Isto não é uma instalação do %s.") % NOME)
     sobras = []
     for lnk in _caminhos_dos_atalhos():
         try:

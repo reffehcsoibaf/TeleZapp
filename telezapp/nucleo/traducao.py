@@ -95,7 +95,26 @@ def atual():
 
 
 def tr(texto):
+    montar = getattr(texto, "traduzir", None)
+    if montar is not None:
+        return montar()
     return _catalogo.get(texto, texto)
+
+
+class composto(str):
+    """Texto de constante montado em pedaços (modelo %% valores, ou soma):
+    vale como o texto em pt-BR, e tr() o traduz pedaço a pedaço."""
+
+    def __new__(cls, modelo, *valores, fim=()):
+        def montar(traduzir):
+            texto = traduzir(modelo)
+            if valores:
+                texto %= tuple(traduzir(v) for v in valores)
+            return texto + "".join(traduzir(p) for p in fim)
+
+        eu = super().__new__(cls, montar(lambda t: t))
+        eu.traduzir = lambda: montar(tr)
+        return eu
 
 
 def n_(texto):

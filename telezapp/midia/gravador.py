@@ -21,6 +21,7 @@ import os
 import threading
 import time
 from dataclasses import dataclass
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.gravador")
 
@@ -72,8 +73,8 @@ class FonteMicrofone:
         try:
             import sounddevice as sd
         except Exception as e:      # biblioteca ou driver ausentes
-            raise ErroGravacao("Não consegui carregar o sistema de áudio "
-                               "(%s)." % type(e).__name__)
+            raise ErroGravacao(tr("Não consegui carregar o sistema de áudio "
+                               "(%s).") % type(e).__name__)
         from telezapp.midia import dispositivos
         dispositivo = dispositivos.indice_do_microfone()   # None = padrao
         try:
@@ -81,8 +82,8 @@ class FonteMicrofone:
                 else sd.query_devices(kind="input")
         except Exception:
             raise ErroGravacao(
-                "Não encontrei nenhum microfone. Conecte um microfone ou "
-                "ative um nas configurações de som do Windows.")
+                tr("Não encontrei nenhum microfone. Conecte um microfone ou "
+                "ative um nas configurações de som do Windows."))
         taxa = None
         canais = 2 if estereo and int(
             info.get("max_input_channels", 1) or 1) >= 2 else 1
@@ -102,8 +103,8 @@ class FonteMicrofone:
             log.info("o microfone só grava em um canal: gravação em mono")
         self.canais = canais
         if taxa is None:
-            raise ErroGravacao("O microfone não aceitou nenhuma taxa de "
-                               "gravação conhecida.")
+            raise ErroGravacao(tr("O microfone não aceitou nenhuma taxa de "
+                               "gravação conhecida."))
         self.nome = info["name"]
         self.taxa = taxa
         self._bloco = max(256, int(taxa * BLOCO_S))
@@ -114,10 +115,10 @@ class FonteMicrofone:
             self._fluxo.start()
         except Exception as e:
             raise ErroGravacao(
-                "Não consegui abrir o microfone (%s). Veja, nas "
+                tr("Não consegui abrir o microfone (%s). Veja, nas "
                 "configurações do Windows, em Privacidade e segurança, "
                 "Microfone, se os aplicativos de área de trabalho podem "
-                "usá-lo." % type(e).__name__)
+                "usá-lo.") % type(e).__name__)
 
     def ler(self):
         dados, _ = self._fluxo.read(self._bloco)
@@ -142,8 +143,8 @@ class FonteSomInterno:
         try:
             import soundcard as sc
         except Exception as e:
-            raise ErroGravacao("Não consegui carregar a captura do som do "
-                               "computador (%s)." % type(e).__name__)
+            raise ErroGravacao(tr("Não consegui carregar a captura do som do "
+                               "computador (%s).") % type(e).__name__)
         try:
             saida = sc.default_speaker()
             from telezapp.midia import dispositivos
@@ -158,9 +159,9 @@ class FonteSomInterno:
                                         include_loopback=True)
         except Exception:
             raise ErroGravacao(
-                "Não encontrei uma saída de som para capturar. Confira se "
+                tr("Não encontrei uma saída de som para capturar. Confira se "
                 "há alto-falantes ou fones ativos nas configurações de som "
-                "do Windows.")
+                "do Windows."))
         self.nome = saida.name
         self.taxa = TAXA
         self.canais = 2 if estereo else 1
@@ -191,8 +192,8 @@ class FonteSomInterno:
                 log.warning("captura do som do computador em %r falhou "
                             "(%d canais, bloco %s): %s: %s", saida.name,
                             canais, bloco, type(e).__name__, e)
-        raise ErroGravacao("Não consegui capturar o som do computador "
-                           "(%s)." % type(ultimo).__name__)
+        raise ErroGravacao(tr("Não consegui capturar o som do computador "
+                           "(%s).") % type(ultimo).__name__)
 
     def ler(self):
         dados = self._gravador.record(numframes=self._bloco)
@@ -413,8 +414,8 @@ class Gravador:
         self._thread.start()
         if not self._pronto.wait(ESPERA_ABERTURA_S):
             self._parar.set()
-            raise ErroGravacao("A captura de áudio demorou demais para "
-                               "começar.")
+            raise ErroGravacao(tr("A captura de áudio demorou demais para "
+                               "começar."))
         if self._erro is not None:
             self._thread.join(2)
             self._limpar()
@@ -425,7 +426,7 @@ class Gravador:
         self._terminar()
         if self._frames == 0:
             self._limpar()
-            raise ErroGravacao("Nada foi gravado.")
+            raise ErroGravacao(tr("Nada foi gravado."))
         estereo = self._canais == 2
         destino = self._wav[:-4].replace("gravando-", "voz-") + (
             ".m4a" if estereo else ".ogg")
@@ -436,7 +437,7 @@ class Gravador:
                 converter(self._wav, destino, self.kbps_usados)
         except Exception as e:
             log.exception("falha ao codificar a gravação")
-            raise ErroGravacao("Não consegui salvar a gravação (%s)." %
+            raise ErroGravacao(tr("Não consegui salvar a gravação (%s).") %
                                type(e).__name__)
         finally:
             self._limpar()
@@ -472,7 +473,7 @@ class Gravador:
             except Exception as e:
                 log.exception("fonte de áudio falhou")
                 self._erro = ErroGravacao(
-                    "Não consegui abrir a captura de áudio (%s)." %
+                    tr("Não consegui abrir a captura de áudio (%s).") %
                     type(e).__name__)
                 return
             finally:
@@ -513,7 +514,7 @@ class Gravador:
             log.exception("erro durante a gravação")
             if not self._pronto.is_set():
                 self._erro = ErroGravacao(
-                    "A gravação falhou (%s)." % type(e).__name__)
+                    tr("A gravação falhou (%s).") % type(e).__name__)
                 self._pronto.set()
         finally:
             _ativos.discard(self)
@@ -602,7 +603,7 @@ def parar_em_segundo_plano(gravador, depois, rodar=None):
         except Exception as e:             # nunca deixa a janela esperando
             log.exception("falha ao preparar a gravação")
             resultado = (None, ErroGravacao(
-                "Não consegui preparar a gravação (%s)." % type(e).__name__))
+                tr("Não consegui preparar a gravação (%s).") % type(e).__name__))
         wx.CallAfter(depois, *resultado)
     if rodar is not None:
         rodar(trabalho)

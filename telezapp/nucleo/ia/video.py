@@ -4,6 +4,7 @@
 para descrever o video com qualquer provedor que veja imagens; e a trilha
 de som do video como audio, para transcrever a fala a parte."""
 from telezapp.nucleo.ia.provedores import ErroIA
+from telezapp.nucleo.traducao import tr
 
 # perfil -> (quadros, colunas, largura de cada quadro)
 GRADES = {"curto": (4, 2, 480), "medio": (9, 3, 480),
@@ -24,13 +25,13 @@ def grade_de_quadros(caminho, perfil="medio"):
     except ImportError:
         from telezapp.nucleo import modulos
         raise ErroIA("arquivo", modulos.aviso_de_ausente("imagem_video")
-                     or "Este computador não tem o leitor de vídeo "
-                        "necessário para descrever o vídeo.")
+                     or tr("Este computador não tem o leitor de vídeo "
+                        "necessário para descrever o vídeo."))
     quantos, colunas, largura = GRADES.get(perfil, GRADES["medio"])
     cap = cv2.VideoCapture(caminho)
     try:
         if not cap.isOpened():
-            raise ErroIA("arquivo", "Não consegui abrir o vídeo.")
+            raise ErroIA("arquivo", tr("Não consegui abrir o vídeo."))
         total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
         fps = cap.get(cv2.CAP_PROP_FPS) or 0
         if fps <= 0 or fps > 1000:
@@ -45,8 +46,8 @@ def grade_de_quadros(caminho, perfil="medio"):
                     quadros.append(q)
                     tempos.append(alvo / fps)
         if not quadros:
-            raise ErroIA("arquivo", "Não consegui ler os quadros do vídeo. O "
-                                    "formato pode não ser suportado.")
+            raise ErroIA("arquivo", tr("Não consegui ler os quadros do vídeo. O "
+                                    "formato pode não ser suportado."))
     finally:
         cap.release()
     altura = max(int(largura * quadros[0].shape[0] / quadros[0].shape[1]), 1)
@@ -66,7 +67,7 @@ def grade_de_quadros(caminho, perfil="medio"):
     ok, jpeg = cv2.imencode(".jpg", np.vstack(linhas),
                             [cv2.IMWRITE_JPEG_QUALITY, 80])
     if not ok:
-        raise ErroIA("arquivo", "Não consegui montar a imagem do vídeo.")
+        raise ErroIA("arquivo", tr("Não consegui montar a imagem do vídeo."))
     return jpeg.tobytes(), tempos
 
 

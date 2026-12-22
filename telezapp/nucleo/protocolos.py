@@ -13,6 +13,7 @@ import sys
 
 from telezapp import NOME
 from telezapp.nucleo import instalacao
+from telezapp.nucleo.traducao import tr
 
 ARGUMENTO = "--link"
 PROTOCOLOS = {"tg": "Telegram", "whatsapp": "WhatsApp"}
@@ -83,8 +84,8 @@ def registrar(linha=None, base=CHAVE_APP, reg=None):
     try:
         _gravar(reg, capacidades, {
             "ApplicationName": NOME,
-            "ApplicationDescription": "Mensagens do WhatsApp e do Telegram, "
-            "feito para leitores de tela."})
+            "ApplicationDescription": tr("Mensagens do WhatsApp e do Telegram, "
+            "feito para leitores de tela.")})
         _gravar(reg, capacidades + r"\URLAssociations", {
             p: _classe(p) for p in PROTOCOLOS})
         for protocolo, servico in PROTOCOLOS.items():

@@ -8,6 +8,7 @@ import uuid
 from typing import NamedTuple, Optional
 
 from telezapp.nucleo.ia import catalogo as cat
+from telezapp.nucleo.traducao import tr
 
 
 class ErroIA(Exception):
@@ -108,12 +109,12 @@ def _exigir_personalizado(provedor, modelo):
     if provedor != cat.PERSONALIZADO:
         return
     if cat.PERSONALIZADO not in _CHAT:
-        raise ErroIA("provedor", "Falta o endereço do provedor personalizado "
+        raise ErroIA("provedor", tr("Falta o endereço do provedor personalizado "
                                  "(https://...) em Configurações, "
-                                 "Inteligência artificial.")
+                                 "Inteligência artificial."))
     if not (modelo or "").strip():
-        raise ErroIA("pedido", "Escolha o modelo do provedor personalizado "
-                               "em Configurações, Inteligência artificial.")
+        raise ErroIA("pedido", tr("Escolha o modelo do provedor personalizado "
+                               "em Configurações, Inteligência artificial."))
 _TRANSCRICAO = {"openai": _OPENAI, "groq": _GROQ, "mistral": _MISTRAL}
 
 
@@ -149,8 +150,8 @@ def pedido_de_modelos(provedor, chave):
         return Pedido(_CHAT[provedor] + "/models",
                       {"Authorization": "Bearer " + chave}, metodo="GET")
     if provedor == cat.PERSONALIZADO:
-        raise ErroIA("provedor", "Digite o endereço do provedor "
-                                 "personalizado (https://...).")
+        raise ErroIA("provedor", tr("Digite o endereço do provedor "
+                                 "personalizado (https://...)."))
     raise ErroIA("provedor", "Provedor desconhecido.")
 
 
@@ -172,8 +173,8 @@ def ler_modelos(provedor, corpo):
         else:
             ids = [m["id"] for m in corpo["data"]]
     except (KeyError, TypeError, AttributeError):
-        raise ErroIA("resposta", "A lista de modelos veio num formato "
-                                 "inesperado.")
+        raise ErroIA("resposta", tr("A lista de modelos veio num formato "
+                                 "inesperado."))
     ids = [i for i in ids if isinstance(i, str) and i and not any(
         n in i.lower() for n in _NAO_SERVE)]
     return sorted(set(ids), reverse=True)
@@ -190,11 +191,11 @@ def montar_pedido(provedor, modelo, chave, midia, instrucoes, pergunta,
                   perfil="medio"):
     if provedor not in cat.PROVEDORES or not cat.aceita(
             provedor, midia.genero):
-        raise ErroIA("nao_aceita", "Este provedor não faz isso com este tipo "
-                                   "de arquivo.")
+        raise ErroIA("nao_aceita", tr("Este provedor não faz isso com este tipo "
+                                   "de arquivo."))
     if midia.genero == "video" and not cat.video_nativo(provedor):
-        raise ErroIA("nao_aceita", "Este provedor só vê os quadros do vídeo, "
-                                   "não o arquivo.")
+        raise ErroIA("nao_aceita", tr("Este provedor só vê os quadros do vídeo, "
+                                   "não o arquivo."))
     _exigir_personalizado(provedor, modelo)
     if e_transcricao(provedor, midia):
         return _transcricao(provedor, chave, midia)
@@ -260,7 +261,7 @@ def montar_pedido(provedor, modelo, chave, midia, instrucoes, pergunta,
 def montar_pedido_de_texto(provedor, modelo, chave, instrucoes, pergunta):
     """Pedido so de texto (redigir, resumir, corrigir): sem arquivo."""
     if provedor not in cat.PROVEDORES or not cat.aceita(provedor, "texto"):
-        raise ErroIA("nao_aceita", "Este provedor não faz isso com texto.")
+        raise ErroIA("nao_aceita", tr("Este provedor não faz isso com texto."))
     _exigir_personalizado(provedor, modelo)
     tokens = cat.MAX_TOKENS["texto"]
     if provedor == "openai":
@@ -325,12 +326,12 @@ def ler_resposta(provedor, corpo, genero):
             texto = corpo["text"]                    # transcricao
         elif provedor == "openai":
             if corpo.get("status") in ("incomplete", "failed", "cancelled"):
-                raise ErroIA("resposta", "O provedor não terminou a resposta.")
+                raise ErroIA("resposta", tr("O provedor não terminou a resposta."))
             partes = [p for item in corpo.get("output", [])
                       if item.get("type") == "message"
                       for p in item.get("content", [])]
             if any(p.get("type") == "refusal" for p in partes):
-                raise ErroIA("recusa", "O provedor recusou este conteúdo.")
+                raise ErroIA("recusa", tr("O provedor recusou este conteúdo."))
             texto = "\n".join(p["text"] for p in partes
                               if p.get("type") == "output_text")
         elif provedor == "gemini":
@@ -339,21 +340,21 @@ def ler_resposta(provedor, corpo, genero):
                     c.get("finishReason") in (
                         "SAFETY", "RECITATION", "PROHIBITED_CONTENT",
                         "BLOCKLIST") for c in candidatos):
-                raise ErroIA("recusa", "O provedor recusou este conteúdo.")
+                raise ErroIA("recusa", tr("O provedor recusou este conteúdo."))
             if any(c.get("finishReason") == "MAX_TOKENS"
                    for c in candidatos):
-                raise ErroIA("resposta", "A resposta passou do limite e foi "
-                                         "cortada.")
+                raise ErroIA("resposta", tr("A resposta passou do limite e foi "
+                                         "cortada."))
             texto = "\n".join(
                 p["text"] for c in candidatos[:1]
                 for p in c.get("content", {}).get("parts", [])
                 if "text" in p and not p.get("thought"))
         elif provedor == "claude":
             if corpo.get("stop_reason") == "refusal":
-                raise ErroIA("recusa", "O provedor recusou este conteúdo.")
+                raise ErroIA("recusa", tr("O provedor recusou este conteúdo."))
             if corpo.get("stop_reason") == "max_tokens":
-                raise ErroIA("resposta", "A resposta passou do limite e foi "
-                                         "cortada.")
+                raise ErroIA("resposta", tr("A resposta passou do limite e foi "
+                                         "cortada."))
             texto = "\n".join(b["text"] for b in corpo.get("content", [])
                               if b.get("type") == "text")
         elif provedor in _CHAT:
@@ -361,20 +362,20 @@ def ler_resposta(provedor, corpo, genero):
             msg = escolha["message"]
             if msg.get("refusal") or \
                     escolha.get("finish_reason") == "content_filter":
-                raise ErroIA("recusa", "O provedor recusou este conteúdo.")
+                raise ErroIA("recusa", tr("O provedor recusou este conteúdo."))
             if escolha.get("finish_reason") == "length":
-                raise ErroIA("resposta", "A resposta passou do limite e foi "
-                                         "cortada.")
+                raise ErroIA("resposta", tr("A resposta passou do limite e foi "
+                                         "cortada."))
             texto = msg.get("content")
         else:
             raise ErroIA("resposta", "Provedor desconhecido.")
     except ErroIA:
         raise
     except (KeyError, IndexError, TypeError, AttributeError):
-        raise ErroIA("resposta", "A resposta do provedor veio num formato "
-                                 "inesperado.")
+        raise ErroIA("resposta", tr("A resposta do provedor veio num formato "
+                                 "inesperado."))
     texto = (texto or "").strip()
     if not texto:
-        raise ErroIA("vazia", "O provedor não devolveu texto (em um áudio, "
-                              "talvez não haja fala).")
+        raise ErroIA("vazia", tr("O provedor não devolveu texto (em um áudio, "
+                              "talvez não haja fala)."))
     return texto[:limite]

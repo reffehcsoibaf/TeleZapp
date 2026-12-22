@@ -10,6 +10,7 @@ import os
 import sqlite3
 import sys
 import time
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.saude")
 
@@ -17,13 +18,13 @@ log = logging.getLogger("telezapp.saude")
 REMOVIVEL, USB, REDE = "removivel", "usb", "rede"
 
 TEXTOS_DO_DISCO = {
-    REMOVIVEL: "um disco removível (como um pendrive)",
-    USB: "um disco externo (ligado por USB)",
-    REDE: "um disco de rede",
+    REMOVIVEL: n_("um disco removível (como um pendrive)"),
+    USB: n_("um disco externo (ligado por USB)"),
+    REDE: n_("um disco de rede"),
 }
 
 AVISO_DISCO = (
-    "Os dados do %(nome)s (conversas, sessões e mídias) estão em %(onde)s, "
+    n_("Os dados do %(nome)s (conversas, sessões e mídias) estão em %(onde)s, "
     "na pasta:\n%(pasta)s\n\n"
     "Nesse tipo de disco o banco de conversas pode se danificar. Para evitar:\n"
     "- Feche o %(nome)s (Ferramentas, Sair) antes de ejetar ou desconectar "
@@ -33,10 +34,10 @@ AVISO_DISCO = (
     "outro lugar, use Backup e Restaurar.\n"
     "- Faça backup de vez em quando.\n\n"
     "Para não ver este aviso ao abrir, desmarque \"Avisar quando os dados "
-    "estão em disco externo\" em Configurações, Sistema.")
+    "estão em disco externo\" em Configurações, Sistema."))
 
 AVISO_BANCO = (
-    "O banco de conversas %(onde)s está com defeito (o SQLite diz: "
+    n_("O banco de conversas %(onde)s está com defeito (o SQLite diz: "
     "%(detalhe)s).\n\n"
     "Isso pode fazer conversas não abrirem e mensagens ou mídias faltarem. "
     "O que fazer:\n"
@@ -46,7 +47,7 @@ AVISO_BANCO = (
     "- Se você tem um backup feito antes do problema, restaure-o (Backup, "
     "Restaurar).\n"
     "- Mande um relato em Ajuda, Feedback, com os logs, para eu ver se dá "
-    "para recuperar as conversas.")
+    "para recuperar as conversas."))
 
 
 def conferir_banco(caminho, limite=5, abrir=sqlite3.connect):
@@ -56,7 +57,7 @@ def conferir_banco(caminho, limite=5, abrir=sqlite3.connect):
     usando o banco."""
     inicio = time.time()
     if not os.path.isfile(caminho):
-        return "inconclusivo", "arquivo ausente", 0.0
+        return "inconclusivo", tr("arquivo ausente"), 0.0
     con = None
     try:
         con = abrir(caminho, timeout=30)
@@ -144,12 +145,12 @@ def _barramento_usb(letra):
 
 
 def aviso_do_disco(tipo, pasta, nome):
-    return AVISO_DISCO % {"nome": nome, "pasta": pasta,
-                          "onde": TEXTOS_DO_DISCO[tipo]}
+    return tr(AVISO_DISCO) % {"nome": nome, "pasta": pasta,
+                          "onde": tr(TEXTOS_DO_DISCO[tipo])}
 
 
 def aviso_do_banco(onde, detalhe, nome):
-    return AVISO_BANCO % {"nome": nome, "onde": onde, "detalhe": detalhe}
+    return tr(AVISO_BANCO) % {"nome": nome, "onde": onde, "detalhe": detalhe}
 
 
 # ------------------------------------------------- erro visto durante o uso

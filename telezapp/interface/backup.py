@@ -138,7 +138,7 @@ class DialogoBackup(wx.Dialog):
                 return
         if "conversas" in self.partes() and "contas" not in self.partes():
             r = wx.MessageBox(
-                bk.AVISO_CONVERSAS_SEM_CONTAS + tr(" Marque também Contas e "
+                tr(bk.AVISO_CONVERSAS_SEM_CONTAS) + tr(" Marque também Contas e "
                 "sessões para levá-las a outra instalação. Fazer o backup "
                 "sem as contas?"), tr("Fazer backup"),
                 wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, self)
@@ -178,7 +178,7 @@ class DialogoRestaurar(wx.Dialog):
             0, wx.ALL, 10)
         self.caixas = {}
         for parte in manifesto.partes:
-            rotulo = bk.NOMES_PARTES[parte]
+            rotulo = tr(bk.NOMES_PARTES[parte])
             if parte == "configuracoes" and manifesto.formato < 2:
                 rotulo = (tr("Configurações do TeleZapp, com os atalhos e os "
                           "sons (as opções da janela de Configurações)"))

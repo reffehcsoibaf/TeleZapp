@@ -12,6 +12,7 @@ num so lugar.
 """
 import random
 from dataclasses import dataclass
+from telezapp.nucleo.traducao import tr
 
 WHATSAPP = "whatsapp"
 WA_RAPIDOS = 50                 # mensagens por conversa que saem logo
@@ -46,13 +47,13 @@ def avaliar(n_itens, destinos):
               na_fila=wa - rapidos)
     if p.na_fila:
         p.confirmar = (
-            "Isso são %d envios pelo WhatsApp. Para não fazer o WhatsApp "
+            tr("Isso são %d envios pelo WhatsApp. Para não fazer o WhatsApp "
             "restringir a sua conta, saem logo, com uma pausa de poucos "
             "segundos, até %d mensagens por conversa e para até %d conversas "
             "por vez (%d envios). Os outros %d ficam numa fila e saem "
             "devagar, cerca de 4 por minuto. No total levam cerca de %s. "
             "Mantenha o TeleZapp aberto (pode ficar em segundo plano). "
-            "Continuar?" % (wa, WA_RAPIDOS, WA_CONVERSAS_RAPIDAS, rapidos,
+            "Continuar?") % (wa, WA_RAPIDOS, WA_CONVERSAS_RAPIDAS, rapidos,
                             p.na_fila, duracao_estimada(rapidos, p.na_fila)))
     return p
 

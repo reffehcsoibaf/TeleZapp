@@ -9,6 +9,7 @@ import time
 import zipfile
 
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import tr
 
 NOME_TEXTO = "conversa.txt"
 PASTA_MIDIAS = "midias"
@@ -26,7 +27,7 @@ def nome_sugerido(conv):
 
 def _quando(ts):
     return time.strftime("%d/%m/%Y %H:%M:%S", time.localtime(ts)) \
-        if ts else "sem data"
+        if ts else tr("sem data")
 
 
 def linha(msg, arquivo="", autor=None):
@@ -74,8 +75,8 @@ def gravar_zip(caminho, conv, mensagens, caminho_da_midia, progresso=None,
                     msg, conv, nome_do_remetente)))
                 if progresso and i % 50 == 0:
                     progresso(i, len(mensagens))
-            cabecalho = "Conversa com %s (%s)\nSalva em %s\n%d mensagens, " \
-                "%d mídias\n\n" % (
+            cabecalho = tr("Conversa com %s (%s)\nSalva em %s\n%d mensagens, " \
+                "%d mídias\n\n") % (
                     conv.nome, m.SERVICOS.get(conv.servico, conv.servico),
                     _quando(time.time()), len(mensagens), n_midias)
             z.writestr(NOME_TEXTO, (cabecalho + "\n".join(linhas) +

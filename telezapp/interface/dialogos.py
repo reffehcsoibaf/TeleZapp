@@ -1098,7 +1098,7 @@ def escolher_historico(pai, opcoes):
         pai, tr("Escolha até onde o WhatsApp deve trazer as mensagens antigas "
         "para o TeleZapp. Isso só pode ser escolhido agora, antes de "
         "conectar. Quem decide no fim é o celular: ele pode mandar menos."),
-        tr("Mensagens antigas para trazer"), [opcoes[k][0] for k in chaves])
+        tr("Mensagens antigas para trazer"), [tr(opcoes[k][0]) for k in chaves])
     try:
         if dlg.ShowModal() != wx.ID_OK:
             return None

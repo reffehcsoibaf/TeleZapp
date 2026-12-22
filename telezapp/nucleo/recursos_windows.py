@@ -13,16 +13,17 @@ import logging
 import os
 import subprocess
 import sys
+from telezapp.nucleo.traducao import n_
 
 log = logging.getLogger("telezapp.recursos")
 
-BIOMETRIA_AUSENTE = ("Não foi identificado nenhum dispositivo de biometria "
-                     "neste computador.")
-LOCAL_AUSENTE = ("Não foi identificado nenhum dispositivo de localização "
-                 "neste computador.")
-LOCAL_BLOQUEADO = ("O Windows não deixou o TeleZapp usar a localização. Veja "
+BIOMETRIA_AUSENTE = (n_("Não foi identificado nenhum dispositivo de biometria "
+                     "neste computador."))
+LOCAL_AUSENTE = (n_("Não foi identificado nenhum dispositivo de localização "
+                 "neste computador."))
+LOCAL_BLOQUEADO = (n_("O Windows não deixou o TeleZapp usar a localização. Veja "
                    "em Configurações do Windows, Privacidade e segurança, "
-                   "Localização.")
+                   "Localização."))
 AJUSTES_BIOMETRIA = "ms-settings:signinoptions"
 AJUSTES_LOCAL = "ms-settings:privacy-location"
 

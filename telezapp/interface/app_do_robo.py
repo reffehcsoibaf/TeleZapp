@@ -288,7 +288,7 @@ class JanelaAppDoRobo(wx.Frame):
     def acesso_a_biometria(self, motivo):
         def pronto(ok):
             if not ok:
-                self._falar(recursos.BIOMETRIA_AUSENTE)
+                self._falar(tr(recursos.BIOMETRIA_AUSENTE))
             elif wx.MessageBox(
                     tr("%s quer usar a biometria do Windows. %s\nPermitir?") % (
                         self.titulo, motivo), NOME,
@@ -307,7 +307,7 @@ class JanelaAppDoRobo(wx.Frame):
 
         def pronto(r):
             if r == "ausente":
-                self._falar(recursos.BIOMETRIA_AUSENTE)
+                self._falar(tr(recursos.BIOMETRIA_AUSENTE))
             if r == "ok":
                 self.responder("biometry_auth_requested", {
                     "status": "authorized",
@@ -358,9 +358,9 @@ class JanelaAppDoRobo(wx.Frame):
         def pronto(r):
             r = r or {"situacao": "ausente"}
             if r["situacao"] != "ok":
-                self._falar(recursos.LOCAL_BLOQUEADO
+                self._falar(tr(recursos.LOCAL_BLOQUEADO)
                             if r["situacao"] == "negado"
-                            else recursos.LOCAL_AUSENTE)
+                            else tr(recursos.LOCAL_AUSENTE))
                 self.responder("location_requested", {"available": False})
                 return
             self.responder("location_requested", {

@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 import traceback
+from telezapp.nucleo.traducao import tr
 
 
 _ARQUIVO_FALHA = None      # mantido aberto para o faulthandler
@@ -316,8 +317,8 @@ def main():
     except Exception:
         log.error("falha ao carregar os componentes:\n%s",
                   traceback.format_exc())
-        caixa_de_erro("O %s não conseguiu carregar os componentes. Rode o "
-                      "iniciar-telezapp.bat de novo. Detalhes no log:\n%s"
+        caixa_de_erro(tr("O %s não conseguiu carregar os componentes. Rode o "
+                      "iniciar-telezapp.bat de novo. Detalhes no log:\n%s")
                       % (NOME, arquivo_log))
         return 1
 
@@ -337,11 +338,11 @@ def main():
             log.warning("a atualização anterior não conseguiu trocar a pasta "
                         "do programa")
             wx.MessageBox(
-                "A atualização não terminou, porque a pasta do %s estava em "
+                tr("A atualização não terminou, porque a pasta do %s estava em "
                 "uso, e esta continua sendo a versão %s. Feche o programa, "
                 "confira no Gerenciador de Tarefas se ele não ficou aberto e "
                 "tente de novo. Se continuar, baixe o instalador na página "
-                "do projeto." % (NOME, VERSAO), NOME,
+                "do projeto.") % (NOME, VERSAO), NOME,
                 wx.OK | wx.ICON_WARNING)
         atualizador.limpar_restos(programa)     # sobras de uma atualizacao
         from telezapp.interface.instalacao import mostrar_boas_vindas
@@ -361,7 +362,7 @@ def main():
                  "pedi a ele que mostre a janela" if avisou
                  else "não consegui avisá-lo")
         if not avisou:
-            wx.MessageBox("O %s já está aberto." % NOME, NOME,
+            wx.MessageBox(tr("O %s já está aberto.") % NOME, NOME,
                           wx.OK | wx.ICON_INFORMATION)
         return 0
     # so depois de saber que e a unica aberta: a marca de quem ainda esta
@@ -383,9 +384,9 @@ def main():
             log.info("backup restaurado: %s", ", ".join(trocadas))
     except Exception:
         log.error("falha ao restaurar o backup:\n%s", traceback.format_exc())
-        caixa_de_erro("O %s não conseguiu terminar de restaurar o backup. "
+        caixa_de_erro(tr("O %s não conseguiu terminar de restaurar o backup. "
                       "O que havia antes está na pasta antes-da-restauracao, "
-                      "dentro da pasta de dados. Detalhes no log:\n%s"
+                      "dentro da pasta de dados. Detalhes no log:\n%s")
                       % (NOME, arquivo_log))
 
     # seguranca ao entrar: antes de abrir o banco e as contas
@@ -405,8 +406,8 @@ def main():
             return 0
     except Exception:
         log.error("falha na seguranca ao entrar:\n%s", traceback.format_exc())
-        caixa_de_erro("O %s não conseguiu conferir a proteção ao entrar e "
-                      "não vai abrir. Detalhes no log:\n%s" % (NOME,
+        caixa_de_erro(tr("O %s não conseguiu conferir a proteção ao entrar e "
+                      "não vai abrir. Detalhes no log:\n%s") % (NOME,
                                                                 arquivo_log))
         return 1
 
@@ -440,8 +441,8 @@ def main():
                                       janela.contas.provedor)
     except Exception:
         log.error("falha ao montar a janela:\n%s", traceback.format_exc())
-        caixa_de_erro("O %s não conseguiu abrir a janela. Detalhes no log:"
-                      "\n%s" % (NOME, arquivo_log))
+        caixa_de_erro(tr("O %s não conseguiu abrir a janela. Detalhes no log:"
+                      "\n%s") % (NOME, arquivo_log))
         return 1
 
     def sessao_do_windows(evt):

@@ -261,7 +261,7 @@ class ModeloConfiguracoes:
         achados = [d for d in (
             _destinos_da_lista("lista_conversas", "Lista de conversas", lc) +
             _destinos_da_lista("lista_mensagens", "Lista de mensagens", lm) +
-            _destinos_da_lista("aviso_nova", "Aviso de mensagem nova",
+            _destinos_da_lista("aviso_nova", tr("Aviso de mensagem nova"),
                                _aviso()) +
             [Destino(tr("Filtros: ativar e criar filtros personalizados"),
                      "filtros", "", tr("Abre a janela Filtros."),

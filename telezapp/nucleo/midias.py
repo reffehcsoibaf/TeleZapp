@@ -18,22 +18,23 @@ from telezapp.nucleo import eventos as ev
 from telezapp.nucleo import saude_dados
 from telezapp.provedores.base import (CelularSemResposta, DownloadCancelado,
                                        ErroMidia)
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.midias")
 
 PRONTA, INICIADO, EM_ANDAMENTO = "pronta", "iniciado", "em andamento"
 LIMPA = "limpa"
-TEXTO_LIMPA = ("Esta mídia foi limpada e só volta com um novo pareamento "
-               "da conta.")
+TEXTO_LIMPA = (n_("Esta mídia foi limpada e só volta com um novo pareamento "
+               "da conta."))
 
 
 # Num lote, o celular que parou de responder faz esperar, nao falhar: de quanto
 # em quanto tempo tenta de novo e depois de quanto tempo desiste (segundos)
 ESPERA_PELO_CELULAR = 20
 DESISTIR_DO_CELULAR = 1800
-TEXTO_CELULAR_PAROU = ("O celular parou de responder. Desbloqueie o celular e "
+TEXTO_CELULAR_PAROU = (n_("O celular parou de responder. Desbloqueie o celular e "
                        "deixe o WhatsApp aberto: os downloads continuam "
-                       "sozinhos quando ele voltar.")
+                       "sozinhos quando ele voltar."))
 
 
 class _Andamento:
@@ -99,7 +100,7 @@ class GerenteMidias:
         except sqlite3.DatabaseError as erro:
             # banco danificado: a conversa tem de abrir mesmo assim, so
             # sem saber das midias ja baixadas (a janela avisa uma vez)
-            if saude_dados.registrar_erro_do_banco(erro, "as mídias"):
+            if saude_dados.registrar_erro_do_banco(erro, tr("as mídias")):
                 return None
             raise
         if reg is None:
@@ -244,7 +245,7 @@ class GerenteMidias:
         try:
             provedor = self.provedor_de(msg.conta_id)
             if provedor is None:
-                raise ErroMidia("A conta não está ativa.")
+                raise ErroMidia(tr("A conta não está ativa."))
             if a.cancelar.is_set():
                 raise DownloadCancelado()
             resultado["caminho"] = self._baixar_esperando_o_celular(
@@ -262,8 +263,8 @@ class GerenteMidias:
             resultado["motivo"] = e.motivo
         except Exception:
             log.exception("erro ao baixar mídia")
-            resultado["erro"] = ("Não foi possível baixar a mídia. Os "
-                                 "detalhes estão no log.")
+            resultado["erro"] = (tr("Não foi possível baixar a mídia. Os "
+                                 "detalhes estão no log."))
         finally:
             with self._trava:
                 self._ativos.pop(msg.chave, None)

@@ -13,6 +13,7 @@ import uuid
 from telezapp import VERSAO, config
 from telezapp.nucleo import modelos
 from telezapp.nucleo.atualizacao import abrir_url
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.relatos")
 
@@ -32,10 +33,10 @@ class ErroRelato(Exception):
 
 VIAS = (("telegram", "Telegram"), ("whatsapp", "WhatsApp"),
         ("email", "E-mail"))
-DICAS = {"telegram": "Contato: seu usuário do Telegram, como @fulano "
-                     "(não use o número)",
-         "whatsapp": "Contato: seu número de WhatsApp com DDD",
-         "email": "Contato: seu endereço de e-mail"}
+DICAS = {"telegram": n_("Contato: seu usuário do Telegram, como @fulano "
+                     "(não use o número)"),
+         "whatsapp": n_("Contato: seu número de WhatsApp com DDD"),
+         "email": n_("Contato: seu endereço de e-mail")}
 
 
 def via_de(contato):
@@ -58,16 +59,16 @@ def conferir_telefone(fone):
         # celular: DDD + 9 + 8 digitos; fixo ou celular antigo: DDD + 8
         if not (ddd_ok and ((len(n) == 11 and n[2] == "9")
                             or (len(n) == 10 and n[2] in "2345678"))):
-            return ("Esse número não parece do Brasil. Ele deve ter o DDD e "
+            return (tr("Esse número não parece do Brasil. Ele deve ter o DDD e "
                     "mais 8 ou 9 dígitos, como 21 99999-8888. Confira se não "
-                    "falta ou sobra algum dígito.")
+                    "falta ou sobra algum dígito."))
     elif d.startswith("351"):
         n = d[3:]
         if not (len(n) == 9 and n[0] in "29"):
-            return ("Esse número não parece de Portugal. Ele deve ter 9 "
+            return (tr("Esse número não parece de Portugal. Ele deve ter 9 "
                     "dígitos e começar com 9 (celular) ou 2, como "
                     "+351 912 345 678. Confira se não falta ou sobra algum "
-                    "dígito.")
+                    "dígito."))
     return ""
 
 
@@ -78,14 +79,14 @@ def contato_de(via, valor):
     nome = dict(VIAS).get(via, via)
     if via == "email":
         if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", t):
-            return "", "Escreva o e-mail completo, como nome@exemplo.com."
+            return "", tr("Escreva o e-mail completo, como nome@exemplo.com.")
         return "%s: %s" % (nome, t), ""
     if via == "telegram" and t and not re.search(r"[A-Za-z_]", t):
         # so respondo no Telegram a quem tem @usuario: numero so de quem
         # esta nos meus contatos
-        return "", ("No Telegram escreva o seu @usuario, como @fulano. "
+        return "", (tr("No Telegram escreva o seu @usuario, como @fulano. "
                     "Número de telefone não funciona aqui; se preferir "
-                    "usar o número, escolha WhatsApp.")
+                    "usar o número, escolha WhatsApp."))
     if via == "whatsapp":
         fone = modelos.normalizar_telefone(t)
         # sem "+" ou "00" o numero precisa ter o DDD (10 ou 11 digitos, e o
@@ -94,16 +95,16 @@ def contato_de(via, valor):
         digitos = re.sub(r"\D", "", t)
         sem_pais = not t.startswith(("+", "00"))
         if fone is None or (sem_pais and len(digitos) < 10):
-            return "", ("Escreva o número com DDD, como 21 99999-8888. "
-                        "Fora do Brasil, comece com + e o código do país.")
+            return "", (tr("Escreva o número com DDD, como 21 99999-8888. "
+                        "Fora do Brasil, comece com + e o código do país."))
         conferir = conferir_telefone(fone)
         if conferir:
             return "", conferir
         return "%s: %s" % (nome, fone), ""
     usuario = t[1:] if t.startswith("@") else t
     if not re.fullmatch(r"[A-Za-z0-9_]{5,32}", usuario):
-        return "", ("Escreva o usuário do Telegram, como @fulano (de 5 a 32 "
-                    "letras, números ou _).")
+        return "", (tr("Escreva o usuário do Telegram, como @fulano (de 5 a 32 "
+                    "letras, números ou _)."))
     return "%s: @%s" % (nome, usuario), ""
 
 
@@ -172,15 +173,15 @@ def enviar(tipo, nome, contato, descricao, quando, com_logs, abrir=abrir_url,
            pasta_logs=None):
     """Manda o relato. ErroRelato com o motivo, se nao der."""
     if logs_obrigatorios(tipo) and not com_logs:
-        raise ErroRelato("Para relatar um problema os logs são obrigatórios. "
-                         "Use Enviar com os logs.")
+        raise ErroRelato(tr("Para relatar um problema os logs são obrigatórios. "
+                         "Use Enviar com os logs."))
     logs = juntar_logs(pasta_logs) if com_logs else []
     if logs_obrigatorios(tipo) and not logs:
-        raise ErroRelato("Não achei logs para enviar. Um relato de problema "
+        raise ErroRelato(tr("Não achei logs para enviar. Um relato de problema "
                          "precisa deles: abra o programa, repita o que "
-                         "aconteceu e envie de novo.")
+                         "aconteceu e envie de novo."))
     if not descricao.strip() and not logs:
-        raise ErroRelato("Não achei logs para enviar. Escreva a descrição.")
+        raise ErroRelato(tr("Não achei logs para enviar. Escreva a descrição."))
     campos = {"tipo": tipo, "nome": nome, "contato": contato,
               "descricao": descricao.strip() or SEM_DESCRICAO,
               "quando": quando, "versao": VERSAO}
@@ -200,8 +201,8 @@ def enviar(tipo, nome, contato, descricao, quando, com_logs, abrir=abrir_url,
             motivo = json.loads(e.read().decode("utf-8")).get("erro")
         except (OSError, ValueError, AttributeError):
             motivo = ""
-        raise ErroRelato(motivo or "O envio foi recusado (erro %d)." % e.code)
+        raise ErroRelato(motivo or tr("O envio foi recusado (erro %d).") % e.code)
     except OSError as e:
         log.warning("relato não enviado: %s", type(e).__name__)
-        raise ErroRelato("Não consegui enviar agora. Confira a internet e "
-                         "tente de novo.")
+        raise ErroRelato(tr("Não consegui enviar agora. Confira a internet e "
+                         "tente de novo."))

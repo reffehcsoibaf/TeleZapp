@@ -21,11 +21,11 @@ from telezapp.nucleo.traducao import n_, tr
 def texto_de_remocao(saem):
     """O aviso antes de tirar modulos de uma instalacao que ja existe."""
     linhas = [tr("Estes módulos serão removidos desta instalação:"), ""]
-    linhas += ["- " + modulos.modulo(c).nome for c in saem]
+    linhas += ["- " + tr(modulos.modulo(c).nome) for c in saem]
     for c in saem:
         aviso = modulos.aviso_de_remocao(c)
         if aviso:
-            linhas += ["", "%s: %s" % (modulos.modulo(c).nome, aviso)]
+            linhas += ["", "%s: %s" % (tr(modulos.modulo(c).nome), tr(aviso))]
     linhas += ["", tr("As contas e os dados continuam guardados, e você pode "
                "instalar os módulos de novo quando quiser. Continuar?")]
     return "\n".join(linhas)
@@ -143,8 +143,8 @@ class DialogoInstalacao(wx.Dialog):
         self.rotulo_modulos = wx.StaticText(self, label=tr("Módulos a instalar"))
         lay.Add(self.rotulo_modulos, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         for m in modulos.MODULOS:
-            caixa = wx.CheckBox(self, label="%s: %s" % (m.nome, m.descricao),
-                                name=m.nome)
+            caixa = wx.CheckBox(self, label="%s: %s" % (tr(m.nome), tr(m.descricao)),
+                                name=tr(m.nome))
             caixa.SetValue(m.codigo in marcados)
             self.Bind(wx.EVT_CHECKBOX, self._acertar_modulos, caixa)
             self.caixas_modulos[m.codigo] = caixa
@@ -389,7 +389,7 @@ class DialogoBoasVindas(wx.Dialog):
         if fonte is None:
             boas_vindas += " " + tr(FRASE_SEM_INSTALAR)
         texto = wx.StaticText(self, label=(
-            boas_vindas + "\n\n" + copia_oficial.AVISO_CANAIS))
+            boas_vindas + "\n\n" + tr(copia_oficial.AVISO_CANAIS)))
         texto.Wrap(460)
         lay.Add(texto, 0, wx.ALL, 12)
         self.botoes = {}
@@ -428,8 +428,8 @@ class DialogoBoasVindas(wx.Dialog):
     def _alertar_instalador(self, estado):
         wx.MessageBox(
             tr("%s\n\n%s\n\nSó continue se você confia em quem lhe enviou este "
-            "arquivo.") % (copia_oficial.TEXTOS_DO_ESTADO[estado],
-                          copia_oficial.AVISO_CANAIS),
+            "arquivo.") % (tr(copia_oficial.TEXTOS_DO_ESTADO[estado]),
+                          tr(copia_oficial.AVISO_CANAIS)),
             tr("Instalador não oficial"), wx.OK | wx.ICON_WARNING, self)
 
     def _clicou(self, chave):

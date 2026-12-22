@@ -14,6 +14,7 @@ lista de alternativas por consulta e o erro do WhatsApp chega até a pessoa.
 import json
 import re
 from dataclasses import dataclass
+from telezapp.nucleo.traducao import n_, tr
 
 # Consultas MEX por tarefa: (id, campo da resposta). A ordem importa: primeiro
 # os ids da tabela de consultas do whatsmeow (a versao do WhatsApp que o
@@ -32,10 +33,10 @@ LISTA = (("8629852843766813", "xwa2_newsletters_directory_list"),
 CATEGORIAS = (
     ("", "Todas as categorias"), ("NEWS", "Notícias"),
     ("SPORTS", "Esportes"), ("ENTERTAINMENT", "Entretenimento"),
-    ("BUSINESS", "Negócios"), ("LIFESTYLE", "Estilo de vida"),
+    ("BUSINESS", "Negócios"), ("LIFESTYLE", n_("Estilo de vida")),
     ("ORGANIZATIONS", "Organizações"), ("PEOPLE", "Pessoas"))
 VISOES = (
-    ("RECOMMENDED", "Recomendados"), ("TRENDING", "Em alta"),
+    ("RECOMMENDED", "Recomendados"), ("TRENDING", n_("Em alta")),
     ("POPULAR", "Populares"), ("NEW", "Novos"))
 
 PREFIXO_CONVITE = "https://whatsapp.com/channel/"
@@ -328,14 +329,14 @@ def texto_das_publicacoes(canal_nome, itens):
     """O texto da janela "Ver publicações": da mais nova para a mais antiga.
     itens: [(id no servidor, tipo, texto, visualizacoes)]."""
     if not itens:
-        return "%s não tem publicações para mostrar." % (
+        return tr("%s não tem publicações para mostrar.") % (
             canal_nome or "Este canal")
-    linhas = ["Últimas %d publicações de %s, da mais nova para a mais "
-              "antiga." % (len(itens), canal_nome or "este canal"), ""]
+    linhas = [tr("Últimas %d publicações de %s, da mais nova para a mais "
+              "antiga.") % (len(itens), canal_nome or "este canal"), ""]
     for n, (_sid, tipo, texto, vistas) in enumerate(itens, 1):
         cabeca = "%d. %s" % (n, tipo)
         if vistas:
-            cabeca += " (%d visualizações)" % vistas
+            cabeca += tr(" (%d visualizações)") % vistas
         linhas.append(cabeca + (": " + texto.strip() if texto.strip()
                                 else "."))
     return "\n".join(linhas)
@@ -344,14 +345,14 @@ def texto_das_publicacoes(canal_nome, itens):
 def linha(c, limite_descricao=120):
     """A linha do canal na lista: nome, verificado, seguidores, se já segue e
     o começo da descrição."""
-    partes = [c.nome or "Canal sem nome"]
+    partes = [c.nome or tr("Canal sem nome")]
     if c.verificado:
         partes.append("verificado")
     s = seguidores_por_extenso(c.seguidores)
     if s:
         partes.append(s)
     if c.seguindo:
-        partes.append("você já segue")
+        partes.append(tr("você já segue"))
     texto = ", ".join(partes)
     d = " ".join(c.descricao.split())
     if d:
@@ -364,5 +365,5 @@ def linha(c, limite_descricao=120):
 def resumo(n):
     """O que dizer quando a busca termina."""
     if n == 0:
-        return "Nenhum canal encontrado."
+        return tr("Nenhum canal encontrado.")
     return "1 canal encontrado." if n == 1 else "%d canais encontrados." % n

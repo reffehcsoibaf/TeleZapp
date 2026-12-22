@@ -4,6 +4,7 @@
 historia (Telegram), antes de enviar. Sem wx, para testar."""
 from telezapp.midia import envio
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo.traducao import tr
 
 LIMITE_TEXTO = {"whatsapp": 700, "telegram": 200}
 LIMITE_MENCOES = 5
@@ -18,11 +19,11 @@ def validar(servico, texto, caminho, voz=False):
     anexo = None
     if caminho and voz:
         if servico == "telegram":
-            return None, texto, ("No Telegram a história não aceita mensagem "
-                                 "de voz; use uma foto ou um vídeo.")
+            return None, texto, (tr("No Telegram a história não aceita mensagem "
+                                 "de voz; use uma foto ou um vídeo."))
         if texto:
-            return None, texto, ("A mensagem de voz não leva texto. Apague o "
-                                 "texto ou tire a gravação.")
+            return None, texto, (tr("A mensagem de voz não leva texto. Apague o "
+                                 "texto ou tire a gravação."))
         try:
             return envio.preparar(caminho, voz=True, temporario=True), "", ""
         except envio.ErroEnvio as e:
@@ -33,16 +34,16 @@ def validar(servico, texto, caminho, voz=False):
         except envio.ErroEnvio as e:
             return None, texto, str(e)
         if anexo.tipo not in (m.FOTO, m.VIDEO):
-            return None, texto, ("Só dá para publicar foto ou vídeo. Escolha "
-                                 "um arquivo JPG, PNG, WEBP, MP4 ou MOV.")
+            return None, texto, (tr("Só dá para publicar foto ou vídeo. Escolha "
+                                 "um arquivo JPG, PNG, WEBP, MP4 ou MOV."))
     if anexo is None and not texto:
-        return None, texto, ("Escreva o texto, escolha uma foto ou vídeo ou "
-                             "grave a voz.")
+        return None, texto, (tr("Escreva o texto, escolha uma foto ou vídeo ou "
+                             "grave a voz."))
     if anexo is None and servico == "telegram":
-        return None, texto, ("No Telegram a história precisa de uma foto ou "
-                             "de um vídeo; o texto vai de legenda.")
+        return None, texto, (tr("No Telegram a história precisa de uma foto ou "
+                             "de um vídeo; o texto vai de legenda."))
     limite = LIMITE_TEXTO.get(servico, 700)
     if len(texto) > limite:
-        return None, texto, ("O texto passa de %d letras (tem %d)." % (
+        return None, texto, (tr("O texto passa de %d letras (tem %d).") % (
             limite, len(texto)))
     return anexo, texto, ""

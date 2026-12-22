@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Fábio Scheffer Moraes
 """Contas pequenas dos robos do Telegram, sem wx nem rede."""
 import re
+from telezapp.nucleo.traducao import n_
 
 # moedas sem casas decimais; as demais do Telegram usam duas
 SEM_CENTAVOS = {"JPY", "KRW", "VND", "CLP", "ISK", "UGX", "PYG", "RWF"}
@@ -22,8 +23,8 @@ def ler_coordenadas(texto):
 CAMPOS_DE_ENDERECO = (
     ("rua1", "Endereço", True), ("rua2", "Complemento", False),
     ("cidade", "Cidade", True), ("estado", "Estado", False),
-    ("pais", "País, em duas letras (como BR)", True),
-    ("cep", "CEP ou código postal", True))
+    ("pais", n_("País, em duas letras (como BR)"), True),
+    ("cep", n_("CEP ou código postal"), True))
 
 
 def campos_pedidos(pede):

@@ -25,21 +25,21 @@ from dataclasses import dataclass, field
 import pyzipper
 
 from telezapp import VERSAO, config
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.backup")
 
 PARTES = (
-    ("configuracoes", "Configurações do TeleZapp (as opções da janela de "
-                      "Configurações, fora os atalhos e os sons)"),
-    ("atalhos", "Atalhos personalizados (as teclas que você escolheu)"),
-    ("sons", "Configurações de sons (o pacote escolhido, os sons ligados e "
-             "desligados e os sons que você importou)"),
-    ("filtros", "Filtros personalizados da lista de conversas"),
-    ("contas", "Contas e sessões, com o código secreto das conversas "
-               "trancadas (dão acesso às suas contas)"),
+    ("configuracoes", n_("Configurações do TeleZapp (as opções da janela de "
+                      "Configurações, fora os atalhos e os sons)")),
+    ("atalhos", n_("Atalhos personalizados (as teclas que você escolheu)")),
+    ("sons", n_("Configurações de sons (o pacote escolhido, os sons ligados e "
+             "desligados e os sons que você importou)")),
+    ("filtros", n_("Filtros personalizados da lista de conversas")),
+    ("contas", n_("Contas e sessões, com o código secreto das conversas "
+               "trancadas (dão acesso às suas contas)")),
     ("conversas", "Conversas, mensagens e contatos guardados"),
-    ("midias", "Mídias baixadas"),
+    ("midias", n_("Mídias baixadas")),
 )
 NOMES_PARTES = dict(PARTES)
 
@@ -334,11 +334,11 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
     midias. Em erro apaga o arquivo parcial e deixa a excecao subir."""
     partes = [p for p, _ in PARTES if p in partes]
     if not partes:
-        raise ErroBackup("Escolha pelo menos uma parte para o backup.")
+        raise ErroBackup(tr("Escolha pelo menos uma parte para o backup."))
     raiz_antiga = pasta_contas or pasta_dados
     ids = None if contas is None else sorted(set(contas))
     if ids is not None and not ids:
-        raise ErroBackup("Escolha pelo menos uma conta para o backup.")
+        raise ErroBackup(tr("Escolha pelo menos uma conta para o backup."))
     temporarios = os.path.join(pasta_dados, "temp", "backup-%d" %
                                int(time.time()))
     os.makedirs(temporarios, exist_ok=True)
@@ -391,7 +391,7 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                     ensure_ascii=False, indent=1))
                 for parte in grupos:
                     resumo[parte] = 1
-                andou("Copiando as configurações")
+                andou(tr("Copiando as configurações"))
             if "configuracoes" in partes:
                 # as chaves de IA so vao dentro de um zip cifrado: sem senha
                 # ficariam legiveis para quem pegasse o arquivo
@@ -498,7 +498,7 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                                 origem, raiz).replace("\\", "/"),
                                 compress_type=pyzipper.ZIP_STORED)
                             n += 1
-                            andou("Copiando as mídias")
+                            andou(tr("Copiando as mídias"))
                 resumo["midias"] = n
     except BaseException:
         try:
@@ -519,14 +519,14 @@ def precisa_de_senha(arquivo):
         with pyzipper.AESZipFile(arquivo) as z:
             return any(i.flag_bits & 0x1 for i in z.infolist())
     except (pyzipper.BadZipFile, OSError):
-        raise ErroBackup("Este arquivo não é um backup do TeleZapp.")
+        raise ErroBackup(tr("Este arquivo não é um backup do TeleZapp."))
 
 
 def _abrir(arquivo, senha):
     try:
         z = pyzipper.AESZipFile(arquivo)
     except (pyzipper.BadZipFile, OSError):
-        raise ErroBackup("Este arquivo não é um backup do TeleZapp.")
+        raise ErroBackup(tr("Este arquivo não é um backup do TeleZapp."))
     if senha:
         z.setpassword(senha.encode("utf-8"))
     return z
@@ -540,17 +540,17 @@ def ler_manifesto(arquivo, senha=""):
         try:
             dados = json.loads(z.read(MANIFESTO).decode("utf-8"))
         except KeyError:
-            raise ErroBackup("Este arquivo não é um backup do TeleZapp.")
+            raise ErroBackup(tr("Este arquivo não é um backup do TeleZapp."))
         except RuntimeError:
             raise ErroBackup("Senha errada." if senha else
                              "Este backup tem senha.")
         except ValueError:
-            raise ErroBackup("O backup está danificado.")
+            raise ErroBackup(tr("O backup está danificado."))
     finally:
         z.close()
     if not isinstance(dados, dict) or not isinstance(dados.get("partes"),
                                                      list):
-        raise ErroBackup("Este arquivo não é um backup do TeleZapp.")
+        raise ErroBackup(tr("Este arquivo não é um backup do TeleZapp."))
     return Manifesto(str(dados.get("versao", "")),
                      float(dados.get("data") or 0),
                      [p for p in dados["partes"] if p in NOMES_PARTES],
@@ -565,7 +565,7 @@ def _extrair(z, nome, destino):
     """Extrai um item para `destino`, sem sair da pasta (zip malicioso)."""
     alvo = os.path.normpath(os.path.join(destino, *nome.split("/")))
     if not alvo.startswith(os.path.normpath(destino) + os.sep):
-        raise ErroBackup("O backup tem um caminho inválido.")
+        raise ErroBackup(tr("O backup tem um caminho inválido."))
     os.makedirs(os.path.dirname(alvo), exist_ok=True)
     with z.open(nome) as de, open(alvo, "wb") as para:
         shutil.copyfileobj(de, para, 1 << 20)
@@ -660,7 +660,7 @@ def restaurar(arquivo, senha, partes, pasta_dados, resultado=None,
     if parcial and ids is None:
         ids = list(manifesto.contas)
     if parcial and not ids:
-        raise ErroBackup("Escolha pelo menos uma conta para restaurar.")
+        raise ErroBackup(tr("Escolha pelo menos uma conta para restaurar."))
     espera = os.path.join(pasta_dados, ESPERA)
     shutil.rmtree(espera, ignore_errors=True)
     opcoes, em_espera = {}, []
@@ -689,11 +689,11 @@ def restaurar(arquivo, senha, partes, pasta_dados, resultado=None,
                         "midias": ("midias/",)}
             if parcial and "conversas" in escolhidas and                     "telezapp.db" in z.namelist() and                     _layout_com_separacao(pasta_dados):
                 raise ErroBackup(
-                    "Este backup é de só algumas contas e foi feito com os "
+                    tr("Este backup é de só algumas contas e foi feito com os "
                     "dados em um banco único, mas o TeleZapp está com os "
                     "dados de cada conta em pasta separada. Desmarque a "
                     "separação em Gerenciar contas, reabra o TeleZapp e "
-                    "restaure de novo.")
+                    "restaure de novo."))
 
             def a_extrair(parte):
                 return [nome for nome in z.namelist()
@@ -721,7 +721,7 @@ def restaurar(arquivo, senha, partes, pasta_dados, resultado=None,
                              "Este backup tem senha.")
         except (KeyError, ValueError, OSError, pyzipper.BadZipFile) as e:
             shutil.rmtree(espera, ignore_errors=True)
-            raise ErroBackup("O backup está danificado (%s)." %
+            raise ErroBackup(tr("O backup está danificado (%s).") %
                              type(e).__name__)
     finally:
         z.close()
@@ -737,9 +737,9 @@ def restaurar(arquivo, senha, partes, pasta_dados, resultado=None,
 
 
 AVISO_CONVERSAS_SEM_CONTAS = (
-    "As conversas só aparecem junto da conta a que pertencem. Sem as contas e "
+    n_("As conversas só aparecem junto da conta a que pertencem. Sem as contas e "
     "sessões, elas ficam guardadas, mas não aparecem em outra instalação nem "
-    "depois de parear a conta de novo.")
+    "depois de parear a conta de novo."))
 
 
 def _contas_do_banco(caminho):

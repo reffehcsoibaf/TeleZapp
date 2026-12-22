@@ -430,7 +430,7 @@ class DialogoEscolherPessoa(wx.Dialog):
             from telezapp.nucleo import nova_mensagem as nm
             self.ordem = wx.RadioBox(
                 self, label=tr("Ordenar por"),
-                choices=[r for _, r in nm.ORDENS], name=tr("Ordenar por"),
+                choices=[tr(r) for _, r in nm.ORDENS], name=tr("Ordenar por"),
                 majorDimension=1, style=wx.RA_SPECIFY_ROWS)
             lay.Add(self.ordem, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
             self.ordem.Bind(wx.EVT_RADIOBOX, lambda e: self._atualizar())

@@ -13,6 +13,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 from telezapp import SITE, VERSAO, versao_valida
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.atualizacao")
 
@@ -195,22 +196,22 @@ def motivo_da_falha(erro):
     """Por que a consulta falhou, em palavras, para a pessoa e para o log."""
     if isinstance(erro, urllib.error.HTTPError):
         if erro.code in (403, 429):
-            return ("o GitHub limitou as consultas feitas a partir deste "
-                    "endereço de internet; tente de novo daqui a uma hora")
-        return "o GitHub respondeu com o erro %d" % erro.code
+            return (tr("o GitHub limitou as consultas feitas a partir deste "
+                    "endereço de internet; tente de novo daqui a uma hora"))
+        return tr("o GitHub respondeu com o erro %d") % erro.code
     causa = getattr(erro, "reason", erro)
     if falha_de_certificado(erro):
-        return ("o Windows não confiou no certificado do GitHub; confira a "
+        return (tr("o Windows não confiou no certificado do GitHub; confira a "
                 "data e a hora do computador e o antivírus, ou baixe o "
-                "instalador pelo navegador, na página de download")
+                "instalador pelo navegador, na página de download"))
     if isinstance(causa, (socket.timeout, TimeoutError)):
-        return "o GitHub demorou demais para responder"
+        return tr("o GitHub demorou demais para responder")
     if isinstance(causa, socket.gaierror):
-        return ("não achei o endereço do GitHub; confira a conexão com a "
-                "internet e o DNS")
+        return (tr("não achei o endereço do GitHub; confira a conexão com a "
+                "internet e o DNS"))
     if isinstance(erro, ValueError):
-        return "a resposta do GitHub veio em um formato inesperado"
-    return "a conexão com o GitHub falhou (%s)" % type(causa).__name__
+        return tr("a resposta do GitHub veio em um formato inesperado")
+    return tr("a conexão com o GitHub falhou (%s)") % type(causa).__name__
 
 
 def novidades_da_pagina(pagina):
@@ -256,7 +257,7 @@ def _pelo_site(tempo=10):
         versao, "", final, False, "TeleZapp.zip", base + "TeleZapp.zip",
         base + "TeleZapp.zip.sha256", 0,
         [(versao, novidades or
-          "As novidades estão na página da versão: " + final)])
+          tr("As novidades estão na página da versão: ") + final)])
 
 
 def consultar(buscar=_buscar_json, pelo_site=None):
@@ -279,4 +280,4 @@ def consultar(buscar=_buscar_json, pelo_site=None):
                 log.warning("consulta pelo site tambem falhou: %s",
                             type(erro2).__name__)
         raise ErroAtualizacao(
-            "Não consegui consultar o GitHub: %s." % motivo)
+            tr("Não consegui consultar o GitHub: %s.") % motivo)

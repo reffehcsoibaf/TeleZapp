@@ -8,6 +8,7 @@ Uma combinacao e escrita sempre na forma canonica: modificadores na ordem
 Ctrl, Alt, Shift e depois a tecla ("Ctrl+Alt+Shift+F5")."""
 import re
 from dataclasses import dataclass
+from telezapp.nucleo.traducao import n_, tr
 
 MODIFICADORES = ("Ctrl", "Alt", "Shift")
 
@@ -26,26 +27,26 @@ _APELIDOS = {"control": "Ctrl", "ctrl": "Ctrl", "alt": "Alt",
 
 # o que o proprio programa ou o Windows ja usam: nao pode ser atalho
 _RESERVADAS = {
-    "Enter": "Enter envia a mensagem e abre os itens",
+    "Enter": n_("Enter envia a mensagem e abre os itens"),
     "Esc": "Esc volta e fecha",
     "Tab": "Tab navega entre os controles",
-    "Space": "Espaço marca e aperta botões",
+    "Space": n_("Espaço marca e aperta botões"),
     "Shift+Enter": "Shift Enter quebra a linha",
-    "Alt+Enter": "Alt Enter mostra os detalhes da mensagem",
+    "Alt+Enter": n_("Alt Enter mostra os detalhes da mensagem"),
     "Alt+F4": "Alt F4 fecha janelas no Windows",
-    "Alt+Tab": "Alt Tab troca de programa no Windows",
+    "Alt+Tab": n_("Alt Tab troca de programa no Windows"),
     "F10": "F10 abre o menu",
-    "Shift+F10": "Shift F10 abre o menu de contexto",
+    "Shift+F10": n_("Shift F10 abre o menu de contexto"),
     "Ctrl+A": "Control A seleciona tudo no texto",
     "Ctrl+C": "Control C copia",
     "Ctrl+V": "Control V cola",
     "Ctrl+X": "Control X recorta",
     "Ctrl+Z": "Control Z desfaz",
     "Ctrl+Y": "Control Y refaz",
-    "Ctrl+Alt+Delete": "Control Alt Delete é do Windows",
+    "Ctrl+Alt+Delete": n_("Control Alt Delete é do Windows"),
     "Ctrl+Esc": "Control Esc abre o menu Iniciar",
-    "Alt+Esc": "Alt Esc troca de programa no Windows",
-    "Alt+Space": "Alt Espaço abre o menu da janela",
+    "Alt+Esc": n_("Alt Esc troca de programa no Windows"),
+    "Alt+Space": n_("Alt Espaço abre o menu da janela"),
     "Delete": "Delete apaga",
     "Backspace": "Backspace apaga",
 }
@@ -101,15 +102,15 @@ def montar(ctrl, alt, shift, tecla):
 def problema(canon):
     """Por que a combinacao nao serve de atalho, ou "" se serve."""
     if canon is None:
-        return "Essa combinação de teclas não é válida."
+        return tr("Essa combinação de teclas não é válida.")
     if canon in _RESERVADAS:
-        return "%s." % _RESERVADAS[canon]
+        return "%s." % tr(_RESERVADAS[canon])
     ctrl, alt, shift, tecla = partes(canon)
     if tecla in TECLAS_F:
         return ""
     if not (ctrl or alt):
-        return ("Use Control ou Alt junto com a tecla (ou uma tecla de F1 a "
-                "F12), para não atrapalhar quem digita.")
+        return (tr("Use Control ou Alt junto com a tecla (ou uma tecla de F1 a "
+                "F12), para não atrapalhar quem digita."))
     return ""
 
 
@@ -244,14 +245,14 @@ def _sem_acento(texto):
 # como cada tecla aparece e e falada em portugues (a combinacao guardada e a
 # forma canonica, em ingles, que o wx entende)
 NOMES_DAS_TECLAS = {
-    "Up": "Seta para cima", "Down": "Seta para baixo",
-    "Left": "Seta para a esquerda", "Right": "Seta para a direita",
-    "PgUp": "Page Up", "PgDn": "Page Down", "Space": "Espaço",
+    "Up": n_("Seta para cima"), "Down": n_("Seta para baixo"),
+    "Left": n_("Seta para a esquerda"), "Right": n_("Seta para a direita"),
+    "PgUp": "Page Up", "PgDn": "Page Down", "Space": n_("Espaço"),
     "Esc": "Esc", "Backspace": "Backspace", "Delete": "Delete",
-    "Insert": "Insert", ",": "vírgula", ".": "ponto", ";": "ponto e vírgula",
-    "/": "barra", "\\": "barra invertida", "-": "menos", "=": "igual",
-    "`": "crase", "'": "apóstrofo", "[": "abre colchete",
-    "]": "fecha colchete"}
+    "Insert": "Insert", ",": n_("vírgula"), ".": n_("ponto"), ";": n_("ponto e vírgula"),
+    "/": n_("barra"), "\\": n_("barra invertida"), "-": n_("menos"), "=": n_("igual"),
+    "`": n_("crase"), "'": n_("apóstrofo"), "[": n_("abre colchete"),
+    "]": n_("fecha colchete")}
 SIMBOLOS_NA_TELA = {",": ",", ".": ".", ";": ";", "/": "/", "\\": "\\",
                     "-": "-", "=": "=", "`": "`", "'": "'", "[": "[",
                     "]": "]"}
@@ -264,7 +265,7 @@ def exibir(canon):
         return ""
     partes_ = canon.split("+")
     return "+".join(
-        SIMBOLOS_NA_TELA.get(p, NOMES_DAS_TECLAS.get(p, p))
+        SIMBOLOS_NA_TELA.get(p, tr(NOMES_DAS_TECLAS.get(p, p)))
         for p in partes_)
 
 

@@ -18,6 +18,7 @@ import urllib.request
 
 from telezapp import VERSAO
 from telezapp.nucleo.ia.provedores import ErroIA
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger(__name__)
 
@@ -44,10 +45,10 @@ def http_padrao(metodo, url, cabecalhos, corpo):
             detalhe = b""
         return e.code, {k.lower(): v for k, v in e.headers.items()}, detalhe
     except TimeoutError:
-        raise ErroIA("tempo", "O envio do arquivo ao Gemini demorou demais.")
+        raise ErroIA("tempo", tr("O envio do arquivo ao Gemini demorou demais."))
     except (urllib.error.URLError, OSError):
-        raise ErroIA("rede", "Não consegui falar com o provedor. Veja a "
-                             "conexão com a internet.")
+        raise ErroIA("rede", tr("Não consegui falar com o provedor. Veja a "
+                             "conexão com a internet."))
 
 
 def _falhou(codigo, corpo):
@@ -60,7 +61,7 @@ def _json(corpo):
     try:
         return json.loads(corpo.decode("utf-8"))
     except ValueError:
-        raise ErroIA("resposta", "A resposta do provedor não é válida.")
+        raise ErroIA("resposta", tr("A resposta do provedor não é válida."))
 
 
 def subir(caminho, mime, chave, http=http_padrao, dormir=time.sleep):
@@ -100,14 +101,14 @@ def subir(caminho, mime, chave, http=http_padrao, dormir=time.sleep):
                 break
     nome = arquivo.get("name", "")
     if not nome:
-        raise ErroIA("resposta", "O Gemini não confirmou o arquivo enviado.")
+        raise ErroIA("resposta", tr("O Gemini não confirmou o arquivo enviado."))
     # video e audio passam por um processamento antes de poder ser usados
     espera = 0.0
     while arquivo.get("state", "ACTIVE") == "PROCESSING":
         if espera >= ESPERA_MAX_S:
             apagar(nome, chave, http)
-            raise ErroIA("tempo", "O Gemini demorou demais para preparar o "
-                                  "arquivo.")
+            raise ErroIA("tempo", tr("O Gemini demorou demais para preparar o "
+                                  "arquivo."))
         dormir(INTERVALO_S)
         espera += INTERVALO_S
         codigo, _, corpo = http("GET", "%s/v1beta/%s" % (BASE, nome), cab,
@@ -117,7 +118,7 @@ def subir(caminho, mime, chave, http=http_padrao, dormir=time.sleep):
         arquivo = _json(corpo)
     if arquivo.get("state", "ACTIVE") != "ACTIVE" or not arquivo.get("uri"):
         apagar(nome, chave, http)
-        raise ErroIA("pedido", "O Gemini não conseguiu preparar este arquivo.")
+        raise ErroIA("pedido", tr("O Gemini não conseguiu preparar este arquivo."))
     return nome, arquivo["uri"]
 
 

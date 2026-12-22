@@ -16,6 +16,7 @@ import threading
 
 from telezapp import config
 from telezapp.armazenamento.banco import Banco, _numero
+from telezapp.nucleo.traducao import tr
 
 NOME_ARQUIVO = "conversas.db"
 
@@ -47,7 +48,7 @@ class Bancos:
                     os.makedirs(pasta, exist_ok=True)
                 except OSError as erro:
                     raise RuntimeError(
-                        "Não consegui abrir a pasta da conta %s: %s"
+                        tr("Não consegui abrir a pasta da conta %s: %s")
                         % (conta_id, erro)) from erro
                 b = Banco(arquivo)
                 b.depuracao = self.depuracao
@@ -59,14 +60,14 @@ class Bancos:
         conferencia de saude. Sem separacao, o banco unico; com separacao,
         um por conta conhecida."""
         if not config.contas_separadas():
-            return [("de conversas", os.path.join(
+            return [(tr("de conversas"), os.path.join(
                 config.pasta_do_layout_antigo(), "telezapp.db"))]
         saida = []
         for conta_id in self._conhecidas():
             arquivo = os.path.join(config.pasta_da_conta(conta_id),
                                    NOME_ARQUIVO)
             if os.path.isfile(arquivo):
-                saida.append(("da conta %s" % conta_id, arquivo))
+                saida.append((tr("da conta %s") % conta_id, arquivo))
         return saida
 
     def _todas(self):

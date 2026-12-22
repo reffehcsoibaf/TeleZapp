@@ -52,7 +52,7 @@ from telezapp.nucleo import previa_links
 from telezapp.provedores.base import (CelularSemResposta, DownloadCancelado,
                                        ErroBloqueio, MidiaForaDoCelular,
                                       ErroMidia, ErroPerfil, Provedor)
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.whatsapp")
 
@@ -116,10 +116,10 @@ RECIBO_ENTREGUE, RECIBO_LIDO, RECIBO_LIDO_POR_MIM, RECIBO_OUVIDO = 1, 4, 5, 6
 RECIBO_OUVIDO_POR_MIM = 7     # toquei a voz ou audio no celular
 RECIBO_REENVIO = 3            # o aparelho nao decifrou e pede de novo
 TEXTO_SESSAO_COM_DEFEITO = (
-    "O celular não conseguiu ler o pedido, porque a conexão segura entre ele e "
+    n_("O celular não conseguiu ler o pedido, porque a conexão segura entre ele e "
     "o TeleZapp está com defeito. No celular, em Aparelhos conectados, "
     "desconecte o TeleZapp. Depois, conecte esta conta de novo em Ferramentas, "
-    "Gerenciar contas.")
+    "Gerenciar contas."))
 MAX_GUARDADAS = 2000
 # Sem o aviso de fim da sincronia, os avisos voltam depois deste tempo sem
 # chegar mensagem, ou no teto abaixo
@@ -152,16 +152,16 @@ TENTATIVAS_NOME_GRUPO = 4
 SYNC_SOB_DEMANDA = 6
 QUANTAS_SOB_DEMANDA = 50
 
-TEXTO_CELULAR_MUDO = ("A mídia expirou no WhatsApp e o celular não respondeu. "
+TEXTO_CELULAR_MUDO = (n_("A mídia expirou no WhatsApp e o celular não respondeu. "
                       "Confira se ele está ligado e com internet, abra o "
-                      "WhatsApp nele e tente de novo em alguns minutos.")
+                      "WhatsApp nele e tente de novo em alguns minutos."))
 # midia que expirou no servidor: quanto esperar o celular reenviar e, se ele nao
 # responder, por quanto tempo nao perguntar de novo (um lote nao fica parado)
 ESPERA_DO_CELULAR = 45
 PAUSA_SEM_CELULAR = 60
 # quanto esperar a resposta do celular antes de dizer que ele nao respondeu
 ESPERA_DO_HISTORICO = 45
-NAO_PEDI_AS_ANTIGAS = "Não consegui pedir as mensagens ao celular."
+NAO_PEDI_AS_ANTIGAS = n_("Não consegui pedir as mensagens ao celular.")
 # a varredura para tras pede ate este numero de rodadas de ~50 mensagens, com
 # uma pausa entre elas para nao saturar o celular
 RODADAS_MAXIMAS = 60
@@ -217,11 +217,11 @@ IGNORAR_SERVIDORES = ("newsletter", "broadcast")
 # Quanto historico pedir ao celular no pareamento: chave -> (rotulo, dias).
 # None = o padrao do WhatsApp (so as mensagens recentes).
 OPCOES_HISTORICO = {
-    "recentes": ("Só as recentes (padrão do WhatsApp)", None),
-    "30": ("Últimos 30 dias", 30),
-    "180": ("Últimos 6 meses", 180),
-    "365": ("Último ano", 365),
-    "tudo": ("Todo o histórico (pode demorar e ocupar bastante espaço)",
+    "recentes": (n_("Só as recentes (padrão do WhatsApp)"), None),
+    "30": (n_("Últimos 30 dias"), 30),
+    "180": (n_("Últimos 6 meses"), 180),
+    "365": (n_("Último ano"), 365),
+    "tudo": (n_("Todo o histórico (pode demorar e ocupar bastante espaço)"),
              3650),
 }
 
@@ -245,8 +245,8 @@ def motivo_do_codigo(erro):
     frase para a pessoa e para o relato, sem so o nome da classe."""
     texto = " ".join(str(erro).split())[:160]
     nome = type(erro).__name__
-    return ("O WhatsApp não gerou o código (%s%s). Confira o número ou use o "
-            "QR Code." % (nome, ": " + texto if texto else ""))
+    return (tr("O WhatsApp não gerou o código (%s%s). Confira o número ou use o "
+            "QR Code.") % (nome, ": " + texto if texto else ""))
 
 
 @contextlib.contextmanager
@@ -900,7 +900,7 @@ def acoes_do_whatsapp(interna):
                     acoes.append({
                         "tipo": "formulario", "indice": i,
                         "rotulo": dados.get("flow_cta") or
-                        dados.get("display_text") or "Abrir o formulário",
+                        dados.get("display_text") or tr("Abrir o formulário"),
                         "id": str(dados.get("flow_id") or ""),
                         "params": b.buttonParamsJSON or ""})
                     continue
@@ -2377,7 +2377,7 @@ class ProvedorWhatsApp(Provedor):
                 return self._uma_conexao(_repeticao + 1)
             if not self._parar.is_set():
                 log.exception("erro na conexão do WhatsApp")
-                self._estado(ev.ERRO, "falha na conexão")
+                self._estado(ev.ERRO, tr("falha na conexão"))
                 self._avisar(tr("Erro na conexão do WhatsApp. Os detalhes estão "
                              "no log."), True)
             return False
@@ -2959,7 +2959,7 @@ class ProvedorWhatsApp(Provedor):
     def _ao_substituida(self, cliente, e):
         log.warning("sessão substituída por outro aparelho")
         self._nao_reconectar = True
-        self._estado(ev.ERRO, "aberta em outro lugar")
+        self._estado(ev.ERRO, tr("aberta em outro lugar"))
         self._avisar(tr("Esta sessão do WhatsApp foi aberta em outro lugar."),
                      True)
 
@@ -3591,10 +3591,10 @@ class ProvedorWhatsApp(Provedor):
         funcao = getattr(dll, "EntrarEmGrupoDaComunidade", None)
         if funcao is None:
             raise RuntimeError(
-                "Esta versão do componente do WhatsApp ainda não entra em "
-                "grupos de comunidades. Entre pelo celular.")
+                tr("Esta versão do componente do WhatsApp ainda não entra em "
+                "grupos de comunidades. Entre pelo celular."))
         if not self._conectada:
-            raise RuntimeError("Sem conexão com o WhatsApp.")
+            raise RuntimeError(tr("Sem conexão com o WhatsApp."))
         texto = ctypes.c_char_p
         funcao.argtypes = [texto, texto, texto]
         funcao.restype = texto
@@ -3652,15 +3652,15 @@ class ProvedorWhatsApp(Provedor):
         (True, [{'id', 'nome', 'telefone', 'quando'}]) ou (False, texto).
         Bloqueia ate o WhatsApp responder."""
         if self.cliente is None or not self._conectada:
-            return False, "Sem conexão com o WhatsApp."
+            return False, tr("Sem conexão com o WhatsApp.")
         usuario, servidor = jid_de_texto(conversa_id)
         try:
             lista = list(self.cliente.get_group_request_participants(
                 _jid_obj(usuario, servidor)))
         except Exception as e:
             log.warning("pedidos de entrada falhou: %s", type(e).__name__)
-            return False, ("Não consegui ler os pedidos de entrada (só "
-                           "administradores veem).")
+            return False, (tr("Não consegui ler os pedidos de entrada (só "
+                           "administradores veem)."))
         pedidos = []
         for r in lista:
             alvo = r.Participant
@@ -3677,16 +3677,16 @@ class ProvedorWhatsApp(Provedor):
         """Aprova ou recusa pedidos de entrada. Devolve (ok, texto). Precisa
         de client.update_group_request_participants, so na DLL de teste."""
         if self.cliente is None or not self._conectada:
-            return False, "Sem conexão com o WhatsApp."
+            return False, tr("Sem conexão com o WhatsApp.")
         if not hasattr(self.cliente, "update_group_request_participants"):
-            return False, ("Aprovar ou recusar pedidos precisa da DLL de "
+            return False, (tr("Aprovar ou recusar pedidos precisa da DLL de "
                            "teste nova do neonize (0.5.2-winzapp-teste.2). "
-                           "Veja a Ajuda.")
+                           "Veja a Ajuda."))
         from neonize.utils.enum import ParticipantRequestChange
         usuario, servidor = jid_de_texto(conversa_id)
         alvos = [_jid_obj(*jid_de_texto(i)) for i in ids]
         if not alvos:
-            return False, "Nenhum pedido escolhido."
+            return False, tr("Nenhum pedido escolhido.")
         mudanca = ParticipantRequestChange.APPROVE if aprovar             else ParticipantRequestChange.REJECT
         try:
             resp = self.cliente.update_group_request_participants(
@@ -3694,17 +3694,17 @@ class ProvedorWhatsApp(Provedor):
         except Exception as e:
             log.warning("responder pedidos falhou: %s", type(e).__name__,
                         exc_info=True)
-            return False, "O WhatsApp não aceitou (%s)." % type(e).__name__
+            return False, tr("O WhatsApp não aceitou (%s).") % type(e).__name__
         erros = [r for r in (resp or []) if getattr(r, "Error", 0)]
         feitos = len(alvos) - len(erros)
         if erros and not feitos:
-            return False, "O WhatsApp recusou (erro %s)." % erros[0].Error
+            return False, tr("O WhatsApp recusou (erro %s).") % erros[0].Error
         verbo = "aprovado" if aprovar else "recusado"
         texto = "%d pedido%s %s%s." % (
             feitos, "" if feitos == 1 else "s", verbo,
             "" if feitos == 1 else "s")
         if erros:
-            texto += " %d não deu certo." % len(erros)
+            texto += tr(" %d não deu certo.") % len(erros)
         return True, texto
 
     FOTO_DO_CONTATO = True
@@ -3722,7 +3722,7 @@ class ProvedorWhatsApp(Provedor):
 
     def _baixar_foto(self, conversa_id, quem):
         if self.cliente is None or not self._conectada:
-            return False, "Sem conexão com o WhatsApp."
+            return False, tr("Sem conexão com o WhatsApp.")
         usuario, servidor = jid_de_texto(conversa_id)
         try:
             info = self.cliente.get_profile_picture(
@@ -3732,14 +3732,14 @@ class ProvedorWhatsApp(Provedor):
             log.info("foto de perfil: %s", type(e).__name__)
             url = ""
         if not url:
-            return False, "%s não tem foto (ou ela não está visível)." % quem
+            return False, tr("%s não tem foto (ou ela não está visível).") % quem
         try:
             import urllib.request
             with urllib.request.urlopen(url, timeout=20) as r:
                 dados = r.read(20 * 1024 * 1024)
         except Exception as e:
             log.warning("baixar foto de perfil: %s", type(e).__name__)
-            return False, "Não consegui baixar a foto."
+            return False, tr("Não consegui baixar a foto.")
         return (True, dados) if dados else (False, "A foto veio vazia.")
 
     def grupos_que_administro(self):
@@ -3778,7 +3778,7 @@ class ProvedorWhatsApp(Provedor):
 
     def previa_do_convite(self, msg, acao):
         if self.cliente is None or not self._conectada:
-            return {"erro": "Sem conexão com o WhatsApp."}
+            return {"erro": tr("Sem conexão com o WhatsApp.")}
         if acao.get("modo") == "canal":
             return self._previa_do_canal(acao)
         try:
@@ -3791,7 +3791,7 @@ class ProvedorWhatsApp(Provedor):
                 info = self.cliente.get_group_info_from_link(acao["codigo"])
         except Exception as e:
             log.info("prévia do convite falhou: %s", type(e).__name__)
-            return {"erro": "O convite não vale mais ou foi cancelado."}
+            return {"erro": tr("O convite não vale mais ou foi cancelado.")}
         return {"nome": info.GroupName.Name or acao.get("nome") or "grupo",
                 "tipo": "comunidade" if info.GroupParent.IsParent else "grupo",
                 "membros": len(info.Participants),
@@ -3803,8 +3803,8 @@ class ProvedorWhatsApp(Provedor):
             info = self.cliente.get_newsletter_info_with_invite(acao["codigo"])
         except Exception as e:
             log.info("prévia do canal falhou: %s", type(e).__name__)
-            return {"erro": "O link do canal não vale mais ou foi "
-                            "cancelado."}
+            return {"erro": tr("O link do canal não vale mais ou foi "
+                            "cancelado.")}
         meta = info.ThreadMeta
         return {"nome": meta.Name.Text or "canal", "tipo": "canal",
                 "membros": int(meta.SubscriberCount),
@@ -3817,9 +3817,9 @@ class ProvedorWhatsApp(Provedor):
             self.cliente.follow_newsletter(info.ID)
         except Exception as e:
             log.warning("seguir o canal falhou: %s", type(e).__name__)
-            return False, ("O WhatsApp não deixou seguir o canal (o link "
-                           "pode ter sido cancelado).")
-        return True, "Você agora segue o canal."
+            return False, (tr("O WhatsApp não deixou seguir o canal (o link "
+                           "pode ter sido cancelado)."))
+        return True, tr("Você agora segue o canal.")
 
     # ---------------------------------------- buscar canais (diretorio)
     suporta_busca_de_canais = True
@@ -3831,13 +3831,13 @@ class ProvedorWhatsApp(Provedor):
         TeleZapp. Devolve o dict `data` da resposta; levanta RuntimeError com
         o motivo (DLL sem a funcao, sem conexao, erro do WhatsApp)."""
         if self.cliente is None or not self._conectada:
-            raise RuntimeError("A conta do WhatsApp não está conectada.")
+            raise RuntimeError(tr("A conta do WhatsApp não está conectada."))
         dll = getattr(self.cliente, "_NewClient__client", None)
         funcao = getattr(dll, "NewsletterMex", None)
         liberar = getattr(dll, "FreeString", None)
         if funcao is None or liberar is None:
-            raise RuntimeError("Esta versão do componente do WhatsApp não "
-                               "busca canais.")
+            raise RuntimeError(tr("Esta versão do componente do WhatsApp não "
+                               "busca canais."))
         funcao.argtypes = [ctypes.c_char_p, ctypes.c_char_p,
                            ctypes.c_char_p, ctypes.c_int]
         funcao.restype = ctypes.c_void_p
@@ -3854,17 +3854,17 @@ class ProvedorWhatsApp(Provedor):
         try:
             resposta = json.loads(bruto)
         except ValueError:
-            raise RuntimeError("O WhatsApp devolveu uma resposta ilegível.")
+            raise RuntimeError(tr("O WhatsApp devolveu uma resposta ilegível."))
         if not resposta.get("ok"):
             erro = str(resposta.get("erro") or "erro desconhecido")
             log.warning("busca de canais: consulta %s falhou: %s (variáveis: "
                         "%s)", consulta, erro[:200],
                         json.dumps(variaveis)[:200])
             if "timed out" in erro or "deadline" in erro:
-                raise RuntimeError("O WhatsApp demorou demais para "
-                                   "responder.")
+                raise RuntimeError(tr("O WhatsApp demorou demais para "
+                                   "responder."))
             raise _ConsultaRecusada(
-                "O WhatsApp recusou a busca de canais (%s)." % erro[:120])
+                tr("O WhatsApp recusou a busca de canais (%s).") % erro[:120])
         dados = resposta.get("dados")
         return dados if isinstance(dados, dict) else {}
 
@@ -3902,8 +3902,8 @@ class ProvedorWhatsApp(Provedor):
                             "campo %s (chaves: %s)", consulta, campo,
                             ", ".join(sorted(dados))[:200])
                 ultimo = RuntimeError(
-                    "O WhatsApp respondeu de um jeito que o TeleZapp não "
-                    "entende. A busca de canais pode ter mudado.")
+                    tr("O WhatsApp respondeu de um jeito que o TeleZapp não "
+                    "entende. A busca de canais pode ter mudado."))
                 continue
             if not cursor:         # a lembrada vale a da primeira pagina
                 self._consulta_de_canais_que_valeu[tipo] = cw.identidade(
@@ -3922,7 +3922,7 @@ class ProvedorWhatsApp(Provedor):
                          ", ".join(sorted(corpo))[:120])
                      if isinstance(corpo, dict) else "")
             return cw.Pagina(canais, proximo)
-        raise ultimo or RuntimeError("A busca de canais não deu resultado.")
+        raise ultimo or RuntimeError(tr("A busca de canais não deu resultado."))
 
     def publicacoes_do_canal(self, canal, quantas=15):
         """As ultimas publicacoes de um canal, mesmo sem segui-lo:
@@ -3930,7 +3930,7 @@ class ProvedorWhatsApp(Provedor):
         mais antiga. Levanta RuntimeError com o motivo."""
         from telezapp.nucleo import canais_whatsapp as cw
         if self.cliente is None or not self._conectada:
-            raise RuntimeError("Sem conexão com o WhatsApp.")
+            raise RuntimeError(tr("Sem conexão com o WhatsApp."))
         try:
             chat = _jid_obj(*jid_de_texto(canal.id))
             lidas = self.cliente.get_newsletter_messages(chat, quantas, 0)
@@ -3938,7 +3938,7 @@ class ProvedorWhatsApp(Provedor):
             log.warning("ver as publicações do canal falhou: %s: %s",
                         type(e).__name__, str(e)[:160])
             raise RuntimeError(
-                "O WhatsApp não mostrou as publicações deste canal (%s)." %
+                tr("O WhatsApp não mostrou as publicações deste canal (%s).") %
                 type(e).__name__)
         itens = []
         for n in lidas:
@@ -3953,24 +3953,24 @@ class ProvedorWhatsApp(Provedor):
 
     def seguir_canal_achado(self, canal):
         if self.cliente is None or not self._conectada:
-            return False, "Sem conexão com o WhatsApp."
+            return False, tr("Sem conexão com o WhatsApp.")
         try:
             chat = _jid_obj(*jid_de_texto(canal.id))
             self.cliente.follow_newsletter(chat)
         except Exception as e:
             log.warning("seguir o canal achado falhou: %s", type(e).__name__)
-            return False, "O WhatsApp não deixou seguir o canal."
+            return False, tr("O WhatsApp não deixou seguir o canal.")
         # o canal entra na lista sem esperar a primeira mensagem
         conv = self._conversa(canal.id, chat, "", False, time.time())
         if canal.nome:
             conv.nome = canal.nome
         self.banco.salvar_conversas([conv])
         self._publicar_conversas()
-        return True, "Você agora segue o canal %s." % (canal.nome or "")
+        return True, tr("Você agora segue o canal %s.") % (canal.nome or "")
 
     def entrar_no_grupo(self, msg, acao):
         if self.cliente is None or not self._conectada:
-            return False, "Sem conexão com o WhatsApp."
+            return False, tr("Sem conexão com o WhatsApp.")
         if acao.get("modo") == "canal":
             return self._seguir_canal(acao)
         try:
@@ -3985,14 +3985,14 @@ class ProvedorWhatsApp(Provedor):
             texto = str(e).lower()
             log.warning("entrar no grupo falhou: %s", type(e).__name__)
             if "already" in texto or "participant" in texto:
-                return False, "Você já está neste grupo."
+                return False, tr("Você já está neste grupo.")
             if "approval" in texto or "request" in texto:
-                return True, ("O pedido para entrar foi enviado. Um "
-                              "administrador precisa aprovar.")
-            return False, ("O WhatsApp não deixou entrar (o convite pode "
-                           "ter expirado ou o grupo estar cheio).")
+                return True, (tr("O pedido para entrar foi enviado. Um "
+                              "administrador precisa aprovar."))
+            return False, (tr("O WhatsApp não deixou entrar (o convite pode "
+                           "ter expirado ou o grupo estar cheio)."))
         self._fila.put(self._atualizar_nomes_de_grupos)
-        return True, "Você entrou no grupo."
+        return True, tr("Você entrou no grupo.")
 
     # ------------------------------ ajustes do grupo que o neonize nao tem
     # No do WhatsApp para quem envia o historico aos novos membros; o nome e
@@ -4009,8 +4009,8 @@ class ProvedorWhatsApp(Provedor):
         f = getattr(dll, funcao, None)
         liberar = getattr(dll, "FreeString", None)
         if f is None or liberar is None:
-            raise RuntimeError("Esta versão do componente do WhatsApp não "
-                               "faz esse ajuste.")
+            raise RuntimeError(tr("Esta versão do componente do WhatsApp não "
+                               "faz esse ajuste."))
         f.argtypes = [ctypes.c_char_p] * (1 + len(args))
         f.restype = ctypes.c_void_p
         liberar.argtypes = [ctypes.c_void_p]
@@ -4023,7 +4023,7 @@ class ProvedorWhatsApp(Provedor):
         try:
             return json.loads(bruto)
         except ValueError:
-            raise RuntimeError("O WhatsApp devolveu uma resposta ilegível.")
+            raise RuntimeError(tr("O WhatsApp devolveu uma resposta ilegível."))
 
     @staticmethod
     def ler_ajustes(filhos):
@@ -4082,7 +4082,7 @@ class ProvedorWhatsApp(Provedor):
 
     def administrar_grupo(self, conversa_id, acao, valor=None):
         if self.cliente is None or not self._conectada:
-            return False, "Sem conexão com o WhatsApp."
+            return False, tr("Sem conexão com o WhatsApp.")
         from neonize.utils.enum import ParticipantChange
         usuario, servidor = jid_de_texto(conversa_id)
         jid = _jid_obj(usuario, servidor)
@@ -4090,28 +4090,28 @@ class ProvedorWhatsApp(Provedor):
             if acao == "nome":
                 self.cliente.set_group_name(jid, valor)
                 self._renomear_grupo(conversa_id, valor)
-                return True, "Nome do grupo mudado."
+                return True, tr("Nome do grupo mudado.")
             if acao == "descricao":
                 info = self.cliente.get_group_info(jid)
                 self.cliente.set_group_topic(
                     jid, info.GroupTopic.TopicID, uuid.uuid4().hex.upper(),
                     valor)
-                return True, "Descrição do grupo mudada."
+                return True, tr("Descrição do grupo mudada.")
             if acao == "anuncio":
                 self.cliente.set_group_announce(jid, bool(valor))
                 self._marcar_escrita_apos_mudanca(conversa_id)
-                return True, ("Agora só administradores enviam mensagens."
+                return True, (tr("Agora só administradores enviam mensagens.")
                               if valor else "Agora todos enviam mensagens.")
             if acao == "trancado":
                 self.cliente.set_group_locked(jid, bool(valor))
-                return True, ("Agora só administradores editam o grupo."
+                return True, (tr("Agora só administradores editam o grupo.")
                               if valor else "Agora todos editam o grupo.")
             if acao == "aprovacao":
                 self.cliente.set_group_join_approval_mode(jid, bool(valor))
-                return True, ("Agora quem entra pelo convite precisa da "
-                              "aprovação de um administrador."
-                              if valor else "Agora quem tem o link entra "
-                              "direto, sem aprovação.")
+                return True, (tr("Agora quem entra pelo convite precisa da "
+                              "aprovação de um administrador.")
+                              if valor else tr("Agora quem tem o link entra "
+                              "direto, sem aprovação."))
             if acao == "quem_adiciona":
                 from neonize.utils.enum import GroupMemberAddMode
                 if valor not in ("admin", "todos"):
@@ -4119,34 +4119,34 @@ class ProvedorWhatsApp(Provedor):
                 self.cliente.set_group_member_add_mode(
                     jid, GroupMemberAddMode.ADMIN_ADD if valor == "admin"
                     else GroupMemberAddMode.ALL_MEMBER_ADD)
-                return True, ("Agora só administradores adicionam membros."
+                return True, (tr("Agora só administradores adicionam membros.")
                               if valor == "admin" else
                               "Agora todos os membros podem adicionar "
                               "membros.")
             if acao == "historico":
                 if valor not in self.VALORES_DO_HISTORICO:
-                    return False, "Escolha quem envia o histórico."
+                    return False, tr("Escolha quem envia o histórico.")
                 r = self._ajuste_da_dll(
                     "GroupSetNode", conversa_id, self.NO_DO_HISTORICO,
                     self.VALORES_DO_HISTORICO[valor])
                 if not r.get("ok"):
                     log.warning("histórico do grupo: o WhatsApp recusou: %s",
                                 str(r.get("erro", ""))[:160])
-                    return False, ("O WhatsApp não aceitou esse ajuste (%s)."
+                    return False, (tr("O WhatsApp não aceitou esse ajuste (%s).")
                                    % (str(r.get("erro", ""))[:80]
-                                      or "sem motivo"))
-                return True, ("Agora só administradores enviam o histórico "
-                              "de mensagens a quem entra."
-                              if valor == "admin" else "Agora todos os "
+                                      or tr("sem motivo")))
+                return True, (tr("Agora só administradores enviam o histórico "
+                              "de mensagens a quem entra.")
+                              if valor == "admin" else tr("Agora todos os "
                               "membros podem enviar o histórico de "
-                              "mensagens a quem entra.")
+                              "mensagens a quem entra."))
             if acao in ("adicionar", "remover", "promover", "rebaixar"):
                 if acao == "adicionar" and "@" in str(valor):
                     alvo = _jid_obj(*jid_de_texto(valor))
                 elif acao == "adicionar":
                     digitos = "".join(c for c in str(valor) if c.isdigit())
                     if len(digitos) < 8:
-                        return False, "Digite o número com DDD e país."
+                        return False, tr("Digite o número com DDD e país.")
                     alvo = _jid_obj(digitos, "s.whatsapp.net")
                 else:
                     alvo = _jid_obj(*jid_de_texto(valor))
@@ -4158,56 +4158,56 @@ class ProvedorWhatsApp(Provedor):
                     jid, [alvo], mudanca)
                 for r in resp:
                     if r.Error:
-                        return False, ("O WhatsApp recusou (erro %s)." %
+                        return False, (tr("O WhatsApp recusou (erro %s).") %
                                        r.Error)
                 return True, {"adicionar": "Participante adicionado.",
                               "remover": "Participante removido.",
-                              "promover": "Agora é administrador.",
-                              "rebaixar": "Deixou de ser administrador."
+                              "promover": tr("Agora é administrador."),
+                              "rebaixar": tr("Deixou de ser administrador.")
                               }[acao]
             if acao == "foto":
                 self.cliente.set_group_photo(jid, valor)
-                return True, "Foto do grupo mudada."
+                return True, tr("Foto do grupo mudada.")
             if acao in ("link", "revogar_link"):
                 return True, self.cliente.get_group_invite_link(
                     jid, acao == "revogar_link")
             if acao == "sair":
                 self.cliente.leave_group(jid)
-                return True, "Você saiu do grupo."
+                return True, tr("Você saiu do grupo.")
         except Exception as e:
             log.warning("administrar grupo (%s) falhou: %s", acao,
                         type(e).__name__, exc_info=True)
-            return False, "O WhatsApp não aceitou (%s)." % type(e).__name__
-        return False, "Ação desconhecida."
+            return False, tr("O WhatsApp não aceitou (%s).") % type(e).__name__
+        return False, tr("Ação desconhecida.")
 
     def _marcar_escrita_apos_mudanca(self, cid):
         self._fila.put(lambda: self._conferir_escrita(cid, True))
 
     def administrar_canal(self, conversa_id, acao, valor=None):
         if self.cliente is None or not self._conectada:
-            return False, "Sem conexão com o WhatsApp."
+            return False, tr("Sem conexão com o WhatsApp.")
         usuario, servidor = jid_de_texto(conversa_id)
         jid = _jid_obj(usuario, servidor)
         try:
             if acao == "silenciar":
                 self.cliente.newsletter_toggle_mute(jid, bool(valor))
                 return True, ("Canal silenciado." if valor
-                              else "Som do canal reativado.")
+                              else tr("Som do canal reativado."))
             if acao == "deixar_de_seguir":
                 self.cliente.unfollow_newsletter(jid)
-                return True, "Você deixou de seguir o canal."
+                return True, tr("Você deixou de seguir o canal.")
         except Exception as e:
             log.warning("administrar canal (%s) falhou: %s", acao,
                         type(e).__name__, exc_info=True)
-            return False, "O WhatsApp não aceitou (%s)." % type(e).__name__
-        return False, "Ação desconhecida."
+            return False, tr("O WhatsApp não aceitou (%s).") % type(e).__name__
+        return False, tr("Ação desconhecida.")
 
     CRIA = ("grupo", "canal", "comunidade")
 
     def criar_conversa(self, tipo, nome, descricao="", participantes=(),
                        topicos=False):
         if self.cliente is None or not self._conectada:
-            return False, "Sem conexão com o WhatsApp.", ""
+            return False, tr("Sem conexão com o WhatsApp."), ""
         try:
             if tipo == "canal":
                 meta = self.cliente.create_newsletter(nome, descricao, b"")
@@ -4218,7 +4218,7 @@ class ProvedorWhatsApp(Provedor):
         except Exception as e:
             log.warning("criar %s falhou: %s: %s", tipo, type(e).__name__,
                         str(e)[:200])
-            return False, ("O WhatsApp não deixou criar (%s)." %
+            return False, (tr("O WhatsApp não deixou criar (%s).") %
                            (str(e)[:120] or type(e).__name__)), ""
         with self._trava:
             conv = self._conversas.get(cid)
@@ -5004,7 +5004,7 @@ class ProvedorWhatsApp(Provedor):
         [lista, conversa], colecao regular, versao 3, como o celular. Sem
         teste no celular ate o responsavel conferir."""
         if self.cliente is None or not self._conectada:
-            return False, "Sem conexão com o WhatsApp."
+            return False, tr("Sem conexão com o WhatsApp.")
         self._carregar_listas()
         pasta_id = str(pasta_id)
         usuario, servidor = jid_de_texto(conversa_id)
@@ -5042,12 +5042,12 @@ class ProvedorWhatsApp(Provedor):
                     for e in sorted(alvo)])
             self._mandar_estado(patch)
         except ColecaoFora:
-            return False, ("O WhatsApp não aceitou agora: o estado das "
-                           "listas está fora de sincronia.")
+            return False, (tr("O WhatsApp não aceitou agora: o estado das "
+                           "listas está fora de sincronia."))
         except Exception as e:
             log.warning("lista do WhatsApp não mudou: %s: %s",
                         type(e).__name__, str(e)[:120])
-            return False, "O WhatsApp não aceitou a mudança da lista."
+            return False, tr("O WhatsApp não aceitou a mudança da lista.")
         conjunto = self._listas_conversas.setdefault(pasta_id, set())
         if incluir:
             conjunto |= alvo
@@ -5057,8 +5057,9 @@ class ProvedorWhatsApp(Provedor):
         log.info("lista do WhatsApp %s: conversa %s (%s)", pasta_id,
                  "incluída" if incluir else "tirada",
                  ", ".join(sorted({a.split("@")[1] for a in alvo})))
-        return True, "Conversa %s a lista." % (
-            "colocada na" if incluir else "tirada da")
+        return True, (
+            tr("Conversa colocada na lista.") if incluir
+            else tr("Conversa tirada da lista."))
 
     def pastas(self):
         if not getattr(self, "_listas_ativas", False):
@@ -5140,13 +5141,13 @@ class ProvedorWhatsApp(Provedor):
 
     def meu_perfil(self):
         if self.cliente is None or not self._conectada:
-            raise ErroPerfil("A conta do WhatsApp não está conectada.")
+            raise ErroPerfil(tr("A conta do WhatsApp não está conectada."))
         try:
             eu = self.cliente.get_me()
             perfil = {"nome": eu.PushName or ""}
         except Exception as e:
             log.exception("não consegui ler o perfil")
-            raise ErroPerfil("Não consegui ler o seu perfil no WhatsApp.") \
+            raise ErroPerfil(tr("Não consegui ler o seu perfil no WhatsApp.")) \
                 from e
         try:
             for u in self.cliente.get_user_info(eu.JID):
@@ -5161,7 +5162,7 @@ class ProvedorWhatsApp(Provedor):
 
     def salvar_perfil(self, mudancas, foto=None):
         if self.cliente is None or not self._conectada:
-            raise ErroPerfil("A conta do WhatsApp não está conectada.")
+            raise ErroPerfil(tr("A conta do WhatsApp não está conectada."))
         passos = []
         if "nome" in mudancas:
             passos.append(("nome", lambda: self.cliente.set_profile_name(
@@ -5180,7 +5181,7 @@ class ProvedorWhatsApp(Provedor):
             except Exception as e:
                 log.warning("perfil, %s: %s: %s", campo, type(e).__name__,
                             str(e)[:200])
-                erros.append((campo, "o WhatsApp não aceitou (%s)."
+                erros.append((campo, tr("o WhatsApp não aceitou (%s).")
                               % type(e).__name__))
         return feitos, erros
 
@@ -5190,13 +5191,13 @@ class ProvedorWhatsApp(Provedor):
     def _lista_de_bloqueio(self):
         """Os JIDs da lista de bloqueio da conta, como o servico os guarda."""
         if self.cliente is None or not self._conectada:
-            raise ErroBloqueio("A conta do WhatsApp não está conectada.")
+            raise ErroBloqueio(tr("A conta do WhatsApp não está conectada."))
         try:
             return list(self.cliente.get_blocklist().JIDs)
         except Exception as e:
             log.exception("não consegui ler a lista de bloqueados")
-            raise ErroBloqueio("Não consegui ler a lista de bloqueados do "
-                               "WhatsApp.") from e
+            raise ErroBloqueio(tr("Não consegui ler a lista de bloqueados do "
+                               "WhatsApp.")) from e
 
     def bloqueados(self):
         achados, vistos = [], set()
@@ -5213,7 +5214,7 @@ class ProvedorWhatsApp(Provedor):
 
     def _jid_da_pessoa(self, conversa_id):
         if "@" not in conversa_id or conversa_id.endswith("@g.us"):
-            raise ErroBloqueio("Só dá para bloquear pessoas.")
+            raise ErroBloqueio(tr("Só dá para bloquear pessoas."))
         usuario, servidor = jid_de_texto(conversa_id)
         return _jid_obj(usuario, servidor)
 
@@ -5234,7 +5235,7 @@ class ProvedorWhatsApp(Provedor):
         from neonize.utils.enum import BlocklistAction
         if bloquear:
             if self.cliente is None or not self._conectada:
-                raise ErroBloqueio("A conta do WhatsApp não está conectada.")
+                raise ErroBloqueio(tr("A conta do WhatsApp não está conectada."))
             jid = self._numero_do_jid(self._jid_da_pessoa(conversa_id))
         else:
             # desbloqueia pelo endereco que consta na lista
@@ -5249,8 +5250,8 @@ class ProvedorWhatsApp(Provedor):
             log.exception("não consegui %s", "bloquear" if bloquear
                           else "desbloquear")
             raise ErroBloqueio(
-                "O WhatsApp não aceitou %s a pessoa."
-                % ("bloquear" if bloquear else "desbloquear")) from e
+                tr("O WhatsApp não aceitou bloquear a pessoa.") if bloquear
+                else tr("O WhatsApp não aceitou desbloquear a pessoa.")) from e
 
     def id_do_telefone(self, telefone):
         digitos = re.sub(r"\D", "", telefone or "")
@@ -5317,7 +5318,7 @@ class ProvedorWhatsApp(Provedor):
                 return registrados[f] + "@s.whatsapp.net", ""
         if registrados:                       # a Query veio em outra forma
             return next(iter(registrados.values())) + "@s.whatsapp.net", ""
-        return "", "Este número não está registrado no WhatsApp."
+        return "", tr("Este número não está registrado no WhatsApp.")
 
     def contatos_da_conta(self):
         """[(id, nome, telefone)] da agenda sincronizada com a conta (os
@@ -6909,7 +6910,7 @@ class ProvedorWhatsApp(Provedor):
                 individual = not cid.endswith("@g.us")
                 rem = msg.remetente or (cid if individual else "")
                 if not rem:
-                    raise ValueError("sem o remetente da mensagem")
+                    raise ValueError(tr("sem o remetente da mensagem"))
                 autor = _jid_obj(*jid_de_texto(rem))
             if cid.startswith(PREFIXO_STATUS):
                 # curtir um status: a reacao vai para a conversa com quem o
@@ -7087,7 +7088,7 @@ class ProvedorWhatsApp(Provedor):
             if not self._conectada or self.cliente is None:
                 raise ConnectionError("sem conexão")
             if cid.startswith(PREFIXO_STATUS) or cid.endswith("@newsletter"):
-                raise ValueError("não dá para fixar aqui")
+                raise ValueError(tr("não dá para fixar aqui"))
             chat = self._jid(cid)
             chave = C.MessageKey(remoteJID=jid_texto(chat),
                                  fromMe=bool(msg.minha), ID=msg.id)
@@ -7097,7 +7098,7 @@ class ProvedorWhatsApp(Provedor):
                 if msg.minha:
                     rem = "%s@%s" % (eu.User, eu.Server)
                 if not rem:
-                    raise ValueError("sem o remetente da mensagem")
+                    raise ValueError(tr("sem o remetente da mensagem"))
                 chave.participant = rem
             tipo = E.PinInChatMessage.PIN_FOR_ALL if fixar \
                 else E.PinInChatMessage.UNPIN_FOR_ALL
@@ -7296,7 +7297,7 @@ class ProvedorWhatsApp(Provedor):
                 return True, ""
             except Exception as e:
                 log.warning("agendar no WhatsApp falhou: %r", e)
-                return False, ("o WhatsApp não aceitou o agendamento (%s)"
+                return False, (tr("o WhatsApp não aceitou o agendamento (%s)")
                                % type(e).__name__)
         self.banco.guardar_agendada(
             self.conta.id, conversa_id, texto, quando.timestamp(),
@@ -7318,11 +7319,11 @@ class ProvedorWhatsApp(Provedor):
                 return True, ""
             except OSError as e:
                 log.warning("agendar arquivo no WhatsApp: %r", e)
-                return False, "não consegui ler o arquivo"
+                return False, tr("não consegui ler o arquivo")
             except Exception as e:
                 log.warning("agendar arquivo no WhatsApp falhou: %r", e,
                             exc_info=True)
-                return False, ("o WhatsApp não aceitou o agendamento (%s)"
+                return False, (tr("o WhatsApp não aceitou o agendamento (%s)")
                                % type(e).__name__)
         try:
             pasta = config.pasta("agendadas")
@@ -7331,7 +7332,7 @@ class ProvedorWhatsApp(Provedor):
             shutil.copyfile(anexo.caminho, destino)
         except OSError as e:
             log.warning("agendar arquivo: copia falhou: %r", e)
-            return False, "não consegui guardar uma cópia do arquivo"
+            return False, tr("não consegui guardar uma cópia do arquivo")
         copia = dataclasses.replace(anexo, caminho=destino, temporario=True)
         self.banco.guardar_agendada(
             self.conta.id, conversa_id, legenda or "", quando.timestamp(),
@@ -7391,7 +7392,7 @@ class ProvedorWhatsApp(Provedor):
         from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import (
             Message, ProtocolMessage)
         if self.cliente is None or not self._conectada:
-            return False, "sem conexão com o WhatsApp"
+            return False, tr("sem conexão com o WhatsApp")
         try:
             self.cliente.send_message(self._jid(conversa_id), Message(
                 protocolMessage=ProtocolMessage(
@@ -7400,7 +7401,7 @@ class ProvedorWhatsApp(Provedor):
                     type=ProtocolMessage.MESSAGE_UNSCHEDULE)))
         except Exception as e:
             log.warning("cancelar agendada no WhatsApp falhou: %r", e)
-            return False, "o WhatsApp não aceitou o cancelamento"
+            return False, tr("o WhatsApp não aceitou o cancelamento")
         with _TRAVA_AGENDADAS:
             dados = self._minhas_lidas()
             ficha = dados.pop(id_, None)
@@ -7427,10 +7428,10 @@ class ProvedorWhatsApp(Provedor):
         if str(id_).startswith("n:"):
             antiga = self._minhas_lidas().get(id_[2:])
             if antiga is None:
-                return False, "essa mensagem já foi entregue"
+                return False, tr("essa mensagem já foi entregue")
             if not self.agenda_nativa(quando):
-                return False, ("o horário precisa ficar de 10 minutos a "
-                               "14 dias à frente")
+                return False, (tr("o horário precisa ficar de 10 minutos a "
+                               "14 dias à frente"))
             if antiga.get("anexo") and antiga.get("interna"):
                 from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message
                 interna = Message()
@@ -7442,8 +7443,8 @@ class ProvedorWhatsApp(Provedor):
                     self._enviar_agendada(conversa_id, interna, quando, ficha)
                 except Exception as e:
                     log.warning("reagendar no WhatsApp falhou: %r", e)
-                    return False, ("o WhatsApp não aceitou o agendamento "
-                                   "(%s)" % type(e).__name__)
+                    return False, (tr("o WhatsApp não aceitou o agendamento "
+                                   "(%s)") % type(e).__name__)
                 return self._desagendar_nativa(conversa_id, id_[2:],
                                                apagar_copia=False)
             ok, motivo = self.agendar_texto(
@@ -7521,7 +7522,7 @@ class ProvedorWhatsApp(Provedor):
                 log.warning("agendada com arquivo que sumiu: %s", anexo.nome)
                 self.barramento.publicar(ev.EnvioFalhou(
                     self.conta.id, x["conversa_id"], x["texto"],
-                    "o arquivo agendado não existe mais",
+                    tr("o arquivo agendado não existe mais"),
                     devolver_texto=False, tipo=anexo.tipo,
                     nome_arquivo=anexo.nome))
                 return True
@@ -7658,7 +7659,7 @@ class ProvedorWhatsApp(Provedor):
             if not self._conectada or self.cliente is None:
                 raise ConnectionError("sem conexão")
             if not enq:
-                raise ValueError("não é uma enquete")
+                raise ValueError(tr("não é uma enquete"))
             eu = self.cliente.get_me().JID
             if cid.endswith("@newsletter"):
                 # canal: sem a chave secreta das enquetes comuns ("original
@@ -7672,7 +7673,7 @@ class ProvedorWhatsApp(Provedor):
                     individual = not cid.endswith("@g.us")
                     rem = msg.remetente or (cid if individual else "")
                     if not rem:
-                        raise ValueError("sem o remetente da enquete")
+                        raise ValueError(tr("sem o remetente da enquete"))
                     autor = _jid_obj(*jid_de_texto(rem))
                 chat = self._jid(cid)
                 enquete_info = info_da_mensagem(
@@ -7710,14 +7711,14 @@ class ProvedorWhatsApp(Provedor):
         funcao = getattr(dll, "VotarEmEnqueteDeCanal", None)
         if funcao is None:
             raise _VotoSemSuporte(
-                "Esta versão do componente do WhatsApp ainda não vota em "
-                "enquetes de canais. Vote pelo celular.")
+                tr("Esta versão do componente do WhatsApp ainda não vota em "
+                "enquetes de canais. Vote pelo celular."))
         servidor_id = int(enq.get("servidor_id") or 0)
         if servidor_id <= 0:
             raise _VotoSemSuporte(
-                "Esta enquete chegou antes do TeleZapp guardar o número que "
+                tr("Esta enquete chegou antes do TeleZapp guardar o número que "
                 "o WhatsApp precisa para o voto. Vote pelo celular; as "
-                "próximas enquetes do canal já funcionam.")
+                "próximas enquetes do canal já funcionam."))
         hashes = ",".join(
             hashlib.sha256(enq["opcoes"][i].encode("utf-8")).hexdigest()
             for i in escolhas)
@@ -7747,11 +7748,11 @@ class ProvedorWhatsApp(Provedor):
         dados = self.banco.ficha(msg.conta_id, msg.conversa_id, msg.id)
         if dados is None:
             raise ErroMidia(
-                "Esta mídia chegou antes do TeleZapp guardar os dados para "
+                tr("Esta mídia chegou antes do TeleZapp guardar os dados para "
                 "baixá-la. Só as mídias recebidas daqui para a frente, ou do "
-                "histórico de um novo pareamento, podem ser baixadas.")
+                "histórico de um novo pareamento, podem ser baixadas."))
         if not self._conectada or self.cliente is None:
-            raise ErroMidia("Sem conexão com o WhatsApp.")
+            raise ErroMidia(tr("Sem conexão com o WhatsApp."))
         from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message
         caminho = armazem.com_extensao(base, armazem.extensao(
             mime_da_ficha(dados), msg.tipo, msg.nome_arquivo))
@@ -7791,8 +7792,8 @@ class ProvedorWhatsApp(Provedor):
             if cancelado():
                 raise DownloadCancelado()
             log.warning("download falhou: %s", type(e).__name__)
-            raise ErroMidia("O WhatsApp não entregou a mídia (%s). Ela pode "
-                            "ter expirado no servidor." % type(e).__name__)
+            raise ErroMidia(tr("O WhatsApp não entregou a mídia (%s). Ela pode "
+                            "ter expirado no servidor.") % type(e).__name__)
         finally:
             if os.path.exists(parcial):
                 os.remove(parcial)
@@ -7836,14 +7837,14 @@ class ProvedorWhatsApp(Provedor):
         dados = self.banco.ficha(msg.conta_id, msg.conversa_id, msg.id)
         if dados is None:
             raise ErroMidia(
-                "Esta mídia chegou antes do TeleZapp guardar os dados para "
+                tr("Esta mídia chegou antes do TeleZapp guardar os dados para "
                 "baixá-la. Só as mídias recebidas daqui para a frente, ou do "
-                "histórico de um novo pareamento, podem ser baixadas.")
+                "histórico de um novo pareamento, podem ser baixadas."))
         from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message
         mensagem = Message.FromString(dados)
         if not mensagem.HasField("stickerMessage") or not \
                 mensagem.stickerMessage.HasField("audioMessage"):
-            raise ErroMidia("Esta figurinha não tem áudio.")
+            raise ErroMidia(tr("Esta figurinha não tem áudio."))
         audio = mensagem.stickerMessage.audioMessage
         caminho = armazem.com_extensao(
             armazem.caminho_base_audio(msg),
@@ -7851,7 +7852,7 @@ class ProvedorWhatsApp(Provedor):
         if os.path.isfile(caminho):
             return caminho
         if not self._conectada or self.cliente is None:
-            raise ErroMidia("Sem conexão com o WhatsApp.")
+            raise ErroMidia(tr("Sem conexão com o WhatsApp."))
         if cancelado():
             raise DownloadCancelado()
         parcial = caminho + ".parte"
@@ -7867,8 +7868,8 @@ class ProvedorWhatsApp(Provedor):
                 raise DownloadCancelado()
             log.warning("download do áudio da figurinha falhou: %s",
                        type(e).__name__)
-            raise ErroMidia("O WhatsApp não entregou o áudio da figurinha. "
-                            "Ele pode ter expirado no servidor.")
+            raise ErroMidia(tr("O WhatsApp não entregou o áudio da figurinha. "
+                            "Ele pode ter expirado no servidor."))
         finally:
             if os.path.exists(parcial):
                 os.remove(parcial)
@@ -7902,9 +7903,9 @@ class ProvedorWhatsApp(Provedor):
         funcoes = self._funcoes_de_pedir_midia()
         servidor = jid_de_texto(cid)[1]
         if sub is None or not sub.mediaKey or funcoes is None or                 servidor not in ("s.whatsapp.net", "lid", "g.us"):
-            raise ErroMidia("A mídia expirou no WhatsApp.")
+            raise ErroMidia(tr("A mídia expirou no WhatsApp."))
         if time.time() < self._celular_mudo_ate:
-            raise CelularSemResposta(TEXTO_CELULAR_MUDO)
+            raise CelularSemResposta(tr(TEXTO_CELULAR_MUDO))
         agora = time.time()
         if agora - self._midia_avisada_em >= 60:
             self._midia_avisada_em = agora
@@ -7922,7 +7923,7 @@ class ProvedorWhatsApp(Provedor):
         if erro:
             log.warning("pedido de mídia ao celular falhou: %s",
                         erro.decode(errors="replace")[:200])
-            raise ErroMidia("Não consegui pedir a mídia ao celular.")
+            raise ErroMidia(tr("Não consegui pedir a mídia ao celular."))
         limite = time.monotonic() + ESPERA_DO_CELULAR
         while True:
             if cancelado():
@@ -7935,14 +7936,14 @@ class ProvedorWhatsApp(Provedor):
                 cancela(uuid_, idm)
                 self._celular_mudo_ate = time.time() + PAUSA_SEM_CELULAR
                 log.info("o celular não respondeu ao pedido de mídia")
-                raise CelularSemResposta(TEXTO_CELULAR_MUDO)
+                raise CelularSemResposta(tr(TEXTO_CELULAR_MUDO))
         if resposta == "sem_midia":
             log.info("o celular não tem mais a mídia")
-            raise MidiaForaDoCelular("A mídia expirou no WhatsApp e o celular "
-                                     "também não a tem mais.")
+            raise MidiaForaDoCelular(tr("A mídia expirou no WhatsApp e o celular "
+                                     "também não a tem mais."))
         if not resposta.startswith("ok:"):
             log.warning("pedido de mídia ao celular: %s", resposta[:200])
-            raise ErroMidia("O celular não conseguiu enviar a mídia de novo.")
+            raise ErroMidia(tr("O celular não conseguiu enviar a mídia de novo."))
         log.info("o celular enviou a mídia de novo")
         sub.directPath = resposta[3:]
         sub.ClearField("URL")          # senao o download insiste no endereco velho
@@ -8394,7 +8395,7 @@ class ProvedorWhatsApp(Provedor):
         params = pf.parametros_do_botao(acao.get("params"))
         flow_id = str(params.get("flow_id") or acao.get("id") or "")
         if not flow_id.isdigit():
-            raise RuntimeError("O botão não traz o número do formulário.")
+            raise RuntimeError(tr("O botão não traz o número do formulário."))
         usuario, servidor = jid_de_texto(msg.conversa_id)
         if pf.formulario_consulta_a_empresa(params):
             # a pagina criptografa os pedidos a empresa com a chave publica
@@ -8404,9 +8405,9 @@ class ProvedorWhatsApp(Provedor):
             # evitar. Sem a chave real, o formulario so mostraria "Ocorreu
             # um erro": melhor avisar e mandar preencher no celular.
             raise RuntimeError(
-                "Este formulário consulta a empresa a cada tela e o "
+                tr("Este formulário consulta a empresa a cada tela e o "
                 "TeleZapp ainda não dá suporte a esse conteúdo. Continue "
-                "pelo celular ou pelo WhatsApp Web.")
+                "pelo celular ou pelo WhatsApp Web."))
         pedido = urllib.request.Request(
             pf.URL_DO_JSON % flow_id, headers={
                 "User-Agent": "TeleZapp/" + VERSAO,
@@ -8417,8 +8418,8 @@ class ProvedorWhatsApp(Provedor):
             json.loads(flow_json)            # so confere que e um JSON
         except (urllib.error.URLError, OSError, ValueError) as e:
             log.info("formulário: não baixei o JSON (%s)", type(e).__name__)
-            raise RuntimeError("Não consegui baixar o formulário do "
-                               "WhatsApp.")
+            raise RuntimeError(tr("Não consegui baixar o formulário do "
+                               "WhatsApp."))
         nome = ""
         conversa = self._conversas.get(msg.conversa_id)
         if conversa is not None:
@@ -8577,8 +8578,8 @@ class ProvedorWhatsApp(Provedor):
             if isinstance(e, ConnectionError):
                 motivo = "sem conexão"
             elif isinstance(e, ListaDeTransmissao):
-                motivo = "listas de transmissão não aceitam envio pelo " \
-                         "TeleZapp"
+                motivo = tr("listas de transmissão não aceitam envio pelo " \
+                         "TeleZapp")
             else:
                 motivo = "erro do WhatsApp (%s)" % type(e).__name__
             self.barramento.publicar(ev.EnvioFalhou(
@@ -8748,9 +8749,9 @@ class ProvedorWhatsApp(Provedor):
         e devolve o texto que ele responder. Como `perguntar_meta_ai`."""
         destino = self.endereco_do_numero(numero)
         if not destino:
-            raise RuntimeError("o número do bot do WhatsApp não é válido")
+            raise RuntimeError(tr("o número do bot do WhatsApp não é válido"))
         return self.perguntar_meta_ai(caminho, voz, None, tempo, calma,
-                                      destino, "o bot do WhatsApp")
+                                      destino, tr("o bot do WhatsApp"))
 
     def perguntar_meta_ai(self, caminho, voz, pergunta, tempo=120,
                           calma=4.0, destino=None, quem="a Meta AI"):
@@ -8762,10 +8763,10 @@ class ProvedorWhatsApp(Provedor):
         Devolve o texto, ou levanta RuntimeError com o motivo."""
         from telezapp.midia import envio
         if self.cliente is None or not self._conectada:
-            raise RuntimeError("a conta do WhatsApp não está conectada")
+            raise RuntimeError(tr("a conta do WhatsApp não está conectada"))
         if getattr(self, "_espera_meta_ai", None) is not None:
-            raise RuntimeError("já há um pedido à IA do WhatsApp em "
-                               "andamento")
+            raise RuntimeError(tr("já há um pedido à IA do WhatsApp em "
+                               "andamento"))
         espera = {"respostas": {}, "ultima": 0.0, "ids": [],
                   "inicio": time.time(), "chegou": threading.Event(),
                   "destino": destino}
@@ -8785,8 +8786,8 @@ class ProvedorWhatsApp(Provedor):
             if espera["destino"] is None and \
                     any(e_aviso_de_termos(t) for t in partes):
                 raise RuntimeError(
-                    "a Meta AI pede que você aceite os termos de uso pelo "
-                    "celular")
+                    tr("a Meta AI pede que você aceite os termos de uso pelo "
+                    "celular"))
             return "\n\n".join(partes)
         finally:
             self._espera_meta_ai = None
@@ -8796,7 +8797,7 @@ class ProvedorWhatsApp(Provedor):
         novo (a resposta pode vir em partes, e o Muse escreve a dele por
         edicoes). Devolve as partes com texto."""
         if not espera["chegou"].wait(tempo):
-            raise RuntimeError("%s não respondeu a tempo" % quem)
+            raise RuntimeError(tr("%s não respondeu a tempo") % quem)
         while time.monotonic() - espera["ultima"] < calma:
             time.sleep(0.5)
         with self._trava:
@@ -8813,10 +8814,10 @@ class ProvedorWhatsApp(Provedor):
         como `perguntar_meta_ai` sem arquivo. Bloqueia: chamar fora da
         janela. Devolve o texto, ou levanta RuntimeError com o motivo."""
         if self.cliente is None or not self._conectada:
-            raise RuntimeError("a conta do WhatsApp não está conectada")
+            raise RuntimeError(tr("a conta do WhatsApp não está conectada"))
         if getattr(self, "_espera_meta_ai", None) is not None:
-            raise RuntimeError("já há um pedido à IA do WhatsApp em "
-                               "andamento")
+            raise RuntimeError(tr("já há um pedido à IA do WhatsApp em "
+                               "andamento"))
         espera = {"respostas": {}, "ultima": 0.0, "ids": [],
                   "inicio": time.time(), "chegou": threading.Event(),
                   "destino": destino}
@@ -8940,8 +8941,8 @@ class ProvedorWhatsApp(Provedor):
         dll = getattr(self.cliente, "_NewClient__client", None)
         funcao = getattr(dll, "EnviarParaCanal", None)
         if funcao is None:
-            raise RuntimeError("Esta versão do componente do WhatsApp ainda "
-                               "não envia mídia para canais.")
+            raise RuntimeError(tr("Esta versão do componente do WhatsApp ainda "
+                               "não envia mídia para canais."))
         with open(anexo.caminho, "rb") as f:
             dados = f.read()
         up = self.cliente.upload_newsletter(dados,
@@ -10143,17 +10144,17 @@ class ProvedorWhatsApp(Provedor):
         if self.cliente is None or not self._conectada:
             return "A conta não está conectada."
         if pedir is None:
-            return "Esta versão do componente do WhatsApp não faz essa busca."
+            return tr("Esta versão do componente do WhatsApp não faz essa busca.")
         if "@" not in (conversa_id or "") or \
                 conversa_id.startswith("status:"):
-            return "Esta conversa não tem busca de mensagens."
+            return tr("Esta conversa não tem busca de mensagens.")
         ancora = next((x for x in reversed(self.banco.mensagens(
             self.conta.id, conversa_id, 20)) if x.tipo != m.AGUARDANDO), None)
         if ancora is None:
-            return "Não há mensagem na conversa para servir de referência."
+            return tr("Não há mensagem na conversa para servir de referência.")
         if not self._iniciar_varredura(conversa_id, (
                 ancora.id, ancora.minha, ancora.remetente, ancora.data)):
-            return "Já estou buscando as mensagens desta conversa."
+            return tr("Já estou buscando as mensagens desta conversa.")
         return ""
 
     def buscar_movimentacao(self, conversa_id, dias=60):
@@ -10165,23 +10166,23 @@ class ProvedorWhatsApp(Provedor):
         if self.cliente is None or not self._conectada:
             return "A conta não está conectada."
         if pedir is None:
-            return "Esta versão do componente do WhatsApp não faz essa busca."
+            return tr("Esta versão do componente do WhatsApp não faz essa busca.")
         if not (conversa_id or "").endswith("@g.us"):
-            return "Só os grupos têm movimentação de membros."
+            return tr("Só os grupos têm movimentação de membros.")
         ancora = next((x for x in reversed(self.banco.mensagens(
             self.conta.id, conversa_id, 40))
             if x.tipo not in (m.AGUARDANDO, m.AVISO_MEMBROS)
             and not x.id.startswith("local-")), None)
         if ancora is None:
-            return "Não há mensagem no grupo para servir de referência."
+            return tr("Não há mensagem no grupo para servir de referência.")
         if not self._iniciar_varredura(conversa_id, (
                 ancora.id, ancora.minha, ancora.remetente, ancora.data),
                 corte=time.time() - dias * 86400):
-            return "Já estou buscando as mensagens deste grupo."
+            return tr("Já estou buscando as mensagens deste grupo.")
         return ""
 
-    AVISO_MAIS_ANTIGAS = ("Abra o WhatsApp no celular para buscar mensagens "
-                          "mais antigas.")
+    AVISO_MAIS_ANTIGAS = (n_("Abra o WhatsApp no celular para buscar mensagens "
+                          "mais antigas."))
 
     def buscar_mais_antigas(self, conversa_id, quantas):
         """Uma rodada da varredura, a partir da mensagem mais antiga guardada:
@@ -10189,17 +10190,17 @@ class ProvedorWhatsApp(Provedor):
         if self.cliente is None or not self._conectada:
             return "A conta não está conectada."
         if getattr(self.cliente, "request_history_sync", None) is None:
-            return "Esta versão do componente do WhatsApp não faz essa busca."
+            return tr("Esta versão do componente do WhatsApp não faz essa busca.")
         if "@" not in (conversa_id or "") or \
                 conversa_id.startswith("status:"):
-            return "Esta conversa não tem mensagens mais antigas para buscar."
+            return tr("Esta conversa não tem mensagens mais antigas para buscar.")
         x = self.banco.mensagem_mais_antiga(self.conta.id, conversa_id)
         if x is None:
-            return "Não há mensagem na conversa para servir de referência."
+            return tr("Não há mensagem na conversa para servir de referência.")
         if not self._iniciar_varredura(
                 conversa_id, (x.id, x.minha, x.remetente, x.data),
                 antigas=True):
-            return "Já estou buscando as mensagens desta conversa."
+            return tr("Já estou buscando as mensagens desta conversa.")
         return ""
 
     def _fim_das_antigas(self, conversa_id, novas=0, texto=""):
@@ -10249,8 +10250,8 @@ class ProvedorWhatsApp(Provedor):
             self._auto_resumo = dict(total=len(itens), buscadas=0, novas=0,
                                      conversas=0)
         self.barramento.publicar(ev.Aviso(
-            self.conta.id, "Buscando mensagens que faltam em %d %s. Aviso "
-            "quando terminar." % (len(itens), "conversa" if len(itens) == 1
+            self.conta.id, tr("Buscando mensagens que faltam em %d %s. Aviso "
+            "quando terminar.") % (len(itens), "conversa" if len(itens) == 1
                                   else "conversas"), falar=False))
         self._fila.put(self._seguir_automaticas)
 
@@ -10282,13 +10283,13 @@ class ProvedorWhatsApp(Provedor):
         n = r["total"]
         conversas = "%d %s" % (n, "conversa" if n == 1 else "conversas")
         if r["novas"]:
-            texto = ("Busca automática concluída em %s: encontrei %s, em %d "
-                     "%s." % (conversas, _achadas(r["novas"], False),
+            texto = (tr("Busca automática concluída em %s: encontrei %s, em %d "
+                     "%s.") % (conversas, _achadas(r["novas"], False),
                               r["conversas"], "conversa" if r["conversas"] == 1
                               else "conversas"))
         else:
-            texto = ("Busca automática concluída em %s: não faltava nenhuma "
-                     "mensagem." % conversas)
+            texto = (tr("Busca automática concluída em %s: não faltava nenhuma "
+                     "mensagem.") % conversas)
         log.info("busca sozinha ao reconectar terminou: %d conversas, %d "
                  "buscadas no celular, %d mensagens novas", n,
                  r["buscadas"], r["novas"])
@@ -10331,7 +10332,7 @@ class ProvedorWhatsApp(Provedor):
                     0, self._pedidos_de_historico - 1)
             varredura = self._terminar_varredura(conversa_id)
             if varredura and varredura.get("antigas"):
-                self._fim_das_antigas(conversa_id, texto=NAO_PEDI_AS_ANTIGAS)
+                self._fim_das_antigas(conversa_id, texto=tr(NAO_PEDI_AS_ANTIGAS))
             return
         self._pedir_historico(conversa_id, info, ancora[0])
 
@@ -10362,10 +10363,10 @@ class ProvedorWhatsApp(Provedor):
             if varredura and varredura.get("auto"):
                 return
             if varredura and varredura.get("antigas"):
-                self._fim_das_antigas(conversa_id, texto=NAO_PEDI_AS_ANTIGAS)
+                self._fim_das_antigas(conversa_id, texto=tr(NAO_PEDI_AS_ANTIGAS))
                 return
             self.barramento.publicar(ev.Aviso(
-                self.conta.id, "Não consegui pedir as mensagens ao celular."))
+                self.conta.id, tr("Não consegui pedir as mensagens ao celular.")))
 
     def _terminar_varredura(self, conversa_id):
         with self._trava:
@@ -10411,21 +10412,21 @@ class ProvedorWhatsApp(Provedor):
             ESPERA_DO_HISTORICO + 5
         if varredura and varredura.get("antigas"):
             self._fim_das_antigas(
-                conversa_id, texto=TEXTO_SESSAO_COM_DEFEITO
-                if sessao_com_defeito else "O celular não respondeu. Abra o "
-                "WhatsApp no celular, com internet, e aperte Home de novo.")
+                conversa_id, texto=tr(TEXTO_SESSAO_COM_DEFEITO)
+                if sessao_com_defeito else tr("O celular não respondeu. Abra o "
+                "WhatsApp no celular, com internet, e aperte Home de novo."))
             return
         if sessao_com_defeito:
             self.barramento.publicar(ev.Aviso(self.conta.id,
                                               TEXTO_SESSAO_COM_DEFEITO))
             return
         if varredura and varredura["rodadas"]:
-            texto = ("O celular parou de responder à busca de mensagens que "
-                     "faltam. Até aqui encontrei %s." % _achadas(
+            texto = (tr("O celular parou de responder à busca de mensagens que "
+                     "faltam. Até aqui encontrei %s.") % _achadas(
                          varredura["novas"]))
         else:
-            texto = ("O celular não respondeu ao pedido de mensagens que "
-                     "faltam. Ele precisa estar ligado e com internet.")
+            texto = (tr("O celular não respondeu ao pedido de mensagens que "
+                     "faltam. Ele precisa estar ligado e com internet."))
         self.barramento.publicar(ev.Aviso(self.conta.id, texto))
 
     def _historico_sob_demanda(self, dados):
@@ -10446,13 +10447,13 @@ class ProvedorWhatsApp(Provedor):
             for cid in list(self._varreduras):
                 if self._terminar_varredura(cid).get("antigas"):
                     self._fim_das_antigas(
-                        cid, texto="O celular respondeu, mas não consegui "
-                        "ler as mensagens.")
+                        cid, texto=tr("O celular respondeu, mas não consegui "
+                        "ler as mensagens."))
             self._conferir_fim_das_automaticas()
             if esperando and not autos:
                 self.barramento.publicar(ev.Aviso(
-                    self.conta.id, "O celular respondeu, mas não consegui "
-                    "ler as mensagens."))
+                    self.conta.id, tr("O celular respondeu, mas não consegui "
+                    "ler as mensagens.")))
             return
         cid = resumo["conversa"]
         with self._trava:
@@ -10494,44 +10495,44 @@ class ProvedorWhatsApp(Provedor):
                  varredura["novas"])
         if varredura.get("corte"):
             conv = self._conversas.get(cid)
-            texto = "Movimentação dos membros%s: %s (conferi %d mensagens do " \
-                "celular)." % (
+            texto = tr("Movimentação dos membros%s: %s (conferi %d mensagens do " \
+                "celular).") % (
                     " de %s" % conv.nome if conv is not None and conv.nome
                     else "",
-                    "encontrei %d aviso%s de entrada ou saída" % (
+                    tr("encontrei %d aviso%s de entrada ou saída") % (
                         varredura["avisos"],
                         "" if varredura["avisos"] == 1 else "s")
                     if varredura["avisos"] else
-                    "não encontrei avisos novos", varredura["consultadas"])
+                    tr("não encontrei avisos novos"), varredura["consultadas"])
             if motivo == "limite":
-                texto += (" A busca parou no limite de %d rodadas, sem chegar "
-                          "aos %d dias." % (RODADAS_MOVIMENTACAO, 60))
+                texto += (tr(" A busca parou no limite de %d rodadas, sem chegar "
+                          "aos %d dias.") % (RODADAS_MOVIMENTACAO, 60))
             self.barramento.publicar(ev.Aviso(self.conta.id, texto))
             return
         if varredura.get("antigas"):
             self._fim_das_antigas(
                 cid, varredura["novas"], "" if varredura["novas"] else
-                "O celular não tem mensagens mais antigas desta conversa.")
+                tr("O celular não tem mensagens mais antigas desta conversa."))
             return
         if varredura.get("auto"):
             if varredura["novas"]:
                 conv = self._conversas.get(cid)
                 self.barramento.publicar(ev.Aviso(
-                    self.conta.id, "Busca automática: encontrei %s em %s." % (
+                    self.conta.id, tr("Busca automática: encontrei %s em %s.") % (
                         _achadas(varredura["novas"], False),
                         conv.nome if conv is not None and conv.nome
                         else "uma conversa")))
             self._conferir_fim_das_automaticas()
             return
         if varredura["novas"]:
-            texto = "Encontrei %s (conferi %d mensagens do celular)." % (
+            texto = tr("Encontrei %s (conferi %d mensagens do celular).") % (
                 _achadas(varredura["novas"], False), varredura["consultadas"])
         else:
-            texto = ("O celular não tem mensagens que faltem aqui (conferi "
-                     "%d mensagens)." % varredura["consultadas"])
+            texto = (tr("O celular não tem mensagens que faltem aqui (conferi "
+                     "%d mensagens).") % varredura["consultadas"])
         if motivo == "limite":
-            texto += (" A busca parou no limite de %d rodadas; use de novo "
-                      "para continuar." % RODADAS_MAXIMAS)
+            texto += (tr(" A busca parou no limite de %d rodadas; use de novo "
+                      "para continuar.") % RODADAS_MAXIMAS)
         self.barramento.publicar(ev.Aviso(self.conta.id, texto))
 
     def _saltar_na_movimentacao(self, cid, varredura):

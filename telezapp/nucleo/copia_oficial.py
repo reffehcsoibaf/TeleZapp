@@ -19,6 +19,7 @@ from telezapp import SITE, VERSAO
 from telezapp.nucleo import instalacao
 from telezapp.nucleo import pacote_de_modulos as pm
 from telezapp.nucleo.atualizacao import abrir_url
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.copia_oficial")
 
@@ -33,20 +34,20 @@ SEM_CONFERIR, CODIGO_FONTE = "sem_conferir", "codigo_fonte"
 
 ENDERECO_OFICIAL = "reffehcsoibaf.github.io/TeleZapp ou telezapp.fabioscheffer.workers.dev"
 AVISO_CANAIS = (
-    "Os canais oficiais do TeleZapp são a página do projeto (%s) e as "
+    n_("Os canais oficiais do TeleZapp são a página do projeto (%s) e as "
     "atualizações feitas pelo próprio programa. Cópias obtidas fora deles não "
-    "são de responsabilidade de Fábio Scheffer Moraes." % ENDERECO_OFICIAL)
+    "são de responsabilidade de Fábio Scheffer Moraes.") % ENDERECO_OFICIAL)
 TEXTOS_DO_ESTADO = {
-    OFICIAL: "Os arquivos do programa conferem com a versão publicada. Se "
+    OFICIAL: n_("Os arquivos do programa conferem com a versão publicada. Se "
              "você recebeu o TeleZapp de outra pessoa, confira também o "
-             "instalador na página do projeto.",
-    MODIFICADA: "Atenção: esta cópia é diferente da versão publicada. Ela "
-                "pode ter sido alterada.",
-    NAO_PUBLICADA: "Atenção: esta versão não está entre as publicadas.",
-    SEM_CONFERIR: "Não consegui conferir esta cópia agora. Confira a conexão "
-                  "com a internet.",
-    CODIGO_FONTE: "Esta cópia roda pelo código-fonte, então não há o que "
-                  "conferir.",
+             "instalador na página do projeto."),
+    MODIFICADA: n_("Atenção: esta cópia é diferente da versão publicada. Ela "
+                "pode ter sido alterada."),
+    NAO_PUBLICADA: n_("Atenção: esta versão não está entre as publicadas."),
+    SEM_CONFERIR: n_("Não consegui conferir esta cópia agora. Confira a conexão "
+                  "com a internet."),
+    CODIGO_FONTE: n_("Esta cópia roda pelo código-fonte, então não há o que "
+                  "conferir."),
 }
 
 
@@ -62,9 +63,9 @@ def sem_atualizacoes(estado):
 
 
 def texto_do_alerta(estado):
-    return ("%s\n\nEsta cópia não recebe atualizações. Para ter a versão "
-            "oficial, baixe de %s.\n\n%s" % (
-                TEXTOS_DO_ESTADO[estado], ENDERECO_OFICIAL, AVISO_CANAIS))
+    return (tr("%s\n\nEsta cópia não recebe atualizações. Para ter a versão "
+            "oficial, baixe de %s.\n\n%s") % (
+                tr(TEXTOS_DO_ESTADO[estado]), ENDERECO_OFICIAL, tr(AVISO_CANAIS)))
 
 
 def hash_do_arquivo(caminho):

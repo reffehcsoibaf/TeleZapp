@@ -21,6 +21,7 @@ import zlib
 from telezapp import NOME, VERSAO
 from telezapp.nucleo.atualizacao import (abrir_url, falha_de_certificado,
                                          motivo_da_falha)
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.atualizador")
 
@@ -76,8 +77,8 @@ def _hash_esperado(lanc, abrir):
         texto = r.read(4096).decode("utf-8", "replace")
     achou = re.match(r"\s*([0-9a-fA-F]{64})\b", texto)
     if not achou:
-        raise ErroAtualizacao("O arquivo de conferência da versão %s não "
-                              "está no formato esperado." % lanc.versao)
+        raise ErroAtualizacao(tr("O arquivo de conferência da versão %s não "
+                              "está no formato esperado.") % lanc.versao)
     return achou.group(1).lower()
 
 
@@ -86,10 +87,10 @@ def baixar(lanc, pasta, progresso=None, abrir=_abrir, cancelado=None):
     caminho do zip. `progresso(feito, total)`; `cancelado()` devolve True
     quando a pessoa desistiu (o arquivo parcial e apagado)."""
     if not (lanc.url_zip and lanc.url_hash and lanc.nome_zip):
-        raise ErroAtualizacao("Esta versão não tem o arquivo para "
-                              "atualização automática.")
+        raise ErroAtualizacao(tr("Esta versão não tem o arquivo para "
+                              "atualização automática."))
     if not (_url_ok(lanc.url_zip) and _url_ok(lanc.url_hash)):
-        raise ErroAtualizacao("O endereço do download não é do GitHub.")
+        raise ErroAtualizacao(tr("O endereço do download não é do GitHub."))
     os.makedirs(pasta, exist_ok=True)
     destino = os.path.join(pasta, os.path.basename(lanc.nome_zip))
     try:
@@ -114,14 +115,14 @@ def baixar(lanc, pasta, progresso=None, abrir=_abrir, cancelado=None):
         raise
     except OSError as e:
         if falha_de_certificado(e):
-            raise ErroAtualizacao("Não consegui baixar a atualização: %s." %
+            raise ErroAtualizacao(tr("Não consegui baixar a atualização: %s.") %
                                   motivo_da_falha(e))
-        raise ErroAtualizacao("Não consegui baixar a atualização (%s). "
-                              "Tente de novo." % e)
+        raise ErroAtualizacao(tr("Não consegui baixar a atualização (%s). "
+                              "Tente de novo.") % e)
     if h.hexdigest() != esperado:
         os.remove(destino)
-        raise ErroAtualizacao("O arquivo baixado não confere com o "
-                              "SHA-256 publicado, então não foi usado.")
+        raise ErroAtualizacao(tr("O arquivo baixado não confere com o "
+                              "SHA-256 publicado, então não foi usado."))
     return destino
 
 
@@ -136,19 +137,19 @@ def extrair(arquivo_zip, pasta, progresso=None, programa=None):
         with zipfile.ZipFile(arquivo_zip) as z:
             nomes = z.namelist()
             if "TeleZapp/" + EXE not in nomes:
-                raise ErroAtualizacao("O arquivo da atualização não tem o "
-                                      "%s." % EXE)
+                raise ErroAtualizacao(tr("O arquivo da atualização não tem o "
+                                      "%s.") % EXE)
             for n in nomes:
                 alvo = os.path.realpath(os.path.join(pasta, n))
                 if alvo != raiz and not alvo.startswith(raiz + os.sep):
-                    raise ErroAtualizacao("O arquivo da atualização tem "
-                                          "caminhos inválidos.")
+                    raise ErroAtualizacao(tr("O arquivo da atualização tem "
+                                          "caminhos inválidos."))
             for i, n in enumerate(nomes, 1):
                 z.extract(n, pasta)
                 if progresso:
                     progresso(i, len(nomes))
     except zipfile.BadZipFile:
-        raise ErroAtualizacao("O arquivo da atualização está corrompido.")
+        raise ErroAtualizacao(tr("O arquivo da atualização está corrompido."))
     nova = os.path.join(pasta, "TeleZapp")
     if programa:
         from telezapp.nucleo import pacote_de_modulos as pm
