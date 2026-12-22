@@ -1097,8 +1097,8 @@ class ChamadasWhatsApp:
                     "nas chamadas por link; nas chamadas em grupo comuns "
                     "o TeleZapp só usa voz.") % razao)
         elif razao.startswith("server"):
-            motivo, erro = ch.FALHA, ("O WhatsApp recusou a chamada (%s)."
-                                      % razao)
+            motivo, erro = ch.FALHA, (tr("O WhatsApp recusou a chamada (%s).")
+                                  % razao)
         elif c.estado == ch.TOCANDO:
             motivo, erro = ch.PERDIDA, ""
         elif c.estado == ch.ESPERANDO:
@@ -1108,7 +1108,7 @@ class ChamadasWhatsApp:
             motivo = ch.RECUSADA if razao == "rejected" else ch.SEM_RESPOSTA
             erro = ""
         elif c.estado == ch.CONECTANDO:
-            motivo, erro = ch.FALHA, "A chamada caiu ao conectar."
+            motivo, erro = ch.FALHA, tr("A chamada caiu ao conectar.")
         else:
             motivo, erro = ch.DESLIGADA, ""
         self._mudar(cid, ch.ENCERRADA, motivo, erro)
@@ -1404,7 +1404,7 @@ class ChamadasWhatsApp:
         with self._trava:
             if self.ligacoes:
                 return
-            c = ch.Chamada(self.conta_id, cid, "chamada por link", False,
+            c = ch.Chamada(self.conta_id, cid, tr("chamada por link"), False,
                            ch.CONECTANDO, grupo=True, por_link=True,
                            video=bool(video) and self.suporta_video
                            and self.suporta_video_de_link)
@@ -1507,7 +1507,7 @@ class ChamadasWhatsApp:
                 nome = self.nome_de_jid(quem, "")
             except Exception:
                 nome = ""
-            saida.append((quem, nome or "Participante %d" % n))
+            saida.append((quem, nome or tr("Participante %d") % n))
         return saida
 
     def escolher_video(self, cid, quem=None):

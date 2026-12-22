@@ -52,7 +52,11 @@ _TIPOS_DE_CHAMADA = (n_("Chamada de %s"), n_("Chamada agendada de %s"),
                      n_("Conversa de voz"), n_("voz"), n_("vídeo"),
                      n_(", durou %s"))
 
-_COMECOS = (n_("contato: "), n_("enquete: "), n_("Resultado da enquete: "))
+_COMECOS = (n_("contato: "), n_("enquete: "), n_("Resultado da enquete: "),
+            n_("Resultado da quiz: "), n_("convite para o grupo: "),
+            n_("tipo do WhatsApp: "))
+# o que entra no lugar de um nome nos avisos, quando o nome não veio
+_SEM_NOME = (n_("um participante"), n_("Alguém"))
 _VARIOS_CONTATOS = re.compile(r"(\d+) contatos(?=:|\Z)")
 
 
@@ -87,7 +91,8 @@ def traduzir(tipo, texto):
         for modelo, forma in _AVISOS:
             achado = forma.match(texto)
             if achado:
-                return tr(modelo) % achado.groups()
+                return tr(modelo) % tuple(tr(g) if g in _SEM_NOME else g
+                                          for g in achado.groups())
         return texto
     chamada = _chamada(texto)
     if chamada is not None:

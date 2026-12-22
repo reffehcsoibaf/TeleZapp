@@ -94,6 +94,12 @@ def atual():
     return _idioma
 
 
+def do_programa(escolha):
+    """O código de uma opção de idioma que pode valer "programa": o idioma
+    em que o programa está; qualquer outra escolha vale ela mesma."""
+    return _idioma if escolha in (None, "", "programa") else escolha
+
+
 def tr(texto):
     montar = getattr(texto, "traduzir", None)
     if montar is not None:

@@ -282,12 +282,12 @@ class DialogoBusca(wx.Dialog):
                     if texto and busca.ler_numero(texto) is None:
                         return tr("%s \"%s\" não é um número.") % (nome, texto)
         for caixa, lista, nome in (
-                (self.cb_servico, self.servicos, "serviço"),
-                (self.cb_conta, self.lista_contas, "conta"),
+                (self.cb_servico, self.servicos, tr("serviço")),
+                (self.cb_conta, self.lista_contas, tr("conta")),
                 (self.cb_tipo_conv, self.tipos_conv, tr("tipo de conversa")),
                 (self.cb_situacao, self.situacoes, tr("situação da conversa")),
                 (self.cb_tipo_msg, self.tipos_msg, tr("tipo de mensagem")),
-                (self.cb_carac, self.caracteristicas, "característica"),
+                (self.cb_carac, self.caracteristicas, tr("característica")),
                 (self.cb_envio, self.estados, tr("estado do envio"))):
             if caixa.GetValue() and not self._marcados(lista):
                 return (tr("Marque ao menos um item em %s, ou desmarque o "

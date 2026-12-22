@@ -14,7 +14,7 @@ solto e os endereços ficam como estão. O texto guardado e o que se copia não
 mudam: isto só vale para o que se lê e se ouve.
 """
 import re
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 ORIGINAL, ANUNCIAR, TIRAR = "original", "anunciar", "tirar"
 MODOS = (ORIGINAL, ANUNCIAR, TIRAR)
@@ -29,17 +29,17 @@ _URL = re.compile(r"(?:https?://|www\.)\S*[^\s*_~.,;:!?)\]]")
 _FORMATOS = (
     # (expressao, nome, tem o simbolo duplo)
     (re.compile(r"(?<![\w*])\*\*(?=[^\s*])([^\n]+?)(?<=[^\s*])\*\*(?![\w*])"),
-     "negrito"),
+     n_("negrito")),
     (re.compile(r"(?<![\w_])__(?=[^\s_])([^\n]+?)(?<=[^\s_])__(?![\w_])"),
-     "negrito"),
+     n_("negrito")),
     (re.compile(r"(?<![\w*])\*(?=[^\s*])([^\n*]+?)(?<=[^\s*])\*(?![\w*])"),
-     "negrito"),
+     n_("negrito")),
     (re.compile(r"(?<![\w_])_(?=[^\s_])([^\n_]+?)(?<=[^\s_])_(?![\w_])"),
-     "itálico"),
+     n_("itálico")),
     (re.compile(r"(?<![\w~])~~(?=[^\s~])([^\n]+?)(?<=[^\s~])~~(?![\w~])"),
-     "tachado"),
+     n_("tachado")),
     (re.compile(r"(?<![\w~])~(?=[^\s~])([^\n~]+?)(?<=[^\s~])~(?![\w~])"),
-     "tachado"),
+     n_("tachado")),
 )
 _TITULO = re.compile(r"^[ \t]*#{1,6}[ \t]+(?=\S)", re.M)
 _ITEM = re.compile(r"^([ \t]*)[-*•][ \t]+(?=\S)", re.M)
@@ -72,27 +72,27 @@ def aplicar(texto, modo):
 
     def guardar(rotulo, conteudo):
         # o codigo fica como esta: o que parece formatacao dentro dele nao e
-        guardados.append(("código: " + conteudo.strip("\n")) if anunciar
+        guardados.append((tr("código: ") + conteudo.strip("\n")) if anunciar
                          else conteudo.strip("\n"))
         return _MARCA % (len(guardados) - 1)
     texto = _BLOCO.sub(lambda r: guardar("bloco", r.group(1)), texto)
     texto = _CODIGO.sub(lambda r: guardar("codigo", r.group(1)), texto)
     texto = _URL.sub(lambda r: _guardar_bruto(guardados, r.group(0)), texto)
 
-    texto = _TITULO.sub("título: " if anunciar else "", texto)
-    texto = _ITEM.sub(lambda r: r.group(1) + ("item: " if anunciar else "- "),
+    texto = _TITULO.sub(tr("título: ") if anunciar else "", texto)
+    texto = _ITEM.sub(lambda r: r.group(1) + (tr("item: ") if anunciar else "- "),
                       texto)
     for padrao, nome in _FORMATOS:
         def trocar(r, nome=nome):
             dentro = r.group(1)
             if not anunciar:
                 return dentro
-            fim = (tr(", fim do %s") % nome) if _palavras(dentro) > \
+            fim = (tr(", fim do %s") % tr(nome)) if _palavras(dentro) > \
                 PALAVRAS_SEM_FIM else ""
-            return "%s: %s%s" % (nome, dentro, fim)
+            return "%s: %s%s" % (tr(nome), dentro, fim)
         texto = padrao.sub(trocar, texto)
     if anunciar:
-        texto = _VEZES.sub(" vezes ", texto)
+        texto = _VEZES.sub(tr(" vezes "), texto)
     for i, parte in enumerate(guardados):
         texto = texto.replace(_MARCA % i, parte)
     return texto

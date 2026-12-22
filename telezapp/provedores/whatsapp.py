@@ -52,7 +52,7 @@ from telezapp.nucleo import previa_links
 from telezapp.provedores.base import (CelularSemResposta, DownloadCancelado,
                                        ErroBloqueio, MidiaForaDoCelular,
                                       ErroMidia, ErroPerfil, Provedor)
-from telezapp.nucleo.traducao import n_, tr
+from telezapp.nucleo.traducao import n_, ntr, tr
 
 log = logging.getLogger("telezapp.whatsapp")
 
@@ -405,8 +405,8 @@ BRANCOS = "⠀ㅤᅟᅠ᠎"
 
 def _achadas(n, _=True):
     """'1 mensagem que faltava' / 'N mensagens que faltavam'."""
-    return "%d %s" % (n, "mensagem que faltava" if n == 1
-                      else "mensagens que faltavam")
+    return ntr("%d mensagem que faltava", "%d mensagens que faltavam",
+               n) % n
 
 
 def recado_visivel(texto):
@@ -582,7 +582,7 @@ def entradas_de_grupo(interna, texto=""):
                 vistos.add(x.inviteCode)
                 nome = x.groupName or "sem nome"
                 entradas.append({
-                    "tipo": "entrar", "rotulo": "Entrar no grupo " + nome,
+                    "tipo": "entrar", "rotulo": tr("Entrar no grupo %s") % nome,
                     "codigo": x.inviteCode, "grupo": x.groupJID,
                     "expira": int(x.inviteExpiration or 0), "nome": nome})
         if interna.HasField("extendedTextMessage"):   # link so na previa
@@ -661,8 +661,8 @@ def texto_estruturado(interna, presentes):
         return None
     botoes, opcoes = rotulos_dos_botoes(interna)
     return _partes_texto(texto,
-                         ("Botões: " + ", ".join(botoes)) if botoes else "",
-                         ("Opções: " + ", ".join(opcoes)) if opcoes else "")
+                         (tr("Botões: ") + ", ".join(botoes)) if botoes else "",
+                         (tr("Opções: ") + ", ".join(opcoes)) if opcoes else "")
 
 
 def _texto_estruturado(interna, presentes):
@@ -697,16 +697,16 @@ def _texto_estruturado(interna, presentes):
         return "resposta: " + interna.interactiveResponseMessage.body.text
     if "orderMessage" in presentes:
         x = interna.orderMessage
-        return _partes_texto("pedido", x.orderTitle, x.message)
+        return _partes_texto(tr("pedido"), x.orderTitle, x.message)
     return None
 
 
 NOMES_ACOES_INTERATIVAS = {
-    "galaxy_message": "formulário do WhatsApp",
+    "galaxy_message": n_("formulário do WhatsApp"),
     "payment_info": n_("solicitação de pagamento"),
     "review_and_pay": n_("solicitação de pagamento"),
-    "order_details": "detalhes do pedido",
-    "send_location": "pedido de localização",
+    "order_details": n_("detalhes do pedido"),
+    "send_location": n_("pedido de localização"),
 }
 
 
@@ -750,9 +750,9 @@ def _detalhes_do_pagamento(dados):
             preco).replace("\n", ", "))
     total = _valor_em_dinheiro(dados.get("total_amount"), moeda)
     if total:
-        linhas.append("Total: " + total)
+        linhas.append(tr("Total: ") + total)
     if dados.get("reference_id"):
-        linhas.append("Referência: " + str(dados["reference_id"]))
+        linhas.append(tr("Referência: ") + str(dados["reference_id"]))
     for forma in dados.get("payment_settings") or []:
         if not isinstance(forma, dict):
             continue
@@ -763,13 +763,13 @@ def _detalhes_do_pagamento(dados):
                 str(d.get("key") or ""), str(d.get("merchant_name") or ""))
                 if p))
         elif tipo == "pix_dynamic_code":
-            linhas.append("Pix copia e cola: " + str(d.get("code") or ""))
+            linhas.append(tr("Pix copia e cola: ") + str(d.get("code") or ""))
         elif tipo == "payment_link":
-            linhas.append("Link de pagamento: " + str(d.get("uri") or ""))
+            linhas.append(tr("Link de pagamento: ") + str(d.get("uri") or ""))
         elif tipo == "boleto":
-            linhas.append("Boleto: " + str(d.get("digitable_line") or ""))
+            linhas.append(tr("Boleto: ") + str(d.get("digitable_line") or ""))
         elif tipo:
-            linhas.append("Pagamento: " + tipo)
+            linhas.append(tr("Pagamento: ") + tipo)
     return [l for l in linhas if l.strip()]
 
 
@@ -790,7 +790,7 @@ def _texto_interativo(x):
     nomes = [tr(NOMES_ACOES_INTERATIVAS.get(b.name, b.name))
              for b in x.nativeFlowMessage.buttons if b.name]
     return _partes_texto(
-        ("mensagem interativa: " + ", ".join(nomes)) if nomes else "",
+        (tr("mensagem interativa: ") + ", ".join(nomes)) if nomes else "",
         "\n".join(detalhes))
 
 
@@ -1103,7 +1103,7 @@ def nome_do_grupo(info):
     conversas."""
     nome = info.GroupName.Name
     if nome and info.GroupIsDefaultSub.IsDefaultSubGroup and             info.GroupLinkedParent.LinkedParentJID.User:
-        return "Avisos - %s" % nome
+        return tr("Avisos - %s") % nome
     return nome
 
 
@@ -1117,20 +1117,21 @@ def nome_verificado(info):
 
 def _texto_do_evento(x):
     """'evento: nome, inicio, local, descricao' (ou 'evento cancelado')."""
-    partes = ["evento cancelado" if x.isCanceled else "evento: " + x.name]
+    partes = [tr("evento cancelado") if x.isCanceled
+              else tr("evento: ") + x.name]
     if x.isCanceled and x.name:
         partes.append(x.name)
     if x.startTime:
-        partes.append("início " + time.strftime(
+        partes.append(tr("início ") + time.strftime(
             "%d/%m/%Y %H:%M", time.localtime(x.startTime)))
     if x.endTime:
-        partes.append("fim " + time.strftime(
+        partes.append(tr("fim ") + time.strftime(
             "%d/%m/%Y %H:%M", time.localtime(x.endTime)))
     local = x.location.name or x.location.address
     if local:
-        partes.append("local: " + local)
+        partes.append(tr("local: ") + local)
     if x.joinLink:
-        partes.append("link: " + x.joinLink)
+        partes.append(tr("link: ") + x.joinLink)
     texto = ", ".join(partes)
     return texto + ("\n" + x.description if x.description else "")
 
@@ -1211,9 +1212,9 @@ def _texto_de_primitivo(p):
         return chr(10).join(linhas)
     if tipo == "GenAIBrowserTaskPrimitive":
         # andamento de uma tarefa do Muse no navegador dele
-        estados = {"WORKING": "trabalhando", "DONE": "concluída",
-                   "COMPLETED": "concluída", "FAILED": "falhou",
-                   "WAITING": "aguardando", "PAUSED": "pausada"}
+        estados = {"WORKING": tr("trabalhando"), "DONE": tr("concluída"),
+                   "COMPLETED": tr("concluída"), "FAILED": tr("falhou"),
+                   "WAITING": tr("aguardando"), "PAUSED": tr("pausada")}
         est = str(p.get("state") or "").upper()
         estado = estados.get(est) or str(p.get("status_label") or est).strip()
         linha = tr("O Muse está usando o navegador")
@@ -3713,7 +3714,7 @@ class ProvedorWhatsApp(Provedor):
     def foto_do_grupo(self, conversa_id):
         """Baixa a foto atual do grupo. Devolve (True, bytes) ou (False,
         texto). Sem foto, ou foto escondida, o WhatsApp responde igual."""
-        return self._baixar_foto(conversa_id, "Este grupo")
+        return self._baixar_foto(conversa_id, tr("Este grupo"))
 
     def foto_do_contato(self, conversa_id):
         """Baixa a foto de perfil do contato (True, bytes) ou (False, texto).
@@ -3741,7 +3742,7 @@ class ProvedorWhatsApp(Provedor):
         except Exception as e:
             log.warning("baixar foto de perfil: %s", type(e).__name__)
             return False, tr("Não consegui baixar a foto.")
-        return (True, dados) if dados else (False, "A foto veio vazia.")
+        return (True, dados) if dados else (False, tr("A foto veio vazia."))
 
     def grupos_que_administro(self):
         """[(conversa_id, nome)] dos grupos em que esta conta e administradora
@@ -4102,11 +4103,11 @@ class ProvedorWhatsApp(Provedor):
                 self.cliente.set_group_announce(jid, bool(valor))
                 self._marcar_escrita_apos_mudanca(conversa_id)
                 return True, (tr("Agora só administradores enviam mensagens.")
-                              if valor else "Agora todos enviam mensagens.")
+                              if valor else tr("Agora todos enviam mensagens."))
             if acao == "trancado":
                 self.cliente.set_group_locked(jid, bool(valor))
                 return True, (tr("Agora só administradores editam o grupo.")
-                              if valor else "Agora todos editam o grupo.")
+                              if valor else tr("Agora todos editam o grupo."))
             if acao == "aprovacao":
                 self.cliente.set_group_join_approval_mode(jid, bool(valor))
                 return True, (tr("Agora quem entra pelo convite precisa da "
@@ -4116,14 +4117,14 @@ class ProvedorWhatsApp(Provedor):
             if acao == "quem_adiciona":
                 from neonize.utils.enum import GroupMemberAddMode
                 if valor not in ("admin", "todos"):
-                    return False, "Escolha quem pode adicionar membros."
+                    return False, tr("Escolha quem pode adicionar membros.")
                 self.cliente.set_group_member_add_mode(
                     jid, GroupMemberAddMode.ADMIN_ADD if valor == "admin"
                     else GroupMemberAddMode.ALL_MEMBER_ADD)
                 return True, (tr("Agora só administradores adicionam membros.")
                               if valor == "admin" else
-                              "Agora todos os membros podem adicionar "
-                              "membros.")
+                              tr("Agora todos os membros podem adicionar "
+                              "membros."))
             if acao == "historico":
                 if valor not in self.VALORES_DO_HISTORICO:
                     return False, tr("Escolha quem envia o histórico.")
@@ -4161,8 +4162,8 @@ class ProvedorWhatsApp(Provedor):
                     if r.Error:
                         return False, (tr("O WhatsApp recusou (erro %s).") %
                                        r.Error)
-                return True, {"adicionar": "Participante adicionado.",
-                              "remover": "Participante removido.",
+                return True, {"adicionar": tr("Participante adicionado."),
+                              "remover": tr("Participante removido."),
                               "promover": tr("Agora é administrador."),
                               "rebaixar": tr("Deixou de ser administrador.")
                               }[acao]
@@ -4192,7 +4193,7 @@ class ProvedorWhatsApp(Provedor):
         try:
             if acao == "silenciar":
                 self.cliente.newsletter_toggle_mute(jid, bool(valor))
-                return True, ("Canal silenciado." if valor
+                return True, (tr("Canal silenciado.") if valor
                               else tr("Som do canal reativado."))
             if acao == "deixar_de_seguir":
                 self.cliente.unfollow_newsletter(jid)
@@ -10265,9 +10266,10 @@ class ProvedorWhatsApp(Provedor):
             self._auto_resumo = dict(total=len(itens), buscadas=0, novas=0,
                                      conversas=0)
         self.barramento.publicar(ev.Aviso(
-            self.conta.id, tr("Buscando mensagens que faltam em %d %s. Aviso "
-            "quando terminar.") % (len(itens), "conversa" if len(itens) == 1
-                                  else "conversas"), falar=False))
+            self.conta.id, tr("Buscando mensagens que faltam em %s. Aviso "
+            "quando terminar.") % (ntr("%d conversa", "%d conversas",
+                                       len(itens)) % len(itens)),
+            falar=False))
         self._fila.put(self._seguir_automaticas)
 
     def _seguir_automaticas(self):
@@ -10296,12 +10298,12 @@ class ProvedorWhatsApp(Provedor):
         if not r:
             return
         n = r["total"]
-        conversas = "%d %s" % (n, "conversa" if n == 1 else "conversas")
+        conversas = ntr("%d conversa", "%d conversas", n) % n
         if r["novas"]:
-            texto = (tr("Busca automática concluída em %s: encontrei %s, em %d "
-                     "%s.") % (conversas, _achadas(r["novas"], False),
-                              r["conversas"], "conversa" if r["conversas"] == 1
-                              else "conversas"))
+            texto = (tr("Busca automática concluída em %s: encontrei %s, em "
+                         "%s.") % (conversas, _achadas(r["novas"], False),
+                                   ntr("%d conversa", "%d conversas",
+                                       r["conversas"]) % r["conversas"]))
         else:
             texto = (tr("Busca automática concluída em %s: não faltava nenhuma "
                      "mensagem.") % conversas)
@@ -10483,7 +10485,7 @@ class ProvedorWhatsApp(Provedor):
             # parte atrasada de uma resposta, ou pedido sem varredura
             if novas:
                 self.barramento.publicar(ev.Aviso(
-                    self.conta.id, "Encontrei %s." % _achadas(novas, False)))
+                    self.conta.id, tr("Encontrei %s.") % _achadas(novas, False)))
             return
         if varredura.get("corte") and resumo["mais_antiga"]:
             varredura["alcance"] = min(
@@ -10512,11 +10514,11 @@ class ProvedorWhatsApp(Provedor):
             conv = self._conversas.get(cid)
             texto = tr("Movimentação dos membros%s: %s (conferi %d mensagens do " \
                 "celular).") % (
-                    " de %s" % conv.nome if conv is not None and conv.nome
+                    tr(" de %s") % conv.nome if conv is not None and conv.nome
                     else "",
-                    tr("encontrei %d aviso%s de entrada ou saída") % (
-                        varredura["avisos"],
-                        "" if varredura["avisos"] == 1 else "s")
+                    ntr("encontrei %d aviso de entrada ou saída",
+                            "encontrei %d avisos de entrada ou saída",
+                            varredura["avisos"]) % varredura["avisos"]
                     if varredura["avisos"] else
                     tr("não encontrei avisos novos"), varredura["consultadas"])
             if motivo == "limite":
@@ -10536,7 +10538,7 @@ class ProvedorWhatsApp(Provedor):
                     self.conta.id, tr("Busca automática: encontrei %s em %s.") % (
                         _achadas(varredura["novas"], False),
                         conv.nome if conv is not None and conv.nome
-                        else "uma conversa")))
+                        else tr("uma conversa"))))
             self._conferir_fim_das_automaticas()
             return
         if varredura["novas"]:

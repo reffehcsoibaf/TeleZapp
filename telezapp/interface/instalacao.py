@@ -15,6 +15,7 @@ from telezapp.nucleo import copia_oficial
 from telezapp.nucleo import instalacao as ins
 from telezapp.nucleo import modulos
 from telezapp.nucleo import pacote_de_modulos as pm
+from telezapp.nucleo import traducao
 from telezapp.nucleo.traducao import n_, tr
 
 
@@ -54,6 +55,58 @@ def texto_de_apagar_dados(saem, contas):
             "Sim apaga; Não mantém os dados, e as contas aparecem como "
             "\"módulo não instalado\" até você instalar o módulo de novo.") %
             (len(contas), nomes))
+
+
+class DialogoIdioma(wx.Dialog):
+    """A primeira tela do executavel: em que idioma ficam o instalador e o
+    programa. Cada idioma aparece com o nome nele mesmo."""
+
+    def __init__(self, inicial):
+        # "Language" no titulo: quem nao le o idioma da tela se acha
+        super().__init__(None, title="%s - Idioma / Language" % NOME,
+                         style=wx.DEFAULT_DIALOG_STYLE)
+        self.codigos = [c for c, _n in traducao.IDIOMAS]
+        lay = wx.BoxSizer(wx.VERTICAL)
+        rotulo = tr("Idioma do programa")
+        lay.Add(wx.StaticText(self, label=rotulo), 0,
+                wx.LEFT | wx.RIGHT | wx.TOP, 12)
+        self.lista = wx.ListBox(
+            self, choices=[n for _c, n in traducao.IDIOMAS], name=rotulo,
+            size=(320, 110))
+        self.lista.SetSelection(self.codigos.index(inicial)
+                                if inicial in self.codigos else 0)
+        lay.Add(self.lista, 0, wx.EXPAND | wx.ALL, 12)
+        lay.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0,
+                wx.ALL | wx.ALIGN_RIGHT, 12)
+        self.FindWindowById(wx.ID_OK).SetLabel(tr("&Continuar"))
+        self.FindWindowById(wx.ID_CANCEL).SetLabel(tr("Cancelar"))
+        self.FindWindowById(wx.ID_OK).SetDefault()
+        self.lista.Bind(wx.EVT_LISTBOX_DCLICK,
+                        lambda e: self.EndModal(wx.ID_OK))
+        self.SetSizerAndFit(lay)
+        self.CentreOnScreen()
+        self.lista.SetFocus()
+
+    def codigo(self):
+        return self.codigos[max(self.lista.GetSelection(), 0)]
+
+
+def escolher_idioma(pasta_dados):
+    """Pergunta o idioma, ja no que esta gravado em `pasta_dados` ou no do
+    Windows, e passa a tela para o escolhido. None: a pessoa desistiu."""
+    inicial = ins.idioma_salvo(pasta_dados)
+    if inicial not in dict(traducao.IDIOMAS):
+        inicial = traducao.idioma_do_windows()
+    traducao.definir(inicial)
+    dlg = DialogoIdioma(inicial)
+    try:
+        if dlg.ShowModal() != wx.ID_OK:
+            return None
+        codigo = dlg.codigo()
+    finally:
+        dlg.Destroy()
+    traducao.definir(codigo)
+    return codigo
 
 
 class DialogoInstalacao(wx.Dialog):
@@ -283,10 +336,11 @@ def _fonte_padrao(progresso=None):
     return contextlib.nullcontext(ins.pasta_do_programa())
 
 
-def fluxo_instalar(pai, fonte=None):
+def fluxo_instalar(pai, fonte=None, idioma=None):
     """Pergunta, instala e conta o resultado. Devolve (exe, abrir) ou None.
     `fonte()`: gerenciador de contexto que entrega a pasta do programa a
-    instalar (o instalador de um arquivo so extrai o zip embutido)."""
+    instalar (o instalador de um arquivo so extrai o zip embutido).
+    `idioma`: o escolhido na primeira tela, gravado para o programa."""
     portatil = ins.dados_portateis() if fonte is None else None
     fonte = fonte or _fonte_padrao
     padrao = ins.pasta_de_instalacao_padrao()
@@ -318,6 +372,8 @@ def fluxo_instalar(pai, fonte=None):
                       wx.OK | wx.ICON_WARNING, pai)
         return None
     exe, avisos = res
+    if idioma:
+        ins.gravar_idioma(ins.dados_do_computador(), idioma)
     texto = tr("O %s foi instalado em %s.") % (NOME, os.path.dirname(exe))
     if avisos:
         texto += "\n\n" + "\n".join(avisos)
@@ -325,9 +381,9 @@ def fluxo_instalar(pai, fonte=None):
     return exe, r["abrir"]
 
 
-def fluxo_criar_portatil(pai, pasta_inicial, fonte=None):
+def fluxo_criar_portatil(pai, pasta_inicial, fonte=None, idioma=None):
     """Pergunta, cria a copia portatil e conta o resultado. Devolve a pasta
-    criada ou None. `fonte`: como em fluxo_instalar."""
+    criada ou None. `fonte` e `idioma`: como em fluxo_instalar."""
     dlg = DialogoInstalacao(
         pai, False, pasta_inicial,
         tr("Levar os meus dados (contas, conversas e mídias) para a cópia")
@@ -354,6 +410,9 @@ def fluxo_criar_portatil(pai, pasta_inicial, fonte=None):
         wx.MessageBox(tr("Não consegui criar a cópia: %s") % erro, NOME,
                       wx.OK | wx.ICON_WARNING, pai)
         return None
+    if idioma:
+        ins.gravar_idioma(os.path.join(alvo, ins.PASTA_DADOS_PORTATIL),
+                          idioma)
     wx.MessageBox(tr("Cópia portátil criada em %s.") % alvo, NOME,
                   wx.OK | wx.ICON_INFORMATION, pai)
     return alvo
@@ -375,12 +434,13 @@ FRASE_SEM_INSTALAR = n_("Você também pode usar sem instalar.")
 class DialogoBoasVindas(wx.Dialog):
     """Primeira tela de uma copia que ainda nao foi instalada."""
 
-    def __init__(self, fonte=None):
+    def __init__(self, fonte=None, idioma=None):
         """`fonte`: so no instalador de um arquivo (ver fluxo_instalar); nele
         nao ha "usar sem instalar"."""
         super().__init__(None, title=tr("Bem-vindo ao %s") % NOME,
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.fonte = fonte
+        self.idioma = idioma
         self.escolha = "fechar"
         self.exe_instalado = None
         self.abrir = False
@@ -434,13 +494,14 @@ class DialogoBoasVindas(wx.Dialog):
 
     def _clicou(self, chave):
         if chave == "instalar":
-            r = fluxo_instalar(self, self.fonte)
+            r = fluxo_instalar(self, self.fonte, self.idioma)
             if r:
                 self.exe_instalado, self.abrir = r
                 self.escolha = "instalado"
                 self.EndModal(wx.ID_OK)
         elif chave == "portatil":
-            fluxo_criar_portatil(self, os.path.expanduser("~"), self.fonte)
+            fluxo_criar_portatil(self, os.path.expanduser("~"), self.fonte,
+                                 self.idioma)
         elif chave == "guia":
             from telezapp.interface.guia import mostrar_guia
             mostrar_guia(self)
@@ -449,21 +510,29 @@ class DialogoBoasVindas(wx.Dialog):
             self.EndModal(wx.ID_OK)
 
 
-def mostrar_boas_vindas(fonte=None):
+def mostrar_boas_vindas(fonte=None, idioma=None):
     """Quando mostrar: executavel que nao e instalado, sem pasta `dados` ao
     lado e sem a marca `sem-boas-vindas.txt`; ou sempre, no instalador de um
     arquivo (`fonte`). Devolve "continuar" (abrir o programa), "sair" ou
-    "aberto" (a versao instalada foi aberta)."""
+    "aberto" (a versao instalada foi aberta). `idioma`: o que o instalador
+    ja perguntou; a copia aberta direto pergunta aqui, se ainda nao o tem."""
     programa = ins.pasta_do_programa()
     if fonte is None and (
             not programa or ins.modo(programa) != "portatil" or
             ins.dados_portateis(programa) or os.path.isfile(
                 os.path.join(programa, "sem-boas-vindas.txt"))):
         return "continuar"
-    dlg = DialogoBoasVindas(fonte)
+    if fonte is None and ins.idioma_salvo(config.pasta()) in (None,
+                                                              "automatico"):
+        idioma = escolher_idioma(config.pasta())
+        if idioma is None:
+            return "sair"
+    dlg = DialogoBoasVindas(fonte, idioma)
     try:
         dlg.ShowModal()
         escolha = dlg.escolha
+        if escolha == "usar" and idioma:
+            ins.gravar_idioma(config.pasta(), idioma)
         if escolha == "usar" and dlg.lembrar.GetValue():
             try:
                 with open(os.path.join(programa, "sem-boas-vindas.txt"),

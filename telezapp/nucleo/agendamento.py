@@ -8,7 +8,7 @@ No Telegram o servidor guarda a mensagem e a envia na hora marcada, mesmo com
 o TeleZapp fechado; aqui so se decide quando."""
 import re
 from datetime import date, datetime, timedelta
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 # o Telegram nao aceita uma data quase colada em "agora" nem muito distante
 MINIMO_SEGUNDOS = 60
@@ -16,8 +16,9 @@ MINIMO_SEGUNDOS = 60
 TOLERANCIA_SEGUNDOS = 120
 MAXIMO_DIAS = 365
 
-DIAS_DA_SEMANA = ("segunda-feira", "terça-feira", "quarta-feira",
-                  "quinta-feira", "sexta-feira", "sábado", "domingo")
+DIAS_DA_SEMANA = (n_("segunda-feira"), n_("terça-feira"),
+                  n_("quarta-feira"), n_("quinta-feira"), n_("sexta-feira"),
+                  n_("sábado"), n_("domingo"))
 
 
 def _sem_acento(texto):
@@ -33,11 +34,12 @@ def interpretar_data(texto, hoje):
     proximo dia com aquele dia e mes (se ja passou neste ano, o do ano
     seguinte)."""
     t = _sem_acento((texto or "").strip())
-    if t == "hoje":
+    if t in ("hoje", _sem_acento(tr("hoje"))):
         return hoje
-    if t == "amanha":
+    if t in ("amanha", _sem_acento(tr("amanhã"))):
         return hoje + timedelta(days=1)
-    if t in ("depois de amanha", "depois"):
+    if t in ("depois de amanha", "depois",
+             _sem_acento(tr("depois de amanhã"))):
         return hoje + timedelta(days=2)
     if t.isdigit():
         return _data_so_com_numeros(t, hoje)
@@ -135,13 +137,13 @@ def montar(data_txt, hora_txt, agora):
 def data_falada(dia, hoje):
     """"amanhã, quinta-feira, 12/11/2026": como a data nova e dita ao
     mudar com as setas."""
-    base = "%s, %s" % (DIAS_DA_SEMANA[dia.weekday()],
+    base = "%s, %s" % (tr(DIAS_DA_SEMANA[dia.weekday()]),
                        dia.strftime("%d/%m/%Y"))
     dias = (dia - hoje).days
     if dias == 0:
-        return "hoje, " + base
+        return tr("hoje, %s") % base
     if dias == 1:
-        return "amanhã, " + base
+        return tr("amanhã, %s") % base
     return base
 
 
@@ -189,12 +191,12 @@ def descricao(quando, agora):
     hora = quando.strftime("%H:%M")
     dias = (quando.date() - agora.date()).days
     if dias == 0:
-        return "hoje às %s" % hora
+        return tr("hoje às %s") % hora
     if dias == 1:
         return tr("amanhã às %s") % hora
     data = quando.strftime("%d/%m/%Y")
     if 0 < dias < 7:
-        return tr("%s, %s às %s") % (DIAS_DA_SEMANA[quando.weekday()], data, hora)
+        return tr("%s, %s às %s") % (tr(DIAS_DA_SEMANA[quando.weekday()]), data, hora)
     return tr("%s às %s") % (data, hora)
 
 

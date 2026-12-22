@@ -64,13 +64,35 @@ def versao_atual():
 def novidades(versao):
     """Os itens da versao em novidades.html, como lista de texto."""
     caminho = os.path.join(RAIZ, "telezapp", "ajuda", "novidades.html")
-    texto = open(caminho, encoding="utf-8").read()
-    achou = re.search(r"<h2>Versão %s</h2>\s*<ul>(.*?)</ul>" %
+    return _itens(open(caminho, encoding="utf-8").read(), versao)
+
+
+def _itens(texto, versao):
+    achou = re.search(r"<h2>[^<]*\b%s</h2>\s*<ul>(.*?)</ul>" %
                       re.escape(versao), texto, re.S)
     if not achou:
         return []
     itens = re.findall(r"<li>(.*?)</li>", achou.group(1), re.S)
     return [html.unescape(re.sub(r"<[^>]+>", "", i)).strip() for i in itens]
+
+
+def novidades_traduzidas(versao):
+    """As linhas das notas com as novidades da versao em cada idioma que tem
+    novidades.<idioma>.html. O codigo entre colchetes no titulo e o que o
+    programa procura."""
+    pasta = os.path.join(RAIZ, "telezapp", "ajuda")
+    linhas = []
+    for nome in sorted(os.listdir(pasta)):
+        achou = re.fullmatch(r"novidades\.(\w+)\.html", nome)
+        if not achou:
+            continue
+        texto = open(os.path.join(pasta, nome), encoding="utf-8").read()
+        itens = _itens(texto, versao)
+        if itens:
+            titulo = re.search(r"<h1>(.*?)</h1>", texto).group(1)
+            linhas += ["", "## %s [%s]" % (titulo, achou.group(1)), ""]
+            linhas += ["- " + i for i in itens]
+    return linhas
 
 
 def hashes_da_conferencia(caminho):
@@ -88,6 +110,7 @@ def montar_notas(versao, hash_zip, nome_zip, hash_instalador="",
     linhas = [AVISO, "", "## Novidades da versão %s" % versao, ""]
     linhas += ["- " + i for i in itens] or [
         "(Sem texto de novidades para esta versão.)"]
+    linhas += novidades_traduzidas(versao)
     linhas += [
         "", "## Como usar", "",
         "1. Baixe `TeleZapp.exe` e abra. A tela de boas-vindas tem os "

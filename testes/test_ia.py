@@ -991,8 +991,8 @@ def test_idioma_das_respostas_da_ia():
     from telezapp import config
     opcao = {o.chave: o for o in config.OPCOES}["idioma"]
     assert opcao.categoria == "Inteligência artificial"
-    assert opcao.padrao == "pt-BR"
-    assert [v for v, _ in opcao.escolhas] == ["pt-BR", "pt-PT"]
+    assert opcao.padrao == "programa"
+    assert [v for v, _ in opcao.escolhas] == ["programa", "pt-BR", "pt-PT"]
     assert prompts.nome_do_idioma("pt-BR") == "Brazilian Portuguese"
     assert prompts.nome_do_idioma("pt-PT") == \
         "European Portuguese (Portugal)"

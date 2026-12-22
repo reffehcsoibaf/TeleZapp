@@ -51,7 +51,7 @@ def _convite_telegram(codigo):
         return None
     return {"servico": "telegram", "acao": "entrar",
             "convite": {"tipo": "entrar", "modo": "convite", "codigo": codigo,
-                        "rotulo": "Entrar no grupo ou canal (convite)"}}
+                        "rotulo": tr("Entrar no grupo ou canal (convite)")}}
 
 
 def _usuario(usuario, q, app=""):
@@ -203,7 +203,7 @@ def motivo_de_nao_achar(erro):
     if nome == "FloodWaitError":
         segundos = getattr(erro, "seconds", 0)
         return (tr("O Telegram pediu para esperar%s antes de buscar de novo.") %
-                (" %d segundos" % segundos if segundos else ""))
+                (tr(" %d segundos") % segundos if segundos else ""))
     if nome in ("TimeoutError", "ConnectionError", "RuntimeError"):
         return tr("O Telegram não respondeu. Tente de novo em instantes.")
     return ""

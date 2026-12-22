@@ -199,7 +199,7 @@ def listar_telas():
             n, tr(" (principal)") if principal else "", l, a)
         saida.append((nome, (x, y, l, a)))
     if len(telas) > 1:
-        saida.append(("Todas as telas, %d por %d" % (v[2], v[3]),
+        saida.append((tr("Todas as telas, %d por %d") % (v[2], v[3]),
                       (v[0], v[1], v[2], v[3])))
     return saida
 

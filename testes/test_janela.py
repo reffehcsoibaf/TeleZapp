@@ -1585,7 +1585,7 @@ def test_botao_de_localizacao_abre_a_janela_e_a_atualiza(j, monkeypatch):
     abertas = []
 
     class Dialogo:
-        def __init__(self, pai, quem, acao, falar):
+        def __init__(self, pai, quem, acao, falar, minha=False):
             self.quem, self.acao, self.recebidas = quem, acao, []
             abertas.append(self)
 

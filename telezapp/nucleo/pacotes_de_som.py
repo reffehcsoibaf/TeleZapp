@@ -15,7 +15,7 @@ import shutil
 
 from telezapp import config
 from telezapp.acessibilidade.fala import BIP, HERDA
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 # PADRAO e o pacote dos bips do sistema (id antigo, guardado nas configuracoes
 # de quem o escolheu; aparece como "Bips do sistema"). O que o usuario ve como
@@ -26,10 +26,10 @@ DE_FABRICA = "diversos"
 PREFIXO = "p:"                       # id de um pacote personalizado
 # pacotes que vem com o programa: o TeleZapp fica em sons/ e os outros em
 # sons/pacotes/<id>/ (gerados por ferramentas/gerar_sons.py)
-NOMES_DA_CASA = {DE_FABRICA: "Padrão", TELEZAPP: "TeleZapp",
+NOMES_DA_CASA = {DE_FABRICA: n_("Padrão"), TELEZAPP: "TeleZapp",
                  "cristal": "Cristal", "marimba": "Marimba", "retro": "Retrô",
                  "suave": "Suave"}
-NOMES_FIXOS = {**NOMES_DA_CASA, PADRAO: "Bips do sistema"}
+NOMES_FIXOS = {**NOMES_DA_CASA, PADRAO: n_("Bips do sistema")}
 PASTA_TELEZAPP = os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), "sons")
 
@@ -76,7 +76,7 @@ def editavel(pacote_id):
 
 def nome_do_pacote(pacote_id):
     if pacote_id in NOMES_FIXOS:
-        return NOMES_FIXOS[pacote_id]
+        return tr(NOMES_FIXOS[pacote_id])
     return pacote_id[len(PREFIXO):]
 
 
@@ -139,7 +139,7 @@ def sons_do_evento(evento, ativo, seguem=None):
 def listar():
     """[(id, nome)] dos pacotes que existem: os da casa e depois os
     personalizados, em ordem alfabetica."""
-    achados = list(NOMES_FIXOS.items())
+    achados = [(i, tr(n)) for i, n in NOMES_FIXOS.items()]
     raiz = pasta_dos_pacotes()
     for nome in sorted(os.listdir(raiz), key=str.lower):
         if os.path.isdir(os.path.join(raiz, nome)):

@@ -15,6 +15,7 @@ Instalar copia a pasta do programa, cria os atalhos e a entrada em
 "Aplicativos instalados" (HKCU), que chama `TeleZapp.exe --desinstalar`.
 """
 import contextlib
+import json
 import logging
 import os
 import shutil
@@ -82,6 +83,41 @@ def dados_do_computador():
     """%APPDATA%\\TeleZapp, onde a versao instalada guarda os dados."""
     base = os.environ.get("APPDATA") or os.path.expanduser("~")
     return os.path.join(base, NOME)
+
+
+# ------------------------------------------------------------------ idioma
+def idioma_salvo(pasta_dados):
+    """O `idioma_programa` gravado no config.json dessa pasta de dados; None
+    se nao ha arquivo, se ele nao se le ou se nao tem a opcao."""
+    try:
+        with open(os.path.join(pasta_dados, "config.json"),
+                  encoding="utf-8") as f:
+            return json.load(f).get("idioma_programa")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def gravar_idioma(pasta_dados, codigo):
+    """Grava o idioma escolhido na primeira tela onde o programa vai le-lo,
+    sem mexer no resto. Um config.json ilegivel fica como esta, e uma falha
+    aqui nao estraga a instalacao."""
+    caminho = os.path.join(pasta_dados, "config.json")
+    try:
+        if os.path.exists(caminho):
+            with open(caminho, encoding="utf-8") as f:
+                dados = json.load(f)
+            if not isinstance(dados, dict):
+                raise ValueError("config.json sem as opções")
+        else:
+            # arquivo novo: nada a converter das versoes anteriores
+            dados = {"idiomas_seguem_programa": True}
+        dados["idioma_programa"] = codigo
+        os.makedirs(pasta_dados, exist_ok=True)
+        with open(caminho + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(dados, f, ensure_ascii=False, indent=2)
+        os.replace(caminho + ".tmp", caminho)
+    except (OSError, ValueError) as e:
+        log.warning("não consegui gravar o idioma escolhido: %r", e)
 
 
 # ------------------------------------------------------------------ copiar
@@ -314,7 +350,7 @@ def extrair_pacote(arquivo_zip, progresso=None):
         try:
             yield atualizador.extrair(arquivo_zip, pasta, (
                 lambda f, t: progresso(f * 100 / max(t, 1),
-                                       "Extraindo o programa"))
+                                       tr("Extraindo o programa")))
                 if progresso else None)
         except atualizador.ErroAtualizacao as e:
             raise ErroInstalacao(str(e))
@@ -384,10 +420,10 @@ def instalar(programa, destino=None, atalho_menu=True, atalho_area=False,
         levando = bool(levar_dados_de)
         etapa = faixa(progresso, 0, 60 if levando else 90)
         if progresso:
-            progresso(0, "Copiando o programa")
+            progresso(0, tr("Copiando o programa"))
         excluir, lista = _escolha_de_modulos(programa, modulos_marcados)
         _copiar_programa(programa, nova, (lambda f, t: etapa(
-            f * 100 / t, "Copiando o programa")) if etapa else None, excluir)
+            f * 100 / t, tr("Copiando o programa"))) if etapa else None, excluir)
         _gravar_escolha(nova, lista)
         if apagar_dados_de:
             pm.pedir_apagar_dados(nova, apagar_dados_de)
@@ -413,7 +449,7 @@ def instalar(programa, destino=None, atalho_menu=True, atalho_area=False,
     exe = os.path.join(destino, EXE)
     if levar_dados_de:
         if progresso:
-            progresso(60, "Levando os dados")
+            progresso(60, tr("Levando os dados"))
         alvo = dados_do_computador()
         if os.path.isdir(alvo):
             guardada = _guardar_pasta(alvo, "antes-da-instalacao-%s" %
@@ -421,9 +457,9 @@ def instalar(programa, destino=None, atalho_menu=True, atalho_area=False,
             log.info("dados anteriores guardados em %s", guardada)
         etapa_dados = faixa(progresso, 60, 95)
         _copiar_dados(levar_dados_de, alvo, (lambda f, t: etapa_dados(
-            f * 100 / t, "Levando os dados")) if etapa_dados else None)
+            f * 100 / t, tr("Levando os dados"))) if etapa_dados else None)
     if progresso:
-        progresso(95, "Criando os atalhos")
+        progresso(95, tr("Criando os atalhos"))
     menu, area = _caminhos_dos_atalhos()
     avisos = []
     for quer, lnk in ((atalho_menu, menu), (atalho_area, area)):
@@ -440,7 +476,7 @@ def instalar(programa, destino=None, atalho_menu=True, atalho_area=False,
         avisos.append(tr("Não consegui criar a entrada em Aplicativos "
                       "instalados."))
     if progresso:
-        progresso(100, "Instalado")
+        progresso(100, tr("Instalado"))
     return exe, avisos
 
 
@@ -464,19 +500,19 @@ def criar_portatil(programa, pasta_destino, levar_dados_de=None,
             os.rmdir(alvo)
         etapa = faixa(progresso, 0, 50 if levar_dados_de else 100)
         if progresso:
-            progresso(0, "Copiando o programa")
+            progresso(0, tr("Copiando o programa"))
         excluir, lista = _escolha_de_modulos(programa, modulos_marcados)
         _copiar_programa(programa, alvo, (lambda f, t: etapa(
-            f * 100 / t, "Copiando o programa")) if etapa else None, excluir)
+            f * 100 / t, tr("Copiando o programa"))) if etapa else None, excluir)
         _gravar_escolha(alvo, lista)
         dados = os.path.join(alvo, PASTA_DADOS_PORTATIL)
         os.makedirs(dados)
         if levar_dados_de:
             etapa_dados = faixa(progresso, 50, 100)
             if progresso:
-                progresso(50, "Copiando os dados")
+                progresso(50, tr("Copiando os dados"))
             _copiar_dados(levar_dados_de, dados, (
-                lambda f, t: etapa_dados(f * 100 / t, "Copiando os dados"))
+                lambda f, t: etapa_dados(f * 100 / t, tr("Copiando os dados")))
                 if etapa_dados else None)
     except BaseException:
         shutil.rmtree(alvo, ignore_errors=True)

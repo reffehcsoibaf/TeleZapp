@@ -18,6 +18,7 @@ import re
 import threading
 import time
 from collections import deque
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.gravacao_chamada")
 
@@ -45,8 +46,8 @@ def canais_validos(valor):
 def nome_do_arquivo(nome, quando=None):
     """"Chamada com Fulano, 04-12-2026 14-30" (sem extensao)."""
     quando = quando or time.localtime()
-    limpo = _PROIBIDOS.sub(" ", nome or "").strip(" .") or "contato"
-    return "Chamada com %s, %s" % (
+    limpo = _PROIBIDOS.sub(" ", nome or "").strip(" .") or tr("contato")
+    return tr("Chamada com %s, %s") % (
         limpo[:60].strip(), time.strftime("%d-%m-%Y %H-%M", quando))
 
 

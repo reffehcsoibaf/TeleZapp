@@ -13,7 +13,7 @@ import logging
 import os
 import subprocess
 import sys
-from telezapp.nucleo.traducao import n_
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.recursos")
 
@@ -101,7 +101,7 @@ def biometria_disponivel():
 def verificar_biometria(motivo):
     """"ok", "cancelada", "ausente" (sem dispositivo ou sem cadastro) ou
     "falha"."""
-    r = rodar(_VERIFICAR, {"TZ_MOTIVO": motivo or "Confirmar no TeleZapp"})
+    r = rodar(_VERIFICAR, {"TZ_MOTIVO": motivo or tr("Confirmar no TeleZapp")})
     return {"Verified": "ok", "Canceled": "cancelada",
             "DeviceNotPresent": "ausente", "NotConfiguredForUser": "ausente",
             "DisabledByPolicy": "ausente"}.get(r, "falha")

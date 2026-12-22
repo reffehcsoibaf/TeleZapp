@@ -380,10 +380,10 @@ def pedido_de_permissao(dados):
                           "approval_id": aid, "decisao": tipo})
     else:
         decisao = str(registro.get("decision") or "")
-        linhas.append("Resposta: %s." % (
-            "permitido" if decisao.startswith("allow") else
-            "negado" if decisao.startswith("deny") else
-            str(mostra.get("outcome_label") or decisao or "decidido")))
+        linhas.append(tr("Resposta: %s.") % (
+            tr("permitido") if decisao.startswith("allow") else
+            tr("negado") if decisao.startswith("deny") else
+            str(mostra.get("outcome_label") or decisao or tr("decidido"))))
     return {"mensagem_id": id_da_permissao(aid), "approval_id": aid,
             "estado": estado, "texto": "\n".join(linhas), "acoes": acoes}
 
@@ -621,6 +621,12 @@ def meu_nome():
     return tr(VOCE) if _meu_nome == VOCE else _meu_nome
 
 
+def nome_padrao():
+    """Sem nome escolhido. Onde o nome entra numa frase, ela tem forma propria:
+    o padrao de outro idioma ("Eu") nao concorda como "Você"."""
+    return _meu_nome == VOCE
+
+
 _ocultar_telefone = False
 
 
@@ -668,9 +674,12 @@ def resumo_reacoes(msg, maximo=3):
         return ""
     if len(reacoes) > maximo:
         return tr("%d reações") % len(reacoes)
-    return ", ".join(tr("%s de %s") % (r.get("emoji", ""),
-                                   nome_a_mostrar(r.get("quem", "")))
-                     for r in reacoes)
+    return ", ".join(
+        tr("%s de Você") % r.get("emoji", "")
+        if r.get("quem") == VOCE and nome_padrao()
+        else tr("%s de %s") % (r.get("emoji", ""),
+                               nome_a_mostrar(r.get("quem", "")))
+        for r in reacoes)
 
 
 # ------------------------------------------------------------- formatacao
@@ -1469,8 +1478,11 @@ def detalhes(m, nome_conversa, agora=None, recibos=None, nomes=None,
     if temp:
         linhas.append(tr("Mensagem %s") % temp)
     for r in extras_m["reacoes"]:
-        linhas.append(tr("Reação: %s de %s") % (r.get("emoji", ""),
-                                            nome_a_mostrar(r.get("quem", ""))))
+        if r.get("quem") == VOCE and nome_padrao():
+            linhas.append(tr("Reação: %s de Você") % r.get("emoji", ""))
+        else:
+            linhas.append(tr("Reação: %s de %s") % (
+                r.get("emoji", ""), nome_a_mostrar(r.get("quem", ""))))
     previa = extras_m["previa"]
     if previa:
         linhas.append(tr("Prévia do link: %s") % " - ".join(

@@ -1420,3 +1420,16 @@ def test_tamanho_da_mensagem_citada_vem_da_opcao():
         mm.definir_limite_citacao(mm.LIMITE_CITACAO)
     assert len(curto) <= 81 < len(medio) <= 301 < len(inteiro)
     assert inteiro == msg.texto and curto.endswith("…")
+
+
+def test_reacao_propria_sem_nome_tem_frase_propria(monkeypatch):
+    """O "Eu" do pt-PT pede "de mim"; com nome escolhido, "de Fabio"."""
+    monkeypatch.setattr(m, "_meu_nome", m.VOCE)
+    monkeypatch.setattr(m, "tr", lambda s: {"%s de Você": "%s de mim",
+                                            "Você": "Eu"}.get(s, s))
+    reacoes = [{"emoji": "x", "quem": m.VOCE}, {"emoji": "y", "quem": "Ana"}]
+    msg = m.Mensagem("t1", "10", "1")
+    msg.extras = json.dumps({"reacoes": reacoes})
+    assert m.resumo_reacoes(msg) == "x de mim, y de Ana"
+    m.definir_meu_nome("Fabio")
+    assert m.resumo_reacoes(msg) == "x de Fabio, y de Ana"

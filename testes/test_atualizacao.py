@@ -355,3 +355,18 @@ def test_plano_b_traz_as_novidades_por_extenso(monkeypatch):
     assert versao == "2026.11.06.0"
     assert texto.startswith("- Telegram: Novo tópico")
     assert "página da versão" not in texto
+
+
+def test_novidades_no_idioma_do_programa(monkeypatch):
+    corpo = ("## Novidades da versão 2099.1.1.0\n\n- novo\n\n"
+             "## Novidades do TeleZapp [pt_PT]\n\n- recente\n\n## Como usar\n")
+    pagina = ("<h2>Novidades da versão 2099.1.1.0</h2><ul><li>novo</li></ul>"
+              "<h2>Novidades do TeleZapp [pt_PT]</h2><ul><li>recente</li></ul>"
+              "<h2>Como usar</h2>")
+    for idioma, item in (("pt-BR", "- novo"), ("pt-PT", "- recente")):
+        monkeypatch.setattr(at.traducao, "atual", lambda i=idioma: i)
+        assert at.novidades_do_corpo(corpo, "2099.1.1.0") == item
+        assert at.novidades_da_pagina(pagina) == item
+    # versao publicada sem traducao: fica a em pt-BR
+    assert at.novidades_do_corpo(
+        "## Novidades da versão 2099.1.1.0\n\n- so\n", "2099.1.1.0") == "- so"

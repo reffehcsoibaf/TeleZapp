@@ -321,7 +321,7 @@ class DialogoChamada(wx.Dialog):
         """Um quadro do video do outro lado."""
         if self.vista is None:
             self.vista = VistaVideo(self, tr("Vídeo de %s") % (
-                self.chamada.nome or "contato"))
+                self.chamada.nome or tr("contato")))
             self.lay.Insert(1, self.vista, 0, wx.ALL | wx.ALIGN_CENTER, 12)
             self.Layout()
             self.Fit()

@@ -382,12 +382,12 @@ OPCOES = (
           "mensagem nova, sem o \"Encaminhada de\"."),
     Opcao("idioma_programa", "Idioma do programa", "Interface",
           "automatico",
-          "O idioma dos textos do TeleZapp. A tradução está sendo feita por "
-          "partes: menus, mensagens e janelas já mudam; o que ainda não "
-          "foi traduzido continua em português do Brasil. Automático: "
+          "O idioma dos menus, mensagens e janelas do TeleZapp. Automático: "
           "português de Portugal se o Windows estiver nesse idioma; senão, "
-          "português do Brasil. Se algo soar errado, avise em Ajuda, "
-          "Feedback. Vale na próxima vez que o TeleZapp abrir.",
+          "português do Brasil. A inteligência artificial e o corretor "
+          "ortográfico seguem este idioma, a não ser que você escolha outro "
+          "nas opções deles. Se algo soar errado, avise em Ajuda, Feedback. "
+          "Vale na próxima vez que o TeleZapp abrir.",
           escolhas=(("automatico", "Automático, conforme o Windows"),
                     ("pt-BR", "Português (Brasil)"),
                     ("pt-PT", "Português (Portugal)")),
@@ -862,13 +862,14 @@ OPCOES = (
           "deste computador.",
           grupo="Prévia de links"),
     Opcao("ortografia_idioma", "Idioma do corretor ortográfico", "Mensagens",
-          "pt-BR",
+          "programa",
           "O idioma do dicionário que Verificar ortografia (F7, menu "
           "Mensagens) usa na caixa de digitar. Os dicionários são os do "
           "Windows: se o idioma não estiver instalado, o corretor avisa. "
           "Em Configurações do Windows, Hora e idioma, Idioma e região, "
           "adicione o idioma para instalar o dicionário.",
-          (("pt-BR", "Português do Brasil"), ("pt-PT", "Português de Portugal"),
+          (("programa", "Igual ao idioma do programa"),
+           ("pt-BR", "Português do Brasil"), ("pt-PT", "Português de Portugal"),
            ("en-US", "Inglês dos Estados Unidos"), ("es-ES", "Espanhol"))),
     Opcao("ortografia_ao_enviar", "Avisar de erros de ortografia ao enviar",
           "Mensagens", False,
@@ -1674,16 +1675,17 @@ def _opcoes_de_ia():
     from telezapp.nucleo.ia import catalogo
     return (
         Opcao("idioma", "Idioma das respostas da inteligência "
-              "artificial", "Inteligência artificial", "pt-BR",
+              "artificial", "Inteligência artificial", "programa",
               "O idioma em que a inteligência artificial responde: "
               "descrições de imagem, vídeo e PDF, audiodescrição, "
               "resumos e textos redigidos saem na variante escolhida, "
               "em todos os provedores, incluindo o Muse e a Meta AI. "
               "A transcrição de áudio segue a língua falada, sem "
               "traduzir. Traduzir para português passa a oferecer "
-              "também a variante de Portugal. A interface do TeleZapp "
-              "continua em português do Brasil por enquanto.",
-              escolhas=(("pt-BR", "Português (Brasil)"),
+              "também a variante de Portugal. Igual ao idioma do programa: "
+              "segue o que estiver em Interface, Idioma do programa.",
+              escolhas=(("programa", "Igual ao idioma do programa"),
+                        ("pt-BR", "Português (Brasil)"),
                         ("pt-PT", "Português (Portugal)"))),
         Opcao("ia_perfil", "Tamanho das descrições", "Inteligência "
               "artificial", "medio", "Quanto o provedor escreve ao descrever "
@@ -2084,6 +2086,7 @@ class Config:
         self.dados = dict(PADROES)
         self.dados["contas"] = []
         self._carregar()
+        self.dados["idiomas_seguem_programa"] = True
 
     def _carregar(self):
         try:
@@ -2091,6 +2094,13 @@ class Config:
                 lido = json.load(f)
             if isinstance(lido, dict):
                 self.dados.update(lido)
+                if not lido.get("idiomas_seguem_programa"):
+                    # o pt-BR gravado era o padrao de fabrica (o arquivo leva
+                    # todos os padroes), nao uma escolha: passa a seguir o
+                    # idioma do programa. So uma vez
+                    for chave in ("idioma", "ortografia_idioma"):
+                        if lido.get(chave) == "pt-BR":
+                            self.dados[chave] = "programa"
                 if lido.get("falar_novas") and \
                         "falar_novas_outras_conversas" not in lido:
                     # antes uma opcao so falava tudo: mantem o que a pessoa

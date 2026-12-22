@@ -575,7 +575,7 @@ class DialogoConfiguracoes(wx.Dialog):
             self.modelo.atalho_definir(chave, canon, substituir=True)
         self._atalhos_preencher(chave)
         self._atalhos_dizer(tr("Atalho %s. Aplique para valer.") % (
-            nucleo_atalhos.texto_falado(canon) if canon else "removido"))
+            nucleo_atalhos.texto_falado(canon) if canon else tr("removido")))
 
     def _atalhos_remover(self):
         chave = self._atalhos_chave()
@@ -1122,8 +1122,8 @@ class DialogoConfiguracoes(wx.Dialog):
             opcao = next(o for o in config.OPCOES
                          if o.chave == externos.OPCAO_DO_BOT[chave])
             valor = (self.modelo.valor(opcao.chave) or "").strip()
-            campo = "número" if chave == externos.WHATSAPP else "@nome"
-            partes = [valor if valor else "sem " + campo]
+            campo = tr("número") if chave == externos.WHATSAPP else "@nome"
+            partes = [valor if valor else tr("sem %s") % campo]
             if not self.modelo._ha_conta_para(opcao):
                 partes.append(tr("sem conta do %s conectada") % (
                     "WhatsApp" if chave == externos.WHATSAPP else "Telegram"))
@@ -1139,8 +1139,8 @@ class DialogoConfiguracoes(wx.Dialog):
             return "%s, %s, %s" % (
                 tr("endereço guardado") if self.modelo.ia_url_atual()
                 else tr("sem endereço"), tem,
-                "modelo " + escolhido if escolhido else tr("sem modelo"))
-        return tr("%s, modelo %s") % (tem, escolhido or "automático")
+                tr("modelo %s") % escolhido if escolhido else tr("sem modelo"))
+        return tr("%s, modelo %s") % (tem, escolhido or tr("automático"))
 
     def _texto_item_ia(self, chave):
         if chave in self._ia_ligados:
@@ -1872,7 +1872,7 @@ class DialogoProvedorIA(wx.Dialog):
     mudancas so entram nas configuracoes ao apertar OK aqui e, depois, OK ou
     Aplicar nas configuracoes."""
 
-    AUTOMATICO = "(Automático)"
+    AUTOMATICO = n_("(Automático)")
 
     def __init__(self, pai, provedor, ia, fala, modelo_atual, apagar_antes,
                  url_atual=""):
@@ -1914,11 +1914,11 @@ class DialogoProvedorIA(wx.Dialog):
                         "usa, ou Obter modelos):") if self.personalizado
             else tr("Modelo:")), 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.combo = wx.ComboBox(
-            self, choices=([] if self.personalizado else [self.AUTOMATICO])
+            self, choices=([] if self.personalizado else [tr(self.AUTOMATICO)])
             + ia.lista_de_modelos(provedor),
             style=wx.CB_DROPDOWN, size=(420, -1), name=tr("Modelo"))
         self.combo.SetValue(modelo_atual or (
-            "" if self.personalizado else self.AUTOMATICO))
+            "" if self.personalizado else tr(self.AUTOMATICO)))
         lay.Add(self.combo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         if self.personalizado:
             lay.Add(wx.StaticText(
@@ -1966,7 +1966,7 @@ class DialogoProvedorIA(wx.Dialog):
 
     def _modelo_do_combo(self):
         valor = self.combo.GetValue().strip()
-        return "" if valor == self.AUTOMATICO else valor
+        return "" if valor == tr(self.AUTOMATICO) else valor
 
     def _ok(self, evt):
         self.chave = self.campo.GetValue().strip()
@@ -2032,7 +2032,7 @@ class DialogoProvedorIA(wx.Dialog):
             self._mostrar(tr("Obter modelos"), False, resultado)
             return
         atual = self.combo.GetValue()
-        self.combo.Set(([] if self.personalizado else [self.AUTOMATICO])
+        self.combo.Set(([] if self.personalizado else [tr(self.AUTOMATICO)])
                        + resultado)
         self.combo.SetValue(atual)
         self._falar(tr("%d modelos encontrados. Abra a caixa e escolha um%s.") % (

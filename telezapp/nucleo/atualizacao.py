@@ -13,6 +13,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 from telezapp import SITE, VERSAO, versao_valida
+from telezapp.nucleo import traducao
 from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.atualizacao")
@@ -98,6 +99,14 @@ def _arquivos(r, versao):
             int(zip_.get("size") or 0))
 
 
+def _do_idioma(texto, inicio, fim):
+    """O trecho das notas no idioma do programa (titulo marcado com o codigo
+    dele, como "[pt_PT]"), ou None."""
+    marca = re.escape("[%s]" % traducao.atual().replace("-", "_"))
+    achou = re.search(inicio % marca + "(.*?)" + fim, texto, re.S | re.M)
+    return achou.group(1).strip() if achou else None
+
+
 def novidades_do_corpo(corpo, versao):
     """O texto de `## Novidades da versao X` das notas da Release (sem o
     aviso, o como usar e o hash). Sem essa secao, as notas inteiras."""
@@ -105,6 +114,7 @@ def novidades_do_corpo(corpo, versao):
     achou = re.search(r"^##\s+Novidades da vers[ãa]o[^\n]*\n(.*?)(?=^##\s|\Z)",
                       corpo, re.S | re.M | re.I)
     texto = achou.group(1).strip() if achou else corpo
+    texto = _do_idioma(corpo, r"^##[^\n]*%s[^\n]*\n", r"(?=^##\s|\Z)") or texto
     return texto or "(sem texto de novidades)"
 
 
@@ -221,10 +231,14 @@ def novidades_da_pagina(pagina):
     achou = re.search(
         r"<h2[^>]*>\s*Novidades da vers[^<]*</h2>(.*?)(?=<h2|</div>\s*$|\Z)",
         str(pagina or ""), re.S | re.I)
-    if not achou:
-        return ""
+    trecho = _do_idioma(str(pagina or ""), r"<h2[^>]*>[^<]*%s[^<]*</h2>",
+                        r"(?=<h2|</div>\s*$|\Z)")
+    if trecho is None:
+        if not achou:
+            return ""
+        trecho = achou.group(1)
     itens = []
-    for item in re.findall(r"<li[^>]*>(.*?)</li>", achou.group(1), re.S):
+    for item in re.findall(r"<li[^>]*>(.*?)</li>", trecho, re.S):
         texto = html.unescape(re.sub(r"<[^>]+>", "", item))
         texto = " ".join(texto.split())
         if texto:

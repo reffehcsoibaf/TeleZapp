@@ -12,7 +12,7 @@ caixa. Ao enviar ele vai como "@all", o que o WhatsApp entende e liga o aviso
 a todos; o celular e o TeleZapp mostram "@todos".
 """
 import re
-from telezapp.nucleo.traducao import n_
+from telezapp.nucleo.traducao import n_, tr
 
 TODOS = "@all"
 TODOS_VISIVEL = "@todos"
@@ -24,7 +24,7 @@ def membro_todos():
     """O item "Todos do grupo" que abre a lista de quem mencionar; o filtro
     acha ele por "todos" ou por "all"."""
     return {"id": "", "nome": NOME_TODOS,
-            "telefone": "%s ou %s" % (TODOS_VISIVEL, TODOS), "todos": True}
+            "telefone": tr("%s ou %s") % (TODOS_VISIVEL, TODOS), "todos": True}
 
 
 def menciona_todos(texto):

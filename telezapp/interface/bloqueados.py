@@ -14,7 +14,7 @@ import wx
 from telezapp.interface import dialogos
 from telezapp.nucleo import modelos as m
 from telezapp.provedores.base import ErroBloqueio
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import ntr, tr
 
 log = logging.getLogger("telezapp.bloqueados")
 
@@ -32,15 +32,15 @@ def mudar_bloqueio(prov, conversa_id, nome, bloquear, depois):
         try:
             prov.bloquear(conversa_id, bloquear)
             ok = True
-            texto = tr("Contato %s %s.") % (
-                nome, "bloqueado" if bloquear else "desbloqueado")
+            texto = (tr("Contato %s bloqueado.") if bloquear
+                     else tr("Contato %s desbloqueado.")) % nome
         except ErroBloqueio as e:
             ok, texto = False, str(e)
         except Exception:
             log.exception("bloquear ou desbloquear")
             ok = False
-            texto = tr("Não consegui %s.") % (
-                "bloquear" if bloquear else "desbloquear")
+            texto = (tr("Não consegui bloquear.") if bloquear
+                     else tr("Não consegui desbloquear."))
         wx.CallAfter(depois, ok, texto)
     threading.Thread(target=trabalho, daemon=True, name="bloquear").start()
 
@@ -192,9 +192,8 @@ class GerenciadorBloqueados(wx.Dialog):
                 if escolher and (c[0], c[1]) == escolher:
                     i = k
             self.lista.SetSelection(i)
-        resumo = (tr("%d contato%s bloqueado%s.") % (
-            len(self._itens), "" if len(self._itens) == 1 else "s",
-            "" if len(self._itens) == 1 else "s")
+        resumo = (ntr("%d contato bloqueado.", "%d contatos bloqueados.",
+                      len(self._itens)) % len(self._itens)
             if self._itens else tr("Nenhum contato bloqueado."))
         if avisos:
             resumo += " " + " ".join(avisos)

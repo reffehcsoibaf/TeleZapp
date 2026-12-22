@@ -27,6 +27,7 @@ import logging
 import os
 import secrets
 import time
+from telezapp.nucleo.traducao import tr
 
 log = logging.getLogger("telezapp.seguranca")
 
@@ -203,8 +204,8 @@ class Trava:
         pouco antes de aceitar outra tentativa (ErroSeguranca)."""
         resta = self.espera_restante()
         if resta > 0:
-            raise ErroSeguranca("Muitas tentativas erradas. Espere %d "
-                                "segundos." % (int(resta) + 1))
+            raise ErroSeguranca(tr("Muitas tentativas erradas. Espere %d "
+                                "segundos.") % (int(resta) + 1))
         p = self.dados.get("pin") or {}
         try:
             sal = base64.b64decode(p["sal"])

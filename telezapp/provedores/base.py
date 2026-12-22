@@ -11,7 +11,7 @@ devolve o texto digitado, ou None se a pessoa cancelar.
 """
 import logging
 from abc import ABC, abstractmethod
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.provedor")
 
@@ -307,7 +307,7 @@ class Provedor(ABC):
         return False, tr("Este serviço não faz isso.")
 
     # o que dizer enquanto o pedido de mensagens mais antigas anda
-    AVISO_MAIS_ANTIGAS = "Buscando mensagens mais antigas."
+    AVISO_MAIS_ANTIGAS = n_("Buscando mensagens mais antigas.")
 
     def buscar_mais_antigas(self, conversa_id, quantas):
         """Pede as mensagens anteriores a mais antiga guardada. Devolve "" se

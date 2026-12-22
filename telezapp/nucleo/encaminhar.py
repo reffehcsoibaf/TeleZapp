@@ -47,7 +47,7 @@ def legenda_da_ia(msg):
     texto = " ".join((ia.get("texto") or "").split())
     if not texto or ia.get("genero") not in ("imagem", "video"):
         return ""
-    texto = "Descrição: " + texto
+    texto = tr("Descrição: ") + texto
     if len(texto) > LIMITE_LEGENDA_IA:
         texto = texto[:LIMITE_LEGENDA_IA].rstrip() + "…"
     return texto

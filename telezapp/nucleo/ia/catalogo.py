@@ -109,11 +109,11 @@ TONS = (("natural", "Natural, no tom da conversa"),
         ("formal", "Formal e educado"),
         ("direto", "Direto e objetivo"),
         ("descontraido", "Descontraído, com leveza"))
-IDIOMAS = (("Brazilian Portuguese", "Português do Brasil"),
-           ("European Portuguese (Portugal)", "Português de Portugal"),
-           ("English", "Inglês"), ("Spanish", "Espanhol"),
-           ("French", "Francês"), ("German", "Alemão"),
-           ("Italian", "Italiano"))
+IDIOMAS = (("Brazilian Portuguese", n_("Português do Brasil")),
+           ("European Portuguese (Portugal)", n_("Português de Portugal")),
+           ("English", n_("Inglês")), ("Spanish", n_("Espanhol")),
+           ("French", n_("Francês")), ("German", n_("Alemão")),
+           ("Italian", n_("Italiano")))
 # Como achar o botao de um idioma num bot tradutor que pede para escolher:
 # grupos de pedacos (sem acento, em minusculas) que tem de aparecer todos no
 # nome do botao; vale o primeiro grupo que algum botao satisfaz. Os nomes

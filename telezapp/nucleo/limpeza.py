@@ -208,7 +208,7 @@ def resumo_de_espaco(banco, n_conversas):
         item[1] += _tamanho(caminho, tamanho)
     total_n = sum(q for q, _ in por_tipo.values())
     total_b = sum(b for _, b in por_tipo.values())
-    linhas = ["Conversas: %d." % n_conversas,
+    linhas = [tr("Conversas: %d.") % n_conversas,
               tr("Mensagens de texto: %d.") % banco.contar_mensagens(m.TEXTO),
               tr("Mídias baixadas: %d no total, ocupando %s.") % (
                   total_n, m.tamanho_legivel(total_b)),
@@ -216,7 +216,7 @@ def resumo_de_espaco(banco, n_conversas):
     for rotulo, tipos in GRUPOS_TIPOS[1:]:
         q = sum(por_tipo.get(t, [0, 0])[0] for t in tipos)
         b = sum(por_tipo.get(t, [0, 0])[1] for t in tipos)
-        linhas.append("%s: %s." % (rotulo.capitalize(), (
-            "%d, ocupando %s" % (q, m.tamanho_legivel(b))) if q
-            else "nenhuma"))
+        linhas.append("%s: %s." % (tr(rotulo).capitalize(), (
+            tr("%d, ocupando %s") % (q, m.tamanho_legivel(b))) if q
+            else tr("nenhuma")))
     return "\n".join(linhas)

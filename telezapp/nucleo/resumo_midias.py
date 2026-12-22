@@ -7,12 +7,17 @@ processado, com a pessoa escolhendo. O resultado fica guardado na mensagem,
 entao o que ja foi feito nao gasta de novo.
 """
 from dataclasses import dataclass, field
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import ntr, tr
 
 GENEROS = ("audio", "imagem", "figurinha")  # video e PDF ficam so a pedido
 LIMITE = 50                                 # midias processadas por resumo
-NOMES = {"audio": ("áudio", "áudios"), "imagem": ("imagem", "imagens"),
-         "figurinha": ("figurinha", "figurinhas")}
+def _quantas(genero, n):
+    """"3 áudios", "1 imagem"."""
+    if genero == "audio":
+        return ntr("%d áudio", "%d áudios", n) % n
+    if genero == "imagem":
+        return ntr("%d imagem", "%d imagens", n) % n
+    return ntr("%d figurinha", "%d figurinhas", n) % n
 
 
 @dataclass
@@ -45,9 +50,9 @@ def contagem(mensagens, genero_de):
     for genero in GENEROS:
         n = sum(1 for x in mensagens if genero_de(x) == genero)
         if n:
-            partes.append("%d %s" % (n, NOMES[genero][0 if n == 1 else 1]))
+            partes.append(_quantas(genero, n))
     if len(partes) > 1:
-        return ", ".join(partes[:-1]) + " e " + partes[-1]
+        return ", ".join(partes[:-1]) + tr(" e ") + partes[-1]
     return partes[0] if partes else ""
 
 
@@ -56,9 +61,8 @@ def pergunta(plano, genero_de):
     texto = tr("Há %s sem transcrição ou descrição") % contagem(
         plano.processar + plano.fora, genero_de)
     if plano.prontas:
-        texto += tr(" (e %d já %s)") % (
-            len(plano.prontas),
-            "processada" if len(plano.prontas) == 1 else "processadas")
+        texto += ntr(" (e %d já processada)", " (e %d já processadas)",
+                     len(plano.prontas)) % len(plano.prontas)
     texto += tr(". Processar %d para um resumo mais completo? Elas são enviadas " \
              "ao provedor de inteligência artificial, o que pode gastar a sua " \
              "cota e levar alguns minutos.") % len(plano.processar)

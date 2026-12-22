@@ -375,7 +375,7 @@ msgstr "&Modo de depuração (guardar a estrutura das mensagens novas)"
 msgid "&Registro técnico detalhado do WhatsApp (vale na próxima abertura)"
 msgstr "&Registo técnico detalhado do WhatsApp (vale no próximo arranque)"
 msgid "&Guia de uso"
-msgstr "&Guia de utilização"
+msgstr "&Guia de uso"
 msgid "&Teclas de atalho"
 msgstr "&Teclas de atalho"
 msgid "T&reinamento do teclado"
@@ -645,7 +645,7 @@ msgstr "Frase ligada."
 msgid "Frase desligada."
 msgstr "Frase desligada."
 msgid "A chave será apagada quando você aplicar."
-msgstr "A chave será apagada quando você aplicar."
+msgstr "A chave será apagada quando aplicar."
 msgid "%d modelos encontrados. Abra a caixa e escolha um%s."
 msgstr "%d modelos encontrados. Abra a caixa e escolha um%s."
 msgid "ativado"
@@ -2731,13 +2731,13 @@ msgid "Da câmera"
 msgstr "Da câmara"
 
 msgid "%s quer poder enviar mensagens para você. Permitir?"
-msgstr "%s quer poder enviar mensagens para você. Permitir?"
+msgstr "%s quer poder enviar mensagens para si. Permitir?"
 
 msgid "%s quer o seu número de telefone. Enviar?"
 msgstr "%s quer o seu número de telefone. Enviar?"
 
 msgid "%s quer ler o que você copiou. Deixar?"
-msgstr "%s quer ler o que você copiou. Deixar?"
+msgstr "%s quer ler o que copiou. Deixar?"
 
 msgid "De onde ler o código QR?"
 msgstr "De onde ler o código QR?"
@@ -2749,7 +2749,7 @@ msgid "Imagens|*.png;*.jpg;*.jpeg;*.bmp;*.webp|Todos|*.*"
 msgstr "Imagens|*.png;*.jpg;*.jpeg;*.bmp;*.webp|Todos|*.*"
 
 msgid "%s quer saber onde você está. Permitir nesta janela?"
-msgstr "%s quer saber onde você está. Permitir nesta janela?"
+msgstr "%s quer saber onde está. Permitir nesta janela?"
 
 msgid "Fechar %s? O que não foi salvo pode se perder."
 msgstr "Fechar %s? O que não foi guardado pode se perder."
@@ -2788,10 +2788,10 @@ msgid "Novidades desde a sua versão:"
 msgstr "Novidades desde a sua versão:"
 
 msgid "Você não instalou a versão %s agora.\n\nTalvez mais tarde: o %s avisa de novo na próxima vez que você abrir.\nNão me avise mais sobre essa versão: ele só volta a avisar quando sair outra versão. Em Ajuda, Verificar atualizações, você ainda pode instalar quando quiser."
-msgstr "Você não instalou a versão %s agora.\n\nTalvez mais tarde: o %s avisa de novo na próxima vez que você abrir.\nNão me avise mais sobre essa versão: ele só volta a avisar quando sair outra versão. Em Ajuda, Verificar atualizações, você ainda pode instalar quando quiser."
+msgstr "Não instalou a versão %s agora.\n\nTalvez mais tarde: o %s avisa de novo na próxima vez que o abrir.\nNão me avise mais sobre essa versão: ele só volta a avisar quando sair outra versão. Em Ajuda, Verificar atualizações, ainda pode instalar quando quiser."
 
 msgid "Versão %s do %s disponível. Você usa a versão %s."
-msgstr "Versão %s do %s disponível. Você usa a versão %s."
+msgstr "Versão %s do %s disponível. Está a usar a versão %s."
 
 msgid "Esta versão é um pré-lançamento (experimental)."
 msgstr "Esta versão é um pré-lançamento (experimental)."
@@ -2809,7 +2809,7 @@ msgid "Versão %s"
 msgstr "Versão %s"
 
 msgid "Se você instalar, o %s baixa o arquivo, confere o SHA-256, fecha e abre de novo já atualizado. Seus dados em %s não são afetados."
-msgstr "Se você instalar, o %s transfere o ficheiro, confere o SHA-256, fecha e abre de novo já atualizado. Seus dados em %s não são afetados."
+msgstr "Se instalar, o %s transfere o ficheiro, confere o SHA-256, fecha e abre de novo já atualizado. Os seus dados em %s não são afetados."
 
 msgid "Este %s não se atualiza sozinho. Abra a página de download, baixe o arquivo zip, feche o %s e troque a pasta do programa pela nova. Seus dados em %s não são afetados."
 msgstr "Este %s não se atualiza sozinho. Abra a página de transferência, transfira o ficheiro zip, feche o %s e troque a pasta do programa pela nova. Seus dados em %s não são afetados."
@@ -2869,7 +2869,7 @@ msgid "Configurações do TeleZapp, com os atalhos e os sons (as opções da jan
 msgstr "Definições do TeleZapp, com os atalhos e os sons (as opções da janela de Definições)"
 
 msgid "O arquivo do backup é um zip que o 7-Zip também abre. O backup completo leva tudo: configurações, atalhos, sons, filtros, contas, conversas e mídias. No seletivo, você escolhe o que vai."
-msgstr "O ficheiro do backup é um zip que o 7-Zip também abre. O backup completo leva tudo: definições, atalhos, sons, filtros, contas, conversas e multimédia. No seletivo, você escolhe o que vai."
+msgstr "O ficheiro do backup é um zip que o 7-Zip também abre. O backup completo leva tudo: definições, atalhos, sons, filtros, contas, conversas e multimédia. No seletivo, escolhe o que vai."
 
 msgid "&Tipo de backup"
 msgstr "&Tipo de backup"
@@ -2893,7 +2893,7 @@ msgid "Desbloquear %s?"
 msgstr "Desbloquear %s?"
 
 msgid "Bloquear %s? A pessoa não poderá mais enviar mensagens nem ligar para você. Dá para desbloquear depois em Contatos, Contatos bloqueados."
-msgstr "Bloquear %s? A pessoa não poderá mais enviar mensagens nem ligar para você. Dá para desbloquear depois em Contactos, Contactos bloqueados."
+msgstr "Bloquear %s? A pessoa não poderá mais enviar mensagens nem ligar-lhe. Dá para desbloquear depois em Contactos, Contactos bloqueados."
 
 msgid "Contato %s %s."
 msgstr "Contacto %s %s."
@@ -2902,7 +2902,7 @@ msgid "Contatos bloqueados"
 msgstr "Contactos bloqueados"
 
 msgid "Pessoas que você bloqueou nas suas contas. Elas não conseguem enviar mensagens nem ligar."
-msgstr "Pessoas que você bloqueou nas suas contas. Elas não conseguem enviar mensagens nem ligar."
+msgstr "Pessoas que bloqueou nas suas contas. Elas não conseguem enviar mensagens nem ligar."
 
 msgid "&Desbloquear"
 msgstr "&Desbloquear"
@@ -3160,13 +3160,13 @@ msgid "Canais encontrados"
 msgstr "Canais encontrados"
 
 msgid "Seguir o canal %s? Quem administra o canal pode ver que você o segue."
-msgstr "Seguir o canal %s? Quem administra o canal pode ver que você o segue."
+msgstr "Seguir o canal %s? Quem administra o canal pode ver que o segue."
 
 msgid "Publicações de %s"
 msgstr "Publicações de %s"
 
 msgid "Procura canais no diretório do WhatsApp, inclusive os que você ainda não segue. Digite e use Enter. Sem texto, mostra a lista escolhida abaixo."
-msgstr "Procura canais no diretório do WhatsApp, inclusive os que você ainda não segue. Digite e use Enter. Sem texto, mostra a lista escolhida abaixo."
+msgstr "Procura canais no diretório do WhatsApp, inclusive os que ainda não segue. Escreva e use Enter. Sem texto, mostra a lista escolhida abaixo."
 
 msgid "Conta"
 msgstr "Conta"
@@ -3223,7 +3223,7 @@ msgid "Resultados da busca global"
 msgstr "Resultados da pesquisa global"
 
 msgid "Entrar em %s? Quem administra e os outros membros passam a ver que você está lá."
-msgstr "Entrar em %s? Quem administra e os outros membros passam a ver que você está lá."
+msgstr "Entrar em %s? Quem administra e os outros membros passam a ver que está lá."
 
 msgid "Procura no Telegram inteiro, como a busca do aplicativo: pessoas, grupos, canais públicos, mensagens e posts públicos. Digite e use Enter."
 msgstr "Procura no Telegram inteiro, como a pesquisa da aplicação: pessoas, grupos, canais públicos, mensagens e posts públicos. Digite e use Enter."
@@ -3313,10 +3313,10 @@ msgid "&Quem está falando"
 msgstr "&Quem está a falar"
 
 msgid "&Tempo no chat de voz"
-msgstr "&Tempo no chat de voz"
+msgstr "&Tempo na conversa de voz"
 
 msgid "&Sair do chat de voz"
-msgstr "&Sair do chat de voz"
+msgstr "&Sair da conversa de voz"
 
 msgid "&Participantes:"
 msgstr "&Participantes:"
@@ -3325,7 +3325,7 @@ msgid "Participantes"
 msgstr "Participantes"
 
 msgid "chat de voz"
-msgstr "chat de voz"
+msgstr "conversa de voz"
 
 msgid "&Colaborar financeiramente..."
 msgstr "&Colaborar financeiramente..."
@@ -3337,7 +3337,7 @@ msgid "Como colaborar com o %s"
 msgstr "Como colaborar com o %s"
 
 msgid "O %s é gratuito, sem anúncios, e é feito por uma pessoa só. Se ele te ajuda e você quiser colaborar financeiramente, qualquer valor é bem-vindo, por Pix. Colaborar é totalmente opcional e não muda nada no programa."
-msgstr "O %s é gratuito, sem anúncios, e é feito por uma pessoa só. Se ele te ajuda e você quiser colaborar financeiramente, qualquer valor é bem-vindo, por Pix. Colaborar é totalmente opcional e não muda nada no programa."
+msgstr "O %s é gratuito, sem anúncios, e é feito por uma pessoa só. Se lhe é útil e quiser colaborar financeiramente, qualquer valor é bem-vindo, por Pix. Colaborar é totalmente opcional e não muda nada no programa."
 
 msgid "Chave Pix (%s): %s"
 msgstr "Chave Pix (%s): %s"
@@ -3406,7 +3406,7 @@ msgid "Excluir pacote"
 msgstr "Eliminar pacote"
 
 msgid "Voltar todas as configurações aos padrões de fábrica? Isso inclui as listas, os atalhos e o pacote de sons. Suas contas, as chaves de IA, a privacidade e os pacotes de sons que você criou não mudam. Só vale quando você der OK ou Aplicar; Cancelar desfaz."
-msgstr "Voltar todas as definições aos padrões de fábrica? Isso inclui as listas, os atalhos e o pacote de sons. Suas contas, as chaves de IA, a privacidade e os pacotes de sons que você criou não mudam. Só vale quando você der OK ou Aplicar; Cancelar desfaz."
+msgstr "Voltar todas as definições aos padrões de fábrica? Isso inclui as listas, os atalhos e o pacote de sons. As suas contas, as chaves de IA, a privacidade e os pacotes de sons que criou não mudam. Só vale quando der OK ou Aplicar; Cancelar desfaz."
 
 msgid "Padrões de fábrica"
 msgstr "Padrões de fábrica"
@@ -3508,7 +3508,7 @@ msgid "Novo pacote"
 msgstr "Novo pacote"
 
 msgid "Excluir o pacote %s e os sons dele? Isso vale quando você aplicar."
-msgstr "Eliminar o pacote %s e os sons dele? Isso vale quando você aplicar."
+msgstr "Eliminar o pacote %s e os sons dele? Isso vale quando aplicar."
 
 msgid "Redefinir as configurações aos padrões de fábrica"
 msgstr "Redefinir as definições aos padrões de fábrica"
@@ -3586,7 +3586,7 @@ msgid "Levar senhas e campos do navegador comigo (frase)..."
 msgstr "Levar palavras-passe e campos do navegador comigo (frase)..."
 
 msgid "Com a frase, as senhas e os campos que o navegador interno guardou passam a abrir também em outro computador, quando você levar a pasta de dados. Quem tiver o arquivo pode tentar adivinhar a frase, então use uma frase longa e que só você saiba. Antes, o TeleZapp deixa uma cópia do arquivo atual ao lado. Continuar?"
-msgstr "Com a frase, as palavras-passe e os campos que o navegador interno guardou passam a abrir também em outro computador, quando você levar a pasta de dados. Quem tiver o ficheiro pode tentar adivinhar a frase, então use uma frase longa e que só você saiba. Antes, o TeleZapp deixa uma cópia do ficheiro atual ao lado. Continuar?"
+msgstr "Com a frase, as palavras-passe e os campos que o navegador interno guardou passam a abrir também em outro computador, quando levar a pasta de dados. Quem tiver o ficheiro pode tentar adivinhar a frase, então use uma frase longa e que só o próprio conheça. Antes, o TeleZapp deixa uma cópia do ficheiro atual ao lado. Continuar?"
 
 msgid "Crie a frase (pelo menos %d caracteres):"
 msgstr "Crie a frase (pelo menos %d caracteres):"
@@ -3964,10 +3964,10 @@ msgid "do WhatsApp"
 msgstr "do WhatsApp"
 
 msgid "O TeleZapp busca nos servidores do WhatsApp e, o que não estiver mais lá, também no celular. Para isso, deixe o WhatsApp aberto e online no celular. Algumas podem não estar mais disponíveis em nenhum dos dois; no fim você saberá quantas foram."
-msgstr "O TeleZapp pesquisa nos servidores do WhatsApp e, o que não estiver mais lá, também no telemóvel. Para isso, deixe o WhatsApp aberto e online no telemóvel. Algumas podem não estar mais disponíveis em nenhum dos dois; no fim você saberá quantas foram."
+msgstr "O TeleZapp pesquisa nos servidores do WhatsApp e, o que não estiver mais lá, também no telemóvel. Para isso, deixe o WhatsApp aberto e online no telemóvel. Algumas podem não estar mais disponíveis em nenhum dos dois; no fim saberá quantas foram."
 
 msgid "Algumas podem não estar mais disponíveis para download nos servidores %s; no fim você saberá quantas foram."
-msgstr "Algumas podem não estar mais disponíveis para transferência nos servidores %s; no fim você saberá quantas foram."
+msgstr "Algumas podem não estar mais disponíveis para transferência nos servidores %s; no fim saberá quantas foram."
 
 msgid "do Telegram"
 msgstr "do Telegram"
@@ -4144,7 +4144,7 @@ msgid "Conta: %s, %s"
 msgstr "Conta: %s, %s"
 
 msgid "Você não pode escrever nesta conversa."
-msgstr "Você não pode escrever nesta conversa."
+msgstr "Não pode escrever nesta conversa."
 
 msgid "Calculando o uso de espaço..."
 msgstr "A calcular o uso de espaço..."
@@ -4183,7 +4183,7 @@ msgid "Baixar as mídias"
 msgstr "Transferir a multimédia"
 
 msgid "Os arquivos ocupam espaço no disco e você pode cancelar a qualquer momento. Continuar?"
-msgstr "Os ficheiros ocupam espaço no disco e você pode cancelar a qualquer momento. Continuar?"
+msgstr "Os ficheiros ocupam espaço no disco e pode cancelar a qualquer momento. Continuar?"
 
 msgid "Mensagens favoritas"
 msgstr "Mensagens favoritas"
@@ -4237,7 +4237,7 @@ msgid "Deixar de seguir o canal %s?"
 msgstr "Deixar de seguir o canal %s?"
 
 msgid "Você deixou de seguir o canal %s.\n\nApagar a conversa da lista e as mensagens guardadas no TeleZapp? Sim apaga; Não mantém o canal na lista."
-msgstr "Você deixou de seguir o canal %s.\n\nApagar a conversa da lista e as mensagens guardadas no TeleZapp? Sim apaga; Não mantém o canal na lista."
+msgstr "Deixou de seguir o canal %s.\n\nApagar a conversa da lista e as mensagens guardadas no TeleZapp? Sim apaga; Não mantém o canal na lista."
 
 msgid "Canal"
 msgstr "Canal"
@@ -4345,7 +4345,7 @@ msgid "Participantes si&lenciados"
 msgstr "Participantes si&lenciados"
 
 msgid "%d das marcadas ainda não estão neste computador. Baixar antes de salvar? (Sem baixar, só as outras %d são salvas.)"
-msgstr "%d das marcadas ainda não estão neste computador. Transferir antes de guardar? (Sem transferir, só as outras %d são guardas.)"
+msgstr "%d das marcadas ainda não estão neste computador. Transferir antes de guardar? (Sem transferir, só as outras %d são guardadas.)"
 
 msgid "O TeleZapp vai procurar as %d mídias desta conversa que ainda não estão neste computador e baixá-las, da mais nova para a mais antiga."
 msgstr "O TeleZapp vai procurar os %d ficheiros multimédia desta conversa que ainda não estão neste computador e transferi-los, do mais novo para o mais antigo."
@@ -4360,7 +4360,7 @@ msgid "Não consegui pedir ao celular."
 msgstr "Não consegui pedir ao telemóvel."
 
 msgid "Você e %s não têm grupos em comum."
-msgstr "Você e %s não têm grupos em comum."
+msgstr "Não tem grupos em comum com %s."
 
 msgid "Grupo da comunidade"
 msgstr "Grupo da comunidade"
@@ -4447,7 +4447,7 @@ msgid "Quem edita os dados do grupo: %s"
 msgstr "Quem edita os dados do grupo: %s"
 
 msgid "Você %s administrador."
-msgstr "Você %s administrador."
+msgstr "Neste grupo, %s administrador."
 
 msgid "O serviço não informou os dados do canal agora."
 msgstr "O serviço não informou os dados do canal agora."
@@ -4543,7 +4543,7 @@ msgid "Fotos, vídeos, áudios e documentos|*.*|Fotos|*.jpg;*.jpeg;*.png;*.webp|
 msgstr "Fotos, vídeos, áudios e documentos|*.*|Fotos|*.jpg;*.jpeg;*.png;*.webp|Vídeos|*.mp4;*.mov;*.m4v;*.3gp|Áudios|*.ogg;*.opus;*.mp3;*.m4a;*.wav|Todos os ficheiros|*.*"
 
 msgid "Como você quer conectar o WhatsApp?"
-msgstr "Como você quer ligar o WhatsApp?"
+msgstr "Como quer ligar o WhatsApp?"
 
 msgid "No celular, abra o WhatsApp, vá em Configurações, Dispositivos conectados, Conectar dispositivo, e escolha Conectar com número de telefone. Digite abaixo o número do WhatsApp em formato internacional: sinal de mais, código do país, DDD e número, por exemplo +55 51 99999 8888. Depois digite lá o código que o TeleZapp mostrar."
 msgstr "No telemóvel, abra o WhatsApp, vá em Definições, Dispositivos associados, Associar um dispositivo, e escolha Ligar com número de telefone. Digite abaixo o número do WhatsApp em formato internacional: sinal de mais, código do país, DDD e número, por exemplo +55 51 99999 8888. Depois digite lá o código que o TeleZapp mostrar."
@@ -4582,7 +4582,7 @@ msgid "Conta do {servico}: senha de duas etapas"
 msgstr "Conta do {servico}: palavra-passe de duas etapas"
 
 msgid "Esta conta tem verificação em duas etapas. Digite a senha que você criou para ela no {servico}."
-msgstr "Esta conta tem verificação em duas etapas. Digite a palavra-passe que você criou para ela no {servico}."
+msgstr "Esta conta tem verificação em duas etapas. Digite a palavra-passe que criou para ela no {servico}."
 
 msgid "Senha de duas etapas"
 msgstr "Palavra-passe de duas etapas"
@@ -4777,7 +4777,7 @@ msgid "Digite para filtrar os membros do grupo. Seta para baixo vai à lista e E
 msgstr "Digite para filtrar os membros do grupo. Seta para baixo vai à lista e Enter escolhe."
 
 msgid "Logs compactados: %s, %s. Copiar deixa o arquivo pronto para colar na caixa de mensagem de uma conversa, e Salvar grava uma cópia onde você escolher. Os logs não têm o texto das mensagens, mas têm nomes de grupos e identificadores técnicos: envie só a quem dá suporte."
-msgstr "Logs compactados: %s, %s. Copiar deixa o ficheiro pronto para colar na caixa de mensagem de uma conversa, e Guardar grava uma cópia onde você escolher. Os logs não têm o texto das mensagens, mas têm nomes de grupos e identificadores técnicos: envie só a quem dá suporte."
+msgstr "Logs compactados: %s, %s. Copiar deixa o ficheiro pronto para colar na caixa de mensagem de uma conversa, e Guardar grava uma cópia onde escolher. Os logs não têm o texto das mensagens, mas têm nomes de grupos e identificadores técnicos: envie só a quem dá suporte."
 
 msgid "QR Code do WhatsApp em tela cheia. Esc volta."
 msgstr "QR Code do WhatsApp em ecrã inteiro. Esc volta."
@@ -5230,7 +5230,7 @@ msgid "O %s é um aplicativo para conversar pelo WhatsApp e pelo Telegram na mes
 msgstr "O %s é uma aplicação para conversar pelo WhatsApp e pelo Telegram na mesma janela, feita para quem usa leitor de ecrã: mensagens, multimédia, chamadas, estado e histórias, várias contas e inteligência artificial opcional para transcrever e descrever.\n\nVersão %s. Software experimental: use por sua conta e risco. Não é um produto oficial do WhatsApp nem do Telegram.\n\nInstalar copia o programa para este computador e cria os atalhos. Uma cópia portátil leva o programa e os seus dados numa pasta, por exemplo para um pendrive."
 
 msgid "Você também pode usar sem instalar."
-msgstr "Você também pode usar sem instalar."
+msgstr "Também pode usar sem instalar."
 
 msgid "Instalação completa"
 msgstr "Instalação completa"
@@ -5242,10 +5242,10 @@ msgid "Estes módulos serão removidos desta instalação:"
 msgstr "Estes módulos serão removidos desta instalação:"
 
 msgid "As contas e os dados continuam guardados, e você pode instalar os módulos de novo quando quiser. Continuar?"
-msgstr "As contas e os dados continuam guardados, e você pode instalar os módulos de novo quando quiser. Continuar?"
+msgstr "As contas e os dados continuam guardados, e pode instalar os módulos de novo quando quiser. Continuar?"
 
 msgid "Apagar também os dados dos módulos removidos?\n\nSeriam apagadas %d conta(s): %s. Isso inclui a sessão (a conta sai do aparelho conectado), as conversas, as mensagens, as mídias guardadas e as configurações dessas contas.\n\nNÃO dá para desfazer. Os dados compartilhados pelos dois serviços não são apagados.\n\nSim apaga; Não mantém os dados, e as contas aparecem como \"módulo não instalado\" até você instalar o módulo de novo."
-msgstr "Apagar também os dados dos módulos removidos?\n\nSeriam apagadas %d conta(s): %s. Isso inclui a sessão (a conta sai do aparelho ligado), as conversas, as mensagens, a multimédia guardada e as definições dessas contas.\n\nNÃO dá para desfazer. Os dados partilhados pelos dois serviços não são apagados.\n\nSim apaga; Não mantém os dados, e as contas aparecem como \"módulo não instalado\" até você instalar o módulo de novo."
+msgstr "Apagar também os dados dos módulos removidos?\n\nSeriam apagadas %d conta(s): %s. Isso inclui a sessão (a conta sai do aparelho ligado), as conversas, as mensagens, a multimédia guardada e as definições dessas contas.\n\nNÃO dá para desfazer. Os dados partilhados pelos dois serviços não são apagados.\n\nSim apaga; Não mantém os dados, e as contas aparecem como \"módulo não instalado\" até instalar o módulo de novo."
 
 msgid "Aguarde..."
 msgstr "Aguarde..."
@@ -5347,7 +5347,7 @@ msgid "Não mostrar esta tela de novo nesta pasta"
 msgstr "Não mostrar este ecrã de novo nesta pasta"
 
 msgid "%s\n\n%s\n\nSó continue se você confia em quem lhe enviou este arquivo."
-msgstr "%s\n\n%s\n\nSó continue se você confia em quem lhe enviou este ficheiro."
+msgstr "%s\n\n%s\n\nSó continue se confia em quem lhe enviou este ficheiro."
 
 msgid "Não consegui fazer o backup: %s\n\nA desinstalação não foi feita."
 msgstr "Não consegui fazer o backup: %s\n\nA desinstalação não foi feita."
@@ -5356,7 +5356,7 @@ msgid "Esta cópia do %s não é uma instalação."
 msgstr "Esta cópia do %s não é uma instalação."
 
 msgid "Desinstalar o %s? Antes, você pode fazer um backup e escolher se apaga os seus dados."
-msgstr "Desinstalar o %s? Antes, você pode fazer um backup e escolher se apaga os seus dados."
+msgstr "Desinstalar o %s? Antes, pode fazer um backup e escolher se apaga os seus dados."
 
 msgid "Atalho no menu &Iniciar"
 msgstr "Atalho no menu &Iniciar"
@@ -5392,7 +5392,7 @@ msgid "Esta conversa ainda não tem mensagens."
 msgstr "Esta conversa ainda não tem mensagens."
 
 msgid "Esta conversa é somente leitura: você não pode escrever nela."
-msgstr "Esta conversa é somente leitura: você não pode escrever nela."
+msgstr "Esta conversa é somente leitura: não pode escrever nela."
 
 msgid "Carregando mensagens..."
 msgstr "A carregar mensagens..."
@@ -5404,7 +5404,7 @@ msgid "Nenhuma conversa ainda. Aperte Alt e use Novo, Nova conta, no menu, para 
 msgstr "Nenhuma conversa ainda. Carregue em Alt e use Novo, Nova conta, no menu, para adicionar uma conta do Telegram ou do WhatsApp."
 
 msgid "ESTRUTURA DA JANELA\nSem conversa aberta, só a lista de Conversas aparece. Enter abre a conversa e\nleva você à lista de Mensagens; Esc fecha a conversa. Com a conversa aberta, a caixa\npara escrever fica logo abaixo das mensagens.\n\n"
-msgstr "ESTRUTURA DA JANELA\nSem conversa aberta, só a lista de Conversas aparece. Enter abre a conversa e\nleva você à lista de Mensagens; Esc fecha a conversa. Com a conversa aberta, a caixa\npara escrever fica logo abaixo das mensagens.\n\n"
+msgstr "ESTRUTURA DA JANELA\nSem conversa aberta, só a lista de Conversas aparece. Enter abre a conversa e\nleva-o à lista de Mensagens; Esc fecha a conversa. Com a conversa aberta, a caixa\npara escrever fica logo abaixo das mensagens.\n\n"
 
 msgid "OUTRAS TECLAS (estas não mudam)\nEnd: ir para o fim da lista (Home: para o início)\nControl Espaço (nas listas de conversas e de mensagens): ligar o modo de\nseleção e marcar o item em foco; depois, Espaço marca ou desmarca os outros,\na tecla Menu mostra as ações para todos os marcados e Esc desfaz tudo; os\natalhos de apagar, fixar, encaminhar e copiar também valem para todos os\nmarcados\nControl V na caixa de digitar: colar arquivos ou imagens copiados, que\nsão enviados com o Enter; o texto da caixa vira a legenda\nTab (na mensagem): vai aos botões de resposta e depois aos links, botões\nde endereço e pessoas mencionadas; Espaço ou Enter abre\nTecla Aplicativos ou Shift F10: menu da mensagem selecionada\n\n"
 msgstr "OUTRAS TECLAS (estas não mudam)\nEnd: ir para o fim da lista (Home: para o início)\nControl Espaço (nas listas de conversas e de mensagens): ligar o modo de\nseleção e marcar o item em foco; depois, Espaço marca ou desmarca os outros,\na tecla Menu mostra as ações para todos os marcados e Esc desfaz tudo; os\natalhos de apagar, fixar, reencaminhar e copiar também valem para todos os\nmarcados\nControl V na caixa de digitar: colar ficheiros ou imagens copiados, que\nsão enviados com o Enter; o texto da caixa vira a legenda\nTab (na mensagem): vai aos botões de resposta e depois aos links, botões\nde endereço e pessoas mencionadas; Espaço ou Enter abre\nTecla Aplicações ou Shift F10: menu da mensagem selecionada\n\n"
@@ -5413,7 +5413,7 @@ msgid "NA LISTA DE CONVERSAS\nSetas: percorrem as conversas (cada uma é lida co
 msgstr "NA LISTA DE CONVERSAS\nSetas: percorrem as conversas (cada uma é lida com o número de não lidas).\nEnter: abre a conversa e leva o foco para as mensagens: para o item \"Início\ndas mensagens não lidas\", se houver não lidas, ou para a última mensagem.\n\nNA LISTA DE MENSAGENS\nEsc: fecha a conversa e volta para a lista de conversas.\nEnter: numa mensagem com foto, vídeo, áudio, voz ou documento, abre a multimédia\n(toca o áudio e o vídeo), mesmo com link na legenda. Numa mensagem só de\ntexto, abre o texto numa caixa somente leitura, com os botões Copiar texto e\nFechar (Esc também fecha). Alt Enter mostra os detalhes de qualquer mensagem.\nEsc cancela uma transferência.\n\nNO LEITOR DE ÁUDIO E VÍDEO\nEspaço: tocar ou pausar. Seta para a direita e para a esquerda: avançar e\nvoltar 5 segundos (com Shift, 30). Home: voltar ao início. + e -: mais\nrápido e mais lento. Esc: fechar.\n\nNA CAIXA DE DIGITAÇÃO\nEnter e Control Enter: enviam (a tecla de enviar muda em Definições,\nAtalhos; em Mensagens dá para o Enter só quebrar a linha). Shift Enter: nova\nlinha. Esc: cancela a\nresposta, se houver, esconde a caixa e volta para as mensagens.\nDepois do botão Enviar há três botões: Anexar e enviar ficheiro, Gravar do\nmicrofone e Gravar som do computador. O texto da caixa vai como legenda do ficheiro.\n\nMENU\nCarregue em Alt para abrir o Menu. Ele tem submenus (Novo, Ir para, Mensagens,\nConversas, Contactos, Chamadas, Multimédia, Ver, Ferramentas e Ajuda): use a seta\npara a direita para entrar e a seta para a esquerda para voltar. F1 abre o guia de uso completo.\n\nEXIBIÇÃO\nEscolha como cada mensagem é lida (autor e hora primeiro, conteúdo primeiro\nou autor só quando muda) e ligue ou desligue o som e a fala das mensagens\nnovas.\n"
 
 msgid "Quer ajudar a melhorar o TeleZapp compartilhando informações de uso com o desenvolvedor? É opcional.\n\nO que é enviado, no máximo uma vez por dia: a versão do programa e do Windows, o leitor de tela, quantas contas de cada serviço, uma faixa da quantidade de conversas, os recursos experimentais ligados, o tempo que o programa levou para abrir e para atualizar as conversas, e o nome e o tempo das ações que demoraram ou deram erro, e quantas vezes a janela ficou sem responder por mais de 0,2 s (só a contagem e o pior tempo). Também vão dados técnicos: quedas de conexão e a causa, quantos avisos e erros o registro teve (só a contagem por módulo), se o banco de conversas estava inteiro ao abrir e a faixa do tamanho dele, se a vez anterior terminou sem fechar e as versões do Python e das bibliotecas. Também vai uma amostra, de até 10 por dia, das chamadas que você fez ou recebeu: se foi voz, vídeo ou grupo, como terminou, quanto demorou, o codec, a plataforma e a versão do WhatsApp de quem ligou. Serve para achar o que fica lento ou falha em outros computadores.\n\nO que nunca é enviado: mensagens, nomes, telefones, ids de conversa e de chamada, arquivos, textos de erro e registros (logs). O identificador é sorteado e não tem ligação com suas contas.\n\nEnquanto você não decidir, nada é enviado. Esc deixa para depois: a pergunta volta numa versão futura. Não compartilhar encerra o assunto. Dá para mudar quando quiser em Configurações, Avançado, Compartilhar informações de uso. Em Ajuda, Ver o que o compartilhamento de uso envia, você vê o texto exato."
-msgstr "Quer ajudar a melhorar o TeleZapp partilhando informações de uso com o desenvolvedor? É opcional.\n\nO que é enviado, no máximo uma vez por dia: a versão do programa e do Windows, o leitor de ecrã, quantas contas de cada serviço, uma faixa da quantidade de conversas, os recursos experimentais ligados, o tempo que o programa levou para abrir e para atualizar as conversas, e o nome e o tempo das ações que demoraram ou deram erro, e quantas vezes a janela ficou sem responder por mais de 0,2 s (só a contagem e o pior tempo). Também vão dados técnicos: quedas de ligação e a causa, quantos avisos e erros o registo teve (só a contagem por módulo), se a base de dados de conversas estava inteiro ao abrir e a faixa do tamanho dele, se a vez anterior terminou sem fechar e as versões do Python e das bibliotecas. Também vai uma amostra, de até 10 por dia, das chamadas que você fez ou recebeu: se foi voz, vídeo ou grupo, como terminou, quanto demorou, o codec, a plataforma e a versão do WhatsApp de quem ligou. Serve para achar o que fica lento ou falha em outros computadores.\n\nO que nunca é enviado: mensagens, nomes, telefones, ids de conversa e de chamada, ficheiros, textos de erro e registos (logs). O identificador é sorteado e não tem ligação com suas contas.\n\nEnquanto você não decidir, nada é enviado. Esc deixa para depois: a pergunta volta numa versão futura. Não partilhar encerra o assunto. Dá para mudar quando quiser em Definições, Avançado, Partilhar informações de uso. Em Ajuda, Ver o que a partilha de uso envia, você vê o texto exato."
+msgstr "Quer ajudar a melhorar o TeleZapp partilhando informações de uso com o desenvolvedor? É opcional.\n\nO que é enviado, no máximo uma vez por dia: a versão do programa e do Windows, o leitor de ecrã, quantas contas de cada serviço, uma faixa da quantidade de conversas, os recursos experimentais ligados, o tempo que o programa levou para abrir e para atualizar as conversas, e o nome e o tempo das ações que demoraram ou deram erro, e quantas vezes a janela ficou sem responder por mais de 0,2 s (só a contagem e o pior tempo). Também vão dados técnicos: quedas de ligação e a causa, quantos avisos e erros o registo teve (só a contagem por módulo), se a base de dados de conversas estava inteiro ao abrir e a faixa do tamanho dele, se a vez anterior terminou sem fechar e as versões do Python e das bibliotecas. Também vai uma amostra, de até 10 por dia, das chamadas que fez ou recebeu: se foi voz, vídeo ou grupo, como terminou, quanto demorou, o codec, a plataforma e a versão do WhatsApp de quem ligou. Serve para achar o que fica lento ou falha em outros computadores.\n\nO que nunca é enviado: mensagens, nomes, telefones, ids de conversa e de chamada, ficheiros, textos de erro e registos (logs). O identificador é sorteado e não tem ligação com as suas contas.\n\nEnquanto não decidir, nada é enviado. Esc deixa para depois: a pergunta volta numa versão futura. Não partilhar encerra o assunto. Dá para mudar quando quiser em Definições, Avançado, Partilhar informações de uso. Em Ajuda, Ver o que a partilha de uso envia, vê o texto exato."
 
 msgid "chamar o TeleZapp"
 msgstr "chamar o TeleZapp"
@@ -5674,7 +5674,7 @@ msgid "Quer que também saiam do lado de quem mais está nas conversas? Não tem
 msgstr "Quer que também saiam do lado de quem mais está nas conversas? Não tem volta."
 
 msgid " Só funciona nos grupos e canais em que você for administrador; nos outros, sai só da sua conta."
-msgstr " Só funciona nos grupos e canais em que você for administrador; nos outros, sai só da sua conta."
+msgstr " Só funciona nos grupos e canais em que for administrador; nos outros, sai só da sua conta."
 
 msgid "Apagar também para todos"
 msgstr "Apagar também para todos"
@@ -5701,7 +5701,7 @@ msgid "Permissao do Muse"
 msgstr "Permissao do Muse"
 
 msgid "Entrar no chat de voz"
-msgstr "Entrar no chat de voz"
+msgstr "Entrar na conversa de voz"
 
 msgid "Iniciar chamada em grupo"
 msgstr "Iniciar chamada em grupo"
@@ -5743,7 +5743,7 @@ msgid "Link da chamada criado e copiado. Cole onde quiser enviar."
 msgstr "Link da chamada criado e copiado. Cole onde quiser enviar."
 
 msgid "Iniciar chat de voz"
-msgstr "Iniciar chat de voz"
+msgstr "Iniciar conversa de voz"
 
 msgid "o botão Enviar"
 msgstr "o botão Enviar"
@@ -5899,13 +5899,13 @@ msgid "Gravar nota de voz do microfone"
 msgstr "Gravar nota de voz do microfone"
 
 msgid "Fale perto do microfone. Aperte Enter em Gravar para começar. Gravando, Enter para e Pausar faz uma pausa; depois você pode ouvir, gravar de novo ou enviar. Esc descarta."
-msgstr "Fale perto do microfone. Carregue em Enter em Gravar para começar. Durante a gravação, Enter para e Pausar faz uma pausa; depois você pode ouvir, gravar de novo ou enviar. Esc descarta."
+msgstr "Fale perto do microfone. Carregue em Enter em Gravar para começar. Durante a gravação, Enter para e Pausar faz uma pausa; depois pode ouvir, gravar de novo ou enviar. Esc descarta."
 
 msgid "Gravar o som do computador"
 msgstr "Gravar o som do computador"
 
 msgid "Vai ser gravado tudo o que o computador tocar, inclusive a voz do leitor de tela, se ele falar, e também o seu microfone, se a caixa estiver marcada (dá para ligar e desligar durante a gravação). Aperte Enter em Gravar para começar. Gravando, Enter para e Pausar faz uma pausa; depois você pode ouvir, gravar de novo ou enviar. Esc descarta."
-msgstr "Vai ser gravado tudo o que o computador tocar, inclusive a voz do leitor de ecrã, se ele falar, e também o seu microfone, se a caixa estiver marcada (dá para ligar e desligar durante a gravação). Carregue em Enter em Gravar para começar. Durante a gravação, Enter para e Pausar faz uma pausa; depois você pode ouvir, gravar de novo ou enviar. Esc descarta."
+msgstr "Vai ser gravado tudo o que o computador tocar, inclusive a voz do leitor de ecrã, se ele falar, e também o seu microfone, se a caixa estiver marcada (dá para ligar e desligar durante a gravação). Carregue em Enter em Gravar para começar. Durante a gravação, Enter para e Pausar faz uma pausa; depois pode ouvir, gravar de novo ou enviar. Esc descarta."
 
 msgid "Velocidade de reprodução dos áudios e mensagens de voz."
 msgstr "Velocidade de reprodução dos áudios e mensagens de voz."
@@ -5965,7 +5965,7 @@ msgid "Uma mensagem desta conversa foi apagada no celular."
 msgstr "Uma mensagem desta conversa foi apagada no telemóvel."
 
 msgid "ATALHOS EM USO\nA lista logo depois deste texto traz os atalhos de agora, com o que você mudou. Enter ou Espaço numa função a executa. O botão Personalizar atalhos abre Configurações, Atalhos.\n\n"
-msgstr "ATALHOS EM USO\nA lista logo depois deste texto traz os atalhos de agora, com o que você mudou. Enter ou Espaço numa função a executa. O botão Personalizar atalhos abre Definições, Atalhos.\n\n"
+msgstr "ATALHOS EM USO\nA lista logo depois deste texto traz os atalhos de agora, com o que mudou. Enter ou Espaço numa função a executa. O botão Personalizar atalhos abre Definições, Atalhos.\n\n"
 
 msgid "Digite uma chave para testar."
 msgstr "Digite uma chave para testar."
@@ -6091,7 +6091,7 @@ msgid "Deixar entrar a pessoa marcada? Sim deixa entrar, Não recusa."
 msgstr "Deixar entrar a pessoa marcada? Sim deixa entrar, Não recusa."
 
 msgid "Iniciar um chat de voz em %s? Se ainda não houver um, ele será criado e os membros serão avisados. Só administradores podem iniciar. Recurso experimental."
-msgstr "Iniciar um chat de voz em %s? Se ainda não houver um, ele será criado e os membros serão avisados. Só administradores podem iniciar. Recurso experimental."
+msgstr "Iniciar uma conversa de voz em %s? Se ainda não houver nenhuma, será criada e os membros serão avisados. Só os administradores podem iniciar. Recurso experimental."
 
 msgid "Qual janela mostrar?"
 msgstr "Qual janela mostrar?"
@@ -6217,7 +6217,7 @@ msgid "&Mencionar"
 msgstr "&Mencionar"
 
 msgid "Fale perto do microfone, por até %d segundos. Aperte Enter em Gravar para começar. Gravando, Enter para e Pausar faz uma pausa; depois você pode ouvir, gravar de novo ou usar a gravação. Esc descarta."
-msgstr "Fale perto do microfone, por até %d segundos. Carregue em Enter em Gravar para começar. Durante a gravação, Enter para e Pausar faz uma pausa; depois você pode ouvir, gravar de novo ou usar a gravação. Esc descarta."
+msgstr "Fale perto do microfone, por até %d segundos. Carregue em Enter em Gravar para começar. Durante a gravação, Enter para e Pausar faz uma pausa; depois pode ouvir, gravar de novo ou usar a gravação. Esc descarta."
 
 msgid "Publicar este status de %s como um status seu? Quem vê os seus status vai ver o conteúdo."
 msgstr "Publicar este estado de %s como um estado seu? Quem vê os seus estados vai ver o conteúdo."
@@ -6394,10 +6394,10 @@ msgid "Para isso o TeleZapp envia a imagem para %s, serviço%s de terceiros, com
 msgstr "Para isso o TeleZapp envia a imagem para %s, serviço%s de terceiros, com a sua chave. O que eles fazem com os dados depende da política de cada um. Continuar e lembrar esta escolha para %s?"
 
 msgid "Para isso o TeleZapp envia o texto (o que você digitou, a mensagem ou o final da conversa aberta) para %s, serviço%s de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Configurações, abre a página). Continuar e lembrar esta escolha para %s?"
-msgstr "Para isso o TeleZapp envia o texto (o que você digitou, a mensagem ou o final da conversa aberta) para %s, serviço%s de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Definições, abre a página). Continuar e lembrar esta escolha para %s?"
+msgstr "Para isso o TeleZapp envia o texto (o que escreveu, a mensagem ou o final da conversa aberta) para %s, serviço%s de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Definições, abre a página). Continuar e lembrar esta escolha para %s?"
 
 msgid "Você mudou a caixa de mensagem enquanto eu esperava, então não troquei o que está lá. O texto pronto é:\n\n"
-msgstr "Você mudou a caixa de mensagem enquanto eu esperava, então não troquei o que está lá. O texto pronto é:\n\n"
+msgstr "Mudou a caixa de mensagem enquanto eu esperava, então não troquei o que está lá. O texto pronto é:\n\n"
 
 msgid "\nAntes falharam: "
 msgstr "\nAntes falharam: "
@@ -6451,7 +6451,7 @@ msgid "Esta mídia tem %s. Baixar mesmo?"
 msgstr "Esta multimédia tem %s. Transferir mesmo?"
 
 msgid "Algumas configurações que você mudou só valem quando o %s abre de novo."
-msgstr "Algumas definições que você mudou só valem quando o %s abre de novo."
+msgstr "Algumas definições que mudou só valem quando o %s abre de novo."
 
 msgid "\n\nReiniciar o %s agora?"
 msgstr "\n\nReiniciar o %s agora?"
@@ -6472,7 +6472,7 @@ msgid "Só uma cópia portátil pode ser instalada. Esta aqui %s."
 msgstr "Só uma cópia portátil pode ser instalada. Esta aqui %s."
 
 msgid "Desinstalar o %s? O programa fecha. Antes, você pode fazer um backup e escolher se apaga os seus dados."
-msgstr "Desinstalar o %s? O programa fecha. Antes, você pode fazer um backup e escolher se apaga os seus dados."
+msgstr "Desinstalar o %s? O programa fecha. Antes, pode fazer um backup e escolher se apaga os seus dados."
 
 msgid "Ainda há %d envios na fila do encaminhamento. Fechar o TeleZapp descarta o que falta. Fechar mesmo?"
 msgstr "Ainda há %d envios na fila do reencaminhamento. Fechar o TeleZapp descarta o que falta. Fechar mesmo?"
@@ -6544,7 +6544,7 @@ msgid "Não consegui criar o link de chamada."
 msgstr "Não consegui criar o link de chamada."
 
 msgid "Janela do chat de voz"
-msgstr "Janela do chat de voz"
+msgstr "Janela da conversa de voz"
 
 msgid "1 mensagem agendada"
 msgstr "1 mensagem agendada"
@@ -6598,7 +6598,7 @@ msgid "Pagamento: %s"
 msgstr "Pagamento: %s"
 
 msgid "Você ainda não conversou com %s. Iniciar o robô agora (envia o /start)?"
-msgstr "Você ainda não conversou com %s. Iniciar o robô agora (envia o /start)?"
+msgstr "Ainda não conversou com %s. Iniciar o robô agora (envia o /start)?"
 
 msgid "Janela da gravação"
 msgstr "Janela da gravação"
@@ -6634,7 +6634,7 @@ msgid " Quer apagar também %s?"
 msgstr " Quer apagar também %s?"
 
 msgid "Apagar também no celular fará você sair do grupo %s. Quer continuar?"
-msgstr "Apagar também no telemóvel fará você sair do grupo %s. Quer continuar?"
+msgstr "Apagar também no telemóvel fá-lo sair do grupo %s. Quer continuar?"
 
 msgid " Quer limpar também %s?"
 msgstr " Quer limpar também %s?"
@@ -6931,7 +6931,7 @@ msgid "Votos a&nônimos"
 msgstr "Votos a&nônimos"
 
 msgid "Votos anônimos"
-msgstr "Votos anônimos"
+msgstr "Votos anónimos"
 
 msgid "É um &quiz (uma resposta certa)"
 msgstr "É um &quiz (uma resposta certa)"
@@ -7024,7 +7024,7 @@ msgid "Imagens (*.jpg;*.jpeg;*.png;*.bmp;*.webp)|*.jpg;*.jpeg;*.png;*.bmp;*.webp
 msgstr "Imagens (*.jpg;*.jpeg;*.png;*.bmp;*.webp)|*.jpg;*.jpeg;*.png;*.bmp;*.webp|Todos os ficheiros|*.*"
 
 msgid "A foto atual não muda, a menos que você escolha uma nova."
-msgstr "A foto atual não muda, a menos que você escolha uma nova."
+msgstr "A foto atual não muda, a menos que escolha uma nova."
 
 msgid "Escolher a foto do perfil"
 msgstr "Escolher a foto do perfil"
@@ -7099,7 +7099,7 @@ msgid "&Mencionar pessoas: "
 msgstr "&Mencionar pessoas: "
 
 msgid "O botão Enviar com os logs já anexa os registros do programa; você não precisa procurar nenhum arquivo. Eles não guardam o texto das mensagens e mostram só o fim dos telefones, mas têm nomes de grupos e identificadores técnicos. Só quem mantém o %s lê o que você envia, e tudo é apagado depois de 90 dias. A versão do programa vai junto."
-msgstr "O botão Enviar com os logs já anexa os registos do programa; você não precisa procurar nenhum ficheiro. Eles não guardam o texto das mensagens e mostram só o fim dos telefones, mas têm nomes de grupos e identificadores técnicos. Só quem mantém o %s lê o que você envia, e tudo é apagado depois de 90 dias. A versão do programa vai junto."
+msgstr "O botão Enviar com os logs já anexa os registos do programa; não precisa de procurar nenhum ficheiro. Eles não guardam o texto das mensagens e mostram só o fim dos telefones, mas têm nomes de grupos e identificadores técnicos. Só quem mantém o %s lê o que envia, e tudo é apagado depois de 90 dias. A versão do programa vai junto."
 
 msgid "Escrever outro contato"
 msgstr "Escrever outro contacto"
@@ -7117,7 +7117,7 @@ msgid "Tirar uma dúvida"
 msgstr "Tirar uma dúvida"
 
 msgid "O que você quer fazer?"
-msgstr "O que você quer fazer?"
+msgstr "O que quer fazer?"
 
 msgid "Retorno via"
 msgstr "Retorno via"
@@ -7129,7 +7129,7 @@ msgid "Conta do %s para a resposta"
 msgstr "Conta do %s para a resposta"
 
 msgid "Descrição (opcional com os logs): o que você fez, o que esperava e o que aconteceu"
-msgstr "Descrição (opcional com os logs): o que você fez, o que esperava e o que aconteceu"
+msgstr "Descrição (opcional com os logs): o que fez, o que esperava e o que aconteceu"
 
 msgid "Quando aconteceu? Dia e hora aproximados"
 msgstr "Quando aconteceu? Dia e hora aproximados"
@@ -7147,7 +7147,7 @@ msgid "Feedback do %s"
 msgstr "Feedback do %s"
 
 msgid "Escreva como falar com você."
-msgstr "Escreva como falar com você."
+msgstr "Escreva como o contactar."
 
 msgid "Escreva a descrição, ou envie com os logs."
 msgstr "Escreva a descrição, ou envie com os logs."
@@ -7261,7 +7261,7 @@ msgid "Entrar em %s com a sua conta do Telegram?"
 msgstr "Entrar em %s com a sua conta do Telegram?"
 
 msgid "Deixar %s enviar mensagens para você?"
-msgstr "Deixar %s enviar mensagens para você?"
+msgstr "Deixar %s enviar mensagens para si?"
 
 msgid "Este pagamento só funciona no aplicativo oficial."
 msgstr "Este pagamento só funciona na aplicação oficial."
@@ -7300,7 +7300,7 @@ msgid "Os dois PINs não são iguais. A proteção não foi ligada."
 msgstr "Os dois PINs não são iguais. A proteção não foi ligada."
 
 msgid "A proteção ao entrar do %s está ligada, mas o arquivo dela sumiu ou foi alterado. Por segurança, o %s não vai abrir. Se foi você, restaure um backup feito com a proteção ligada."
-msgstr "A proteção ao entrar do %s está ligada, mas o ficheiro dela sumiu ou foi alterado. Por segurança, o %s não vai abrir. Se foi você, restaure um backup feito com a proteção ligada."
+msgstr "A proteção ao entrar do %s está ligada, mas o ficheiro dela sumiu ou foi alterado. Por segurança, o %s não vai abrir. Se foi o próprio, restaure um backup feito com a proteção ligada."
 
 msgid "Usar o Windows Hello deste computador (digital, rosto ou o PIN do Windows) para entrar nas próximas vezes?"
 msgstr "Usar o Windows Hello deste computador (digital, rosto ou o PIN do Windows) para entrar nas próximas vezes?"
@@ -7579,7 +7579,7 @@ msgid "Contatos online: quem verificar"
 msgstr "Contactos online: quem verificar"
 
 msgid "No tipo de conversa Contatos online, escolhe de quem o TeleZapp pergunta ao WhatsApp e ao Telegram se está conectado. \"Pessoas com quem tenho conversa iniciada\" olha as suas conversas individuais; \"Só os meus contatos salvos\" tira delas as pessoas que não estão na sua agenda; \"Só as pessoas dos meus grupos\" olha quem participa dos seus grupos (a linha diz de qual grupo, e Enter abre uma conversa nova com a pessoa); \"Tudo\" junta os dois. As pessoas dos grupos só valem no WhatsApp. O WhatsApp só informa a conexão de quem não a esconde, e só se você também aparecer online; o Telegram, só de quem não esconde o \"visto por último\"."
-msgstr "No tipo de conversa Contactos online, escolhe de quem o TeleZapp pergunta ao WhatsApp e ao Telegram se está ligado. \"Pessoas com quem tenho conversa iniciada\" olha as suas conversas individuais; \"Só os meus contactos guardados\" tira delas as pessoas que não estão na sua agenda; \"Só as pessoas dos meus grupos\" olha quem participa dos seus grupos (a linha diz de qual grupo, e Enter abre uma conversa nova com a pessoa); \"Tudo\" junta os dois. As pessoas dos grupos só valem no WhatsApp. O WhatsApp só informa a ligação de quem não a esconde, e só se você também aparecer online; o Telegram, só de quem não esconde o \"visto pela última vez\"."
+msgstr "No tipo de conversa Contactos online, escolhe de quem o TeleZapp pergunta ao WhatsApp e ao Telegram se está ligado. \"Pessoas com quem tenho conversa iniciada\" olha as suas conversas individuais; \"Só os meus contactos guardados\" tira delas as pessoas que não estão na sua agenda; \"Só as pessoas dos meus grupos\" olha quem participa dos seus grupos (a linha diz de qual grupo, e Enter abre uma conversa nova com a pessoa); \"Tudo\" junta os dois. As pessoas dos grupos só valem no WhatsApp. O WhatsApp só informa a ligação de quem não a esconde, e só se também aparecer online; o Telegram, só de quem não esconde o \"visto pela última vez\"."
 
 msgid "Pessoas com quem tenho conversa iniciada"
 msgstr "Pessoas com quem tenho conversa iniciada"
@@ -7624,7 +7624,7 @@ msgid "Avisar quando alguém ficar online"
 msgstr "Avisar quando alguém ficar online"
 
 msgid "Fala \"Fulano ficou online\" quando uma pessoa se conecta. \"Só da conversa aberta\" avisa apenas da pessoa com quem você está conversando. \"De todas as pessoas verificadas\" acompanha as 40 pessoas mais recentes (e as fixadas) com o programa aberto: para isso, no WhatsApp, a sua conta aparece online enquanto a janela do TeleZapp está em uso, e 20 segundos depois de você sair dela volta ao normal, para o celular tocar. Só chega se você também aparecer online, e não vale para quem esconde a conexão."
-msgstr "Fala \"Fulano ficou online\" quando uma pessoa se liga. \"Só da conversa aberta\" avisa apenas da pessoa com quem você está a conversar. \"De todas as pessoas verificadas\" acompanha as 40 pessoas mais recentes (e as fixadas) com o programa aberto: para isso, no WhatsApp, a sua conta aparece online enquanto a janela do TeleZapp está em uso, e 20 segundos depois de você sair dela volta ao normal, para o telemóvel tocar. Só chega se você também aparecer online, e não vale para quem esconde a ligação."
+msgstr "Fala \"Fulano ficou online\" quando uma pessoa se liga. \"Só da conversa aberta\" avisa apenas da pessoa com quem está a conversar. \"De todas as pessoas verificadas\" acompanha as 40 pessoas mais recentes (e as fixadas) com o programa aberto: para isso, no WhatsApp, a sua conta aparece online enquanto a janela do TeleZapp está em uso, e 20 segundos depois de sair dela volta ao normal, para o telemóvel tocar. Só chega se também aparecer online, e não vale para quem esconde a ligação."
 
 msgid "Não avisar"
 msgstr "Não avisar"
@@ -7648,28 +7648,28 @@ msgid "Chamadas de voz e vídeo"
 msgstr "Chamadas de voz e vídeo"
 
 msgid "Quando alguém liga pelo WhatsApp ou pelo Telegram, o TeleZapp avisa: no WhatsApp, quando ele não consegue atender (sem o componente de chamadas), abre uma janela dizendo quem está chamando e se é por voz ou por vídeo, com os botões OK e Conversar (atenda em outro dispositivo); no Telegram, toca e abre a janela da chamada para você atender. Desmarcada, o TeleZapp ignora as chamadas recebidas por completo: sem janela, som nem fala. No WhatsApp também some a linha da chamada na conversa e ela não conta como mensagem não lida, como se não tivesse acontecido. Ele não recusa a chamada: o celular e os outros aparelhos continuam tocando. Vale para as chamadas que chegarem depois de desmarcar."
-msgstr "Quando alguém liga pelo WhatsApp ou pelo Telegram, o TeleZapp avisa: no WhatsApp, quando ele não consegue atender (sem o componente de chamadas), abre uma janela dizendo quem está a chamar e se é por voz ou por vídeo, com os botões OK e Conversar (atenda em outro dispositivo); no Telegram, toca e abre a janela da chamada para você atender. Desmarcada, o TeleZapp ignora as chamadas recebidas por completo: sem janela, som nem fala. No WhatsApp também some a linha da chamada na conversa e ela não conta como mensagem não lida, como se não tivesse acontecido. Ele não recusa a chamada: o telemóvel e os outros aparelhos continuam a tocar. Vale para as chamadas que chegarem depois de desmarcar."
+msgstr "Quando alguém liga pelo WhatsApp ou pelo Telegram, o TeleZapp avisa: no WhatsApp, quando ele não consegue atender (sem o componente de chamadas), abre uma janela dizendo quem está a chamar e se é por voz ou por vídeo, com os botões OK e Conversar (atenda em outro dispositivo); no Telegram, toca e abre a janela da chamada para que atenda. Desmarcada, o TeleZapp ignora as chamadas recebidas por completo: sem janela, som nem fala. No WhatsApp também some a linha da chamada na conversa e ela não conta como mensagem não lida, como se não tivesse acontecido. Ele não recusa a chamada: o telemóvel e os outros aparelhos continuam a tocar. Vale para as chamadas que chegarem depois de desmarcar."
 
 msgid "Chat de voz de grupo e lives de canal do Telegram"
-msgstr "Chat de voz de grupo e lives de canal do Telegram"
+msgstr "Conversa de voz de grupo e diretos de canal do Telegram"
 
 msgid "Recursos experimentais"
 msgstr "Recursos experimentais"
 
 msgid "Experimental. Liga o botão Entrar no chat de voz (e o item do menu Chamadas) nos grupos e canais do Telegram. Com um chat de voz ou uma live em andamento, você entra com o microfone silenciado, vê a lista de participantes, pode abrir o microfone ou levantar a mão e é avisado de quem entra e sai (só em chats pequenos). Nas lives de canal você só ouve. Entrar nunca cria um chat de voz. Ainda não sabemos se funciona bem em todos os computadores e contas; se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões. Desmarcada, os botões e o item do menu somem."
-msgstr "Experimental. Liga o botão Entrar no chat de voz (e o item do menu Chamadas) nos grupos e canais do Telegram. Com um chat de voz ou uma live em andamento, você entra com o microfone silenciado, vê a lista de participantes, pode abrir o microfone ou levantar a mão e é avisado de quem entra e sai (só em chats pequenos). Nas lives de canal você só ouve. Entrar nunca cria um chat de voz. Ainda não sabemos se funciona bem em todos os computadores e contas; se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões. Desmarcada, os botões e o item do menu somem."
+msgstr "Experimental. Liga o botão Entrar na conversa de voz (e o item do menu Chamadas) nos grupos e canais do Telegram. Com uma conversa de voz ou um direto em curso, entra com o microfone silenciado, vê a lista de participantes, pode abrir o microfone ou levantar a mão e é avisado de quem entra e sai (só em conversas pequenas). Nos diretos de canal só ouve. Entrar nunca cria uma conversa de voz. Ainda não sabemos se funciona bem em todos os computadores e contas; se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões. Desmarcada, os botões e o item do menu desaparecem."
 
 msgid "Avisar chats de voz e lives que começam nas suas conversas"
-msgstr "Avisar chats de voz e lives que começam nas suas conversas"
+msgstr "Avisar conversas de voz e diretos que começam nas suas conversas"
 
 msgid "Experimental. Quando um chat de voz ou uma live começa num grupo ou canal do Telegram, o TeleZapp fala o aviso, e a linha da conversa na lista passa a dizer \"chat de voz em andamento\" ou \"live em andamento\" enquanto durar. Ao abrir o TeleZapp, a marca vale para o que já estava em andamento. Não precisa da caixa do chat de voz marcada, mas sem ela você não consegue entrar por aqui. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
-msgstr "Experimental. Quando um chat de voz ou uma live começa num grupo ou canal do Telegram, o TeleZapp fala o aviso, e a linha da conversa na lista passa a dizer \"chat de voz em andamento\" ou \"live em andamento\" enquanto durar. Ao abrir o TeleZapp, a marca vale para o que já estava em andamento. Não precisa da caixa do chat de voz marcada, mas sem ela você não consegue entrar por aqui. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
+msgstr "Experimental. Quando uma conversa de voz ou um direto começa num grupo ou canal do Telegram, o TeleZapp diz o aviso, e a linha da conversa na lista passa a dizer \"conversa de voz em curso\" ou \"direto em curso\" enquanto durar. Ao abrir o TeleZapp, a marca vale para o que já estava em curso. Não precisa da caixa da conversa de voz marcada, mas sem ela não consegue entrar por aqui. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
 
 msgid "Aviso de segunda chamada (chamada em espera)"
 msgstr "Aviso de segunda chamada (chamada em espera)"
 
 msgid "Quando uma chamada chega com outra em andamento, no WhatsApp ou no Telegram, o TeleZapp avisa em vez de recusar sozinho: você escolhe entre Recusar, que mantém a chamada atual, e Encerrar e aceitar, que desliga a atual e atende a nova. Não há colocar a primeira em espera: ao trocar, ela termina. Com a chamada em espera tocando, o atalho de atender faz Encerrar e aceitar e o de recusar recusa só a nova. Desmarcada, a segunda chamada é recusada em silêncio, como antes."
-msgstr "Quando uma chamada chega com outra em andamento, no WhatsApp ou no Telegram, o TeleZapp avisa em vez de recusar sozinho: você escolhe entre Recusar, que mantém a chamada atual, e Encerrar e aceitar, que desliga a atual e atende a nova. Não há colocar a primeira em espera: ao trocar, ela termina. Com a chamada em espera a tocar, o atalho de atender faz Encerrar e aceitar e o de recusar recusa só a nova. Desmarcada, a segunda chamada é recusada em silêncio, como antes."
+msgstr "Quando uma chamada chega com outra em andamento, no WhatsApp ou no Telegram, o TeleZapp avisa em vez de recusar sozinho: pode escolher entre Recusar, que mantém a chamada atual, e Encerrar e aceitar, que desliga a atual e atende a nova. Não há colocar a primeira em espera: ao trocar, ela termina. Com a chamada em espera a tocar, o atalho de atender faz Encerrar e aceitar e o de recusar recusa só a nova. Desmarcada, a segunda chamada é recusada em silêncio, como antes."
 
 msgid "Chamadas em grupo do WhatsApp"
 msgstr "Chamadas em grupo do WhatsApp"
@@ -7687,7 +7687,7 @@ msgid "Entrar em chamadas em grupo do WhatsApp que já começaram"
 msgstr "Entrar em chamadas em grupo do WhatsApp que já começaram"
 
 msgid "Experimental. Quando chega o convite de uma chamada em grupo, mesmo sem você atender, o TeleZapp guarda: enquanto a chamada durar, o botão da conversa do grupo vira Entrar na chamada em andamento. Só vale para chamadas cujo convite chegou com o TeleZapp aberto. Precisa da caixa das chamadas em grupo marcada. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
-msgstr "Experimental. Quando chega o convite de uma chamada em grupo, mesmo sem você atender, o TeleZapp guarda: enquanto a chamada durar, o botão da conversa do grupo vira Entrar na chamada em andamento. Só vale para chamadas cujo convite chegou com o TeleZapp aberto. Precisa da caixa das chamadas em grupo marcada. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
+msgstr "Experimental. Quando chega o convite de uma chamada em grupo, mesmo que não atenda, o TeleZapp guarda: enquanto a chamada durar, o botão da conversa do grupo vira Entrar na chamada em andamento. Só vale para chamadas cujo convite chegou com o TeleZapp aberto. Precisa da caixa das chamadas em grupo marcada. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
 
 msgid "Adicionar participantes a uma chamada do WhatsApp"
 msgstr "Adicionar participantes a uma chamada do WhatsApp"
@@ -7699,25 +7699,25 @@ msgid "Chamadas por link do WhatsApp"
 msgstr "Chamadas por link do WhatsApp"
 
 msgid "Entre em uma chamada a partir de um link call.whatsapp.com: ao abrir o link de uma mensagem (Enter na mensagem, Abrir link) ou pelo item Entrar em chamada por link, no menu Chamadas, o TeleZapp entra na chamada. Se o anfitrião exigir aprovação, você fica na sala de espera até ele deixar entrar. O item Criar link de chamada, no mesmo menu, cria um link de voz ou de vídeo para você mandar a outras pessoas. Nos links de vídeo (e nos de voz, se você ligar a câmera) a sua câmera e a tela podem ser enviadas, e o vídeo de quem está na chamada aparece numa grade só. A câmera sempre começa desligada. Se você administra o link, o menu Chamadas tem a Sala de espera (deixar entrar ou recusar, com aviso falado de quem pede para entrar) e a opção de exigir aprovação; qualquer pessoa pode reagir e levantar a mão, e o TeleZapp avisa quando outros fazem isso ou compartilham a tela. Desmarcada, o link abre no navegador, como antes."
-msgstr "Entre em uma chamada a partir de um link call.whatsapp.com: ao abrir o link de uma mensagem (Enter na mensagem, Abrir link) ou pelo item Entrar em chamada por link, no menu Chamadas, o TeleZapp entra na chamada. Se o anfitrião exigir aprovação, você fica na sala de espera até ele deixar entrar. O item Criar link de chamada, no mesmo menu, cria um link de voz ou de vídeo para você mandar a outras pessoas. Nos links de vídeo (e nos de voz, se você ligar a câmara) a sua câmara e o ecrã podem ser enviados, e o vídeo de quem está na chamada aparece numa grade só. A câmara sempre começa desligada. Se você administra o link, o menu Chamadas tem a Sala de espera (deixar entrar ou recusar, com aviso falado de quem pede para entrar) e a opção de exigir aprovação; qualquer pessoa pode reagir e levantar a mão, e o TeleZapp avisa quando outros fazem isso ou partilham o ecrã. Desmarcada, o link abre no navegador, como antes."
+msgstr "Entre em uma chamada a partir de um link call.whatsapp.com: ao abrir o link de uma mensagem (Enter na mensagem, Abrir link) ou pelo item Entrar em chamada por link, no menu Chamadas, o TeleZapp entra na chamada. Se o anfitrião exigir aprovação, fica na sala de espera até ele deixar entrar. O item Criar link de chamada, no mesmo menu, cria um link de voz ou de vídeo para mandar a outras pessoas. Nos links de vídeo (e nos de voz, se ligar a câmara) a sua câmara e o ecrã podem ser enviados, e o vídeo de quem está na chamada aparece numa grade só. A câmara sempre começa desligada. Se administra o link, o menu Chamadas tem a Sala de espera (deixar entrar ou recusar, com aviso falado de quem pede para entrar) e a opção de exigir aprovação; qualquer pessoa pode reagir e levantar a mão, e o TeleZapp avisa quando outros fazem isso ou partilham o ecrã. Desmarcada, o link abre no navegador, como antes."
 
 msgid "Poder iniciar um chat de voz em grupos e canais do Telegram"
-msgstr "Poder iniciar um chat de voz em grupos e canais do Telegram"
+msgstr "Poder iniciar uma conversa de voz em grupos e canais do Telegram"
 
 msgid "Experimental. Liga o item Iniciar um chat de voz nesta conversa, no menu Chamadas, para criar um chat de voz onde ainda não há nenhum. Isso avisa os membros do grupo ou canal, por isso o TeleZapp sempre pergunta antes; só administradores podem. Precisa da caixa do chat de voz marcada. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
-msgstr "Experimental. Liga o item Iniciar um chat de voz nesta conversa, no menu Chamadas, para criar um chat de voz onde ainda não há nenhum. Isso avisa os membros do grupo ou canal, por isso o TeleZapp sempre pergunta antes; só administradores podem. Precisa da caixa do chat de voz marcada. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
+msgstr "Experimental. Liga o item Iniciar uma conversa de voz nesta conversa, no menu Chamadas, para criar uma conversa de voz onde ainda não há nenhuma. Isso avisa os membros do grupo ou canal, por isso o TeleZapp pergunta sempre antes; só os administradores podem. Precisa da caixa da conversa de voz marcada. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
 
 msgid "Mostrar o vídeo e a tela compartilhada dos chats de voz e lives"
-msgstr "Mostrar o vídeo e o ecrã partilhado dos chats de voz e lives"
+msgstr "Mostrar o vídeo e o ecrã partilhado das conversas de voz e diretos"
 
 msgid "Experimental. Pede ao Telegram também a imagem (câmera e tela compartilhada) de quem aparecer no chat de voz ou na live, e a mostra na janela do chat de voz. Gasta mais do computador e da internet, e vale na próxima vez que você entrar. O som funciona igual com ou sem esta caixa. Precisa da caixa do chat de voz marcada. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
-msgstr "Experimental. Pede ao Telegram também a imagem (câmara e ecrã partilhado) de quem aparecer no chat de voz ou na live, e a mostra na janela do chat de voz. Gasta mais do computador e da internet, e vale na próxima vez que você entrar. O som funciona igual com ou sem esta caixa. Precisa da caixa do chat de voz marcada. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
+msgstr "Experimental. Pede ao Telegram também a imagem (câmara e ecrã partilhado) de quem aparecer na conversa de voz ou no direto, e mostra-a na janela da conversa de voz. Gasta mais do computador e da internet, e vale da próxima vez que entrar. O som funciona igual com ou sem esta caixa. Precisa da caixa da conversa de voz marcada. Se o desempenho não for satisfatório, o recurso pode sair do TeleZapp nas próximas versões."
 
 msgid "Como me chamar nas mensagens"
 msgstr "Como me chamar nas mensagens"
 
 msgid "O nome que aparece no lugar de Você quando o autor é você: nas mensagens, na lista de conversas, nas reações, nos votos, na busca e nas conversas salvas. Vale só neste computador; quem recebe não vê este nome. Vazio, fica Você."
-msgstr "O nome que aparece no lugar de Você quando o autor é você: nas mensagens, na lista de conversas, nas reações, nos votos, na pesquisa e nas conversas guardas. Vale só neste computador; quem recebe não vê este nome. Vazio, fica Você."
+msgstr "O nome que aparece no lugar de Eu quando o autor é o próprio: nas mensagens, na lista de conversas, nas reações, nos votos, na pesquisa e nas conversas guardadas. Vale só neste computador; quem recebe não vê este nome. Vazio, fica Eu."
 
 msgid "Conteúdo falado"
 msgstr "Conteúdo falado"
@@ -7729,7 +7729,7 @@ msgid "Com o TeleZapp em uso, fala o nome da conversa, o autor e o conteúdo das
 msgstr "Com o TeleZapp em uso, fala o nome da conversa, o autor e o conteúdo das mensagens que chegam em outra conversa que não é a aberta (ou quando nenhuma está aberta). Não depende dos sons."
 
 msgid "Fala as mensagens novas também quando você está em outro programa ou com a janela do TeleZapp minimizada, de qualquer conversa. Não depende dos sons."
-msgstr "Fala as mensagens novas também quando você está em outro programa ou com a janela do TeleZapp minimizada, de qualquer conversa. Não depende dos sons."
+msgstr "Fala as mensagens novas também quando está noutro programa ou com a janela do TeleZapp minimizada, de qualquer conversa. Não depende dos sons."
 
 msgid "Falar 'Preparando' ao gravar por mais de 20 segundos"
 msgstr "Falar 'A preparar' ao gravar por mais de 20 segundos"
@@ -7765,25 +7765,25 @@ msgid "Conversas trancadas"
 msgstr "Conversas bloqueadas"
 
 msgid "As conversas que você trancou no celular só aparecem depois que você digita, no campo de busca de conversas, o código secreto que definiu em Conversas, Código secreto das conversas trancadas. Sem código definido elas ficam escondidas. Desmarcada, o tipo Trancadas no celular aparece sempre."
-msgstr "As conversas que você trancou no telemóvel só aparecem depois que você digita, no campo de pesquisa de conversas, o código secreto que definiu em Conversas, Código secreto das conversas bloqueadas. Sem código definido elas ficam escondidas. Desmarcada, o tipo Bloqueadas no telemóvel aparece sempre."
+msgstr "As conversas que trancou no telemóvel só aparecem depois de escrever, no campo de pesquisa de conversas, o código secreto que definiu em Conversas, Código secreto das conversas bloqueadas. Sem código definido elas ficam escondidas. Desmarcada, o tipo Bloqueadas no telemóvel aparece sempre."
 
 msgid "Esconder as conversas trancadas quando eu sair da janela"
 msgstr "Esconder as conversas bloqueadas quando eu sair da janela"
 
 msgid "Depois de digitar o código, as trancadas ficam à mostra. Marcada, elas voltam a ficar escondidas assim que você troca para outro programa (ou o TeleZapp deixa de estar na frente). Minimizar a janela e apertar Esc na lista de conversas também as escondem."
-msgstr "Depois de digitar o código, as bloqueadas ficam à mostra. Marcada, elas voltam a ficar escondidas assim que você troca para outro programa (ou o TeleZapp deixa de estar na frente). Minimizar a janela e carregar em Esc na lista de conversas também as escondem."
+msgstr "Depois de digitar o código, as bloqueadas ficam à mostra. Marcada, elas voltam a ficar escondidas assim que troca para outro programa (ou o TeleZapp deixa de estar na frente). Minimizar a janela e carregar em Esc na lista de conversas também as escondem."
 
 msgid "Esconder as conversas trancadas depois de quantos minutos sem usar o teclado (0 para nunca)"
 msgstr "Esconder as conversas bloqueadas depois de quantos minutos sem usar o teclado (0 para nunca)"
 
 msgid "Com as trancadas à mostra, se você não apertar nenhuma tecla do TeleZapp por este tempo, elas voltam a ficar escondidas e é preciso digitar o código de novo. 0 desliga."
-msgstr "Com as bloqueadas à mostra, se você não carregar em nenhuma tecla do TeleZapp por este tempo, elas voltam a ficar escondidas e é preciso digitar o código de novo. 0 desliga."
+msgstr "Com as bloqueadas à mostra, se não carregar em nenhuma tecla do TeleZapp por este tempo, elas voltam a ficar escondidas e é preciso digitar o código de novo. 0 desliga."
 
 msgid "Mostrar em Contatos online as pessoas das conversas trancadas"
 msgstr "Mostrar em Contactos online as pessoas das conversas bloqueadas"
 
 msgid "No tipo Contatos online, inclui as pessoas cujas conversas você trancou, mesmo com as trancadas escondidas. Para abrir a conversa ou usar o menu dela, o TeleZapp pede o código secreto. Desmarcada, essas pessoas só aparecem em Contatos online depois que você digita o código. Só vale com o tipo Contatos online à mostra (Interface)."
-msgstr "No tipo Contactos online, inclui as pessoas cujas conversas você trancou, mesmo com as bloqueadas escondidas. Para abrir a conversa ou usar o menu dela, o TeleZapp pede o código secreto. Desmarcada, essas pessoas só aparecem em Contactos online depois que você digita o código. Só vale com o tipo Contactos online à mostra (Interface)."
+msgstr "No tipo Contactos online, inclui as pessoas cujas conversas trancou, mesmo com as bloqueadas escondidas. Para abrir a conversa ou usar o menu dela, o TeleZapp pede o código secreto. Desmarcada, essas pessoas só aparecem em Contactos online depois de escrever o código. Só vale com o tipo Contactos online à mostra (Interface)."
 
 msgid "Apagar daqui as mensagens temporárias quando o prazo acabar"
 msgstr "Apagar daqui as mensagens temporárias quando o prazo acabar"
@@ -7795,7 +7795,7 @@ msgid "Pedir autenticação ao abrir o TeleZapp"
 msgstr "Pedir autenticação ao abrir o TeleZapp"
 
 msgid "Protege o TeleZapp contra o uso por outra pessoa. Ao marcar e dar OK, você cria um PIN do TeleZapp. Depois, ao abrir, neste computador vale o Windows Hello (digital, rosto ou o PIN do Windows), se ele estiver configurado; senão, o PIN do TeleZapp. Se a pasta do TeleZapp for copiada ou levada para outro computador, lá vale só o PIN do TeleZapp. Para desmarcar, o TeleZapp pede a autenticação. Guarde o PIN: sem ele não dá para abrir. A proteção vale para o uso do programa; os arquivos da pasta de dados não são cifrados."
-msgstr "Protege o TeleZapp contra o uso por outra pessoa. Ao marcar e dar OK, você cria um PIN do TeleZapp. Depois, ao abrir, neste computador vale o Windows Hello (digital, rosto ou o PIN do Windows), se ele estiver configurado; senão, o PIN do TeleZapp. Se a pasta do TeleZapp for copiada ou levada para outro computador, lá vale só o PIN do TeleZapp. Para desmarcar, o TeleZapp pede a autenticação. Guarde o PIN: sem ele não dá para abrir. A proteção vale para o uso do programa; os ficheiros da pasta de dados não são cifrados."
+msgstr "Protege o TeleZapp contra o uso por outra pessoa. Ao marcar e dar OK, cria um PIN do TeleZapp. Depois, ao abrir, neste computador vale o Windows Hello (digital, rosto ou o PIN do Windows), se ele estiver configurado; senão, o PIN do TeleZapp. Se a pasta do TeleZapp for copiada ou levada para outro computador, lá vale só o PIN do TeleZapp. Para desmarcar, o TeleZapp pede a autenticação. Guarde o PIN: sem ele não dá para abrir. A proteção vale para o uso do programa; os ficheiros da pasta de dados não são cifrados."
 
 msgid "Usar o Windows Hello para entrar, quando disponível"
 msgstr "Usar o Windows Hello para entrar, quando disponível"
@@ -7813,19 +7813,19 @@ msgid "Manter as mensagens que quem enviou apagar para todos"
 msgstr "Manter as mensagens que quem enviou apagar para todos"
 
 msgid "Quando alguém apaga uma mensagem para todos depois de o TeleZapp tê-la recebido, o WhatsApp e o Telegram tiram o conteúdo do celular. Marcada, o TeleZapp guarda o que já tinha (texto, áudio e outras mídias baixadas) e só acrescenta \"apagada pelo autor\" na linha da mensagem. Desmarcada, ela vira Mensagem apagada e a mídia baixada é descartada. Só vale para o que chegar depois de marcar; o que já foi apagado não volta. As mensagens que você mesmo apaga continuam sendo apagadas."
-msgstr "Quando alguém apaga uma mensagem para todos depois de o TeleZapp tê-la recebido, o WhatsApp e o Telegram tiram o conteúdo do telemóvel. Marcada, o TeleZapp guarda o que já tinha (texto, áudio e outra multimédia transferida) e só acrescenta \"apagada pelo autor\" na linha da mensagem. Desmarcada, ela vira Mensagem apagada e a multimédia transferida é descartada. Só vale para o que chegar depois de marcar; o que já foi apagado não volta. As mensagens que você mesmo apaga continuam sendo apagadas."
+msgstr "Quando alguém apaga uma mensagem para todos depois de o TeleZapp tê-la recebido, o WhatsApp e o Telegram tiram o conteúdo do telemóvel. Marcada, o TeleZapp guarda o que já tinha (texto, áudio e outra multimédia transferida) e só acrescenta \"apagada pelo autor\" na linha da mensagem. Desmarcada, ela vira Mensagem apagada e a multimédia transferida é descartada. Só vale para o que chegar depois de marcar; o que já foi apagado não volta. As mensagens que o próprio apaga continuam sendo apagadas."
 
 msgid "Manter no computador o que eu apagar no serviço"
 msgstr "Manter no computador o que eu apagar no serviço"
 
 msgid "Marcada, as mensagens e conversas que você apagar direto no serviço (no celular, na conta ou em outro aparelho) continuam neste computador, com as mídias já baixadas. Uma mensagem sua apagada para todos fica marcada como apagada pelo autor. Desmarcada, o que você apaga lá também é apagado aqui. O que você apaga pelo próprio TeleZapp continua sendo apagado neste computador. Só vale para o que for apagado depois de marcar; o que já saiu não volta."
-msgstr "Marcada, as mensagens e conversas que você apagar direto no serviço (no telemóvel, na conta ou em outro aparelho) continuam neste computador, com a multimédia já transferida. Uma mensagem sua apagada para todos fica marcada como apagada pelo autor. Desmarcada, o que você apaga lá também é apagado aqui. O que você apaga pelo próprio TeleZapp continua a ser apagado neste computador. Só vale para o que for apagado depois de marcar; o que já saiu não volta."
+msgstr "Marcada, as mensagens e conversas que apagar diretamente no serviço (no telemóvel, na conta ou em outro aparelho) continuam neste computador, com a multimédia já transferida. Uma mensagem sua apagada para todos fica marcada como apagada pelo autor. Desmarcada, o que apaga lá também é apagado aqui. O que apaga pelo próprio TeleZapp continua a ser apagado neste computador. Só vale para o que for apagado depois de marcar; o que já saiu não volta."
 
 msgid "Ao silenciar um participante, apagar as mensagens dele também"
 msgstr "Ao silenciar um participante, apagar as mensagens dele também"
 
 msgid "Marcada, silenciar um participante de um grupo (menu da mensagem) apaga as mensagens dele, as que já estão aqui e as que chegarem depois, sem avisar. No WhatsApp elas saem também do celular, como \"apagar para mim\": só a sua conta é afetada e os outros membros do grupo não ficam sabendo. No Telegram saem só do TeleZapp, porque lá apagar em grupo grande é para todos. Ao silenciar, o TeleZapp pede confirmação, e as mensagens apagadas não voltam, mesmo que você deixe de silenciar a pessoa. Desmarcada, silenciar só esconde as mensagens deste computador."
-msgstr "Marcada, silenciar um participante de um grupo (menu da mensagem) apaga as mensagens dele, as que já estão aqui e as que chegarem depois, sem avisar. No WhatsApp elas saem também do telemóvel, como \"apagar para mim\": só a sua conta é afetada e os outros membros do grupo não ficam sabendo. No Telegram saem só do TeleZapp, porque lá apagar em grupo grande é para todos. Ao silenciar, o TeleZapp pede confirmação, e as mensagens apagadas não voltam, mesmo que você deixe de silenciar a pessoa. Desmarcada, silenciar só esconde as mensagens deste computador."
+msgstr "Marcada, silenciar um participante de um grupo (menu da mensagem) apaga as mensagens dele, as que já estão aqui e as que chegarem depois, sem avisar. No WhatsApp elas saem também do telemóvel, como \"apagar para mim\": só a sua conta é afetada e os outros membros do grupo não ficam sabendo. No Telegram saem só do TeleZapp, porque lá apagar em grupo grande é para todos. Ao silenciar, o TeleZapp pede confirmação, e as mensagens apagadas não voltam, mesmo que deixe de silenciar a pessoa. Desmarcada, silenciar só esconde as mensagens deste computador."
 
 msgid "Listar todos os grupos do WhatsApp, mesmo sem mensagens"
 msgstr "Listar todos os grupos do WhatsApp, mesmo sem mensagens"
@@ -7837,7 +7837,7 @@ msgid "Agrupar os grupos de uma comunidade do WhatsApp num só item"
 msgstr "Agrupar os grupos de uma comunidade do WhatsApp num só item"
 
 msgid "Marcada, os grupos de uma comunidade (o grupo de avisos e os outros) saem da lista de conversas e aparecem num item com o nome da comunidade, com a soma das não lidas. Ao abrir o item, você escolhe o grupo, como nos tópicos de um grupo do Telegram. Com a busca ligada, e nos grupos arquivados ou trancados, os grupos aparecem soltos. Desmarcada, cada grupo da comunidade é uma conversa da lista."
-msgstr "Marcada, os grupos de uma comunidade (o grupo de avisos e os outros) saem da lista de conversas e aparecem num item com o nome da comunidade, com a soma das não lidas. Ao abrir o item, você escolhe o grupo, como nos tópicos de um grupo do Telegram. Com a pesquisa ligada, e nos grupos arquivados ou trancados, os grupos aparecem soltos. Desmarcada, cada grupo da comunidade é uma conversa da lista."
+msgstr "Marcada, os grupos de uma comunidade (o grupo de avisos e os outros) saem da lista de conversas e aparecem num item com o nome da comunidade, com a soma das não lidas. Ao abrir o item, escolhe o grupo, como nos tópicos de um grupo do Telegram. Com a pesquisa ligada, e nos grupos arquivados ou trancados, os grupos aparecem soltos. Desmarcada, cada grupo da comunidade é uma conversa da lista."
 
 msgid "Juntar numa só conversa as mensagens da mesma pessoa em contas diferentes do WhatsApp"
 msgstr "Juntar numa só conversa as mensagens da mesma pessoa em contas diferentes do WhatsApp"
@@ -7852,13 +7852,13 @@ msgid "Atualizações"
 msgstr "Atualizações"
 
 msgid "Ao abrir, consulta as versões publicadas no GitHub. Sem versão nova, não diz nada. Havendo, abre a janela com as novidades e você escolhe se instala. Se responder Não, o TeleZapp pergunta se você quer \"Não me avise mais sobre essa versão\" (só volta a avisar quando sair outra) ou \"Talvez mais tarde\" (a janela volta na próxima vez que abrir o TeleZapp). Só lê a lista de versões; não baixa nada sem você aceitar. O GitHub vê o endereço de internet do computador, como em qualquer site. Desmarcada, só consulta quando você pedir, em Ajuda, Verificar atualizações."
-msgstr "Ao abrir, consulta as versões publicadas no GitHub. Sem versão nova, não diz nada. Se houver, abre a janela com as novidades e você escolhe se instala. Se responder Não, o TeleZapp pergunta se você quer \"Não me avise mais sobre essa versão\" (só volta a avisar quando sair outra) ou \"Talvez mais tarde\" (a janela volta na próxima vez que abrir o TeleZapp). Só lê a lista de versões; não transfere nada sem você aceitar. O GitHub vê o endereço de internet do computador, como em qualquer site. Desmarcada, só consulta quando você pedir, em Ajuda, Verificar atualizações."
+msgstr "Ao abrir, consulta as versões publicadas no GitHub. Sem versão nova, não diz nada. Se houver, abre a janela com as novidades e pode escolher se instala. Se responder Não, o TeleZapp pergunta se quer \"Não me avise mais sobre essa versão\" (só volta a avisar quando sair outra) ou \"Talvez mais tarde\" (a janela volta na próxima vez que abrir o TeleZapp). Só lê a lista de versões; não transfere nada sem o seu consentimento. O GitHub vê o endereço de internet do computador, como em qualquer site. Desmarcada, só consulta quando pedir, em Ajuda, Verificar atualizações."
 
 msgid "Buscar atualizações periodicamente com o TeleZapp aberto"
 msgstr "Pesquisar atualizações periodicamente com o TeleZapp aberto"
 
 msgid "Além de consultar ao abrir, volta a consultar de tempos em tempos enquanto o TeleZapp estiver aberto, mesmo em segundo plano. As regras são as mesmas: sem versão nova, não diz nada. Em segundo plano, o TeleZapp só avisa em voz alta, e a janela com as novidades abre quando você o trouxer de volta. Durante uma chamada, ou com outra janela aberta, ele espera."
-msgstr "Além de consultar ao abrir, volta a consultar de tempos em tempos enquanto o TeleZapp estiver aberto, mesmo em segundo plano. As regras são as mesmas: sem versão nova, não diz nada. Em segundo plano, o TeleZapp só avisa em voz alta, e a janela com as novidades abre quando você o trouxer de volta. Durante uma chamada, ou com outra janela aberta, ele espera."
+msgstr "Além de consultar ao abrir, volta a consultar de tempos em tempos enquanto o TeleZapp estiver aberto, mesmo em segundo plano. As regras são as mesmas: sem versão nova, não diz nada. Em segundo plano, o TeleZapp só avisa em voz alta, e a janela com as novidades abre quando o trouxer de volta. Durante uma chamada, ou com outra janela aberta, ele espera."
 
 msgid "Intervalo da busca por atualizações"
 msgstr "Intervalo da pesquisa por atualizações"
@@ -7921,7 +7921,7 @@ msgid "Gerar a prévia dos links que eu envio"
 msgstr "Gerar a prévia dos links que eu envio"
 
 msgid "No WhatsApp, o TeleZapp abre o primeiro link da mensagem que você envia e manda junto o título e a descrição, para quem recebe ver a prévia (o envio espera até 5 segundos). No Telegram, desmarcada, a mensagem sai sem a prévia de link. O site fica sabendo do IP deste computador."
-msgstr "No WhatsApp, o TeleZapp abre o primeiro link da mensagem que você envia e manda junto o título e a descrição, para quem recebe ver a prévia (o envio espera até 5 segundos). No Telegram, desmarcada, a mensagem sai sem a prévia de link. O site fica a saber do IP deste computador."
+msgstr "No WhatsApp, o TeleZapp abre o primeiro link da mensagem que envia e manda junto o título e a descrição, para quem recebe ver a prévia (o envio espera até 5 segundos). No Telegram, desmarcada, a mensagem sai sem a prévia de link. O site fica a saber do IP deste computador."
 
 msgid "Idioma do corretor ortográfico"
 msgstr "Idioma do corretor ortográfico"
@@ -7945,7 +7945,7 @@ msgid "Avisar de erros de ortografia ao enviar"
 msgstr "Avisar de erros de ortografia ao enviar"
 
 msgid "Ao enviar uma mensagem de texto, se o corretor achar palavras com erro, pergunta se você quer corrigir antes ou enviar assim mesmo. Desmarcada, a mensagem sai direto e você corrige quando quiser com Verificar ortografia (F7)."
-msgstr "Ao enviar uma mensagem de texto, se o corretor achar palavras com erro, pergunta se você quer corrigir antes ou enviar assim mesmo. Desmarcada, a mensagem sai direto e você corrige quando quiser com Verificar ortografia (F7)."
+msgstr "Ao enviar uma mensagem de texto, se o corretor achar palavras com erro, pergunta se quer corrigir antes ou enviar assim mesmo. Desmarcada, a mensagem sai direto e pode corrigir quando quiser com Verificar ortografia (F7)."
 
 msgid "Mensagem do Telegram com mais de 4096 caracteres"
 msgstr "Mensagem do Telegram com mais de 4096 caracteres"
@@ -7972,7 +7972,7 @@ msgid "Obter os contatos das contas ao abrir o TeleZapp"
 msgstr "Obter os contactos das contas ao abrir o TeleZapp"
 
 msgid "Ao conectar cada conta, copia para a agenda do TeleZapp os contatos que ela já tem (os salvos no celular ou só no WhatsApp), para as conversas e os autores aparecerem com o nome e não com o número. Não troca o nome de quem você já nomeou aqui. Desmarcada, só entram os contatos que você adicionar. A mesma caixa está na janela Contatos."
-msgstr "Ao ligar cada conta, copia para a agenda do TeleZapp os contactos que ela já tem (os guardados no telemóvel ou só no WhatsApp), para as conversas e os autores aparecerem com o nome e não com o número. Não troca o nome de quem você já nomeou aqui. Desmarcada, só entram os contactos que você adicionar. A mesma caixa está na janela Contactos."
+msgstr "Ao ligar cada conta, copia para a agenda do TeleZapp os contactos que ela já tem (os guardados no telemóvel ou só no WhatsApp), para as conversas e os autores aparecerem com o nome e não com o número. Não troca o nome de quem já nomeou aqui. Desmarcada, só entram os contactos que adicionar. A mesma caixa está na janela Contactos."
 
 msgid "Falar quando a busca sozinha de mensagens terminar"
 msgstr "Falar quando a pesquisa sozinha de mensagens terminar"
@@ -7990,7 +7990,7 @@ msgid "Manter a posição das conversas fixadas"
 msgstr "Manter a posição das conversas fixadas"
 
 msgid "Marcada, as conversas fixadas ficam no topo da lista sempre na mesma ordem, e uma mensagem nova não sobe a conversa para o primeiro lugar entre as fixadas. Ao marcar, a ordem de partida é a que a lista tem naquele momento; uma conversa que você fixa depois entra no primeiro lugar, e a que você desafixa sai da ordem. Desmarcada, as fixadas ficam no topo, mas a que recebeu mensagem mais recentemente fica em primeiro lugar entre elas. As conversas que não estão fixadas seguem sempre pela mensagem mais recente."
-msgstr "Marcada, as conversas fixadas ficam no topo da lista sempre na mesma ordem, e uma mensagem nova não sobe a conversa para o primeiro lugar entre as fixadas. Ao marcar, a ordem de partida é a que a lista tem naquele momento; uma conversa que você fixa depois entra no primeiro lugar, e a que você desafixa sai da ordem. Desmarcada, as fixadas ficam no topo, mas a que recebeu mensagem mais recentemente fica em primeiro lugar entre elas. As conversas que não estão fixadas seguem sempre pela mensagem mais recente."
+msgstr "Marcada, as conversas fixadas ficam no topo da lista sempre na mesma ordem, e uma mensagem nova não sobe a conversa para o primeiro lugar entre as fixadas. Ao marcar, a ordem de partida é a que a lista tem naquele momento; uma conversa que fixa depois entra no primeiro lugar, e a que desafixa sai da ordem. Desmarcada, as fixadas ficam no topo, mas a que recebeu mensagem mais recentemente fica em primeiro lugar entre elas. As conversas que não estão fixadas seguem sempre pela mensagem mais recente."
 
 msgid "Ocultar contatos duplicados"
 msgstr "Ocultar contactos duplicados"
@@ -8011,13 +8011,13 @@ msgid "Oferecer o TeleZapp para abrir links do Telegram e do WhatsApp"
 msgstr "Oferecer o TeleZapp para abrir links do Telegram e do WhatsApp"
 
 msgid "Faz o TeleZapp aparecer entre as opções do Windows para abrir links tg:// e whatsapp://. Quem abre continua sendo o programa que você escolheu: troque em Configurações do Windows, Aplicativos padrão."
-msgstr "Faz o TeleZapp aparecer entre as opções do Windows para abrir links tg:// e whatsapp://. Quem abre continua a ser o programa que você escolheu: troque em Definições do Windows, Aplicações padrão."
+msgstr "Faz o TeleZapp aparecer entre as opções do Windows para abrir links tg:// e whatsapp://. Quem abre continua a ser o programa que escolheu: troque em Definições do Windows, Aplicações padrão."
 
 msgid "Avisar pedidos de entrada nos meus grupos"
 msgstr "Avisar pedidos de entrada nos meus grupos"
 
 msgid "Nos grupos do WhatsApp em que você é administrador e que exigem aprovação, o TeleZapp olha se há pedidos de entrada esperando: ao abrir e, depois, de tempos em tempos (veja o intervalo abaixo). Ao abrir, mostra uma janela de aviso com quantos pedidos esperam e em quais grupos; depois, só quando chegar pedido novo. A janela pergunta se você quer ver os pedidos agora; a lista continua em Detalhes do grupo. Desmarcada, o TeleZapp não consulta nada."
-msgstr "Nos grupos do WhatsApp em que você é administrador e que exigem aprovação, o TeleZapp olha se há pedidos de entrada à espera: ao abrir e, depois, de tempos em tempos (veja o intervalo abaixo). Ao abrir, mostra uma janela de aviso com quantos pedidos esperam e em quais grupos; depois, só quando chegar pedido novo. A janela pergunta se você quer ver os pedidos agora; a lista continua em Detalhes do grupo. Desmarcada, o TeleZapp não consulta nada."
+msgstr "Nos grupos do WhatsApp em que é administrador e que exigem aprovação, o TeleZapp olha se há pedidos de entrada à espera: ao abrir e, depois, de tempos em tempos (veja o intervalo abaixo). Ao abrir, mostra uma janela de aviso com quantos pedidos esperam e em quais grupos; depois, só quando chegar pedido novo. A janela pergunta se quer ver os pedidos agora; a lista continua em Detalhes do grupo. Desmarcada, o TeleZapp não consulta nada."
 
 msgid "Intervalo da consulta de pedidos de entrada"
 msgstr "Intervalo da consulta de pedidos de entrada"
@@ -8044,7 +8044,7 @@ msgid "Abrir o TeleZapp ao entrar no Windows"
 msgstr "Abrir o TeleZapp ao entrar no Windows"
 
 msgid "Abre o TeleZapp sozinho quando você entra na sua conta do Windows. Com \"Continuar em segundo plano\" ligado, ele abre minimizado na barra de tarefas, sem tirar o foco do que você está fazendo."
-msgstr "Abre o TeleZapp sozinho quando você entra na sua conta do Windows. Com \"Continuar em segundo plano\" ligado, ele abre minimizado na barra de tarefas, sem tirar o foco do que você está a fazer."
+msgstr "Abre o TeleZapp sozinho quando entra na sua conta do Windows. Com \"Continuar em segundo plano\" ligado, ele abre minimizado na barra de tarefas, sem tirar o foco do que está a fazer."
 
 msgid "Dar prioridade ao TeleZapp ao abrir"
 msgstr "Dar prioridade ao TeleZapp ao abrir"
@@ -8071,7 +8071,7 @@ msgid "Formatação do texto das mensagens"
 msgstr "Formatação do texto das mensagens"
 
 msgid "O que fazer com os asteriscos, sublinhados e outros símbolos que marcam o texto. No WhatsApp, *texto* é negrito, _texto_ é itálico, ~texto~ é tachado e `texto` é código; bots e IAs escrevem em Markdown: **texto** é negrito, # é título e - abre um item. Como veio: o texto com os símbolos, sem mudança. Anunciar: os símbolos viram palavras, como \"negrito: texto\", e o leitor de tela diz o que são. Tirar os símbolos: só o texto. Vale para o que você lê e ouve; copiar, salvar e exportar usam o texto original. Só pares bem formados são mudados."
-msgstr "O que fazer com os asteriscos, sublinhados e outros símbolos que marcam o texto. No WhatsApp, *texto* é negrito, _texto_ é itálico, ~texto~ é tachado e `texto` é código; bots e IAs escrevem em Markdown: **texto** é negrito, # é título e - abre um item. Como veio: o texto com os símbolos, sem mudança. Anunciar: os símbolos viram palavras, como \"negrito: texto\", e o leitor de ecrã diz o que são. Tirar os símbolos: só o texto. Vale para o que você lê e ouve; copiar, guardar e exportar usam o texto original. Só pares bem formados são mudados."
+msgstr "O que fazer com os asteriscos, sublinhados e outros símbolos que marcam o texto. No WhatsApp, *texto* é negrito, _texto_ é itálico, ~texto~ é tachado e `texto` é código; bots e IAs escrevem em Markdown: **texto** é negrito, # é título e - abre um item. Como veio: o texto com os símbolos, sem mudança. Anunciar: os símbolos viram palavras, como \"negrito: texto\", e o leitor de ecrã diz o que são. Tirar os símbolos: só o texto. Vale para o que lê e ouve; copiar, guardar e exportar usam o texto original. Só pares bem formados são mudados."
 
 msgid "Como veio, com os símbolos"
 msgstr "Como veio, com os símbolos"
@@ -8113,7 +8113,7 @@ msgid "Foco ao abrir uma conversa"
 msgstr "Foco ao abrir uma conversa"
 
 msgid "Para onde vai o foco quando você abre uma conversa. Na lista de mensagens, o leitor de tela lê o ponto em que você parou ou a primeira não lida. Na caixa de digitar, você já pode escrever; as mensagens ficam a um Shift Tab, ou use o atalho de ir para as mensagens. Numa conversa só de leitura o foco vai sempre para a lista de mensagens."
-msgstr "Para onde vai o foco quando você abre uma conversa. Na lista de mensagens, o leitor de ecrã lê o ponto em que você parou ou a primeira não lida. Na caixa de digitar, você já pode escrever; as mensagens ficam a um Shift Tab, ou use o atalho de ir para as mensagens. Numa conversa só de leitura o foco vai sempre para a lista de mensagens."
+msgstr "Para onde vai o foco quando abre uma conversa. Na lista de mensagens, o leitor de ecrã lê o ponto em que parou ou a primeira não lida. Na caixa de digitar, já pode escrever; as mensagens ficam a um Shift Tab, ou use o atalho de ir para as mensagens. Numa conversa só de leitura o foco vai sempre para a lista de mensagens."
 
 msgid "Na lista de mensagens"
 msgstr "Na lista de mensagens"
@@ -8131,7 +8131,7 @@ msgid "Ocultar o telefone de remetentes sem nome"
 msgstr "Ocultar o telefone de remetentes sem nome"
 
 msgid "Quando o TeleZapp não acha o nome de quem enviou, a mensagem começa direto pelo conteúdo, sem o número de telefone, na lista de mensagens, na fala e na lista de conversas. O telefone continua nos detalhes e nas conversas salvas."
-msgstr "Quando o TeleZapp não encontra o nome de quem enviou, a mensagem começa direto pelo conteúdo, sem o número de telefone, na lista de mensagens, na fala e na lista de conversas. O telefone continua nos detalhes e nas conversas guardas."
+msgstr "Quando o TeleZapp não encontra o nome de quem enviou, a mensagem começa direto pelo conteúdo, sem o número de telefone, na lista de mensagens, na fala e na lista de conversas. O telefone continua nos detalhes e nas conversas guardadas."
 
 msgid "Mostrar os avisos de entrada e saída de membros"
 msgstr "Mostrar os avisos de entrada e saída de membros"
@@ -8143,7 +8143,7 @@ msgid "Agrupar as respostas dos grupos em threads"
 msgstr "Agrupar as respostas dos grupos em threads"
 
 msgid "Nos grupos, a lista de mensagens mostra só as mensagens que não respondem a outra, e cada uma que tem respostas diz quantas são. Nela, a tecla de abrir (Enter, ou seta direita com a navegacao por setas) abre a thread: a mensagem e todas as respostas, conforme a navegacao escolhida em Interface. Deixa grupos grandes mais curtos de ler. Só muda o que você vê no TeleZapp: no celular a conversa continua igual. O Enter continua fazendo a ação da mídia, e o Esc continua parando o áudio."
-msgstr "Nos grupos, a lista de mensagens mostra só as mensagens que não respondem a outra, e cada uma que tem respostas diz quantas são. Nela, a tecla de abrir (Enter, ou seta direita com a navegacao por setas) abre a thread: a mensagem e todas as respostas, conforme a navegacao escolhida em Interface. Deixa grupos grandes mais curtos de ler. Só muda o que você vê no TeleZapp: no telemóvel a conversa continua igual. O Enter continua a fazer a ação da multimédia, e o Esc continua a parar o áudio."
+msgstr "Nos grupos, a lista de mensagens mostra só as mensagens que não respondem a outra, e cada uma que tem respostas diz quantas são. Nela, a tecla de abrir (Enter, ou seta direita com a navegacao por setas) abre a thread: a mensagem e todas as respostas, conforme a navegacao escolhida em Interface. Deixa grupos grandes mais curtos de ler. Só muda o que vê no TeleZapp: no telemóvel a conversa continua igual. O Enter continua a fazer a ação da multimédia, e o Esc continua a parar o áudio."
 
 msgid "Abrir e fechar com as setas direita e esquerda"
 msgstr "Abrir e fechar com as setas direita e esquerda"
@@ -8158,13 +8158,13 @@ msgid "Falar a descrição de cada opção"
 msgstr "Falar a descrição de cada opção"
 
 msgid "Na janela de configurações, o TeleZapp fala a explicação de cada opção logo depois que você chega nela. Desmarcada, a explicação só é falada com F1."
-msgstr "Na janela de definições, o TeleZapp fala a explicação de cada opção logo depois que você chega nela. Desmarcada, a explicação só é falada com F1."
+msgstr "Na janela de definições, o TeleZapp fala a explicação de cada opção logo depois de chegar a ela. Desmarcada, a explicação só é falada com F1."
 
 msgid "Pasta dos arquivos salvos"
 msgstr "Pasta dos ficheiros guardados"
 
 msgid "A pasta onde ficam os arquivos que você salva: mídias, documentos, conversas, logs e textos. Vazia, a janela de salvar decide. Não vale para o backup, que tem a pasta dele."
-msgstr "A pasta onde ficam os ficheiros que você guarda: multimédia, documentos, conversas, logs e textos. Vazia, a janela de guardar decide. Não vale para o backup, que tem a pasta dele."
+msgstr "A pasta onde ficam os ficheiros que guarda: multimédia, documentos, conversas, logs e textos. Vazia, a janela de guardar decide. Não vale para o backup, que tem a pasta dele."
 
 msgid "Guardar direto na pasta, sem perguntar"
 msgstr "Guardar direto na pasta, sem perguntar"
@@ -8179,7 +8179,7 @@ msgid "Gravação"
 msgstr "Gravação"
 
 msgid "Na janela \"Gravar o som do computador\", a caixa \"Gravar também o microfone\" já vem marcada: o que o computador toca e o que você fala entram juntos na mesma nota de voz. Dá para ligar e desligar o microfone durante a gravação. Desmarcada, a janela grava só o som do computador. O atalho Control Shift S grava sempre só o som do computador, e o Control Shift B grava sempre o som do computador com o microfone."
-msgstr "Na janela \"Gravar o som do computador\", a caixa \"Gravar também o microfone\" já vem marcada: o que o computador toca e o que você fala entram juntos na mesma nota de voz. Dá para ligar e desligar o microfone durante a gravação. Desmarcada, a janela grava só o som do computador. O atalho Control Shift S grava sempre só o som do computador, e o Control Shift B grava sempre o som do computador com o microfone."
+msgstr "Na janela \"Gravar o som do computador\", a caixa \"Gravar também o microfone\" já vem marcada: o que o computador toca e o que diz entram juntos na mesma nota de voz. Dá para ligar e desligar o microfone durante a gravação. Desmarcada, a janela grava só o som do computador. O atalho Control Shift S grava sempre só o som do computador, e o Control Shift B grava sempre o som do computador com o microfone."
 
 msgid "Gravar o microfone em estéreo"
 msgstr "Gravar o microfone em estéreo"
@@ -8248,7 +8248,7 @@ msgid "Calar os avisos de mensagens durante uma chamada"
 msgstr "Calar os avisos de mensagens durante uma chamada"
 
 msgid "Enquanto você está numa chamada (conectando ou conversando), o TeleZapp não toca os sons nem fala os avisos de mensagens novas, reações, votos de enquete e mensagens editadas ou apagadas. Serve para a outra pessoa não ouvir os bips quando você compartilha o som do computador. Os avisos que chegam nesse tempo não são repetidos depois; as mensagens continuam na lista. O toque e os sons da própria chamada seguem normais."
-msgstr "Enquanto você está numa chamada (a ligar ou em conversa), o TeleZapp não toca os sons nem fala os avisos de mensagens novas, reações, votos de sondagem e mensagens editadas ou apagadas. Serve para a outra pessoa não ouvir os bips quando você partilha o som do computador. Os avisos que chegam nesse tempo não são repetidos depois; as mensagens continuam na lista. O toque e os sons da própria chamada seguem normais."
+msgstr "Enquanto está numa chamada (a ligar ou em conversa), o TeleZapp não toca os sons nem fala os avisos de mensagens novas, reações, votos de sondagem e mensagens editadas ou apagadas. Serve para a outra pessoa não ouvir os bips quando partilha o som do computador. Os avisos que chegam nesse tempo não são repetidos depois; as mensagens continuam na lista. O toque e os sons da própria chamada seguem normais."
 
 msgid "Volume da gravação, em porcentagem"
 msgstr "Volume da gravação, em percentagem"
@@ -8263,7 +8263,7 @@ msgid "Download de mídias"
 msgstr "Transferência de multimédia"
 
 msgid "Quando um download que você pediu, ou o envio de um arquivo grande, demora mais de um segundo, abre uma janela com uma barra de progresso. O leitor de tela acompanha a barra (o NVDA toca bipes que sobem do grave ao agudo conforme ela avança). O TeleZapp não fala nem escreve a porcentagem: quem decide se a barra fala, bipa, os dois ou fica quieta é a configuração de barras de progresso do próprio leitor de tela (no NVDA, Configurações, Apresentação de objetos). No download a janela tem o botão Cancelar (Esc também cancela). Com a janela aberta, a fala do avanço (Porcentagem falada no download) fica quieta. Desmarcada, o avanço só aparece no título, na barra de situação e na fala. Atualizar, instalar e fazer backup sempre mostram a barra."
-msgstr "Quando uma transferência que você pediu, ou o envio de um ficheiro grande, demora mais de um segundo, abre uma janela com uma barra de progresso. O leitor de ecrã acompanha a barra (o NVDA toca bips que sobem do grave ao agudo conforme ela avança). O TeleZapp não fala nem escreve a percentagem: quem decide se a barra fala, bipa, os dois ou fica quieta é a definição de barras de progresso do próprio leitor de ecrã (no NVDA, Definições, Apresentação de objetos). Na transferência a janela tem o botão Cancelar (Esc também cancela). Com a janela aberta, a fala do avanço (Percentagem falada na transferência) fica quieta. Desmarcada, o avanço só aparece no título, na barra de situação e na fala. Atualizar, instalar e fazer backup sempre mostram a barra."
+msgstr "Quando uma transferência que pediu, ou o envio de um ficheiro grande, demora mais de um segundo, abre uma janela com uma barra de progresso. O leitor de ecrã acompanha a barra (o NVDA toca bips que sobem do grave ao agudo conforme ela avança). O TeleZapp não fala nem escreve a percentagem: quem decide se a barra fala, bipa, os dois ou fica quieta é a definição de barras de progresso do próprio leitor de ecrã (no NVDA, Definições, Apresentação de objetos). Na transferência a janela tem o botão Cancelar (Esc também cancela). Com a janela aberta, a fala do avanço (Percentagem falada na transferência) fica quieta. Desmarcada, o avanço só aparece no título, na barra de situação e na fala. Atualizar, instalar e fazer backup sempre mostram a barra."
 
 msgid "Ao tocar um áudio ou mensagem de voz"
 msgstr "Ao tocar um áudio ou mensagem de voz"
@@ -8395,7 +8395,7 @@ msgid "Quanto a velocidade do áudio muda a cada vez"
 msgstr "Quanto a velocidade do áudio muda a cada vez"
 
 msgid "De quanto em quanto a velocidade de reprodução do áudio muda quando você a aumenta ou diminui."
-msgstr "De quanto em quanto a velocidade de reprodução do áudio muda quando você a aumenta ou diminui."
+msgstr "De quanto em quanto a velocidade de reprodução do áudio muda quando a aumenta ou diminui."
 
 msgid "De 0,25 em 0,25 (de 0,25x até 3x)"
 msgstr "De 0,25 em 0,25 (de 0,25x até 3x)"
@@ -8503,25 +8503,25 @@ msgid "Na sequência de áudios, o cursor acompanha o áudio que toca"
 msgstr "Na sequência de áudios, o cursor acompanha o áudio que toca"
 
 msgid "Quando um áudio da sequência começa a tocar, a seleção da lista de mensagens passa para ele, sem tirar o foco de onde você está. Assim, ao voltar para a lista, você já está no áudio que tocou por último. Desmarcada, a seleção fica onde você deixou. Só vale se a conversa dos áudios estiver aberta."
-msgstr "Quando um áudio da sequência começa a tocar, a seleção da lista de mensagens passa para ele, sem tirar o foco de onde você está. Assim, ao voltar para a lista, você já está no áudio que tocou por último. Desmarcada, a seleção fica onde você deixou. Só vale se a conversa dos áudios estiver aberta."
+msgstr "Quando um áudio da sequência começa a tocar, a seleção da lista de mensagens passa para ele, sem tirar o foco de onde está. Assim, ao voltar para a lista, já está no áudio que tocou por último. Desmarcada, a seleção fica onde a deixou. Só vale se a conversa dos áudios estiver aberta."
 
 msgid "Abrir a janela da chamada quando alguém me ligar"
 msgstr "Abrir a janela da chamada quando alguém me ligar"
 
 msgid "Marcada, ao receber uma chamada o TeleZapp abre a janela da chamada e põe o foco no botão Atender: se você estiver digitando, a barra de espaço ou o Enter podem atender sem querer. Desmarcada, a janela não abre e o foco não sai de onde está: o TeleZapp toca e diz quem está ligando, e você atende ou recusa pelos atalhos Atender a chamada que está tocando e Recusar a chamada que está tocando, em Configurações, Atalhos, categoria Chamadas. A janela abre depois que você atende. Sem um atalho de atender escolhido, a janela abre mesmo assim, senão não haveria como atender. Vale para as chamadas que chegarem depois de mudar."
-msgstr "Marcada, ao receber uma chamada o TeleZapp abre a janela da chamada e põe o foco no botão Atender: se você estiver a digitar, a barra de espaço ou o Enter podem atender sem querer. Desmarcada, a janela não abre e o foco não sai de onde está: o TeleZapp toca e diz quem está a ligar, e você atende ou recusa pelos atalhos Atender a chamada que está a tocar e Recusar a chamada que está a tocar, em Definições, Atalhos, categoria Chamadas. A janela abre depois que você atende. Sem um atalho de atender escolhido, a janela abre mesmo assim, senão não haveria como atender. Vale para as chamadas que chegarem depois de mudar."
+msgstr "Marcada, ao receber uma chamada o TeleZapp abre a janela da chamada e põe o foco no botão Atender: se estiver a escrever, a barra de espaço ou o Enter podem atender sem querer. Desmarcada, a janela não abre e o foco não sai de onde está: o TeleZapp toca e diz quem está a ligar, e pode atender ou recusa pelos atalhos Atender a chamada que está a tocar e Recusar a chamada que está a tocar, em Definições, Atalhos, categoria Chamadas. A janela abre depois que pode atender. Sem um atalho de atender escolhido, a janela abre mesmo assim, senão não haveria como atender. Vale para as chamadas que chegarem depois de mudar."
 
 msgid "Fechar a janela da chamada quando ela terminar"
 msgstr "Fechar a janela da chamada quando ela terminar"
 
 msgid "Quando a chamada termina, a janela da chamada mostra que encerrou e fica aberta até você fechar. Marcada, a janela fecha sozinha assim que a chamada termina. Você ainda ouve o aviso de chamada encerrada."
-msgstr "Quando a chamada termina, a janela da chamada mostra que encerrou e fica aberta até você fechar. Marcada, a janela fecha sozinha assim que a chamada termina. Você ainda ouve o aviso de chamada encerrada."
+msgstr "Quando a chamada termina, a janela da chamada mostra que encerrou e fica aberta até a fechar. Marcada, a janela fecha sozinha assim que a chamada termina. Continua a ouvir o aviso de chamada encerrada."
 
 msgid "Cancelar o eco nas chamadas de voz"
 msgstr "Cancelar o eco nas chamadas de voz"
 
 msgid "Quando você ouve a chamada pelo alto-falante, o microfone capta a voz da outra pessoa e ela se ouve de volta. Marcada, o TeleZapp tira esse eco do que envia, também quando ele volta atrasado por uma mesa de som com retorno. Use fone para o melhor resultado. Vale a partir da próxima chamada. Desmarque se a outra pessoa disser que sua voz sai cortada ou abafada."
-msgstr "Quando você ouve a chamada pelo alto-falante, o microfone capta a voz da outra pessoa e ela se ouve de volta. Marcada, o TeleZapp tira esse eco do que envia, também quando ele volta atrasado por uma mesa de som com retorno. Use auscultadores para o melhor resultado. Vale a partir da próxima chamada. Desmarque se a outra pessoa disser que sua voz sai cortada ou abafada."
+msgstr "Quando ouve a chamada pelo alto-falante, o microfone capta a voz da outra pessoa e ela se ouve de volta. Marcada, o TeleZapp tira esse eco do que envia, também quando ele volta atrasado por uma mesa de som com retorno. Use auscultadores para o melhor resultado. Vale a partir da próxima chamada. Desmarque se a outra pessoa disser que sua voz sai cortada ou abafada."
 
 msgid "Reduzir o ruído do microfone nas chamadas de voz"
 msgstr "Reduzir o ruído do microfone nas chamadas de voz"
@@ -8533,25 +8533,25 @@ msgid "Ligar a câmera ao atender uma chamada de vídeo"
 msgstr "Ligar a câmara ao atender uma chamada de vídeo"
 
 msgid "Desmarcada, ao atender uma chamada de vídeo a sua câmera fica desligada: você ouve e vê a outra pessoa, mas ela não vê você, e a câmera pode ser ligada na janela da chamada. Marcada, a câmera liga junto com a chamada. Quem liga uma chamada de vídeo sempre começa com a câmera ligada."
-msgstr "Desmarcada, ao atender uma chamada de vídeo a sua câmara fica desligada: você ouve e vê a outra pessoa, mas ela não vê você, e a câmara pode ser ligada na janela da chamada. Marcada, a câmara liga junto com a chamada. Quem liga uma chamada de vídeo sempre começa com a câmara ligada."
+msgstr "Desmarcada, ao atender uma chamada de vídeo a sua câmara fica desligada: ouve e vê a outra pessoa, mas ela não o vê, e a câmara pode ser ligada na janela da chamada. Marcada, a câmara liga junto com a chamada. Quem liga uma chamada de vídeo sempre começa com a câmara ligada."
 
 msgid "Ligar de volta quando a chamada recebida ficar sem som"
 msgstr "Ligar de volta quando a chamada recebida ficar sem som"
 
 msgid "Às vezes você atende uma chamada do WhatsApp e o som da outra pessoa não chega. Marcada, depois de 20 segundos sem som o TeleZapp encerra a chamada e liga de volta para a mesma pessoa, o que costuma funcionar. A pessoa verá a chamada cair e receberá outra. Desmarcada, o TeleZapp só encerra e avisa."
-msgstr "Às vezes você atende uma chamada do WhatsApp e o som da outra pessoa não chega. Marcada, depois de 20 segundos sem som o TeleZapp encerra a chamada e liga de volta para a mesma pessoa, o que costuma funcionar. A pessoa verá a chamada cair e receberá outra. Desmarcada, o TeleZapp só encerra e avisa."
+msgstr "Às vezes atende uma chamada do WhatsApp e o som da outra pessoa não chega. Marcada, depois de 20 segundos sem som o TeleZapp encerra a chamada e liga de volta para a mesma pessoa, o que costuma funcionar. A pessoa verá a chamada cair e receberá outra. Desmarcada, o TeleZapp só encerra e avisa."
 
 msgid "Avisar quando o outro lado ficar em silêncio na chamada"
 msgstr "Avisar quando o outro lado ficar em silêncio na chamada"
 
 msgid "Marcada, se nenhum som do outro lado chegar por 20 segundos durante uma chamada de voz do WhatsApp, o TeleZapp avisa e mostra o botão Permanecer na chamada. Se você não tocar nele em 60 segundos, a chamada é encerrada, porque provavelmente a conexão caiu sem aviso. Se você sabe que haverá um silêncio, toque em Permanecer na chamada. Desmarcada, não há aviso nem encerramento: a chamada só termina quando alguém desliga."
-msgstr "Marcada, se nenhum som do outro lado chegar por 20 segundos durante uma chamada de voz do WhatsApp, o TeleZapp avisa e mostra o botão Permanecer na chamada. Se você não tocar nele em 60 segundos, a chamada é encerrada, porque provavelmente a ligação caiu sem aviso. Se você sabe que haverá um silêncio, toque em Permanecer na chamada. Desmarcada, não há aviso nem encerramento: a chamada só termina quando alguém desliga."
+msgstr "Marcada, se nenhum som do outro lado chegar por 20 segundos durante uma chamada de voz do WhatsApp, o TeleZapp avisa e mostra o botão Permanecer na chamada. Se não tocar nele em 60 segundos, a chamada é encerrada, porque provavelmente a ligação caiu sem aviso. Se souber que haverá um silêncio, toque em Permanecer na chamada. Desmarcada, não há aviso nem encerramento: a chamada só termina quando alguém desliga."
 
 msgid "Tirar das chamadas de voz o retorno da minha voz"
 msgstr "Tirar das chamadas de voz o retorno da minha voz"
 
 msgid "Quando a outra pessoa usa uma mesa de som com retorno (monitor) ou ouve a chamada pelo alto-falante, a sua voz volta para você, atrasada, misturada com a dela, e você se ouve. Marcada, o TeleZapp mede se isso está acontecendo e, só então, tira esse retorno do que você ouve. Sem retorno, a voz dela passa intacta. Vale a partir da próxima chamada. A solução de verdade é do lado dela: um retorno sem a sua voz (mix-minus)."
-msgstr "Quando a outra pessoa usa uma mesa de som com retorno (monitor) ou ouve a chamada pelo alto-falante, a sua voz volta para você, atrasada, misturada com a dela, e você se ouve. Marcada, o TeleZapp mede se isso está a acontecer e, só então, tira esse retorno do que você ouve. Sem retorno, a voz dela passa intacta. Vale a partir da próxima chamada. A solução de verdade é do lado dela: um retorno sem a sua voz (mix-minus)."
+msgstr "Quando a outra pessoa usa uma mesa de som com retorno (monitor) ou ouve a chamada pelo alto-falante, a sua voz volta para si, atrasada, misturada com a dela, e ouve-se a si próprio. Marcada, o TeleZapp mede se isso está a acontecer e, só então, tira esse retorno do que ouve. Sem retorno, a voz dela passa intacta. Vale a partir da próxima chamada. A solução de verdade é do lado dela: um retorno sem a sua voz (mix-minus)."
 
 msgid "Ao gravar uma chamada, salvar em"
 msgstr "Ao gravar uma chamada, guardar em"
@@ -8560,7 +8560,7 @@ msgid "Estéreo grava a sua voz no canal esquerdo e a da outra pessoa no direito
 msgstr "Estéreo grava a sua voz no canal esquerdo e a da outra pessoa no direito: serve para separar as vozes depois. Mono junta as duas vozes e o ficheiro fica menor. Vale para a próxima gravação. A gravação de chamada fica no botão Gravar a chamada, na janela da chamada, no menu Chamadas, ou em Atender e gravar e Ligar e gravar. Avise sempre a outra pessoa que está a gravar: as leis sobre gravar conversas mudam de país para país."
 
 msgid "Estéreo: você à esquerda e a outra pessoa à direita"
-msgstr "Estéreo: você à esquerda e a outra pessoa à direita"
+msgstr "Estéreo: a sua voz à esquerda e a da outra pessoa à direita"
 
 msgid "Mono: as duas vozes juntas"
 msgstr "Mono: as duas vozes juntas"
@@ -8590,7 +8590,7 @@ msgid "Marcada, três bipes que sobem tocam quando a gravação começa e três 
 msgstr "Marcada, três bips que sobem tocam quando a gravação começa e três que descem quando termina. Os bips saem pelo som de avisos do TeleZapp, que a outra pessoa não ouve, mas um alto-falante pode ser captado pelo microfone. Desmarcada, só o leitor de ecrã avisa. Os sons podem ser trocados em Definições, Sons."
 
 msgid "Sob demanda baixa só quando você abre a mídia. Automático baixa ao receber, até o limite escolhido."
-msgstr "Sob demanda transfere só quando você abre a multimédia. Automático transfere ao receber, até o limite escolhido."
+msgstr "Sob demanda transfere só quando abre a multimédia. Automático transfere ao receber, até o limite escolhido."
 
 msgid "Tamanho máximo do download automático"
 msgstr "Tamanho máximo da transferência automático"
@@ -8617,7 +8617,7 @@ msgid "Falar o avanço do download"
 msgstr "Falar o avanço da transferência"
 
 msgid "De quanto em quanto o avanço de um download pedido por você, ou de um arquivo que você envia, é falado (por exemplo, 10 por cento, 20 por cento). No WhatsApp o avanço só existe com a DLL do neonize que o TeleZapp usa; com a oficial, a mídia vai e vem inteira de uma vez, sem porcentagens no meio. A barra de situação e o título da janela mostram o avanço mesmo com a fala desligada."
-msgstr "De quanto em quanto o avanço de uma transferência pedida por você, ou de um ficheiro que você envia, é falado (por exemplo, 10 por cento, 20 por cento). No WhatsApp o avanço só existe com a DLL do neonize que o TeleZapp usa; com a oficial, a multimédia vai e vem inteira de uma vez, sem percentagens no meio. A barra de situação e o título da janela mostram o avanço mesmo com a fala desligada."
+msgstr "De quanto em quanto o avanço de uma transferência que pediu, ou de um ficheiro que envia, é falado (por exemplo, 10 por cento, 20 por cento). No WhatsApp o avanço só existe com a DLL do neonize que o TeleZapp usa; com a oficial, a multimédia vai e vem inteira de uma vez, sem percentagens no meio. A barra de situação e o título da janela mostram o avanço mesmo com a fala desligada."
 
 msgid "A cada 25%"
 msgstr "A cada 25%"
@@ -8728,13 +8728,13 @@ msgid "Transcrever sozinho voz e áudio"
 msgstr "Transcrever sozinho voz e áudio"
 
 msgid "Nas conversas em que você ligou a transcrição e descrição automáticas (menu de contexto da conversa), transcreve as mensagens de voz e os áudios que chegam, usando os provedores da transcrição. A mídia é baixada sozinha. Os arquivos vão para o provedor, que pode cobrar da sua chave."
-msgstr "Nas conversas em que você ligou a transcrição e descrição automáticas (menu de contexto da conversa), transcreve as mensagens de voz e os áudios que chegam, usando os fornecedores da transcrição. A multimédia é transferida sozinha. Os ficheiros vão para o fornecedor, que pode cobrar da sua chave."
+msgstr "Nas conversas em que ligou a transcrição e descrição automáticas (menu de contexto da conversa), transcreve as mensagens de voz e os áudios que chegam, usando os fornecedores da transcrição. A multimédia é transferida sozinha. Os ficheiros vão para o fornecedor, que pode cobrar da sua chave."
 
 msgid "Descrever sozinho fotos e figurinhas"
 msgstr "Descrever sozinho fotos e autocolantes"
 
 msgid "Nas conversas em que você ligou a transcrição e descrição automáticas, descreve as fotos e figurinhas que chegam. A mídia é baixada sozinha."
-msgstr "Nas conversas em que você ligou a transcrição e descrição automáticas, descreve as fotos e autocolantes que chegam. A multimédia é transferida sozinha."
+msgstr "Nas conversas em que ligou a transcrição e descrição automáticas, descreve as fotos e autocolantes que chegam. A multimédia é transferida sozinha."
 
 msgid "Trazer a descrição do Be My Eyes para a mensagem"
 msgstr "Trazer a descrição do Be My Eyes para a mensagem"
@@ -8746,7 +8746,7 @@ msgid "Fechar a janela do Be My Eyes depois de trazer a descrição"
 msgstr "Fechar a janela do Be My Eyes depois de trazer a descrição"
 
 msgid "Depois de ler a descrição, fecha a janela do Be My Eyes. Desmarcada, ela fica aberta para você conversar com ele sobre a imagem."
-msgstr "Depois de ler a descrição, fecha a janela do Be My Eyes. Desmarcada, ela fica aberta para você conversar com ele sobre a imagem."
+msgstr "Depois de ler a descrição, fecha a janela do Be My Eyes. Desmarcada, ela fica aberta para conversar com ele sobre a imagem."
 
 msgid "Bot do Telegram para traduzir"
 msgstr "Bot do Telegram para traduzir"
@@ -8779,13 +8779,13 @@ msgid "Volume dos sons, em porcentagem"
 msgstr "Volume dos sons, em percentagem"
 
 msgid "Volume dos sons dos avisos do TeleZapp: mensagens, envio, erro, chamadas e os demais eventos, com o pacote que estiver escolhido. 100 é o volume do som como ele é; 0 desliga todos. Ao mudar o número, um aviso toca para você ouvir. Não muda o volume das mensagens de voz nem o das pessoas nas chamadas."
-msgstr "Volume dos sons dos avisos do TeleZapp: mensagens, envio, erro, chamadas e os demais eventos, com o pacote que estiver escolhido. 100 é o volume do som como ele é; 0 desliga todos. Ao mudar o número, um aviso toca para você ouvir. Não muda o volume das mensagens de voz nem o das pessoas nas chamadas."
+msgstr "Volume dos sons dos avisos do TeleZapp: mensagens, envio, erro, chamadas e os demais eventos, com o pacote que estiver escolhido. 100 é o volume do som como ele é; 0 desliga todos. Ao mudar o número, um aviso toca para que o ouça. Não muda o volume das mensagens de voz nem o das pessoas nas chamadas."
 
 msgid "Tom de chamada feita"
 msgstr "Tom de chamada feita"
 
 msgid "O tom que você ouve enquanto espera a outra pessoa atender, repetido até ela atender. Europa: 425 Hz, 1 segundo de tom e 3 de silêncio. EUA: 440 e 480 Hz juntos, 2 segundos de tom e 4 de silêncio."
-msgstr "O tom que você ouve enquanto espera a outra pessoa atender, repetido até ela atender. Europa: 425 Hz, 1 segundo de tom e 3 de silêncio. EUA: 440 e 480 Hz juntos, 2 segundos de tom e 4 de silêncio."
+msgstr "O tom que ouve enquanto espera a outra pessoa atender, repetido até ela atender. Europa: 425 Hz, 1 segundo de tom e 3 de silêncio. EUA: 440 e 480 Hz juntos, 2 segundos de tom e 4 de silêncio."
 
 msgid "Europa (425 Hz, 1 s de tom e 3 s de silêncio)"
 msgstr "Europa (425 Hz, 1 s de tom e 3 s de silêncio)"
@@ -8800,7 +8800,7 @@ msgid "Confirmações"
 msgstr "Confirmações"
 
 msgid "Ao apagar uma mensagem, ou várias marcadas, o TeleZapp pergunta antes e, nas suas, se é para todos ou só para você. Desmarcada, o TeleZapp apaga sem perguntar e faz a escolha que menos apaga: as suas mensagens saem só para você, nunca para todos."
-msgstr "Ao apagar uma mensagem, ou várias marcadas, o TeleZapp pergunta antes e, nas suas, se é para todos ou só para você. Desmarcada, o TeleZapp apaga sem perguntar e faz a escolha que menos apaga: as suas mensagens saem só para você, nunca para todos."
+msgstr "Ao apagar uma mensagem, ou várias marcadas, o TeleZapp pergunta antes e, nas suas, se é para todos ou só para si. Desmarcada, o TeleZapp apaga sem perguntar e faz a escolha que menos apaga: as suas mensagens saem só para si, nunca para todos."
 
 msgid "Perguntar antes de apagar conversas"
 msgstr "Perguntar antes de apagar conversas"
@@ -8824,7 +8824,7 @@ msgid "Lembrar de abrir o WhatsApp no celular antes de apagar lá"
 msgstr "Lembrar de abrir o WhatsApp no telemóvel antes de apagar lá"
 
 msgid "Quando você escolhe apagar também no celular, o TeleZapp lembra de deixar o WhatsApp aberto na tela do celular, para ele apagar junto, e espera o OK. Desmarcada, segue sem esse aviso."
-msgstr "Quando você escolhe apagar também no telemóvel, o TeleZapp lembra de deixar o WhatsApp aberto no ecrã do telemóvel, para ele apagar junto, e espera o OK. Desmarcada, segue sem esse aviso."
+msgstr "Quando escolhe apagar também no telemóvel, o TeleZapp lembra de deixar o WhatsApp aberto no ecrã do telemóvel, para ele apagar junto, e espera o OK. Desmarcada, segue sem esse aviso."
 
 msgid "Perguntar antes de entrar ou sair de grupos e canais"
 msgstr "Perguntar antes de entrar ou sair de grupos e canais"
@@ -8857,7 +8857,7 @@ msgid "Navegador interno"
 msgstr "Navegador interno"
 
 msgid "Por onde abrir os links http e https das mensagens, dos botões e dos robôs. Navegador interno: a janela do TeleZapp, como sempre. Navegador padrão: o que está definido no Windows. Perguntar: abre uma lista com o navegador interno, o padrão e os navegadores instalados no computador, e você escolhe a cada link (nela dá para marcar Lembrar). Navegador escolhido: sempre o que você marcou para lembrar na pergunta. Os links do Telegram e do WhatsApp continuam sendo abertos pelo TeleZapp."
-msgstr "Por onde abrir os links http e https das mensagens, dos botões e dos robôs. Navegador interno: a janela do TeleZapp, como sempre. Navegador padrão: o que está definido no Windows. Perguntar: abre uma lista com o navegador interno, o padrão e os navegadores instalados no computador, e você escolhe a cada link (nela dá para marcar Lembrar). Navegador escolhido: sempre o que você marcou para lembrar na pergunta. Os links do Telegram e do WhatsApp continuam sendo abertos pelo TeleZapp."
+msgstr "Por onde abrir os links http e https das mensagens, dos botões e dos robôs. Navegador interno: a janela do TeleZapp, como sempre. Navegador padrão: o que está definido no Windows. Perguntar: abre uma lista com o navegador interno, o padrão e os navegadores instalados no computador, e pode escolher a cada link (nela dá para marcar Lembrar). Navegador escolhido: sempre o que marcou para lembrar na pergunta. Os links do Telegram e do WhatsApp continuam sendo abertos pelo TeleZapp."
 
 msgid "Perguntar a cada link"
 msgstr "Perguntar a cada link"
@@ -8875,13 +8875,13 @@ msgid "Navegador interno: lembrar o que foi feito em cada site"
 msgstr "Navegador interno: lembrar o que foi feito em cada site"
 
 msgid "O navegador interno guarda, para cada site, a exibição de celular ou de computador, o que você marcou e preencheu nos formulários e as senhas que você mandar guardar (cifradas, só neste computador, a não ser que você crie a frase no botão logo abaixo, para levar tudo junto na cópia portátil). Desmarcada, não guarda nem preenche nada. Ao desmarcar, o TeleZapp pergunta se apaga o que já foi guardado."
-msgstr "O navegador interno guarda, para cada site, a exibição de telemóvel ou de computador, o que você marcou e preencheu nos formulários e as palavras-passe que você mandar guardar (cifradas, só neste computador, a não ser que você crie a frase no botão logo abaixo, para levar tudo junto na cópia portátil). Desmarcada, não guarda nem preenche nada. Ao desmarcar, o TeleZapp pergunta se apaga o que já foi guardado."
+msgstr "O navegador interno guarda, para cada site, a exibição de telemóvel ou de computador, o que marcou e preencheu nos formulários e as palavras-passe que mandar guardar (cifradas, só neste computador, a não ser que crie a frase no botão logo abaixo, para levar tudo junto na cópia portátil). Desmarcada, não guarda nem preenche nada. Ao desmarcar, o TeleZapp pergunta se apaga o que já foi guardado."
 
 msgid "Navegador interno: pasta dos downloads"
 msgstr "Navegador interno: pasta das transferências"
 
 msgid "Pasta onde o navegador interno salva os arquivos que você baixar nos sites. Vazio: a pasta Downloads do Windows. Vale quando o navegador interno abre de novo: se houver uma janela dele aberta, feche-a antes."
-msgstr "Pasta onde o navegador interno guarda os ficheiros que você transferir nos sites. Vazio: a pasta Downloads do Windows. Vale quando o navegador interno abre de novo: se houver uma janela dele aberta, feche-a antes."
+msgstr "Pasta onde o navegador interno guarda os ficheiros que transferir nos sites. Vazio: a pasta Downloads do Windows. Vale quando o navegador interno abre de novo: se houver uma janela dele aberta, feche-a antes."
 
 msgid "Resultados da busca"
 msgstr "Resultados da pesquisa"
@@ -9007,13 +9007,13 @@ msgid "backup, restauração ou conversa salva"
 msgstr "backup, restauração ou conversa guardada"
 
 msgid "menção ou resposta a você num grupo"
-msgstr "menção ou resposta a você num grupo"
+msgstr "menção ou resposta a si num grupo"
 
 msgid "menção ou resposta a você num grupo (WhatsApp)"
-msgstr "menção ou resposta a você num grupo (WhatsApp)"
+msgstr "menção ou resposta a si num grupo (WhatsApp)"
 
 msgid "menção ou resposta a você num grupo (Telegram)"
-msgstr "menção ou resposta a você num grupo (Telegram)"
+msgstr "menção ou resposta a si num grupo (Telegram)"
 
 msgid "reação a uma mensagem sua"
 msgstr "reação a uma mensagem sua"
@@ -9486,7 +9486,7 @@ msgid "Áudios"
 msgstr "Áudios"
 
 msgid "Você"
-msgstr "Você"
+msgstr "Eu"
 
 msgid "texto"
 msgstr "texto"
@@ -12243,3 +12243,834 @@ msgstr "Instruções personalizadas para descrições (opcional)"
 
 msgid "Instruções suas, acrescentadas ao pedido de descrição enviado ao provedor: valem para descrever imagens, figurinhas e vídeos (incluindo a audiodescrição) e para converter PDF em texto acessível, em todos os provedores, incluindo o Muse e a Meta AI. Não valem para transcrição de áudio, resumo, tradução nem redação de texto. Vazio, as descrições saem como sempre. Exemplo: descreva as cores e a posição de cada elemento, sem inventar nada."
 msgstr "Instruções suas, acrescentadas ao pedido de descrição enviado ao fornecedor: valem para descrever imagens, autocolantes e vídeos (incluindo a audiodescrição) e para converter PDF em texto acessível, em todos os fornecedores, incluindo o Muse e a Meta AI. Não valem para transcrição de áudio, resumo, tradução nem redação de texto. Vazio, as descrições saem como sempre. Exemplo: descreva as cores e a posição de cada elemento, sem inventar nada."
+
+# ---- leitura por atalhos globais
+msgid "Leitura sem abrir a janela"
+msgstr "Leitura sem abrir a janela"
+
+msgid "ler a conversa anterior"
+msgstr "ler a conversa anterior"
+
+msgid "Ler a conversa anterior sem abrir a janela (atalho global)"
+msgstr "Ler a conversa anterior sem abrir a janela (atalho global)"
+
+msgid "ler a próxima conversa"
+msgstr "ler a conversa seguinte"
+
+msgid "Ler a próxima conversa sem abrir a janela (atalho global)"
+msgstr "Ler a conversa seguinte sem abrir a janela (atalho global)"
+
+msgid "ler a mensagem anterior"
+msgstr "ler a mensagem anterior"
+
+msgid "Ler a mensagem anterior sem abrir a janela (atalho global)"
+msgstr "Ler a mensagem anterior sem abrir a janela (atalho global)"
+
+msgid "ler a próxima mensagem"
+msgstr "ler a mensagem seguinte"
+
+msgid "Ler a próxima mensagem sem abrir a janela (atalho global)"
+msgstr "Ler a mensagem seguinte sem abrir a janela (atalho global)"
+
+msgid "ler a primeira mensagem"
+msgstr "ler a primeira mensagem"
+
+msgid "Ler a primeira mensagem da lista sem abrir a janela (atalho global)"
+msgstr "Ler a primeira mensagem da lista sem abrir a janela (atalho global)"
+
+msgid "ler a última mensagem"
+msgstr "ler a última mensagem"
+
+msgid "Ler a última mensagem sem abrir a janela (atalho global)"
+msgstr "Ler a última mensagem sem abrir a janela (atalho global)"
+
+msgid "Nenhuma conversa na lista."
+msgstr "Nenhuma conversa na lista."
+
+msgid "Fim"
+msgstr "Fim"
+
+msgid "Início"
+msgstr "Início"
+
+msgid "Este item só abre na janela do TeleZapp."
+msgstr "Este item só abre na janela do TeleZapp."
+
+msgid "O TeleZapp está com uma janela aberta. Volte a ele para fechá-la."
+msgstr "O TeleZapp está com uma janela aberta. Volte a ele para a fechar."
+
+msgid "Nenhuma conversa escolhida."
+msgstr "Nenhuma conversa escolhida."
+
+msgid "A conversa aberta tem algo em andamento (resposta, edição, anexo, gravação ou seleção). Volte ao TeleZapp para concluir ou cancelar."
+msgstr "A conversa aberta tem algo em curso (resposta, edição, anexo, gravação ou seleção). Volte ao TeleZapp para concluir ou cancelar."
+
+msgid "%s de Você"
+msgstr "%s de mim"
+
+msgid "Reação: %s de Você"
+msgstr "Reação: %s de mim"
+
+msgid "Você editou uma mensagem."
+msgstr "Editei uma mensagem."
+
+msgid "Você apagou uma mensagem."
+msgstr "Apaguei uma mensagem."
+
+msgid "Você editou uma mensagem em %s"
+msgstr "Editei uma mensagem em %s"
+
+msgid "Você apagou uma mensagem em %s"
+msgstr "Apaguei uma mensagem em %s"
+
+msgid "Localização em tempo real de Você"
+msgstr "A minha localização em tempo real"
+
+msgid "Você parou de compartilhar a localização."
+msgstr "Parei de partilhar a localização."
+
+msgid "Erro ao iniciar o TeleZapp:\n"
+msgstr "Erro ao iniciar o TeleZapp:\n"
+
+msgid "Contato %s bloqueado."
+msgstr "Contacto %s bloqueado."
+
+msgid "Contato %s desbloqueado."
+msgstr "Contacto %s desbloqueado."
+
+msgid "Não consegui bloquear."
+msgstr "Não consegui bloquear."
+
+msgid "Não consegui desbloquear."
+msgstr "Não consegui desbloquear."
+
+msgid "serviço"
+msgstr "serviço"
+
+msgid "conta"
+msgstr "conta"
+
+msgid "característica"
+msgstr "característica"
+
+msgid "(Automático)"
+msgstr "(Automático)"
+
+msgid "número"
+msgstr "número"
+
+msgid "removido"
+msgstr "removido"
+
+msgid "automático"
+msgstr "automático"
+
+msgid "sem %s"
+msgstr "sem %s"
+
+msgid "modelo %s"
+msgstr "modelo %s"
+
+msgid "não"
+msgstr "não"
+
+msgid "Você é administrador."
+msgstr "É administrador."
+
+msgid "Você não é administrador."
+msgstr "Não é administrador."
+
+msgid "todos"
+msgstr "todos"
+
+msgid "sim"
+msgstr "sim"
+
+msgid "silenciado"
+msgstr "silenciado"
+
+msgid "curti"
+msgstr "curti"
+
+msgid "coração"
+msgstr "coração"
+
+msgid "risada"
+msgstr "risada"
+
+msgid "Geral"
+msgstr "Geral"
+
+msgid "Esta conta do WhatsApp não tem listas."
+msgstr "Esta conta do WhatsApp não tem listas."
+
+msgid "Esta conta do Telegram não tem pastas."
+msgstr "Esta conta do Telegram não tem pastas."
+
+msgid "Entrar em %s?"
+msgstr "Entrar em %s?"
+
+msgid "%d seguidores."
+msgstr "%d seguidores."
+
+msgid "%d membros."
+msgstr "%d membros."
+
+msgid "pausado"
+msgstr "em pausa"
+
+msgid "gravando"
+msgstr "a gravar"
+
+msgid "o %s"
+msgstr "o %s"
+
+msgid "Não consegui transcrever: %s"
+msgstr "Não consegui transcrever: %s"
+
+msgid "Não consegui descrever: %s"
+msgstr "Não consegui descrever: %s"
+
+msgid "Entrar no canal %s?"
+msgstr "Entrar no canal %s?"
+
+msgid "Entrar na comunidade %s?"
+msgstr "Entrar na comunidade %s?"
+
+msgid "imagem"
+msgstr "imagem"
+
+msgid " (opcional)"
+msgstr " (opcional)"
+
+msgid "Chamada com %s, %s"
+msgstr "Chamada com %s, %s"
+
+msgid "Todas as telas, %d por %d"
+msgstr "Todos os ecrãs, %d por %d"
+
+msgid "segunda-feira"
+msgstr "segunda-feira"
+
+msgid "terça-feira"
+msgstr "terça-feira"
+
+msgid "quarta-feira"
+msgstr "quarta-feira"
+
+msgid "quinta-feira"
+msgstr "quinta-feira"
+
+msgid "sexta-feira"
+msgstr "sexta-feira"
+
+msgid "sábado"
+msgstr "sábado"
+
+msgid "domingo"
+msgstr "domingo"
+
+msgid "hoje, %s"
+msgstr "hoje, %s"
+
+msgid "amanhã, %s"
+msgstr "amanhã, %s"
+
+msgid "hoje"
+msgstr "hoje"
+
+msgid "amanhã"
+msgstr "amanhã"
+
+msgid "depois de amanhã"
+msgstr "depois de amanhã"
+
+msgid "Esc volta e fecha"
+msgstr "Esc volta e fecha"
+
+msgid "Tab navega entre os controles"
+msgstr "Tab navega entre os controlos"
+
+msgid "Shift Enter quebra a linha"
+msgstr "Shift Enter muda de linha"
+
+msgid "Alt F4 fecha janelas no Windows"
+msgstr "Alt F4 fecha janelas no Windows"
+
+msgid "F10 abre o menu"
+msgstr "F10 abre o menu"
+
+msgid "Control A seleciona tudo no texto"
+msgstr "Control A seleciona tudo no texto"
+
+msgid "Control C copia"
+msgstr "Control C copia"
+
+msgid "Control V cola"
+msgstr "Control V cola"
+
+msgid "Control X recorta"
+msgstr "Control X corta"
+
+msgid "Control Z desfaz"
+msgstr "Control Z anula"
+
+msgid "Control Y refaz"
+msgstr "Control Y repõe"
+
+msgid "Control Esc abre o menu Iniciar"
+msgstr "Control Esc abre o menu Iniciar"
+
+msgid "Delete apaga"
+msgstr "Delete apaga"
+
+msgid "Backspace apaga"
+msgstr "Backspace apaga"
+
+msgid "Backup pronto"
+msgstr "Cópia de segurança pronta"
+
+msgid "Copiando as conversas"
+msgstr "A copiar as conversas"
+
+msgid "Senha errada."
+msgstr "Palavra-passe errada."
+
+msgid "Este backup tem senha."
+msgstr "Esta cópia de segurança tem palavra-passe."
+
+msgid "Copiando os sons"
+msgstr "A copiar os sons"
+
+msgid "Lendo o backup"
+msgstr "A ler a cópia de segurança"
+
+msgid "Copiando as contas"
+msgstr "A copiar as contas"
+
+msgid "Todas as categorias"
+msgstr "Todas as categorias"
+
+msgid "Notícias"
+msgstr "Notícias"
+
+msgid "Esportes"
+msgstr "Desporto"
+
+msgid "Entretenimento"
+msgstr "Entretenimento"
+
+msgid "Negócios"
+msgstr "Negócios"
+
+msgid "Organizações"
+msgstr "Organizações"
+
+msgid "Pessoas"
+msgstr "Pessoas"
+
+msgid "Recomendados"
+msgstr "Recomendados"
+
+msgid "Populares"
+msgstr "Populares"
+
+msgid "Novos"
+msgstr "Novos"
+
+msgid "Outro tipo"
+msgstr "Outro tipo"
+
+msgid "Este canal não tem publicações para mostrar."
+msgstr "Este canal não tem publicações para mostrar."
+
+msgid "Últimas %d publicações deste canal, da mais nova para a mais antiga."
+msgstr "Últimas %d publicações deste canal, da mais recente para a mais antiga."
+
+msgid "mover para cima baixo"
+msgstr "mover para cima baixo"
+
+msgid "chave modelo testar obter modelos apagar privacidade provedor ia"
+msgstr "chave modelo testar obter modelos apagar privacidade fornecedor ia"
+
+msgid " novo personalizado excluir"
+msgstr " novo personalizado eliminar"
+
+msgid "texto flag escrever personalizar modelo frase aviso "
+msgstr "texto marcador escrever personalizar modelo frase aviso "
+
+msgid "flags disponíveis "
+msgstr "marcadores disponíveis "
+
+msgid "ouvir exemplo falso previa testar aviso "
+msgstr "ouvir exemplo falso pré-visualização testar aviso "
+
+msgid "reagir reacao emoji mensagem"
+msgstr "reagir reacao emoji mensagem"
+
+msgid "filtro personalizado conta servico tipo conversa novo renomear excluir"
+msgstr "filtro personalizado conta servico tipo conversa novo mudar nome eliminar"
+
+msgid "grupos"
+msgstr "grupos"
+
+msgid "canais"
+msgstr "canais"
+
+msgid "Novo canal"
+msgstr "Novo canal"
+
+msgid "comunidades"
+msgstr "comunidades"
+
+msgid "Nova comunidade"
+msgstr "Nova comunidade"
+
+msgid "disto"
+msgstr "disto"
+
+msgid "isto"
+msgstr "isto"
+
+msgid "Escreva o nome %s."
+msgstr "Escreva o nome %s."
+
+msgid "Descrição: "
+msgstr "Descrição: "
+
+msgid "Conversa com %s.zip"
+msgstr "Conversa com %s.zip"
+
+msgid "negrito"
+msgstr "negrito"
+
+msgid "itálico"
+msgstr "itálico"
+
+msgid "tachado"
+msgstr "tachado"
+
+msgid "título: "
+msgstr "título: "
+
+msgid " vezes "
+msgstr " vezes "
+
+msgid "código: "
+msgstr "código: "
+
+msgid "item: "
+msgstr "item: "
+
+msgid "Seguir o canal (link)"
+msgstr "Seguir o canal (ligação)"
+
+msgid "Resultado da quiz: "
+msgstr "Resultado do quiz: "
+
+msgid "convite para o grupo: "
+msgstr "convite para o grupo: "
+
+msgid "tipo do WhatsApp: "
+msgstr "tipo do WhatsApp: "
+
+msgid "um participante"
+msgstr "um participante"
+
+msgid "Criando os atalhos"
+msgstr "A criar os atalhos"
+
+msgid "Instalado"
+msgstr "Instalado"
+
+msgid "Copiando o programa"
+msgstr "A copiar o programa"
+
+msgid "Levando os dados"
+msgstr "A levar os dados"
+
+msgid "Copiando os dados"
+msgstr "A copiar os dados"
+
+msgid "Extraindo o programa"
+msgstr "A extrair o programa"
+
+msgid "Conversas: %d."
+msgstr "Conversas: %d."
+
+msgid "nenhuma"
+msgstr "nenhuma"
+
+msgid "%d, ocupando %s"
+msgstr "%d, a ocupar %s"
+
+msgid "Entrar no grupo ou canal (convite)"
+msgstr "Entrar no grupo ou canal (convite)"
+
+msgid " %d segundos"
+msgstr " %d segundos"
+
+msgid "Coordenadas %.5f, %.5f."
+msgstr "Coordenadas %.5f, %.5f."
+
+msgid "%s ou %s"
+msgstr "%s ou %s"
+
+msgid "Resposta: %s."
+msgstr "Resposta: %s."
+
+msgid "permitido"
+msgstr "permitido"
+
+msgid "negado"
+msgstr "negado"
+
+msgid "decidido"
+msgstr "decidido"
+
+msgid "Mais recentes primeiro"
+msgstr "Mais recentes primeiro"
+
+msgid "Padrão"
+msgstr "Predefinido"
+
+msgid "Bips do sistema"
+msgstr "Bipes do sistema"
+
+msgid "Confirmar no TeleZapp"
+msgstr "Confirmar no TeleZapp"
+
+msgid "Complemento"
+msgstr "Complemento"
+
+msgid "Cidade"
+msgstr "Cidade"
+
+msgid "Estado"
+msgstr "Estado"
+
+msgid "Nome completo"
+msgstr "Nome completo"
+
+msgid "E-mail"
+msgstr "E-mail"
+
+msgid "Muitas tentativas erradas. Espere %d segundos."
+msgstr "Demasiadas tentativas erradas. Aguarde %d segundos."
+
+msgid "Texto exato enviado:"
+msgstr "Texto exato enviado:"
+
+msgid "Sistema: %s%s"
+msgstr "Sistema: %s%s"
+
+msgid "Contas: %s"
+msgstr "Contas: %s"
+
+msgid "Recursos experimentais ligados: %s"
+msgstr "Funcionalidades experimentais ligadas: %s"
+
+msgid "Disco dos dados: %s"
+msgstr "Disco dos dados: %s"
+
+msgid "nenhum"
+msgstr "nenhum"
+
+msgid "  - %s, %s%s, %s, resultado %s%s%s"
+msgstr "  - %s, %s%s, %s, resultado %s%s%s"
+
+msgid "interno ou desconhecido"
+msgstr "interno ou desconhecido"
+
+msgid ", programa instalado"
+msgstr ", programa instalado"
+
+msgid "%d registros, listados no texto exato abaixo"
+msgstr "%d registos, listados no texto exato abaixo"
+
+msgid "%s, %d vezes"
+msgstr "%s, %d vezes"
+
+msgid ", quem liga: %s %s"
+msgstr ", quem liga: %s %s"
+
+msgid "%s, %d vezes, pior %s s"
+msgstr "%s, %d vezes, pior %s s"
+
+msgid "Inglês"
+msgstr "Inglês"
+
+msgid "Francês"
+msgstr "Francês"
+
+msgid "Alemão"
+msgstr "Alemão"
+
+msgid "Italiano"
+msgstr "Italiano"
+
+msgid "Provedor desconhecido."
+msgstr "Fornecedor desconhecido."
+
+msgid "Buscando mensagens mais antigas."
+msgstr "A procurar mensagens mais antigas."
+
+msgid "chamada por link"
+msgstr "chamada por link"
+
+msgid "O WhatsApp recusou a chamada (%s)."
+msgstr "O WhatsApp recusou a chamada (%s)."
+
+msgid "Participante %d"
+msgstr "Participante %d"
+
+msgid "A chamada caiu ao conectar."
+msgstr "A chamada caiu ao ligar."
+
+msgid "áudios"
+msgstr "áudios"
+
+msgid "enquetes"
+msgstr "enquetes"
+
+msgid "mídias"
+msgstr "multimédia"
+
+msgid "jogos"
+msgstr "jogos"
+
+msgid "alguns segundos"
+msgstr "alguns segundos"
+
+msgid "falha ao conectar"
+msgstr "falha ao ligar"
+
+msgid "Este grupo"
+msgstr "Este grupo"
+
+msgid "vídeo redondo"
+msgstr "vídeo redondo"
+
+msgid "este grupo ou canal"
+msgstr "este grupo ou canal"
+
+msgid "Participante adicionado."
+msgstr "Participante adicionado."
+
+msgid "Agora todos editam o grupo."
+msgstr "Agora todos editam o grupo."
+
+msgid "Participante removido."
+msgstr "Participante removido."
+
+msgid "Canal silenciado."
+msgstr "Canal silenciado."
+
+msgid "Agora todos enviam mensagens."
+msgstr "Agora todos enviam mensagens."
+
+msgid " (abre no navegador)"
+msgstr " (abre no navegador)"
+
+msgid "formulário do WhatsApp"
+msgstr "formulário do WhatsApp"
+
+msgid "detalhes do pedido"
+msgstr "detalhes do pedido"
+
+msgid "pedido de localização"
+msgstr "pedido de localização"
+
+msgid "pedido"
+msgstr "pedido"
+
+msgid "Avisos - %s"
+msgstr "Avisos - %s"
+
+msgid "evento cancelado"
+msgstr "evento cancelado"
+
+msgid "trabalhando"
+msgstr "a trabalhar"
+
+msgid "concluída"
+msgstr "concluída"
+
+msgid "aguardando"
+msgstr "a aguardar"
+
+msgid "pausada"
+msgstr "pausada"
+
+msgid "Botões: "
+msgstr "Botões: "
+
+msgid "Opções: "
+msgstr "Opções: "
+
+msgid "Total: "
+msgstr "Total: "
+
+msgid "Referência: "
+msgstr "Referência: "
+
+msgid "mensagem interativa: "
+msgstr "mensagem interativa: "
+
+msgid "evento: "
+msgstr "evento: "
+
+msgid "início "
+msgstr "início "
+
+msgid "fim "
+msgstr "fim "
+
+msgid "local: "
+msgstr "local: "
+
+msgid "link: "
+msgstr "ligação: "
+
+msgid "A foto veio vazia."
+msgstr "A fotografia veio vazia."
+
+msgid "Busca automática concluída em %s: encontrei %s, em %s."
+msgstr "Procura automática concluída em %s: encontrei %s, em %s."
+
+msgid "Buscando mensagens que faltam em %s. Aviso quando terminar."
+msgstr "A procurar mensagens em falta em %s. Aviso quando terminar."
+
+msgid "Pix copia e cola: "
+msgstr "Pix copia e cola: "
+
+msgid "Escolha quem pode adicionar membros."
+msgstr "Escolha quem pode adicionar membros."
+
+msgid "Agora todos os membros podem adicionar membros."
+msgstr "Agora todos os membros podem adicionar membros."
+
+msgid "Entrar no grupo %s"
+msgstr "Entrar no grupo %s"
+
+msgid "Link de pagamento: "
+msgstr "Ligação de pagamento: "
+
+msgid "Encontrei %s."
+msgstr "Encontrei %s."
+
+msgid "Boleto: "
+msgstr "Boleto: "
+
+msgid "Pagamento: "
+msgstr "Pagamento: "
+
+msgid "%d contato bloqueado."
+msgid_plural "%d contatos bloqueados."
+msgstr[0] "%d contacto bloqueado."
+msgstr[1] "%d contactos bloqueados."
+
+msgid "%d mudança feita."
+msgid_plural "%d mudanças feitas."
+msgstr[0] "%d alteração feita."
+msgstr[1] "%d alterações feitas."
+
+msgid "Membros: %d (%d administrador)"
+msgid_plural "Membros: %d (%d administradores)"
+msgstr[0] "Membros: %d (%d administrador)"
+msgstr[1] "Membros: %d (%d administradores)"
+
+msgid "Recusar %d pedido?"
+msgid_plural "Recusar %d pedidos?"
+msgstr[0] "Recusar %d pedido?"
+msgstr[1] "Recusar %d pedidos?"
+
+msgid "Para isso o TeleZapp envia as mídias para %s, serviço de terceiros, com a sua chave. O que eles fazem com os dados depende da política de cada um. Continuar e lembrar esta escolha para %s?"
+msgid_plural "Para isso o TeleZapp envia as mídias para %s, serviços de terceiros, com a sua chave. O que eles fazem com os dados depende da política de cada um. Continuar e lembrar esta escolha para %s?"
+msgstr[0] "Para isso o TeleZapp envia a multimédia para %s, serviço de terceiros, com a sua chave. O que eles fazem com os dados depende da política de cada um. Continuar e lembrar esta escolha para %s?"
+msgstr[1] "Para isso o TeleZapp envia a multimédia para %s, serviços de terceiros, com a sua chave. O que eles fazem com os dados depende da política de cada um. Continuar e lembrar esta escolha para %s?"
+
+msgid "O corretor achou %d palavra que pode estar errada: %s. Corrigir antes de enviar?"
+msgid_plural "O corretor achou %d palavras que podem estar erradas: %s. Corrigir antes de enviar?"
+msgstr[0] "O corretor encontrou %d palavra que pode estar errada: %s. Corrigir antes de enviar?"
+msgstr[1] "O corretor encontrou %d palavras que podem estar erradas: %s. Corrigir antes de enviar?"
+
+msgid "%s já tinha texto"
+msgid_plural "%s já tinham texto"
+msgstr[0] "%s já tinha texto"
+msgstr[1] "%s já tinham texto"
+
+msgid "Para isso o TeleZapp envia o arquivo (a voz, a imagem, o vídeo ou o PDF) para %s, serviço de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Configurações, abre a página). Continuar e lembrar esta escolha para %s?"
+msgid_plural "Para isso o TeleZapp envia o arquivo (a voz, a imagem, o vídeo ou o PDF) para %s, serviços de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Configurações, abre a página). Continuar e lembrar esta escolha para %s?"
+msgstr[0] "Para isso o TeleZapp envia o ficheiro (a voz, a imagem, o vídeo ou o PDF) para %s, serviço de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Definições, abre a página). Continuar e lembrar esta escolha para %s?"
+msgstr[1] "Para isso o TeleZapp envia o ficheiro (a voz, a imagem, o vídeo ou o PDF) para %s, serviços de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Definições, abre a página). Continuar e lembrar esta escolha para %s?"
+
+msgid "Para isso o TeleZapp envia a imagem para %s, serviço de terceiros, com a sua chave. O que eles fazem com os dados depende da política de cada um. Continuar e lembrar esta escolha para %s?"
+msgid_plural "Para isso o TeleZapp envia a imagem para %s, serviços de terceiros, com a sua chave. O que eles fazem com os dados depende da política de cada um. Continuar e lembrar esta escolha para %s?"
+msgstr[0] "Para isso o TeleZapp envia a imagem para %s, serviço de terceiros, com a sua chave. O que eles fazem com os dados depende da política de cada um. Continuar e lembrar esta escolha para %s?"
+msgstr[1] "Para isso o TeleZapp envia a imagem para %s, serviços de terceiros, com a sua chave. O que eles fazem com os dados depende da política de cada um. Continuar e lembrar esta escolha para %s?"
+
+msgid "Para isso o TeleZapp envia o texto (o que você digitou, a mensagem ou o final da conversa aberta) para %s, serviço de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Configurações, abre a página). Continuar e lembrar esta escolha para %s?"
+msgid_plural "Para isso o TeleZapp envia o texto (o que você digitou, a mensagem ou o final da conversa aberta) para %s, serviços de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Configurações, abre a página). Continuar e lembrar esta escolha para %s?"
+msgstr[0] "Para isso o TeleZapp envia o texto (o que escreveu, a mensagem ou o final da conversa aberta) para %s, serviço de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Definições, abre a página). Continuar e lembrar esta escolha para %s?"
+msgstr[1] "Para isso o TeleZapp envia o texto (o que escreveu, a mensagem ou o final da conversa aberta) para %s, serviços de terceiros, com a sua chave, na ordem escolhida. O que eles fazem com os dados depende da política de cada um (o botão de privacidade, em Definições, abre a página). Continuar e lembrar esta escolha para %s?"
+
+msgid "%d enviada"
+msgid_plural "%d enviadas"
+msgstr[0] "%d enviada"
+msgstr[1] "%d enviadas"
+
+msgid "Privacidade: %d mudança salva."
+msgid_plural "Privacidade: %d mudanças salvas."
+msgstr[0] "Privacidade: %d alteração guardada."
+msgstr[1] "Privacidade: %d alterações guardadas."
+
+msgid "1 canal encontrado."
+msgid_plural "%d canais encontrados."
+msgstr[0] "1 canal encontrado."
+msgstr[1] "%d canais encontrados."
+
+msgid "%d figurinha"
+msgid_plural "%d figurinhas"
+msgstr[0] "%d autocolante"
+msgstr[1] "%d autocolantes"
+
+msgid "%d áudio"
+msgid_plural "%d áudios"
+msgstr[0] "%d áudio"
+msgstr[1] "%d áudios"
+
+msgid "%d imagem"
+msgid_plural "%d imagens"
+msgstr[0] "%d imagem"
+msgstr[1] "%d imagens"
+
+msgid " (e %d já processada)"
+msgid_plural " (e %d já processadas)"
+msgstr[0] " (e %d já processada)"
+msgstr[1] " (e %d já processadas)"
+
+msgid "%d mensagem que faltava"
+msgid_plural "%d mensagens que faltavam"
+msgstr[0] "%d mensagem em falta"
+msgstr[1] "%d mensagens em falta"
+
+msgid "encontrei %d aviso de entrada ou saída"
+msgid_plural "encontrei %d avisos de entrada ou saída"
+msgstr[0] "encontrei %d aviso de entrada ou saída"
+msgstr[1] "encontrei %d avisos de entrada ou saída"
+
+msgid "$New em $conversation_out. $Sender_Name, $Time, $Content"
+msgstr "$New em $conversation_out. $Sender_Name, $Time, $Content"
+
+msgid "em|de|na|no|com|por|para"
+msgstr "em|de|na|no|com|por|para"
+
+msgid "O idioma dos menus, mensagens e janelas do TeleZapp. Automático: português de Portugal se o Windows estiver nesse idioma; senão, português do Brasil. A inteligência artificial e o corretor ortográfico seguem este idioma, a não ser que você escolha outro nas opções deles. Se algo soar errado, avise em Ajuda, Feedback. Vale na próxima vez que o TeleZapp abrir."
+msgstr "O idioma dos menus, mensagens e janelas do TeleZapp. Automático: português de Portugal se o Windows estiver nesse idioma; caso contrário, português do Brasil. A inteligência artificial e o corretor ortográfico seguem este idioma, a não ser que escolha outro nas opções deles. Se algo soar mal, avise em Ajuda, Feedback. Tem efeito da próxima vez que o TeleZapp abrir."
+
+msgid "Igual ao idioma do programa"
+msgstr "Igual ao idioma do programa"
+
+msgid "O idioma em que a inteligência artificial responde: descrições de imagem, vídeo e PDF, audiodescrição, resumos e textos redigidos saem na variante escolhida, em todos os provedores, incluindo o Muse e a Meta AI. A transcrição de áudio segue a língua falada, sem traduzir. Traduzir para português passa a oferecer também a variante de Portugal. Igual ao idioma do programa: segue o que estiver em Interface, Idioma do programa."
+msgstr "O idioma em que a inteligência artificial responde: descrições de imagem, vídeo e PDF, audiodescrição, resumos e textos redigidos saem na variante escolhida, em todos os fornecedores, incluindo o Muse e a Meta AI. A transcrição de áudio segue a língua falada, sem traduzir. Traduzir para português passa a oferecer também a variante de Portugal. Igual ao idioma do programa: segue o que estiver em Interface, Idioma do programa."

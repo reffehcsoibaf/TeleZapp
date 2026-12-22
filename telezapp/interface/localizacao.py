@@ -12,11 +12,13 @@ CONFERIR_FIM_MS = 30000
 
 
 class DialogoLocalizacao(wx.Dialog):
-    def __init__(self, pai, quem, acao, falar):
-        super().__init__(pai, title=tr("Localização em tempo real de %s") % quem,
+    def __init__(self, pai, quem, acao, falar, minha=False):
+        super().__init__(pai, title=tr("Localização em tempo real de Você")
+                         if minha else
+                         tr("Localização em tempo real de %s") % quem,
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.falar = falar
-        self.acompanhamento = nucleo.Acompanhamento(quem, acao)
+        self.acompanhamento = nucleo.Acompanhamento(quem, acao, minha=minha)
         lay = wx.BoxSizer(wx.VERTICAL)
         rotulo = tr("Situação")
         lay.Add(wx.StaticText(self, label=rotulo), 0,

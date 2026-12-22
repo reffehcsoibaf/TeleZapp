@@ -22,7 +22,7 @@ def nome_seguro(texto, padrao="conversa"):
 
 
 def nome_sugerido(conv):
-    return "Conversa com %s.zip" % nome_seguro(conv.nome, "conversa")
+    return tr("Conversa com %s.zip") % nome_seguro(conv.nome, tr("conversa"))
 
 
 def _quando(ts):

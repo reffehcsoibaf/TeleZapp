@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Fábio Scheffer Moraes
 """Contas pequenas dos robos do Telegram, sem wx nem rede."""
 import re
-from telezapp.nucleo.traducao import n_
+from telezapp.nucleo.traducao import n_, tr
 
 # moedas sem casas decimais; as demais do Telegram usam duas
 SEM_CENTAVOS = {"JPY", "KRW", "VND", "CLP", "ISK", "UGX", "PYG", "RWF"}
@@ -21,8 +21,8 @@ def ler_coordenadas(texto):
 
 
 CAMPOS_DE_ENDERECO = (
-    ("rua1", "Endereço", True), ("rua2", "Complemento", False),
-    ("cidade", "Cidade", True), ("estado", "Estado", False),
+    ("rua1", n_("Endereço"), True), ("rua2", n_("Complemento"), False),
+    ("cidade", n_("Cidade"), True), ("estado", n_("Estado"), False),
     ("pais", n_("País, em duas letras (como BR)"), True),
     ("cep", n_("CEP ou código postal"), True))
 
@@ -32,11 +32,11 @@ def campos_pedidos(pede):
     {'nome', 'telefone', 'email', 'endereco'} verdadeiros ou falsos."""
     campos = []
     if pede.get("nome"):
-        campos.append(("nome", "Nome completo", True))
+        campos.append(("nome", n_("Nome completo"), True))
     if pede.get("telefone"):
-        campos.append(("telefone", "Telefone", True))
+        campos.append(("telefone", n_("Telefone"), True))
     if pede.get("email"):
-        campos.append(("email", "E-mail", True))
+        campos.append(("email", n_("E-mail"), True))
     if pede.get("endereco"):
         campos += CAMPOS_DE_ENDERECO
     return campos
@@ -47,9 +47,9 @@ def faltando(pede, valores):
     for chave, rotulo, obrigatorio in campos_pedidos(pede):
         valor = (valores.get(chave) or "").strip()
         if obrigatorio and not valor:
-            return rotulo
+            return tr(rotulo)
         if chave == "pais" and not re.fullmatch(r"[A-Za-z]{2}", valor):
-            return rotulo
+            return tr(rotulo)
     return ""
 
 

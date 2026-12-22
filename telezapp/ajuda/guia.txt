@@ -17,7 +17,7 @@ O TeleZapp é um software experimental, em desenvolvimento: pode ter erros, incl
 Versão {{versao}}. Software livre, licença GNU GPL versão 3 ou posterior. Desenvolvido por Fábio Scheffer Moraes. Site e downloads: {{site}}
 
 # Instalar, cópia portátil e atualizar
-Ao abrir o arquivo baixado, a primeira tela tem os botões Instalar, Criar cópia portátil, Guia de uso e Fechar. No programa, os mesmos comandos ficam em Menu, Ferramentas: Instalar, Criar cópia portátil e Desinstalar.
+Ao abrir o arquivo baixado, a primeira tela pergunta o idioma: escolha com as setas e aperte Enter. A escolha vale para o instalador e para o programa, e pode ser trocada depois em Configurações, Interface, Idioma do programa. A tela seguinte tem os botões Instalar, Criar cópia portátil, Guia de uso e Fechar. No programa, os mesmos comandos ficam em Menu, Ferramentas: Instalar, Criar cópia portátil e Desinstalar.
 
 Na instalação, os dados ficam na pasta do seu usuário do Windows. Na cópia portátil, ficam na pasta dados, ao lado do programa.
 
@@ -62,6 +62,13 @@ Cada tipo de conversa também tem o seu atalho, que nasce sem tecla: Todas as co
 Os atalhos personalizados entram no backup, na parte Configurações, e voltam na restauração.
 
 Em Configurações, "Mostrar as teclas de atalho nos controles" põe a tecla no nome dos botões e dos itens de menu. Desmarcada, os nomes ficam limpos e os atalhos continuam valendo.
+
+# Ler sem abrir a janela
+Você pode percorrer conversas e mensagens do WhatsApp e do Telegram a partir de qualquer programa, ouvindo pelo leitor de tela, sem trazer o TeleZapp para a frente. São atalhos globais que nascem sem tecla: escolha os seus em Configurações, Atalhos, categoria "Leitura sem abrir a janela". Há teclas para a conversa anterior e a próxima, para a mensagem anterior e a próxima, e para a primeira e a última mensagem. O TeleZapp precisa estar aberto, mesmo que minimizado ou só na área de notificação.
+
+As teclas de conversa percorrem a lista de conversas como ela está, com o filtro e a busca que você deixou, e não abrem nem marcam nada como lido. A primeira tecla de mensagem abre a conversa escolhida e ela passa a contar como lida, também no celular: se há mensagens não lidas, você ouve o marcador delas; senão, o ponto em que parou. A partir daí, as teclas andam de mensagem em mensagem, e anterior na primeira traz as mais antigas. Ao voltar à janela, você está onde parou.
+
+Conversas trancadas ficam sempre de fora, mesmo liberadas pelo código. Tópicos e grupos de uma comunidade agrupada só abrem na janela. Se a conversa aberta tiver uma resposta, edição, anexo ou gravação em andamento, o TeleZapp avisa e não troca de conversa. Lembre-se de que a leitura sai em voz alta, também numa reunião ou durante o compartilhamento de tela.
 
 # Conta do Telegram
 Em Novo, Nova conta, escolha o Telegram. Informe o telefone, depois o código que o Telegram envia e, se existir, a senha da verificação em duas etapas.
@@ -368,7 +375,7 @@ Com texto na caixa de digitar, aperte F7 ou use o menu Mensagens, "Verificar ort
 
 A janela fala a palavra com erro e o número de sugestões. Escolha uma na lista, ou digite no campo "Trocar por", e aperte Enter para trocar. Os outros botões trocam todas as iguais, ignoram a palavra, uma vez ou sempre, ou a adicionam ao dicionário do Windows.
 
-O dicionário é o do idioma escolhido em Configurações, categoria Escrita. A opção "Avisar de erros de ortografia ao enviar" pergunta antes de enviar uma mensagem com palavras erradas.
+O dicionário é o do idioma escolhido em Configurações, categoria Mensagens; de fábrica, é o idioma do programa. A opção "Avisar de erros de ortografia ao enviar" pergunta antes de enviar uma mensagem com palavras erradas.
 
 # Enviar localização e contatos
 "Enviar a minha localização...", no menu Mensagens, envia onde o computador está para a conversa aberta, no WhatsApp e no Telegram. O TeleZapp diz a precisão e pede confirmação.
@@ -838,6 +845,8 @@ No menu de contexto de uma mensagem de voz, áudio, foto, figurinha, vídeo ou P
 No menu Mensagens há "Transcrever o áudio ou descrever a mídia selecionada", que faz o mesmo pela mensagem em foco: se o texto já existir, abre; se não existir, transcreve ou descreve. Ele nasce sem tecla; escolha uma em Configurações, Atalhos. Com mais de uma mensagem marcada no modo de seleção (Control Espaço), a ação vale para todas: as que ainda não têm texto entram numa fila e são processadas uma por vez, na ordem da lista; se alguma falhar, a fila segue sem abrir caixa de erro por item e, no fim, uma única janela e a fala dizem quantas de quantas foram processadas. As que já têm texto e as que não são mídia são ignoradas, e o aviso inicial diz quantas. A autorização para enviar arquivos aos provedores é pedida uma vez para o conjunto. A mesma ação aparece no menu da seleção múltipla.
 
 O texto fica guardado na mensagem. A linha mostra o começo; Ver a transcrição, a descrição ou o texto do PDF abre o texto inteiro, com Copiar e Salvar em arquivo; e Copiar copia só ele. Para refazer, use a ação de novo.
+
+Se quiser as descrições de um jeito seu, escreva o pedido em "Instruções personalizadas para descrições (opcional)", em Configurações, Inteligência artificial. Vale para imagens, figurinhas, vídeos e PDF.
 
 A descrição de PDF mantém a ordem da leitura e põe, no lugar de cada imagem, gráfico ou tabela, uma descrição entre colchetes.
 

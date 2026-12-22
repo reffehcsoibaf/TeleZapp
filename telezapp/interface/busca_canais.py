@@ -348,7 +348,7 @@ class DialogoBuscaDeCanais(wx.Dialog):
         self.falar(tr("Publicações prontas."))
         indice = self.lista.GetSelection()
         dialogos.mostrar_texto(
-            self, tr("Publicações de %s") % (canal.nome or "canal"), texto,
+            self, tr("Publicações de %s") % (canal.nome or tr("canal")), texto,
             tr("Publicações do canal"))
         # Esc fecha a leitura e volta para o mesmo canal da lista de
         # resultados, como na busca global do Telegram

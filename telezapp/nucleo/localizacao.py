@@ -48,8 +48,9 @@ class Acompanhamento:
     """O que a janela mostra e fala de uma localizacao em tempo real. `acao`
     e o botao da mensagem: lat, lon, quando, ate (0 = sem prazo) e encerrada."""
 
-    def __init__(self, quem, acao, relogio=time.time):
+    def __init__(self, quem, acao, relogio=time.time, minha=False):
         self.quem = quem
+        self.minha = minha       # minha, e sem nome escolhido
         self.relogio = relogio
         self.acao = dict(acao)
         self.lat, self.lon = acao.get("lat"), acao.get("lon")
@@ -90,7 +91,8 @@ class Acompanhamento:
         if self.terminou or not self._acabou():
             return ""
         self.terminou = True
-        return tr("%s parou de compartilhar a localização.") % self.quem
+        return (tr("Você parou de compartilhar a localização.") if self.minha
+                    else tr("%s parou de compartilhar a localização.") % self.quem)
 
     def link(self):
         return link_do_mapa(self.lat, self.lon) if self.lat is not None else ""
@@ -111,7 +113,7 @@ class Acompanhamento:
         if self.ultimo_movimento:
             linhas.append(tr("Último movimento: ") + self.ultimo_movimento)
         if self.lat is not None:
-            linhas.append("Coordenadas %.5f, %.5f." % (self.lat, self.lon))
+            linhas.append(tr("Coordenadas %.5f, %.5f.") % (self.lat, self.lon))
         else:
             linhas.append(tr("Sem posição recebida."))
         return "\n".join(linhas)

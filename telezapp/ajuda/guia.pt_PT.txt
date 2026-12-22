@@ -1,0 +1,995 @@
+# Primeiros passos
+O TeleZapp reúne o WhatsApp e o Telegram numa só janela do Windows, pensada para quem usa leitores de ecrã. Todos os controlos são os do próprio Windows, sem ecrãs desenhados à mão, e por isso os leitores de ecrã leem-nos normalmente.
+
+Os avisos que o TeleZapp diz por conta própria, como mensagem nova e resultado da inteligência artificial, são testados com o NVDA e o JAWS. Com outros leitores de ecrã, boa parte deles aparece na barra de estado.
+
+Para começar, use Menu, Novo, Nova conta. Veja os assuntos Conta do Telegram e Conta do WhatsApp.
+
+Para navegar:
+Alt abre o Menu. Os assuntos ficam em submenus, que abrem com a seta para a direita.
+Tab passa pelos controlos da janela.
+F1 abre este guia. Nele, escolha o assunto com as setas e prima Enter para ir ao texto. Esc fecha o guia.
+Shift+F1 mostra um resumo das teclas.
+Control+F1 liga o treino do teclado: cada combinação de teclas que premir com o TeleZapp em foco é dita, com o que ela faz, e nada é executado. Control+F1 ou Esc sai desse modo.
+
+O TeleZapp é um software experimental, em desenvolvimento: pode ter erros, inclusive em mensagens e conversas. Utilize por sua conta e risco.
+
+Versão {{versao}}. Software livre, licença GNU GPL versão 3 ou posterior. Desenvolvido por Fábio Scheffer Moraes. Site e transferências: {{site}}
+
+# Instalar, cópia portátil e atualizar
+Ao abrir o ficheiro transferido, o primeiro ecrã pergunta o idioma: escolha com as setas e prima Enter. A escolha vale para o instalador e para o programa, e pode ser mudada depois em Definições, Interface, Idioma do programa. O ecrã seguinte tem os botões Instalar, Criar cópia portátil, Guia de uso e Fechar. No programa, os mesmos comandos ficam em Menu, Ferramentas: Instalar, Criar cópia portátil e Desinstalar.
+
+Na instalação, os dados ficam na pasta do seu utilizador do Windows. Na cópia portátil, ficam na pasta dados, ao lado do programa.
+
+Cópia portátil numa pen USB ou num disco externo: a base de dados das conversas pode danificar-se se o disco for desligado com o TeleZapp aberto, se o computador suspender com ele aberto ou se a pasta for copiada com ele aberto. Feche o TeleZapp (Ferramentas, Sair) antes de ejetar o disco, use Remover hardware com segurança do Windows e, para levar os dados para outro lugar, use Fazer backup e Restaurar backup. Quando os dados estão num disco externo, numa pen ou em rede, o TeleZapp avisa disso ao abrir; para não ver o aviso, desmarque Avisar quando os dados estão em disco externo, em Definições, Sistema. Ao abrir, também verifica em segundo plano se a base de dados das conversas está íntegra e avisa se encontrar algum defeito.
+
+Ajuda, Verificar atualizações consulta as versões publicadas. Se houver uma nova, a janela mostra as novidades. Com Sim, o TeleZapp transfere o ficheiro, verifica-o, fecha e volta a abrir já atualizado. Os seus dados não são afetados.
+
+Uma cópia que não se atualiza sozinha mostra um botão que abre a página de transferência. Transfira o zip, feche o TeleZapp e substitua a pasta do programa pela nova.
+
+Ao abrir, o TeleZapp avisa enquanto houver uma versão nova que não instalou. Se responder Não, ele pergunta o que fazer:
+Não me avise mais sobre essa versão: só volta a avisar quando sair outra.
+Talvez mais tarde: é a predefinição, e a janela aparece de novo da próxima vez que abrir o TeleZapp.
+
+Em Definições, Atualizações, pode desligar o aviso por completo. Ajuda, Verificar atualizações continua a mostrar a janela quando o pedir.
+
+O TeleZapp também consulta de tempos a tempos enquanto está aberto. A caixa "Pesquisar atualizações periodicamente com o TeleZapp aberto" liga isso e depende de "Avisar quando houver versão nova do TeleZapp". A lista "Intervalo da pesquisa por atualizações" escolhe 1, 6, 12 ou 24 horas. Durante uma chamada ou com outra janela aberta, a consulta espera 5 minutos e tenta de novo.
+
+# O menu
+Prima Alt para abrir o Menu. Use a seta para baixo para percorrer, a seta para a direita para entrar num submenu, a seta para a esquerda para voltar e Esc para fechar.
+
+Os submenus, por esta ordem:
+Novo: tudo o que se cria. Nova mensagem, Nova chamada, Nova sondagem, Novo contacto, Novo estado ou história, Nova conta, Novo grupo, Novo canal, Nova comunidade e Entrar num grupo através de ligação, que serve também para ligações de comunidade e de canal do WhatsApp.
+Ir para: a lista de conversas, a lista de mensagens, o campo editável (onde se escreve a mensagem), os filtros de serviço ou conta e de tipo de conversa, o submenu Tipo de conversa, que escolhe um tipo diretamente, e a mensagem respondida.
+Mensagens, Conversas, Contactos, Chamadas e Multimédia: os comandos de cada assunto.
+Ver: o que as listas mostram e o que é dito em voz alta.
+Ferramentas: Gerir contas, Restabelecer a ligação das contas, Editar o meu perfil, Fazer backup, Restaurar backup, Definições, Instalar, Criar cópia portátil, Desinstalar, Personalizar os atalhos, Minimizar a janela e continuar em segundo plano, Reiniciar o TeleZapp e Sair.
+Ajuda: Guia de uso, Teclas de atalho, Novidades desta versão, Página do projeto na internet, Feedback, Entrar no grupo de apoio no WhatsApp, Verificar atualizações, Exportar logs, Abrir a pasta de logs, Abrir a pasta de sons, o submenu Depurar e Sobre o TeleZapp.
+
+Para sair do programa, há também o botão Sair, logo depois do campo de pesquisa, e Ctrl+Q.
+
+# Mudar os atalhos
+Quase todas as funções do menu têm uma tecla de atalho, e pode mudar todas em Definições, categoria Atalhos. Há uma pesquisa por função ou por tecla, uma caixa Categoria para mostrar só as funções de Mensagens, Multimédia, Chamadas e assim por diante, e uma lista com a tecla de cada função. A caixa vem em Todas, como era antes; ao escolher uma categoria, a pesquisa continua a valer dentro dela.
+
+Enter na função abre a janela em que prime a combinação nova. Se ela já for de outra função, o programa avisa e pergunta se a quer substituir; a outra fica sem atalho.
+
+Também pode remover o atalho de uma função e voltar à predefinição, de uma função ou de todas.
+
+Funções como colocar em pausa ou eliminar a gravação por atalho nascem sem tecla: escolha uma nesse ecrã.
+
+Cada tipo de conversa também tem o seu atalho, que nasce sem tecla: Todas as conversas, Não lidas, Individuais, Grupos e os outros, em "Tipo de conversa". O atalho escolhe o tipo e leva-o para a lista de conversas. Sem atalho, os mesmos tipos estão no menu Ir para, submenu Tipo de conversa.
+
+Os atalhos personalizados entram no backup, na parte Definições, e voltam no restauro.
+
+Em Definições, "Mostrar as teclas de atalho nos controlos" põe a tecla no nome dos botões e dos itens de menu. Desmarcada, os nomes ficam limpos e os atalhos continuam a funcionar.
+
+# Ler sem abrir a janela
+Pode percorrer conversas e mensagens do WhatsApp e do Telegram a partir de qualquer programa, ouvindo pelo leitor de ecrã, sem trazer o TeleZapp para a frente. São atalhos globais que nascem sem tecla: escolha os seus em Definições, Atalhos, categoria "Leitura sem abrir a janela". Há teclas para a conversa anterior e a seguinte, para a mensagem anterior e a seguinte, e para a primeira e a última mensagem. O TeleZapp precisa de estar aberto, mesmo que minimizado ou só na área de notificação.
+
+As teclas de conversa percorrem a lista de conversas como ela está, com o filtro e a pesquisa que deixou, e não abrem nem marcam nada como lido. A primeira tecla de mensagem abre a conversa escolhida e esta passa a contar como lida, também no telemóvel: se há mensagens não lidas, ouve o marcador delas; senão, o ponto em que parou. A partir daí, as teclas avançam de mensagem em mensagem, e anterior na primeira traz as mais antigas. Ao voltar à janela, está onde parou.
+
+As conversas bloqueadas ficam sempre de fora, mesmo libertadas pelo código. Tópicos e grupos de uma comunidade agrupada só abrem na janela. Se a conversa aberta tiver uma resposta, edição, anexo ou gravação em curso, o TeleZapp avisa e não muda de conversa. Lembre-se de que a leitura sai em voz alta, também numa reunião ou durante a partilha de ecrã.
+
+# Conta do Telegram
+Em Novo, Nova conta, escolha o Telegram. Indique o telefone, depois o código que o Telegram envia e, se existir, a palavra-passe da verificação em dois passos.
+
+A versão empacotada do TeleZapp já leva as credenciais do programa no Telegram e não pede nada além do telefone e dos códigos.
+
+Se uma cópia vier sem elas, por exemplo a executar a partir do código-fonte, na primeira conta do Telegram o TeleZapp pede o "api id" e o "api hash". Eles identificam o programa perante o Telegram, não a sua conta, e cada pessoa pode criar os seus gratuitamente:
+Entre em my.telegram.org com o seu telefone.
+Abra "API development tools".
+Preencha o nome e um nome curto da aplicação; qualquer um serve, por exemplo TeleZapp.
+Copie o api id, só com números, e o api hash, uma sequência longa de letras e números.
+
+Eles ficam só neste computador, guardados uma vez.
+
+# Conta do WhatsApp
+Em Novo, Nova conta, escolha o WhatsApp. Escolha quanto histórico pedir ao telemóvel e como emparelhar. Os dois métodos estão em Dispositivos associados, no WhatsApp do telemóvel.
+
+Emparelhar com número de telefone: escreva o número no formato internacional, como +351 912 345 678, e depois o código de oito caracteres no telemóvel.
+Emparelhar via QR Code: o QR abre em ecrã inteiro. Esc volta.
+
+As contas da aplicação WhatsApp Business costumam entregar a computadores emparelhados muito menos histórico do que o WhatsApp comum, muitas vezes só a última mensagem de cada conversa, mesmo escolhendo o período total ao emparelhar. Isso acontece também no WhatsApp Web oficial, por isso não é falha do TeleZapp nem se resolve voltando a emparelhar.
+
+Nessas contas, o item "Procurar mensagens que faltam no telemóvel" também pode ficar sem resposta: depois de cerca de 45 segundos, o TeleZapp avisa que o telemóvel não respondeu. As mensagens novas, recebidas depois do emparelhamento, chegam normalmente.
+
+# Mensagens que chegam com o programa fechado
+Ao voltar a ligar, o WhatsApp entrega só a parte final delas, cerca das últimas horas. O resto fica só no telemóvel.
+
+Por isso, ao terminar a sincronização, o TeleZapp pede sozinho ao telemóvel, uma conversa de cada vez, as mensagens que ficaram a faltar logo antes das entregues. Quando encontra alguma, avisa "Pesquisa automática: encontrei N mensagens que faltavam em ...". O telemóvel tem de estar ligado e com internet.
+
+Uma conversa que não recebeu nenhuma mensagem atrasada não dispara a procura. Para ela, use "Procurar mensagens que faltam no telemóvel".
+
+# Gerir contas
+Em Ferramentas, Gerir contas mostra a lista das contas, cada uma com uma caixa. Marcada, a conta fica ligada; desmarcada, não se liga e só mostra o que já está guardado. Espaço marca e desmarca.
+
+Tab leva aos botões Nova conta, Eliminar, Renomear e Fechar.
+
+Nova conta: abre a mesma janela de Menu, Novo, Nova conta.
+Eliminar: apaga a sessão e as conversas guardadas dessa conta neste computador. Nada é apagado nos serviços.
+Renomear: dá à conta um nome seu, que vale nas listas e nos filtros.
+
+Mais abaixo, a caixa "Guardar os dados de cada conta em uma pasta separada" e o campo da pasta: com mais de uma conta, cada uma pode ficar numa pasta própria em vez de todas no mesmo lugar. "Escolher a pasta..." abre a janela de pastas do Windows. Vazio, usa a pasta predefinida. Esta mudança só vale depois de reiniciar o TeleZapp (ele propõe reiniciar na altura, ao fechar esta janela).
+
+# Editar o meu perfil
+Ferramentas, "Editar o meu perfil" lê o perfil da conta e abre uma janela com o nome, o recado e, no Telegram, o apelido. Se houver mais de uma conta ligada, escolhe qual.
+
+Mude o que quiser e use "Escolher foto nova" para mudar a foto. Qualquer imagem JPG, PNG, BMP ou WebP serve: o TeleZapp recorta o centro em quadrado e ajusta o tamanho.
+
+O TeleZapp envia só o que mudou. A alteração vale na conta, por isso aparece também no telemóvel e para os seus contactos. Se o serviço não aceitar uma parte, o TeleZapp diz qual.
+
+Limites:
+WhatsApp: 25 caracteres no nome e 139 no recado.
+Telegram: 64 no nome e no apelido e 70 no recado, ou 140 com Premium.
+
+Por enquanto, não é possível remover a foto por aqui.
+
+# A janela principal
+Ao abrir o TeleZapp, o foco vai para o início da lista de Conversas. A lista começa sempre no topo, mas dentro de cada conversa o TeleZapp lembra-se de onde parou.
+
+Sem conversa aberta, só aparece a lista de Conversas. Enter abre a conversa e leva-o à lista de Mensagens. Com a conversa aberta, a caixa para escrever fica logo abaixo das mensagens. Esc fecha a conversa e esconde as duas. Quem preferir, em Definições, Interface, Navegação, pode ligar "Abrir e fechar com as setas direita e esquerda": a seta direita abre a conversa (inclusive um grupo com tópicos e uma comunidade, abrindo a escolha do tópico ou do grupo) e o tópico da mensagem; a seta esquerda fecha um nível de cada vez. Nesse modo, Enter não abre a conversa e Esc não fecha, mas continua a parar o áudio e a cancelar a transferência.
+
+Se a conversa tem mensagens não lidas, abre com o foco no marcador, mesmo que seja só uma. Sem não lidas, reabre no ponto em que parou, ou na última mensagem, se parou no fim. Alt+2 leva ao marcador de não lidas.
+
+Com uma conversa aberta, o título da janela mostra o estado da pessoa depois do nome: online, visto pela última vez ou a escrever. A opção está em Definições, Interface: "Mostrar estado de presença no título da janela".
+
+Contactos online (WhatsApp e Telegram), desligado de origem: ligue "Mostrar o tipo de conversa Contactos online" em Definições, Interface, Contactos online. Depois, em "Tipo de conversa", escolha "Contactos online" para ver quem está ligado agora, por ordem alfabética, uma pessoa por linha ("Laura, online"). No WhatsApp, a ligação não chega de todos de uma vez, por isso o TeleZapp pergunta pessoa a pessoa, aos poucos; no Telegram, pergunta em lotes de 100 pessoas, mais rápido. Em ambos, ao entrar nesse tipo (e de novo, se voltar passados 10 minutos). Enquanto verifica, o leitor de ecrã diz o andamento ("A verificar: 25 por cento") e, no fim, "Lista atualizada: 5 contactos online". Enter abre a conversa da pessoa. Em Definições, Interface, no botão "Contactos online", escolhe "Quem verificar" (as pessoas com conversa iniciada, só os contactos guardados, só as pessoas dos seus grupos, ou tudo; as pessoas de grupo aparecem com o nome do grupo, e Enter cria uma conversa nova com elas) e "Quantas pessoas verificar" (de 30 até todas, das mais recentes às mais antigas; as conversas afixadas são sempre verificadas; as arquivadas também; as bloqueadas só quando estiverem à vista, isto é, sem código exigido ou com o código já introduzido, ou quando marcar, em Definições, Privacidade, Conversas bloqueadas, "Mostrar em Contactos online as pessoas das conversas bloqueadas": elas aparecem na lista mesmo com as bloqueadas escondidas e, para abrir a conversa ou usar o menu dela, o TeleZapp pede o código secreto). No WhatsApp só funciona se também aparecer online; no Telegram, só aparece quem não esconde o "visto pela última vez". Em nenhum dos dois se mostra quem esconde a ligação. As pessoas dos grupos só existem no WhatsApp.
+
+Aviso de "ficou online" (desligado de origem): em Definições, Interface, "Avisar quando alguém ficar online" diz "Fulano ficou online" quando uma pessoa se liga. Pode ser "Não avisar", "Só da conversa aberta" ou "De todas as pessoas verificadas" (as 40 mais recentes e as afixadas). Para acompanhar, a sua conta aparece online enquanto a janela do TeleZapp está em uso; 20 segundos depois de sair dela volta ao normal, para o telemóvel tocar. Para desligar de novo, escolha "Não avisar". A caixa "Avisar também quando alguém sair do online", logo abaixo, desligada de origem, faz o TeleZapp dizer também "Fulano deixou de estar online." para as mesmas pessoas; só avisa de quem estava online. Se o aviso de "ficou online" estiver em "Não avisar", este também fica calado.
+
+Sem conversa aberta e sem nenhuma atividade em curso, o título mostra entre parênteses quantas conversas têm mensagens não lidas, por exemplo "TeleZapp (3)". São as mesmas do filtro Não lidas, somando todas as contas.
+
+As operações demoradas abrem uma janela com uma barra de progresso, que o leitor de ecrã acompanha: atualizar o TeleZapp, instalar, criar cópia portátil, fazer e restaurar backup, transferir um ficheiro multimédia que pediu e enviar um ficheiro grande.
+
+A transferência e o envio só abrem a janela se passarem de um segundo. A transferência pode ser cancelada ali, também com Esc. Pode desligar isso para as transferências em Definições, Multimédia.
+
+O TeleZapp não diz a percentagem. Se a barra fala, emite bips, faz as duas coisas ou fica calada depende da definição de barras de progresso do leitor de ecrã. A janela só diz a etapa, e a etapa é dita quando muda.
+
+# Filtros personalizados
+Em Definições, Interface, o botão Filtros abre uma janela para criar os seus próprios filtros da lista de conversas. Cada filtro junta, de uma vez, o serviço ou a conta e o tipo de conversa.
+
+Marque "Ativar filtros personalizados". Aparece então a lista dos filtros, com os botões Novo filtro, Editar filtro, Renomear filtro e Eliminar filtro, e o botão Fechar.
+
+Em Novo filtro escreve o nome e usa dois botões: Contém e Não contém. Cada um abre uma janela com duas listas de caixas. A primeira tem as contas e os serviços: Todas as contas, Telegram, WhatsApp e, quando um serviço tem mais de uma conta, cada conta, como no ecrã principal (Alt+4). A segunda tem os tipos de conversa, os mesmos de Alt+5, menos as bloqueadas. Ao lado de cada botão, uma linha diz o que já está marcado.
+
+Em Contém, marque o que o filtro mostra: dentro de cada lista basta uma das opções marcadas, e entre as duas listas valem ambas. Por exemplo, WhatsApp com Não lidas, Grupos e Arquivadas mostra, só no WhatsApp, as conversas não lidas, os grupos e as arquivadas.
+
+Em Não contém, marque o que o filtro retira da lista: a conversa que corresponder a qualquer opção marcada ali não aparece, mesmo que corresponda ao resto. Por exemplo, WhatsApp e Grupos em Contém, com Silenciadas em Não contém, mostra os grupos do WhatsApp menos os silenciados. O mesmo item não pode estar nos dois. Se marcar só o Não contém, o filtro mostra todas as conversas menos essas.
+
+Para mudar um filtro que já existe, escolha-o na lista e use Editar filtro: abre a mesma janela, com tudo já preenchido, e o filtro mantém o mesmo lugar na lista.
+
+O TeleZapp sugere um nome com o que marcou, e pode escrever outro. Guardar filtro guarda-o.
+
+Com os filtros ativados e pelo menos um criado, as caixas de serviço, conta e tipo de conversa saem do ecrã principal. Com mais de um filtro, aparece a caixa Filtro (Alt+4) para alternar entre eles. As conversas bloqueadas não entram nos filtros: continuam a aparecer só com o código secreto.
+
+# Pastas do Telegram e listas do WhatsApp
+No ecrã principal, depois da caixa de tipo de conversa, aparece uma terceira caixa: Pasta, para as pastas do Telegram, ou Lista, para as listas do WhatsApp. Mostra "Todas as pastas" (ou "Todas as listas") e, depois, uma entrada por pasta ou lista, pela ordem do serviço. Escolher uma delas mostra só as conversas dela, e a caixa de tipo de conversa continua a valer em conjunto: por exemplo, a pasta Trabalho e só as não lidas.
+
+A caixa só aparece quando a caixa de serviço ou conta (Alt+4) aponta para uma só conta: uma conta escolhida, ou "Telegram" ou "WhatsApp" quando há apenas uma conta desse serviço. Com "Todas as contas", ou com mais de uma conta do mesmo serviço, desaparece, para não misturar pastas de contas diferentes. Também desaparece se a conta não tem pastas ou listas e quando os filtros personalizados estão ativados.
+
+Alt+6 leva o foco à caixa. Se ela não estiver no ecrã, o TeleZapp toca o som de erro e diz porquê. A pasta ou lista escolhida fica guardada para cada conta.
+
+No WhatsApp, da primeira vez o TeleZapp transfere as suas listas do telemóvel. Só entram as listas que criou.
+
+Para colocar ou retirar uma conversa de uma pasta ou lista, abra os Detalhes da conversa e use o botão Pastas (Telegram) ou Listas (WhatsApp). Abre uma lista de caixas de verificação: marcada quer dizer que a conversa está nessa pasta. Marque ou desmarque com a barra de espaços e prima Aplicar. A mudança vale também no telemóvel e nas outras aplicações da conta. No Telegram, as pastas partilhadas não podem ser alteradas por aqui.
+
+# Comentários em publicações de canais do Telegram
+As publicações de canal que aceitam comentários dizem-no na linha, por exemplo, "(4 comentários)". Com a publicação selecionada, abra o menu de contexto (tecla Aplicações ou Shift+F10) e escolha "Ver os comentários da publicação"; o mesmo item está no menu Mensagem, sem atalho de teclado.
+
+Os comentários abrem como uma conversa, com o nome "Comentários de" e o começo do texto da publicação. Lê como em qualquer conversa. Para comentar, escreva na caixa de sempre e envie. Para responder a um comentário, use Responder nele. Esc volta ao canal.
+
+Os seus comentários aparecem de imediato. Comentários novos de outras pessoas só aparecem quando abrir os comentários de novo. Canais sem grupo de discussão não têm o item.
+
+# Aviso de pedidos de entrada nos grupos
+Nos grupos do WhatsApp em que é administrador e que exigem aprovação, a opção "Avisar pedidos de entrada nos meus grupos", em Definições, Mensagens (desligada), faz o TeleZapp ver se há pedidos à espera. Ao abrir, diz quantos pedidos esperam e em que grupos; depois, a cada 5, 15, 30 ou 60 minutos (o intervalo também está em Definições, Mensagens), só fala quando chega um pedido novo. A janela dos pedidos continua nos Detalhes do grupo, no botão Pedidos de entrada: marque vários com Ctrl+Espaço e use Aprovar ou Recusar.
+
+# Selecionar várias conversas ou mensagens
+Ctrl+Espaço, na lista de conversas ou na de mensagens, liga o modo de seleção e marca logo o item em foco.
+
+Depois, Espaço marca ou desmarca os outros itens. O leitor de ecrã diz "Marcada" e quantas há.
+
+Para marcar tudo, prima Ctrl+A no modo de seleção ou escolha "Marcar todas" na tecla Aplicações. Com tudo marcado, o mesmo comando desmarca. Vale para o que a lista está a mostrar: nas conversas, o que passa pelos filtros; nas mensagens, as que já estão na lista, por isso traga primeiro as anteriores com Home, se as quiser incluir.
+
+A tecla Aplicações ou Shift+F10 mostra as ações para todos os marcados:
+Nas conversas: arquivar, afixar, silenciar, marcar como lidas e eliminar.
+Nas mensagens: marcar como favoritas, copiar o texto e eliminar.
+
+Esc desfaz as marcas e sai do modo.
+
+# Escrever numa lista
+Por predefinição, premir uma letra na lista de conversas ou na de mensagens leva o foco ao item seguinte que começa por ela.
+
+Em Definições, Interface, "Ao digitar uma letra numa lista" muda isso. Com "Ir direto para o campo de texto", a letra vai para o campo de escrever a mensagem, na lista de mensagens com uma conversa aberta, ou para o campo de pesquisa de conversas, na lista de conversas. O foco vai junto.
+
+As teclas com Ctrl ou Alt, Espaço e as setas não são afetadas.
+
+# O que a lista de conversas mostra
+Cada linha pode mostrar estas informações:
+O nome da conversa.
+O serviço a que pertence.
+A quantidade de mensagens não lidas.
+O autor da última mensagem, só nos grupos: "Eu" ou o nome de quem enviou.
+O excerto da última mensagem, fora dos grupos, com "Eu:" se foi sua.
+As reações novas às suas mensagens, desde que abriu a conversa pela última vez, enquanto o TeleZapp está aberto.
+Quem reagiu e com que emoji.
+
+Por predefinição, aparecem as três primeiras, por esta ordem, e as outras vêm desligadas. Se a conversa estiver afixada ou silenciada, isso é sempre dito, logo depois do serviço.
+
+Para mudar, abra Definições, categoria Interface, botão "Lista de conversas". Enter ou Espaço ativa e desativa o item em foco, e o TeleZapp diz "ativado" ou "desativado". Os botões "Mover para cima" e "Mover para baixo" mudam a ordem. "Restaurar o padrão" volta ao início. Pelo menos um item fica sempre ativado. As mudanças só valem ao premir OK ou Aplicar.
+
+O mesmo está no menu Ver, submenu "Lista de conversas": uma caixa de verificação para cada informação e "Ordem das informações". Ali as mudanças valem de imediato.
+
+A escolha entra no backup, juntamente com as definições.
+
+# O que a lista de mensagens mostra
+Cada linha junta várias informações: quem enviou, a hora, o conteúdo, as marcas (editada, eliminada pelo autor, favorita, temporária), o aviso de ligações, botões e opções, a pré-visualização da ligação, a transcrição ou descrição feita pela inteligência artificial, as reações, "em resposta a", o tópico (se a mensagem tem respostas, nos grupos com os tópicos de respostas ligados) e o estado das suas mensagens (enviada, entregue, lida). Escolhe quais aparecem e por que ordem: pode ouvir o tópico antes de quem enviou, por exemplo. O item do tópico vem desligado; desligado, o aviso de respostas continua no fim da linha, como sempre.
+
+Para mudar, abra Definições, categoria Mensagens, botão "Lista de mensagens", ou o menu Ver, submenu "Lista de mensagens". Funciona como na lista de conversas: Enter ou Espaço ativa e desativa, "Mover para cima" e "Mover para baixo" mudam a ordem, "Restaurar o padrão" volta ao que era, e pelo menos um item fica ativado.
+
+Quem enviou e a hora, quando estão no começo da linha, vêm juntos antes de dois pontos, como "Ana, 10:00: olá". Em qualquer outro lugar, entram na sequência, separados por vírgula.
+
+A caixa "Mostrar o nome de quem enviou só quando muda" esconde o nome quando a mensagem anterior é da mesma pessoa.
+
+Quem usava um dos três estilos antigos ficou com a lista equivalente. A escolha entra no backup, juntamente com as definições. Só a linha da lista muda: a fala de uma mensagem nova e a janela de detalhes continuam completas.
+
+Em Ver, também liga ou desliga o som e a fala das mensagens novas.
+
+# O que o aviso falado de mensagem nova diz
+Em Definições, categoria Interface, botão "Conteúdo falado", o botão "Aviso falado de mensagem nova" abre três botões: "Conversas individuais", "Grupos" e "Canais". Cada um abre a sua janela, com a sua lista e o seu modelo, e vale só para esse tipo de conversa. Na lista estão as palavras "Nova mensagem", o nome da conversa (fora da conversa aberta), o serviço, a conta que recebeu, quem enviou, a hora e o conteúdo. Enter ou Espaço ativa e desativa o item em foco, e os botões "Mover para cima" e "Mover para baixo" mudam a ordem desse bloco. "Restaurar o padrão" volta ao início.
+
+Em cada bloco há um campo de modelo: nele escreve a frase com uma marca por informação. $New são as palavras "Nova mensagem", $conversation_out é o nome da conversa, $Service o serviço (WhatsApp ou Telegram), $Account a conta que recebeu, $Sender_Name quem enviou, $Time a hora e $Content o conteúdo. Tudo o resto que escrever é dito tal como está, e a mesma marca pode aparecer mais do que uma vez. Por exemplo, "$New de $Sender_Name em $conversation_out: $Content" diz "Nova mensagem de Ana em Família: olá".
+
+Marcar ou desmarcar um item numa lista retira ou acrescenta a marca dele no modelo desse bloco. Escrever ou apagar uma marca no modelo marca ou desmarca o item da lista. O botão "Inserir flag" abre um menu com as marcas: use as setas para escolher e Enter para acrescentar a marca ao fim desse campo, sem apagar o que escreveu.
+
+O botão "Testar a notificação" de cada bloco toca o som da notificação e diz o modelo desse bloco com dados falsos, sem enviar mensagem nem mexer nas conversas: a conversa individual chama-se "Fábio Schefer", o grupo "TeleZapp" e o canal "Canal de atualizações do TeleZapp". Nos exemplos, as individuais e os grupos usam WhatsApp (com Ana e Bia), e os canais usam Telegram (com TeleZapp); a conta é "A minha conta", a hora é 10:00 e o conteúdo é "Mensagem de teste". Se o modelo estiver vazio, o som toca e o botão avisa que esse bloco não fala.
+
+Quando uma informação não existe — um ficheiro multimédia sem legenda, ou o nome da conversa na conversa aberta — essa parte simplesmente não é dita, como era antes do modelo editável. Se apagar tudo do modelo de um bloco, as conversas desse tipo deixam de falar; as notificações continuam, e os outros tipos não são afetados. Os três blocos começam com o modelo de origem, que diz "Nova mensagem em Ana. Ana, 10:00, olá" e, na conversa aberta, "Nova mensagem. Ana, 10:00, olá".
+
+A escolha entra no backup, juntamente com as definições.
+
+# Ler mensagens
+Na lista de conversas, Enter abre a conversa e leva-o às mensagens: ao item Início das mensagens não lidas, se houver, ou à última mensagem. O leitor de ecrã diz esse item uma só vez, com a contagem, e a seta para baixo lê a primeira mensagem não lida. Esc fecha a conversa e volta às conversas.
+
+A lista mostra 100 mensagens de cada vez. Para ver as anteriores, prima Home: da primeira vez leva à primeira da lista, e a seguinte traz mais mensagens, com a seleção no mesmo lugar, e a seta para cima continua a leitura. Quando acabam as que estão guardadas no computador, o TeleZapp pede mais ao serviço. No WhatsApp, avisa para abrir a aplicação no telemóvel, de onde vêm até 50 mensagens de cada vez. Para mudar esse número, use "Quantas mensagens pesquisar por vez", em Definições, Mensagens. Vale para todas as conversas.
+
+Nos grupos do Telegram, a lista também mostra quem entrou, saiu, foi adicionado ou removido, sem som nem fala ao chegar. Para esconder esses avisos, desmarque "Mostrar os avisos de entrada e saída de membros" em Definições, Mensagens.
+
+Enter numa mensagem de texto abre o texto numa caixa só de leitura, com os botões Copiar texto e Fechar. Esc também fecha.
+
+Uma resposta mostra, depois do seu texto, um excerto da mensagem original: a resposta, em resposta a Ana: "o texto da mensagem". O excerto vai até 150 caracteres; em Definições, Mensagens, "Tamanho da mensagem citada ao responder" muda para 80, 300, 600 ou a mensagem inteira. Se a original é muito antiga e não está guardada, a linha diz que é uma resposta a uma mensagem mais antiga.
+
+Em Ir para, "Próxima menção ou resposta a mim" e "Menção ou resposta a mim anterior" levam a seleção até à mensagem seguinte ou anterior que o menciona ou responde a uma mensagem sua, nesta conversa. As que estão fora da lista são trazidas das guardadas no computador, e Esc volta para onde estava. Nascem sem tecla: escolha as suas em Definições, Atalhos.
+
+No menu de contexto de uma resposta, e em Ir para, o item "Ir para a mensagem respondida" leva a seleção até à mensagem original. Esc volta à resposta de onde saiu, e um novo Esc fecha a conversa.
+
+Na categoria Mensagens das Definições, "Ocultar o telefone de remetentes sem nome" faz a mensagem de quem não tem nome começar diretamente pelo conteúdo, sem o número. Ele continua nos detalhes e nas conversas guardadas.
+
+# Dados de uma mensagem
+Alt+Enter mostra, num texto que lê com as setas, a conversa, o autor, a data, o tipo e o texto completo.
+
+Nas mensagens que enviou pelo WhatsApp, aparece também quando cada pessoa recebeu e leu. No Telegram, em grupos, só se sabe até que mensagem alguém leu, sem a hora.
+
+Enter numa mensagem com multimédia abre o ficheiro e reproduz áudio e vídeo, mesmo com uma ligação na legenda.
+
+Enter numa pessoa mencionada fecha a janela e abre a conversa com ela, no mesmo serviço e na mesma conta da mensagem. Se não existia conversa, abre vazia e só passa a existir quando enviar a primeira mensagem.
+
+Cada pessoa mencionada aparece com o nome primeiro, depois o @utilizador e, por último, o telefone. No WhatsApp, o nome vem da sua agenda; sem ele, do perfil da pessoa; sem ele, do nome verificado da empresa.
+
+# Ligações e botões
+Quando a mensagem tem ligações no texto ou na legenda, ou botões que abrem um endereço, como nos canais do Telegram, a linha avisa "com N links (Tab)".
+
+Com a mensagem selecionada:
+Tab vai à primeira, e Tab de novo à seguinte.
+Espaço ou Enter abre no navegador.
+Shift+Tab volta.
+
+Os botões vêm depois dos botões de resposta. Vale para texto e para foto, vídeo, áudio e documento. São até 12 por mensagem; a lista completa está nos detalhes (Alt+Enter).
+
+Nos detalhes, as ligações ficam numa lista logo depois do texto: as setas passam de uma para outra, e Enter ou Espaço abre no navegador predefinido do Windows. Só são abertos endereços http e https. A lista mostra o texto visível e o endereço real, para saber para onde a ligação leva, inclusive quando está escondida atrás de um texto. Na mesma janela aparecem, quando existirem, as listas Botões de link e Pessoas mencionadas.
+
+As mensagens de empresas do WhatsApp com botões de resposta, como "Sim" e "Não", ou listas de opções avisam na linha da mensagem, por exemplo "com 2 botões (Tab)". Com a mensagem selecionada, Tab vai ao primeiro botão, Tab de novo ao seguinte, e Espaço ou Enter aciona-o, sem pedir confirmação. O TeleZapp diz "Enviado" ou "Não foi possível enviar".
+
+Se houver mais de 12 opções, as restantes ficam em Enter na mensagem, na lista Botões de resposta e opções dos detalhes. A resposta da empresa chega como uma mensagem nova, com os botões seguintes. Os botões de pagamento ainda não podem ser acionados.
+
+# Botões da multimédia
+Numa mensagem com foto, vídeo, áudio, mensagem de voz, documento ou autocolante, Tab leva primeiro aos botões da multimédia, antes dos botões de resposta, das ligações e das pessoas mencionadas:
+Abrir ou reproduzir, por exemplo "Reproduzir a mensagem de voz" ou "Abrir a foto".
+Transferir a multimédia sem abrir, que passa a "Guardar a multimédia num ficheiro" depois de transferida.
+Copiar a multimédia, o mesmo que Ctrl+Shift+C.
+A inteligência artificial, como "Transcrever o áudio" ou "Descrever a imagem", e depois "Ver a transcrição".
+
+As mesmas ações estão no menu de contexto da mensagem e nos botões dos detalhes (Alt+Enter).
+
+Esc em qualquer botão depois da lista faz o mesmo que na lista de mensagens: para o áudio que está a tocar, cancela a transferência ou fecha a conversa.
+
+Para tirar esses botões do caminho do Tab, use Definições, categoria Mensagens, botão "Botões depois das mensagens". Cada grupo tem a sua caixa: botões da multimédia, botões de resposta e opções, ligações e pessoas mencionadas. Desmarcado, o grupo deixa de aparecer depois da lista, mas continua nos detalhes da mensagem (Alt+Enter).
+
+# Escrever e enviar mensagens
+Na caixa de escrita, Enter envia e Shift+Enter faz uma nova linha. Ctrl+Enter também envia.
+
+Para que só Ctrl+Enter envie e Enter faça uma nova linha, desmarque "Enter na caixa de digitar envia a mensagem", em Definições, Mensagens. A tecla de enviar também pode ser trocada em Atalhos, na função "Enviar a mensagem digitada".
+
+Esc fecha a conversa, e o que escreveu e não enviou fica guardado como rascunho.
+
+Para responder a uma mensagem, selecione-a e use Responder, no menu Mensagem (a tecla pode ter sido trocada em Atalhos). Esc cancela a resposta.
+
+Em grupos, escrever @ no começo da mensagem ou depois de um espaço abre a lista de membros para mencionar. Escreva para filtrar, e Enter escolhe.
+
+No WhatsApp, o primeiro item dessa lista é "Todos do grupo, @todos ou @all", que também aparece ao filtrar por "todos" ou "all". Escreve @todos na mensagem, e todos os membros do grupo são avisados. Escrever @todos ou @all à mão tem o mesmo efeito. A menção a todos aparece como @todos, no TeleZapp e no telemóvel. Em grupos com mais de 32 membros, o WhatsApp só deixa os administradores mencionarem todos. O Telegram não tem este recurso.
+
+Ctrl+V na caixa cola ficheiros copiados no Explorador ou imagens. Ficam à espera do Enter, e o texto da caixa, escrito antes ou depois da colagem, passa a ser a legenda. Esc remove a multimédia colada. Num áudio ou nota de voz, a legenda só existe no Telegram; no WhatsApp o texto vai como mensagem separada, depois da multimédia.
+
+Com uma conversa aberta, o botão "Iniciar chamada", depois de "Anexar e enviar ficheiro", pergunta se a chamada é de áudio ou de vídeo. Esc sai sem ligar. Se a conta não fizer vídeo, só aparece a chamada de áudio.
+
+# Ações numa mensagem
+A tecla Aplicações ou Shift+F10 abre o menu da mensagem selecionada.
+
+Editar: F2, se a mensagem de texto for sua e estiver dentro do prazo: 15 minutos no WhatsApp, 48 horas no Telegram. Enter guarda a edição e Esc cancela.
+Reencaminhar: Ctrl+Shift+E, para a mensagem selecionada ou as marcadas no modo de seleção. Escolha as conversas e contactos na janela de pesquisa. A multimédia tem de estar já transferida. Na lista, "O meu estado" aparece no topo: marcando-o, o conteúdo é publicado como estado (WhatsApp: texto, foto, vídeo e voz) ou história (Telegram: foto e vídeo), depois de uma confirmação. O que não cabe no estado é ignorado.
+
+Cuidado com o WhatsApp ao reencaminhar: o WhatsApp restringe contas que enviam muitas mensagens de uma vez, e isso já aconteceu a quem reencaminhou centenas. Por isso o TeleZapp envia uma de cada vez, com uma pausa de poucos segundos. Saem logo até 50 mensagens para uma mesma conversa, e uma mensagem para até 5 conversas de cada vez (o WhatsApp tolera bem muitas mensagens para uma só conversa, mas estranha a mesma mensagem a ir para várias). Se houver mais do que isso, ele pergunta antes e o resto fica numa fila e sai devagar, cerca de 4 por minuto (400 envios demoram mais de uma hora e meia). Pode continuar a usar o programa, inclusive em segundo plano, e pode reencaminhar outras mensagens: entram no fim da fila. A fila fica só na memória: se sair do TeleZapp, ele pergunta antes e descarta o que faltar. No Telegram não há fila.
+Copiar: Ctrl+C copia o texto da mensagem em foco. Ctrl+Shift+C copia o conteúdo dela: se a mensagem tem só um (a foto, o áudio, o texto, a ligação), copia diretamente; se tem mais de um, como foto com legenda e ligação, abre uma lista para escolher o que copiar. Se a multimédia ainda não foi transferida, o TeleZapp transfere e copia quando terminar. O menu de contexto tem um item de cópia para cada tipo de conteúdo.
+Copiar a transcrição ou descrição: no menu Mensagens, copia o texto que a IA fez da multimédia. Vem sem tecla; escolha uma em Definições, Atalhos.
+Responder em particular: no menu de contexto de uma mensagem de outra pessoa num grupo, abre a conversa particular com ela e cita a mensagem do grupo na resposta. É do WhatsApp.
+Eliminar: Delete, sempre a perguntar antes.
+
+# Afixar mensagens e silenciar participantes
+"Fixar ou desafixar a mensagem", no menu Mensagens e no menu de contexto, afixa a mensagem na conversa para todos, no WhatsApp e no Telegram.
+
+No WhatsApp, escolhe por quanto tempo: 24 horas, 7 dias ou 30 dias. Cada conversa tem no máximo 3 afixadas, e a mais antiga dá lugar à nova. Em grupos e canais, o serviço pode exigir que seja administrador.
+
+A mensagem afixada aparece com a marca "(afixada)". O botão "Mensagens fixadas", nos detalhes da conversa (Ctrl+I), lista as afixadas dessa conversa.
+
+Num grupo, "Filtrar mensagens deste participante", no menu de contexto de uma mensagem, deixa na lista só as mensagens dessa pessoa (as que já estão carregadas). Esc, ou "Mostrar todas as mensagens" no mesmo menu, volta ao normal. Sair da conversa também retira o filtro.
+Tópicos de respostas: em Definições, Mensagens, "Agrupar as respostas dos grupos em threads" (desligada por predefinição) faz a lista de um grupo mostrar só as mensagens que não respondem a outra. Cada uma que tem respostas diz quantas são; a tecla de abrir nela abre o tópico (a mensagem e todas as respostas, inclusive respostas a respostas) e a de fechar volta ao grupo: Enter e Esc, ou seta direita e seta esquerda com a navegação por setas ligada. No menu de contexto há também "Abrir o tópico" e "Fechar o tópico e voltar ao grupo". Uma resposta cuja mensagem original não está carregada continua a aparecer solta. As mensagens que chegam como resposta são avisadas com "num tópico" e aparecem ao abrir o tópico. Só muda o que vê no TeleZapp: no telemóvel a conversa continua igual. Com a navegação por setas, o Enter continua a fazer a ação de multimédia mesmo numa mensagem que tem respostas.
+
+Num grupo, "Silenciar participante", no menu de contexto de uma mensagem, esconde as mensagens dessa pessoa na lista desse grupo e retira os sons e avisos delas. Vale só neste computador: a pessoa e o grupo não ficam a saber, e as mensagens continuam guardadas.
+
+O botão "Participantes silenciados", nos detalhes do grupo (Ctrl+I), lista quem foi silenciado. Enter na pessoa volta a mostrar as mensagens dela, inclusive as anteriores. As mensagens ainda aparecem na pesquisa, na multimédia dos detalhes e na conversa guardada.
+
+# Reações, edições e mensagens eliminadas
+Quando alguém reage a uma mensagem, a reação aparece no fim da linha dela, por exemplo "reações: 👍 de Ana". Com mais de três, só a contagem, e os detalhes (Alt+Enter) listam todas.
+
+Se a reação for a uma mensagem sua, o TeleZapp também diz quem reagiu, com que emoji e o começo da mensagem. Esta fala pode ser desligada em Definições, categoria Avisos, "Dizer as reações às minhas mensagens".
+
+Para reagir, use Ctrl+Shift+G com a mensagem selecionada ou "Reagir..." no menu de contexto. Escolha um dos emojis da lista curta, "Outro emoji..." para procurar pelo nome ou "Retirar a minha reação".
+Para mudar os emojis da lista curta, use o último item, "Escolher as reações rápidas...", ou o botão "Reações rápidas..." em Definições, Mensagens. Na janela, Adicionar abre a pesquisa de emojis (Control Espaço marca vários), Delete remove, Alt com seta para cima ou para baixo muda a ordem, as setas para a esquerda e para a direita trocam o tom de pele, e Repor as originais volta à lista de origem.
+
+No WhatsApp, o que elimina no telemóvel também é eliminado aqui. Para manter uma cópia neste computador, marque "Manter no computador o que eu apagar no WhatsApp do telemóvel", em Definições, Privacidade.
+
+No sentido contrário, ao eliminar no TeleZapp, o WhatsApp também pode eliminar no telemóvel: ao eliminar mensagens e conversas, ao limpar a conversa de um grupo, ao sair de um grupo eliminando a conversa e na janela de limpeza, com a caixa "Apagar as mensagens também no telemóvel". Deixe o WhatsApp aberto no telemóvel para ele eliminar em conjunto; o TeleZapp pede isso antes de eliminar conversas e de limpar. Numa limpeza grande, as mensagens saem aos poucos, em segundo plano. Só a multimédia transferida e as mensagens temporárias vencidas saem apenas deste computador.
+
+Uma mensagem editada mostra o texto novo e termina com "(editada)". Uma mensagem eliminada para todos pelo autor passa a ser lida como "mensagem eliminada". Isso só vale para mensagens que o TeleZapp já tinha guardado.
+
+# Emojis
+Ctrl+ponto insere um emoji na mensagem e também no texto da janela Novo estado, que tem ainda o botão Inserir emoji. Escreva parte do nome, como fixe, coração ou bolo, desça com a seta e prima Enter.
+
+A pesquisa também encontra por sinónimos e termos equivalentes: "kkk" ou "gargalhada" encontram 😂 e 🤣, "aniversário" encontra 🎂 e "adeus" encontra 👋. Não precisa de acentos, o plural vale, e várias palavras reduzem o resultado, como rosto a chorar. Quem corresponde ao nome vem antes de quem corresponde só a um sinónimo.
+
+Na janela de emojis, a caixa Categoria mostra um grupo de cada vez (Caras e emoções, Pessoas e corpo, Animais e natureza, Comidas e bebidas, Viagens e lugares, Atividades, Objetos, Símbolos e Bandeiras), e pode pesquisar dentro da categoria. Ao escrever, Ctrl+Espaço marca vários emojis, Espaço marca e desmarca, Ctrl+A marca todos, Esc desfaz, e Enter insere todos os marcados pela ordem em que foram marcados.
+
+Nos emojis que têm tons de pele, como fixe, mão e pessoas, as setas para a esquerda e para a direita trocam o item pelo tom anterior ou pelo seguinte: primeiro o emoji sem tom, depois do mais claro ao mais escuro, e de volta ao início. O leitor de ecrã diz que tom ficou. Isto vale na lista curta de reações e na pesquisa de emojis, e Enter escolhe o que estiver no ecrã.
+
+# Corretor ortográfico
+Com texto na caixa de escrita, prima F7 ou use o menu Mensagens, "Verificar ortografia da mensagem".
+
+A janela diz a palavra com erro e o número de sugestões. Escolha uma na lista, ou escreva no campo "Trocar por", e prima Enter para trocar. Os outros botões trocam todas as iguais, ignoram a palavra, uma vez ou sempre, ou adicionam-na ao dicionário do Windows.
+
+O dicionário é o do idioma escolhido em Definições, categoria Mensagens; de fábrica, é o idioma do programa. A opção "Avisar de erros de ortografia ao enviar" pergunta antes de enviar uma mensagem com palavras erradas.
+
+# Enviar localização e contactos
+"Enviar a minha localização...", no menu Mensagens, envia o local onde o computador está para a conversa aberta, no WhatsApp e no Telegram. O TeleZapp diz a precisão e pede confirmação.
+
+Sem localizador, ou com a localização bloqueada no Windows, avisa e deixa escrever a latitude e a longitude. A posição vem do Windows, muitas vezes pelo Wi-Fi, e pode não ser exata. É um ponto fixo, não a localização em tempo real.
+
+Ao receber uma localização em tempo real no Telegram, a mensagem tem o botão "Ver localização em tempo real". A janela atualiza-se sozinha, diz a distância e a direção do movimento e tem "Abrir no mapa". A caixa "Falar o movimento" liga e desliga a fala. No WhatsApp, o movimento só aparece no telemóvel: o TeleZapp mostra o ponto de quando a localização foi enviada.
+
+"Enviar contactos...", no mesmo menu, envia cartões de contacto para a conversa aberta. Escreva para pesquisar na sua agenda e marque com Espaço quem vai no envio; só aparece quem tem telefone.
+
+Para quem não está na agenda, use "Digitar um contacto...": o nome e o telefone valem só para esse envio.
+
+No WhatsApp, os marcados vão juntos numa mensagem. No Telegram, vai uma mensagem para cada contacto.
+
+Mensagens agendadas: escreva a mensagem na caixa e use o botão "Agendar envio", logo depois do botão Enviar, ou "Agendar a mensagem digitada...", no menu Mensagem (Control Shift P). Na janela, confirme o texto e escolha a data e a hora. Nos dois campos, as setas para cima e para baixo escolhem: na data, um dia a cada toque (Page Up e Page Down, uma semana; nunca antes de hoje nem além de um ano); na hora, de quinze em quinze minutos (Page Up e Page Down, uma hora). O leitor de ecrã diz o valor novo, e a data vem com o dia da semana. Também pode escrever: a data como hoje, amanhã ou só os números (25122026, 251226 ou 2512 para o dia e o mês; só o dia, como 25, vale para o próximo dia 25), e a hora como 14:30 ou só os números (1430 ou 9).
+
+Também pode agendar fotos, vídeos, áudios, mensagens de voz e documentos: cole ou anexe os ficheiros como faria para enviar (ficam à espera na caixa) e use o mesmo comando. Na janela, o texto passa a ser a legenda e pode ficar vazio. Cada ficheiro é agendado para a mesma hora; a legenda vai no primeiro que a aceita (no WhatsApp, áudio e voz não têm legenda, por isso o texto vai como uma mensagem à parte). A resposta em curso e as menções também valem. Se algum ficheiro não puder ser agendado, os que já foram ficam agendados e o resto continua nos anexos.
+
+No Telegram, o servidor guarda a mensagem e envia-a à hora marcada, mesmo com o TeleZapp fechado e o computador desligado.
+
+O WhatsApp não guarda mensagens agendadas: é o TeleZapp que as guarda e envia à hora marcada. Por isso tem de estar aberto e ligado a essa hora. Se estiver fechado ou sem ligação, ao abrir avisa quantas passaram da hora e pergunta: Sim envia agora, Não descarta, Cancelar deixa na lista para decidir depois.
+
+"Mensagens agendadas...", no mesmo menu, lista as da conversa aberta, da mais próxima para a mais distante. Nela, "Mudar o horário" e "Cancelar o envio" (que pede confirmação). Um ficheiro agendado aparece com o tipo e o nome, como "foto (a.jpg): legenda". No WhatsApp, o TeleZapp guarda uma cópia do ficheiro até à hora de enviar, por isso ele pode ser apagado do computador depois de agendado.
+
+# Robôs do Telegram
+"Comandos do robô...", no menu Conversas e no menu de contexto da conversa, lista os comandos do robô da conversa, ou dos robôs do grupo, com a descrição de cada um. Ao escolher, o comando é enviado na conversa. Se houver algo escrito na caixa de mensagem, envie ou apague primeiro.
+
+A mesma lista traz o botão de menu do robô, as respostas do teclado dele e a política de privacidade, quando existem. Uma barra escrita na caixa vazia também mostra os comandos do robô.
+
+Os botões das mensagens de robôs aparecem depois da lista de mensagens, com Tab. A resposta do robô é dita, e o botão de copiar copia o texto.
+
+As aplicações de robô abrem numa janela própria do TeleZapp, com os botões da aplicação depois da página, alcançáveis com Tab. Se o Windows não tiver o componente WebView2, abrem no navegador.
+
+Partilhar o telefone, enviar a localização, entrar em sites e pagar pedem sempre a sua confirmação antes, e o pagamento mostra o valor. A localização vem do localizador do computador; sem ele, o TeleZapp avisa e deixa escrever a latitude e a longitude.
+
+As aplicações de robô podem pedir a biometria do Windows e a sua localização, sempre com a sua autorização. A localização não fica guardada.
+
+Se o vendedor pedir nome, telefone, e-mail ou morada, o TeleZapp abre uma janela com esses campos, já preenchidos com o que o Telegram tiver guardado.
+
+Os botões marcados "só na aplicação oficial" não funcionam no TeleZapp.
+
+# Abrir ligações do Telegram e do WhatsApp
+Ligações como t.me e wa.me abrem no TeleZapp quando há uma conta ligada do serviço.
+
+O TeleZapp também aparece entre as opções do Windows para abrir ligações tg:// e whatsapp://. Para que seja o escolhido, use Definições do Windows, Aplicações predefinidas. A opção "Oferecer o TeleZapp para abrir links do Telegram e do WhatsApp" fica em Definições, Sistema.
+
+Uma ligação com texto só preenche a caixa de mensagem: nada é enviado sem o mandar.
+
+# Pesquisa por critérios
+O botão "Pesquisa por critérios", entre o campo de pesquisa e o botão Sair, e o item com o mesmo nome no menu Busca abrem uma janela para encontrar mensagens guardadas neste computador.
+
+Cada critério tem uma caixa de verificação. Ao marcá-la, os campos dele ficam disponíveis, e só valem os critérios marcados. Todos os marcados valem em conjunto. Dentro de uma lista, basta uma opção, exceto em "Situação da conversa", "Características da mensagem" e "Mensagens enviadas", em que todas as marcadas têm de valer.
+
+Critérios:
+Texto: sem diferença entre maiúsculas e acentos, todas as palavras por qualquer ordem, ou só a frase exata. Vale para o texto, a legenda, o nome do ficheiro, a transcrição ou descrição feita por IA e as opções de uma sondagem.
+Serviço e conta.
+Tipo de conversa: pessoa, grupo, canal.
+Situação da conversa: arquivada, afixada, silenciada, com não lidas, bloqueada, com mensagens temporárias, só de leitura.
+Parte do nome da conversa.
+Tipo de mensagem: texto, foto, vídeo, voz, áudio, documento, autocolante, sondagem, outros.
+Características da mensagem: favorita, com multimédia, com ligação, com menção, é resposta, com reações, cita-o, editada, eliminada pelo remetente, áudio ouvido ou não ouvido, com botões, temporária, com transcrição ou descrição de IA.
+Quem enviou: o próprio ou outras pessoas, e parte do nome de quem enviou.
+Período: de e até, com dia, mês e ano.
+Duração de áudio, voz ou vídeo.
+Tamanho do ficheiro em MB.
+Estado das suas mensagens enviadas: enviada, entregue, lida, ouvida, falhou.
+
+Se uma foto, áudio, gravação ou ficheiro falhar, o menu de contexto da mensagem ganha, no topo, Tentar enviar de novo: o mesmo ficheiro vai outra vez, com a mesma legenda, sem gravar de novo. Vale enquanto o TeleZapp estiver aberto. O texto que falha volta para a caixa de escrita.
+
+Pesquisar mostra até 500 resultados na lista de baixo, das mais novas para as mais antigas, ou ao contrário, pela lista Ordem. Cada linha diz a conversa, o dia e a hora, a conta, quem enviou e um excerto.
+
+Enter, ou Ver na conversa, fecha a janela e abre a conversa na mensagem. Limpar critérios desmarca tudo. A janela lembra a última pesquisa ao abrir de novo.
+
+As conversas bloqueadas só entram na pesquisa depois de introduzir o código secreto na pesquisa de conversas. Para as esconder de novo, prima Esc na lista de conversas ou no campo de pesquisa; com os filtros personalizados, mudar de filtro também as esconde. Minimizar a janela esconde-as sempre. Em Definições, Privacidade, Conversas bloqueadas, duas opções escondem-nas sozinhas: ao sair da janela (quando muda para outro programa) e depois de alguns minutos sem premir nenhuma tecla no TeleZapp (5 por predefinição; 0 desliga).
+
+# Detalhes da conversa
+Ctrl+I abre os detalhes da conversa selecionada: pessoa, grupo ou canal. Esc volta de cada lista para a janela de detalhes.
+
+Numa conversa do WhatsApp que só mostra o telefone, o TeleZapp procura o nome na rede ao abrir os detalhes e, se o encontrar, põe-no logo na lista.
+
+A janela traz:
+Dados e utilização de espaço.
+Multimédia, com filtro por tipo.
+Transferir a multimédia que falta: avisa do que vai fazer e transfere de uma vez a multimédia da conversa que ainda não está neste computador, com barra de progresso, resumo no fim e Cancelar. Quando um ficheiro multimédia do WhatsApp expirou nos servidores, o TeleZapp pede ao telemóvel que o envie de novo. Para isso, deixe o WhatsApp aberto e online no telemóvel, que também tem de ter ainda o ficheiro. Se deixar de responder, por exemplo com o ecrã bloqueado, o TeleZapp avisa e espera: as transferências continuam sozinhas quando ele voltar, e o botão Cancelar continua a valer. Passados 30 minutos sem resposta, o que faltar fica de fora, e o resumo diz quantos são; basta usar o botão de novo.
+Membros e grupos em comum. Na lista de membros de um grupo, o botão "Movimentação dos últimos 60 dias" mostra quem entrou, saiu, foi adicionado ou removido, do mais novo para o mais antigo, com a data e a hora. São os avisos que o TeleZapp guarda na conversa do grupo. No WhatsApp, guarda-os quando acontecem com o programa aberto e também os lê do histórico que o telemóvel envia (na sincronização e em "Procurar mensagens que faltam"), por isso o que aconteceu com o programa fechado pode aparecer depois. Os avisos mais antigos só existem no telemóvel: o botão "Pesquisar no telemóvel", dentro dessa lista, pede ao telemóvel o histórico do grupo dos últimos 60 dias (pode demorar alguns minutos, com o telemóvel ligado e com internet), avisa quando termina, e o botão "Atualizar a lista" mostra o que chegou. O telemóvel só devolve até onde o histórico dele vai: se a conversa do grupo foi limpa no telemóvel, ou o histórico começa mais tarde lá, o que veio antes não aparece.
+As mensagens favoritas e as afixadas da conversa.
+Limpar a conversa: a janela de limpeza só dessa conversa.
+Para administradores de grupo do WhatsApp, as ferramentas de administração.
+
+Guardar o conteúdo da conversa, no menu de contexto da conversa ou em Conversas, grava um .zip com o texto das mensagens e a multimédia já transferida. Depois de escolher o ficheiro, o TeleZapp avisa que está a preparar o conteúdo e avisa de novo ao terminar. Entretanto, o título da janela mostra a preparação; pedir de novo nesse intervalo informa quanto já foi feito.
+
+# Abrir fotos, vídeos, áudios e documentos
+Numa mensagem com multimédia, Enter ou Ctrl+O abre o ficheiro dentro do TeleZapp. Se ainda não foi transferido, o TeleZapp transfere-o primeiro e diz o andamento pelo leitor de ecrã. Esc cancela. Ctrl+B transfere sem abrir.
+
+As fotos e os autocolantes aparecem numa janela com a descrição.
+
+Os áudios, mensagens de voz e vídeos em janela têm estes comandos:
+Espaço: reproduz e coloca em pausa.
+Seta para a direita: avança 5 segundos.
+Seta para a esquerda: recua 5 segundos.
+Shift mais seta: 30 segundos.
+Home: volta ao início.
+Esc: fecha.
+
+Os textos pequenos são mostrados na própria janela. Os outros documentos têm o botão Abrir com o programa do Windows, que é a única forma de sair do TeleZapp; o ficheiro continua na pasta do programa.
+
+Quando termina a transferência de um documento que pediu, abre uma janela com Abrir, Ver na pasta, Guardar e Fechar. Esc fecha.
+
+Em Mensagens, "Guardar a multimédia num ficheiro" grava o ficheiro onde escolher, sem mexer na área de transferência.
+
+O Enter numa mensagem multimédia pode ser configurado em Definições, Multimédia: abrir ou reproduzir, só transferir, ou transcrever, descrever ou converter com a inteligência artificial. No menu de contexto da mensagem, essa ação é o primeiro item.
+
+# Ouvir áudios e mensagens de voz
+A predefinição é só reproduzir, sem abrir janela: Enter de novo na mesma mensagem coloca em pausa e continua, e Esc para o áudio. Se preferir o leitor em janela, com avançar, recuar e posição, mude em Multimédia, "Ao reproduzir um áudio". Os formatos que o TeleZapp não reproduz sozinho, como m4a, abrem sempre a janela.
+
+Quando um áudio termina, por predefinição o seguinte da conversa é reproduzido logo a seguir, transferindo-o antes, se for preciso. O leitor de ecrã diz "Próximo áudio" com o nome de quem enviou. Esc para tudo.
+
+Em Multimédia, "Sequência de áudios" oferece três comportamentos:
+Tocar todos os áudios da conversa em sequência: é a predefinição e ignora as mensagens que não são áudio.
+Tocar só os áudios seguidos: para na primeira mensagem que não for áudio. Com três áudios, um texto e mais dois áudios, reproduz os três primeiros e para antes do texto.
+Parar quando o áudio terminar.
+
+A sequência só vale para o modo sem janela.
+
+# Velocidade do áudio
+Os áudios e mensagens de voz são reproduzidos de 0,25x até 3x sem mudar o tom da voz. A mudança vale de imediato, até para o áudio que está a tocar, e o leitor de ecrã diz, por exemplo, "Velocidade 1,5x".
+
+Em Multimédia:
+Áudio mais rápido: Ctrl+Shift+Seta para cima.
+Áudio mais lento: Ctrl+Shift+Seta para baixo.
+Velocidade normal: Ctrl+Shift+0.
+Escolher a velocidade do áudio: abre uma lista.
+
+No leitor em janela, os botões Mais rápido e Mais lento e as teclas + e - fazem o mesmo.
+
+# Volume do áudio
+O volume das mensagens de voz muda de 5 em 5% e fica guardado para as seguintes. Em Multimédia:
+Aumentar o volume das mensagens de voz em 5%.
+Diminuir o volume das mensagens de voz em 5%.
+Estes dois não vêm com tecla: escolha as suas em Definições, Atalhos, categoria Multimédia. O leitor diz o volume, por exemplo "Volume 35%".
+
+No leitor com janela, a barra Volume faz o mesmo; as setas para cima e para baixo ajustam-na quando tem o foco. O volume escolhido vale também da próxima vez que abrir um vídeo ou áudio.
+
+Para recuar e avançar no áudio que toca em segundo plano:
+Ctrl+Shift+Seta para a esquerda e para a direita: 5 segundos.
+Ctrl+Shift+Page Up e Page Down: 30 segundos.
+
+O leitor de ecrã diz em que ponto o áudio ficou.
+
+O passo é ajustável em Multimédia, "Quanto muda a velocidade de cada vez": de 0,25 em 0,25 (0,25x a 3x), de 0,5 em 0,5 (0,5x a 3x) ou de 1 em 1 (1x, 2x e 3x). Ao mudar o passo, a velocidade vai para o valor mais próximo que ele permite.
+
+A velocidade vale para todos os áudios e fica guardada. Em vídeos, e em áudios que abrem pelo leitor do Windows, como m4a, o tom pode acompanhar a velocidade.
+
+# Transferir sozinho ou a pedido
+No menu Multimédia, escolhe: transferir só quando abrir, ou automaticamente ao receber, até um limite de tamanho que define: 5, 10, 20, 50 ou 100 MB.
+
+A multimédia maior que o limite de confirmação pergunta antes de transferir.
+
+"Ver quanto espaço ocupa a multimédia" diz o total.
+
+# Dispositivos de som
+Em Multimédia, "Dispositivos de som (saída e microfone)" abre uma janela com três listas. O mesmo botão fica em Definições, na categoria Multimédia. Cada uma começa por "Predefinição do Windows", que segue o que o Windows estiver a usar.
+
+Saída de som: altifalantes ou auscultadores.
+Microfone.
+Saída dos sons de aviso do TeleZapp: mensagem nova, enviada, toque de chamada, bips e os ficheiros de som que escolheu em Sons. Por exemplo, para os ouvir num altifalante e deixar os áudios e a chamada nos auscultadores.
+
+Ao dar OK, a escolha vale para reproduzir áudios e mensagens de voz, para Gravar do microfone, para Gravar som do computador, que capta a saída escolhida, e para as chamadas de voz. Fica guardada.
+
+Durante uma chamada, a mesma janela ou as listas da janela da chamada trocam o dispositivo de imediato.
+
+Se o dispositivo escolhido for desligado, o TeleZapp volta a usar a predefinição do Windows. Este item nasce sem atalho de teclado; para lhe dar um, use Definições, Atalhos.
+
+# Enviar ficheiros
+Com uma conversa aberta, depois do botão Enviar há três botões: Anexar e enviar ficheiro, Gravar do microfone e Gravar som do computador.
+
+Anexar e colar seguem regras diferentes.
+
+Anexar e enviar ficheiro (Ctrl+Shift+A) abre a janela de ficheiros do Windows e envia de imediato. Todo o ficheiro vai como documento, tal como está: foto, vídeo e áudio chegam como ficheiro para transferir e abrir.
+
+Colado na caixa com Ctrl+V, o ficheiro vai como multimédia:
+Foto JPG, PNG e WEBP e vídeo MP4, MOV, M4V e 3GP vão como estão.
+BMP e GIF parado passam a PNG.
+WAV e FLAC passam a áudio Ogg/Opus, porque o WhatsApp não reproduz esses formatos.
+Quando não é possível converter, como HEIC, GIF animado ou vídeo MKV, uma janela avisa que o ficheiro será enviado como documento.
+
+O limite é 2 GB. Se a caixa de escrita tem texto, ele vai como legenda de foto, vídeo e documento. Os vídeos em HEVC (H.265) são enviados, mas o TeleZapp avisa que podem não ser reproduzidos em todos os telemóveis.
+
+Enquanto envia, a mensagem aparece como "a enviar" na lista. Ao terminar, o TeleZapp toca o som de enviada; se falhar, diz o motivo. A multimédia enviada fica guardada no programa e abre sem transferir.
+
+Com uma resposta em curso, a multimédia enviada cita a mensagem respondida.
+
+# Gravar voz e som
+Há duas formas de gravar.
+
+Gravações longas: depois de parar uma gravação com mais de 20 segundos, o TeleZapp diz "A preparar a gravação" e converte o áudio em segundo plano, sem bloquear a janela. Na gravação pelo atalho, a voz sai sozinha para a conversa onde parou; na janela de gravação, os botões Enviar e Ouvir aparecem quando termina. Descartar durante a preparação apaga o que ficar pronto.
+
+Pelo atalho, uma pressão começa a gravar, depois de um bip, e a pressão seguinte para e envia logo a nota de voz, sem janela. Esc descarta.
+Ctrl+Shift+M: microfone.
+Ctrl+Shift+S: som do computador.
+Ctrl+Shift+B: som do computador e microfone em conjunto.
+
+Pelo botão, com Enter ou Espaço em Gravar do microfone ou Gravar som do computador, ou pelos itens "numa janela" do menu Multimédia, abre uma janela para controlar a gravação.
+
+A janela abre pronta, com o foco em Gravar. A gravação só começa quando prime Enter nele, depois de um bip.
+A gravar: o foco fica em Parar de gravar, e o botão Pausar passa a Continuar. O trecho da pausa não entra na gravação.
+Depois de parar: Enviar, Ouvir, Gravar de novo, que volta ao início sem começar sozinho, e Descartar.
+Esc descarta a qualquer momento.
+
+Gravar do microfone usa o microfone escolhido em Dispositivos de som. Gravar som do computador capta tudo o que a saída de som está a reproduzir: um vídeo, uma chamada e também a fala do leitor de ecrã.
+
+Na janela do som do computador, a caixa "Gravar também o microfone" já vem marcada; isso muda em Definições, Multimédia. O que o computador reproduz e o que diz entram juntos na mesma mensagem de voz, e pode ligar e desligar o microfone até durante a gravação. Se o computador não tem microfone, o TeleZapp avisa e grava só o som.
+
+Se a gravação sair quase em silêncio, o TeleZapp avisa antes de a enviar. Vai como mensagem de voz, em Ogg/Opus.
+
+# Chamadas de voz
+As chamadas são feitas em conversas com uma pessoa, não em grupos nem canais; nestes, o botão Iniciar chamada fica escondido. Para a conversa de voz de grupos e os diretos de canais do Telegram, veja a secção Conversa de voz e diretos (experimental), mais abaixo. Use auscultadores, para a voz da outra pessoa não voltar pelo microfone.
+
+Ligar: abra ou selecione uma conversa e use Chamadas, Ligar para esta conversa (Ctrl+Shift+L). O TeleZapp diz "A ligar a" e o nome, toca um som grave de espera e abre a janela da chamada, com o foco em Desligar. Quando a pessoa atende, ouve-se um som de ligação estabelecida e a fala diz "Ligado a" o nome. Se ela não atender, recusar ou estiver ocupada, o TeleZapp diz o que aconteceu e a janela fica com o botão Fechar.
+
+Receber: o TeleZapp diz "Chamada de" e o nome, toca um som repetido e abre uma janela com o foco no botão Atender. Enter atende e Esc recusa; Tab vai para Recusar. Se estiver noutra chamada, a nova é recusada sozinha. Ao atender, o som demora alguns segundos a chegar: o TeleZapp diz "Atendida. A estabelecer a comunicação" e, enquanto não liga, lembra com "Ainda a estabelecer a comunicação" duas vezes; ao ligar, diz "Ligado a" e o nome.
+
+Durante a chamada, a janela tem os botões Silenciar o microfone, que passa a Ativar o microfone, Tempo de chamada, que diz há quanto tempo falam, e Desligar, além das listas Microfone e Saída de som, que valem de imediato.
+
+Esc não desliga uma chamada que já começou, para não a terminar sem querer: só lembra do botão Desligar.
+
+# Chamadas em grupo do WhatsApp (experimental)
+São recursos experimentais: ainda não sabemos se funcionam bem em todos os computadores e contas, e podem mudar ou sair do TeleZapp nas próximas versões se o desempenho não for satisfatório. Cada um tem a sua caixa, desligada, em Definições, Recursos experimentais, e marcar qualquer uma abre um aviso que só fecha com OK.
+
+Chamadas em grupo do WhatsApp: nas conversas de grupo, o botão Iniciar chamada em grupo (e Ligar para esta conversa, no menu Chamadas) liga para todos os membros. O WhatsApp só o permite em grupos de até 32 participantes, e o TeleZapp avisa quando o grupo passa disso. A chamada é só de voz. Uma chamada em grupo que chega toca com o nome do grupo, e a janela da chamada mostra a lista Pessoas na chamada, com quem entrou e quem foi convidado e ainda não entrou; em grupos de até 15 pessoas, o TeleZapp diz quando alguém entra ou sai. Sem a caixa marcada, uma chamada em grupo que chega toca como antes.
+
+Entrar em chamadas em grupo que já começaram: quando chega o convite de uma chamada em grupo, mesmo que não atenda, o TeleZapp guarda-o, e enquanto ela durar o botão da conversa do grupo passa a Entrar na chamada em andamento. Só vale para chamadas cujo convite chegou com o TeleZapp aberto. Antes de entrar, confirma com o WhatsApp se a chamada ainda existe.
+
+Adicionar participantes: com uma chamada em curso, o botão Adicionar participantes (ou o item do menu Chamadas) abre uma lista para marcar quem convidar. Numa chamada em grupo, aparecem os membros do grupo que ainda não entraram; quem já foi chamado e não entrou é chamado de novo. Numa chamada individual, aparecem os seus contactos guardados, e a chamada passa a ter várias pessoas, como no WhatsApp. Depois, o TeleZapp diz quem foi convidado e quem não foi possível convidar.
+
+# Segunda chamada com outra em curso
+Vem ligado. Para desligar, desmarque a caixa "Aviso de segunda chamada (chamada em espera)", em Definições, Multimédia. Vale para o WhatsApp e para o Telegram.
+
+Com a caixa desmarcada, uma chamada que chega com outra em curso é recusada em silêncio, como antes. Com a caixa marcada (a predefinição), o TeleZapp toca o aviso, diz quem está a ligar e abre a janela Segunda chamada, com os botões Encerrar e aceitar, Recusar e Fechar. O foco começa em Recusar.
+
+Recusar mantém a chamada atual e recusa a nova. Encerrar e aceitar desliga a chamada atual e atende a nova, do mesmo tipo (voz ou vídeo). Não há possibilidade de pôr a primeira em espera: ao trocar, ela termina.
+
+Com a segunda chamada a tocar, os atalhos globais mudam de sentido: o de atender faz Encerrar e aceitar e o de recusar recusa só a nova, sem desligar a que está em curso. Fechar a janela não decide nada: a chamada continua a tocar e os atalhos continuam a valer. Se quem ligou desistir, o aviso di-lo. Se a chamada atual terminar antes da sua escolha, a segunda passa a tocar como uma chamada comum.
+
+Só fica uma chamada em espera de cada vez; uma terceira é recusada. Não vale durante uma conversa de voz do Telegram nem para chamadas em grupo.
+
+# Conversa de voz e diretos do Telegram (experimental)
+É um recurso experimental: ainda não sabemos se funciona bem em todos os computadores e contas, e pode mudar ou sair do TeleZapp nas próximas versões se o desempenho não for satisfatório. Fica desligado até marcar a caixa "Conversa de voz de grupo e diretos de canal do Telegram", em Definições, Recursos experimentais. Ao marcar qualquer caixa desta categoria, uma janela avisa que o recurso é experimental e só fecha com o botão OK.
+
+Com a caixa marcada, num grupo ou canal do Telegram o botão Iniciar chamada passa a Entrar na conversa de voz. O mesmo vale pelo menu Chamadas, Entrar na conversa de voz ou no direto desta conversa. Por predefinição, o TeleZapp só entra numa conversa de voz que já existe e, se não houver nenhuma, avisa. Para criar uma, veja a caixa Poder iniciar uma conversa de voz, mais abaixo.
+
+Entra com o microfone silenciado. A janela tem a lista de Participantes, com o estado de cada um (silenciado, microfone aberto ou mão levantada), e os botões Abrir o microfone, Levantar a mão, Tempo na conversa de voz, Sair da conversa de voz e Ocultar a janela, além das listas Microfone e Saída de som. Se o administrador não libertou a sua fala, use Levantar a mão para pedir a vez. Em conversas de voz pequenas (até 15 pessoas), o TeleZapp diz quando alguém entra, sai ou levanta a mão. Quem está a falar aparece no topo da lista com a palavra "falando", e o botão Quem está a falar (ou o item do menu Chamadas) diz os nomes.
+
+Nos diretos de canal só ouve: não há microfone nem mão levantada. Esc esconde a janela com a conversa de voz em curso (Ctrl+Shift+O, Mostrar a janela oculta, traz a janela de volta); para sair, use o botão Sair da conversa de voz. Não pode estar numa chamada e numa conversa de voz ao mesmo tempo.
+
+Quem fala na conversa de voz pode enviar também a câmara, o ecrã e o som do computador, com os mesmos botões e escolhas da janela da chamada (Ligar a câmara, Partilhar o ecrã, Partilhar o som do computador). Nos diretos de canal não há nada a enviar: só ouve. Se o administrador não libertou a sua fala, esses botões avisam e não fazem nada. Enviar a câmara ou o ecrã não abre o seu microfone: continua silenciado até o abrir.
+
+A caixa "Poder iniciar uma conversa de voz em grupos e canais do Telegram" (também desligada) liga, no menu Chamadas, o item Iniciar uma conversa de voz nesta conversa. Cria uma conversa de voz onde não há nenhuma, o que avisa os membros do grupo ou canal; por isso o TeleZapp pergunta sempre antes, e só os administradores conseguem. Se já houver uma conversa de voz, o item apenas entra nela.
+
+Outras duas caixas da mesma categoria, também desligadas: "Avisar conversas de voz e diretos que começam nas suas conversas" faz o TeleZapp dizer o aviso quando uma conversa de voz ou um direto começa num grupo ou canal e põe "conversa de voz em curso" ou "direto em curso" na linha da conversa, na lista, enquanto durar (ao abrir o TeleZapp, a marca vale para o que já estava em curso). "Mostrar o vídeo e o ecrã partilhado das conversas de voz e diretos" pede ao Telegram também a imagem e mostra-a na janela da conversa de voz; gasta mais do computador e da internet e vale da próxima vez que entrar.
+
+Com a janela principal em foco, os mesmos comandos estão em Chamadas:
+Mostrar a janela da chamada: Ctrl+Shift+J.
+Silenciar ou ativar o microfone: Ctrl+Shift+K.
+Dizer há quanto tempo a chamada dura.
+Desligar: Ctrl+Shift+H.
+
+Fechar o TeleZapp com uma chamada aberta pede confirmação.
+
+O som de chamada pode ser desligado em Definições, categoria Sons, desativando os eventos "toque de chamada recebida" e "tom de chamada feita". A fala continua a avisar. Se escolher um ficheiro para o toque recebido, é reproduzido inteiro antes de repetir; os bips predefinidos continuam ao ritmo de sempre.
+
+# Chamadas de vídeo
+No WhatsApp e no Telegram, em conversas com uma pessoa, Chamadas, "Ligar com vídeo" liga com a sua câmara ligada. Vem sem tecla de origem; dê-lhe uma em Definições, Atalhos.
+
+Quando alguém liga por vídeo, o TeleZapp diz "Videochamada de" e o nome. Atender começa só com o áudio e o vídeo da outra pessoa: a sua câmara fica desligada, a não ser que a opção "Ligar a câmara ao atender uma chamada de vídeo" (Definições, Multimédia) esteja marcada.
+
+Durante a chamada, a janela tem o botão da câmara (Ligar a câmara, Desligar a câmara ou, numa chamada só de voz, "Passar para vídeo (ligar a câmara)"), a lista Câmara e, quando a outra pessoa envia vídeo, uma imagem dela. O mesmo comando existe em Chamadas, "Ligar ou desligar a câmara".
+
+O leitor de ecrã diz quando a chamada passa a vídeo e quando a outra pessoa liga ou desliga a câmara. Se ela pedir para passar a chamada a vídeo, o TeleZapp aceita, com a sua câmara como estava.
+
+O vídeo usa até 640 por 360 pontos e de 10 a 15 imagens por segundo. No Telegram, se o outro lado ficar alguns segundos sem enviar imagem, o TeleZapp entende que desligou a câmara. Ainda não existem chamadas de vídeo em grupo.
+
+# Partilhar o ecrã e o som do computador na chamada
+No WhatsApp e no Telegram, durante uma chamada, a janela da chamada ganha os botões "Partilhar o som do computador" e "Partilhar o ecrã" (o segundo, nas contas que fazem vídeo). Os mesmos comandos estão no menu Chamadas e podem ter tecla própria em Definições, Atalhos.
+
+Partilhar o som do computador envia à outra pessoa o que toca no computador, juntamente com o seu microfone. O microfone continua a valer: o botão Silenciar o microfone cala-o sem parar o som do computador. No Windows 10 (versão 2004 em diante) e no Windows 11, o TeleZapp capta o som de todos os programas menos o dele próprio. Assim, a voz da outra pessoa e os avisos do próprio TeleZapp nunca vão para a chamada, e ela não ouve a própria voz de volta. Num Windows mais antigo, capta a saída escolhida na lista "Saída de som do computador a partilhar" e retira do que sai a voz da outra pessoa por processamento de áudio, que é menos exato; usar uma saída diferente da que reproduz a chamada evita o problema. Atenção: todos os outros programas entram, inclusive a fala do leitor de ecrã.
+
+Partilhar o ecrã envia o ecrã escolhido na lista "Ecrã a partilhar" no lugar da câmara. Por predefinição, o som do computador vai junto; a caixa "Ao partilhar o ecrã, partilhar também o som do computador" muda isso. A outra pessoa vê o ecrã como um vídeo comum, de até 640 por 360 pontos, por isso os textos pequenos podem ser difíceis de ler. Partilhar o ecrã desliga a câmara, e ligar a câmara para a partilha do ecrã.
+
+# Gravar a chamada
+No WhatsApp, durante a chamada, o TeleZapp grava as duas vozes: a sua e a da outra pessoa. Só pode começar a gravar depois de a chamada ligar. Há três formas: o botão "Gravar a chamada" na janela da chamada (passa a "Parar de gravar a chamada"), o item "Gravar ou parar de gravar a chamada" do menu Chamadas (Ctrl+Shift+Y) e, para gravar desde o primeiro "está?", "Ligar e gravar a conversa desde o início" e "Atender e gravar a chamada que está a tocar" (também o botão Atender e gravar), no menu Chamadas. O leitor de ecrã diz "A gravar a chamada." ao começar e, ao terminar, onde ficou o ficheiro. Desligar a chamada enquanto grava guarda a gravação sozinha.
+
+Em Definições, Multimédia, no botão "Chamadas de voz e vídeo": "Ao gravar uma chamada, guardar em" (estéreo, consigo à esquerda e a outra pessoa à direita, o que ajuda a separar as vozes; ou mono, com as duas juntas), "Formato da gravação da chamada" (M4A, compacto, uma hora fica em cerca de 20 a 30 MB; ou WAV, sem compressão, com 115 MB por hora em mono e o dobro em estéreo), "Pasta das gravações de chamadas" (vazia: a pasta dos ficheiros guardados, se houver, senão a pasta gravacoes_de_chamadas dentro dos dados do TeleZapp) e "Tocar bips ao começar e ao terminar de gravar uma chamada" (desligada de origem; três bips a subir e três a descer, que podem ser trocados em Definições, Sons).
+
+Para atender já a gravar sem abrir a janela, serve também um atalho global (que funciona em qualquer programa): em Definições, Atalhos, escolha uma tecla para "Atender e já gravar a chamada que está a tocar". Não vem com tecla de origem.
+
+Avise sempre a outra pessoa de que está a gravar: as leis sobre gravar conversas mudam de país para país, e cada um responde pelo que grava.
+
+# Sondagens
+Uma sondagem aparece na lista de mensagens assim: "sondagem: pergunta, 3 opções, 5 votos, o seu voto: Sexta (Enter para ver e votar)".
+
+Enter na sondagem, ou Mensagens, "Ver e votar na sondagem", abre uma janela com a pergunta, a lista de opções com os votos e a percentagem de cada uma, e os botões Votar, Retirar o meu voto, Atualizar, Ver quem votou e Fechar.
+
+Marque a opção com Espaço e prima Votar. Numa sondagem de uma só resposta, marcar uma desmarca a outra. Nas de várias respostas, o limite é o da própria sondagem.
+
+No WhatsApp, o resultado é a soma dos votos que o TeleZapp recebe. Os votos dados com o TeleZapp fechado chegam quando ele volta a ligar e entram na contagem. Os votos de sondagens que chegaram antes do emparelhamento, ou que o WhatsApp já não guarda, não é possível lê-los, e a contagem pode ficar menor que a do telemóvel.
+
+No Telegram, o resultado vem do próprio serviço, que só mostra os números depois de votar. "Ver quem votou" só mostra nomes nas sondagens que não são anónimas.
+
+Para criar, com a conversa aberta, use Novo, "Nova sondagem...". Escreva a pergunta, escreva cada opção e prima Enter para a acrescentar à lista.
+WhatsApp: de 2 a 12 opções.
+Telegram: de 2 a 10 opções.
+Cada opção tem até 100 letras, e a pergunta, até 255.
+
+Remover retira a opção selecionada, e Mover para cima e para baixo mudam a ordem. "Permitir várias respostas" deixa cada pessoa marcar mais de uma opção. No Telegram, "Votos anónimos", ligado de início, esconde quem votou, e nos canais as sondagens são sempre anónimas. O botão Criar só fica disponível com a pergunta e as opções válidas.
+
+# Nova mensagem e contactos
+Novo, Nova mensagem pergunta só para quem; a conta aparece se houver mais de uma. Escreva um nome para pesquisar nos contactos e conversas, um telefone ou um @utilizador do Telegram, e escolha na lista com Enter.
+
+O telefone vai no formato internacional, como +351 912 345 678. No Brasil, também serve só o DDD e o número, e o TeleZapp põe o +55.
+
+O TeleZapp abre a conversa e leva-o à caixa de escrita. A mensagem escreve-se e envia-se como qualquer outra.
+
+A caixa Mostrar, acima do campo Para, escolhe o que a lista traz: contactos, conversas e grupos, que é a predefinição, só contactos, só conversas ou só grupos. Os grupos de que a conta faz parte aparecem mesmo sem conversa guardada. Nova chamada usa a mesma escolha, só com pessoas, e liga logo.
+
+Em Contactos, Gerir contactos há um campo de pesquisa no topo. Escreva parte do nome ou do telefone, sem se preocupar com acentos ou maiúsculas. A seta para baixo leva ao primeiro contacto encontrado.
+
+A caixa "Ocultar contactos duplicados" esconde as repetições, inclusive a mesma pessoa em várias contas: o mesmo telefone, ou o mesmo nome quando uma das cópias não tem telefone. Vale também em Nova mensagem e Nova chamada e pode ser mudada em Definições, Interface.
+
+A caixa "Obter os contactos das contas ao abrir o TeleZapp" vem marcada. Ao ligar cada conta, o TeleZapp copia para a agenda os contactos que ela já tem, sem mudar o nome de quem já nomeou aqui, para as conversas aparecerem com o nome e não com o número. Marcá-la na janela Contactos também traz os contactos de imediato. Desmarcada, só entram os que adicionar.
+
+# Bloquear e desbloquear
+Numa conversa com uma pessoa, use Contactos, "Bloquear ou desbloquear a pessoa desta conversa", ou o item "Bloquear ou desbloquear" no menu de contexto da conversa. O TeleZapp verifica se ela já está bloqueada, pergunta e faz o contrário do que está hoje.
+
+O bloqueio vale na própria conta do WhatsApp ou do Telegram, e por isso também no telemóvel e nos outros dispositivos: a pessoa deixa de poder enviar-lhe mensagens ou ligar-lhe.
+
+Contactos, Contactos bloqueados abre a lista de quem bloqueou, juntando as suas contas.
+Desbloquear ou Enter: desbloqueia a pessoa escolhida.
+Bloquear alguém: bloqueia pelo nome, telefone ou @utilizador.
+Atualizar: lê a lista de novo.
+
+Só as pessoas podem ser bloqueadas, não os grupos nem os canais.
+
+# Pesquisa global no Telegram
+O item "Pesquisa global no Telegram", no menu Busca, procura no Telegram inteiro: pessoas, grupos e canais, mensagens de todas as suas conversas (também as que não estão neste computador) e publicações públicas de canais. Cada pesquisa traz até 50 mensagens e 50 publicações e, de pessoas, grupos e canais, os que o Telegram enviar de uma vez.
+
+Os botões Abrir, Entrar no grupo ou canal, Ver mais e Fechar ficam depois da lista. "Ver mais" (Alt+M) pede a página seguinte de mensagens e publicações e acrescenta-a ao fim da lista, quantas vezes quiser, até o Telegram não ter mais. As pessoas, grupos e canais só vêm na primeira pesquisa. Mudar o texto na janela não muda o que "Ver mais" continua: para isso, prima Pesquisar. Com um resultado aberto, Esc volta à janela, com a lista como estava.
+
+# Pesquisar canais do WhatsApp
+O item "Pesquisar canais do WhatsApp", no menu Busca, abre uma janela que procura canais no diretório do WhatsApp, inclusive os que ainda não segue. Só aparece com uma conta do WhatsApp.
+
+Escreva o texto e use Enter, ou deixe o texto vazio para ver uma lista do diretório: recomendados, em alta, populares ou novos. A categoria (notícias, desporto, entretenimento e outras) restringe a pesquisa e as listas. Cada resultado diz o nome, se é verificado, quantos seguidores tem, se já o segue e o começo da descrição.
+
+Os botões de ação ficam depois da lista: Seguir o canal, Ver mais (Alt+M), Copiar o link e Fechar. O botão "Ver mais" pede ao WhatsApp a página seguinte da mesma pesquisa e acrescenta os canais novos ao fim da lista, com a seleção no primeiro deles. Pode premir as vezes que quiser, até o WhatsApp não ter mais nada. A lista de recomendados vem numa só página; as listas Em alta, Populares e Novos e a pesquisa por texto têm mais páginas. Mudar o texto ou a categoria na janela não muda a pesquisa que "Ver mais" continua; para isso, prima Pesquisar.
+
+Enter num resultado, ou o botão Seguir o canal, pede confirmação e depois segue o canal: ele entra na lista de conversas. "Copiar o link" copia o endereço do canal para a área de transferência. A confirmação pode ser desligada em Definições, Interface, Confirmações, na caixa de perguntar antes de entrar ou sair de grupos e canais.
+
+# Criar grupos, canais e comunidades
+Em Novo, Novo grupo, Novo canal e Nova comunidade abrem uma janela para a conta, o nome e a descrição. A conta só aparece se mais do que uma puder criar aquilo.
+
+No grupo há também os participantes, opcionais: telefones no formato internacional, como +351 912 345 678, ou @utilizadors, separados por vírgulas. No Telegram, há a caixa "Dividir o grupo em tópicos".
+
+Depois de criar, o TeleZapp abre a conversa nova.
+
+O WhatsApp cria grupos, canais e comunidades, com um nome de até 25 letras no grupo e na comunidade. O Telegram cria grupos e canais, e não tem comunidades.
+
+O canal começa sem participantes: a ligação para convidar fica em Detalhes da conversa.
+
+# Grupos do Telegram com tópicos
+Aparecem na lista como uma só conversa, com as não lidas de todos os tópicos somadas.
+
+Ao abrir o grupo, o TeleZapp pergunta o tópico. O Geral é um deles, e cada um diz quantas mensagens não lidas tem. Abre só as mensagens desse tópico, e o que escrever vai para ele.
+
+Esc dentro de um tópico volta à lista de tópicos do grupo, sem sair dele, e Esc ali fecha o grupo.
+
+Um tópico fechado passa a conversa só de leitura. Ainda não é possível criar ou mudar o nome de tópicos por aqui.
+
+# Ferramentas de grupo
+Nos detalhes de um grupo (Ctrl+I), há para qualquer participante o botão "Ver a foto do grupo", que transfere a foto atual e a abre no programa de imagens do Windows. Se o grupo não tem foto, o WhatsApp responde da mesma forma que quando ela está escondida, e o TeleZapp diz isso.
+
+Para administradores, há nos detalhes o botão "Pedidos de entrada", e "Administrar grupo" traz "Trocar a foto do grupo", "Link de convite e QR Code" e "Pedidos de entrada".
+
+Pedidos de entrada: quando o grupo exige aprovação, quem pede para entrar fica numa lista com o nome, o telefone e o dia e a hora do pedido, do mais antigo para o mais novo. Escolha um ou mais, com Ctrl ou Shift, e use Aprovar ou Recusar; Recusar pergunta antes. Atualizar lê a lista de novo.
+
+Trocar a foto: escolha uma imagem JPG, PNG, BMP ou WebP. O TeleZapp recorta-a em quadrado pelo centro, no tamanho comum dos serviços, e pergunta antes de trocar. Se o grupo estiver restringido aos administradores, só eles conseguem.
+
+Link de convite e QR Code: a janela mostra a ligação e o QR Code, com Copiar o link, Guardar o QR Code, um ficheiro PNG para enviar a alguém, e Trocar por um link novo, que invalida o antigo, depois de uma pergunta. A ligação nova fica logo copiada.
+
+Entrar num grupo através de ligação: Novo, Entrar num grupo através de ligação pede a ligação de convite (chat.whatsapp.com/...), mostra o nome do grupo, quantos membros tem e a descrição, e pergunta se é para entrar. Se o grupo exigir aprovação, o pedido é enviado e um administrador decide. Não há atalho por predefinição; pode atribuir um em Definições, Atalhos.
+
+Adicionar uma pessoa a um grupo: nos detalhes de uma conversa com uma pessoa, no WhatsApp, o botão "Adicionar a um grupo" lista os grupos que administra e adiciona a pessoa ao que escolher.
+
+Entrada, adição de membros e histórico (WhatsApp): na janela Administrar grupo, a caixa "Quem entra pelo convite precisa da aprovação de um administrador" liga ou desliga a aprovação (os pedidos aparecem em "Pedidos de entrada"), e a lista "Quem pode enviar o histórico de mensagens a quem entra no grupo" escolhe entre todos os membros e só os administradores. Se o WhatsApp não informar o estado do histórico, a lista mostra "Não informado pelo WhatsApp". A lista "Quem pode adicionar membros ao grupo" escolhe entre todos os membros e só os administradores.
+
+# Fotos de contactos e grupos
+Numa conversa com uma pessoa, os detalhes (Ctrl+I) têm, no WhatsApp e no Telegram, o botão "Ver a foto do contacto". Transfere a foto de perfil e abre-a no programa de imagens do Windows.
+
+Ao lado de cada botão de foto há "Descrever a foto do contacto" ou "do grupo". O TeleZapp transfere a foto, envia-a aos fornecedores de inteligência artificial de imagem, pela ordem que escolheu em Definições, Inteligência artificial, e mostra a descrição numa janela e na fala. Da primeira vez pede a sua autorização para enviar a imagem a esse fornecedor.
+
+O TeleZapp só mostra a foto que a sua conta já consegue ver. Se a pessoa escondeu a foto de quem não está nos contactos dela, o serviço não entrega nada e o TeleZapp avisa que não há foto visível. Nenhuma definição de privacidade é contornada.
+
+A foto fica só numa pasta temporária do Windows, e o TeleZapp apaga-a ao fechar e ao abrir.
+
+Descrever a foto envia a imagem de outra pessoa a um serviço de terceiros. Use com cuidado e respeito por quem aparece nela.
+
+# Conversas lidas, arquivadas e bloqueadas
+Marcar como lida: em Conversas, "Marcar a conversa como lida", também no menu de contexto da lista e na seleção múltipla, põe a zero as não lidas da conversa em foco sem a abrir. A conta é avisada, por isso o telemóvel também a mostra como lida. O item não tem atalho de origem; dê-lhe um em Definições, Atalhos.
+
+Arquivadas: em Conversas, "Arquivar ou desarquivar a conversa", também no menu de contexto da lista e na seleção múltipla, retira a conversa da lista principal e põe-na no tipo Arquivadas. A mudança vale também na sua conta, no WhatsApp e no Telegram, e o que arquivar ou desarquivar no telemóvel aparece no TeleZapp.
+
+Limpar a conversa: o item "Limpar a conversa (aqui e no telemóvel)", no menu Conversas, limpa as mensagens e a multimédia da conversa selecionada (ou das marcadas, no modo de seleção) deste computador e também do telemóvel, se a conta estiver ligada e o permitir. A conversa continua na lista. Pergunta uma vez: limpar aqui e no telemóvel, só aqui ou cancelar. Para limpar com uma tecla, dê-lhe um atalho em Definições, Atalhos. Em Definições, Interface, Confirmações, desmarcar "Perguntar antes de limpar uma conversa" faz a limpeza acontecer de imediato, aqui e no telemóvel. O botão Limpar dos detalhes da conversa abre a janela de limpeza completa, com mais opções.
+
+Conversas afixadas: ficam no topo da lista. Por predefinição, entre elas fica em primeiro lugar a que recebeu uma mensagem mais recentemente. Em Definições, Interface, a caixa "Manter a posição das conversas fixadas" faz as afixadas ficarem sempre pela mesma ordem, sem subirem quando chega uma mensagem: ao marcar, a ordem de partida é a que a lista tem nesse momento; uma conversa que afixar depois entra no primeiro lugar, e a que desafixar sai. As conversas que não estão afixadas seguem sempre pela mensagem mais recente. A mudança vale de imediato.
+
+Manter arquivadas: no WhatsApp, a conversa arquivada continua arquivada quando chega uma mensagem nova se "Manter conversas arquivadas" estiver ligada no telemóvel (Definições do WhatsApp, Conversas); isso só se muda pelo telemóvel. No Telegram, uma conversa arquivada volta à lista principal com a mensagem nova, a não ser que esteja silenciada. Em Definições, Privacidade, a caixa "Manter arquivadas, mesmo com mensagem nova, as conversas que não estão silenciadas" (só aparece para contas do Telegram) liga isto na conta, para todas as conversas arquivadas, sem precisar de as silenciar. É útil para deixar arquivadas as conversas com os bots que trabalham nos bastidores.
+
+Bloqueadas: as conversas só se bloqueiam e desbloqueiam pelo telemóvel; no WhatsApp, em "Bloquear conversa". O TeleZapp só mostra o que o telemóvel bloqueou. Uma conversa bloqueada sai das listas e fica escondida atrás de um código secreto.
+
+Defina o código em Definições, Privacidade: marque a caixa e preencha o código novo duas vezes. Depois, escreva o código no campo Buscar conversa (Ctrl+F), e o tipo Bloqueadas no telemóvel aparece no fim da caixa de tipos.
+
+Mudar de filtro, Ctrl+Shift+T, minimizar a janela ou reabrir o TeleZapp escondem-nas de novo. Para as ver outra vez, escreva o código na pesquisa.
+
+Mudar o código ou desligar a exigência pede o código atual. Não há forma de recuperar um código esquecido: a única maneira de recomeçar é emparelhar o WhatsApp de novo, o que apaga o código. O código só esconde as conversas dentro do programa, não cifra os ficheiros.
+
+As conversas arquivadas e bloqueadas não emitem aviso de mensagem nova, nem som nem fala, nem de reação, edição ou mensagem eliminada, a menos que estejam abertas.
+
+# Redigir, resumir e traduzir com IA
+Em Mensagens, Inteligência artificial estão os itens abaixo. Não têm atalho de origem: dê-lhes um em Definições, Atalhos.
+
+Corrigir o texto digitado: corrige ortografia, acentos e pontuação da caixa de mensagem, sem mudar o sentido.
+Redigir a mensagem a partir do que digitei: transforma uma ideia escrita na caixa, como "diga que sim e pergunte a hora", numa mensagem pronta, olhando para as últimas mensagens para acertar no idioma e no tom. Vai para a caixa como rascunho e nunca é enviada sozinha.
+Redigir com um tom à escolha: pergunta o tom na altura (natural, amigável, formal, direto ou descontraído), sem mudar a opção "Tom ao redigir com a IA" das Definições.
+Traduzir o texto digitado: pergunta o idioma (português, inglês, espanhol, francês, alemão ou italiano; lembra o último) e substitui o texto da caixa.
+Traduzir a mensagem selecionada: mostra a tradução numa janela.
+Os dois podem tentar primeiro um bot do Telegram: em Definições, Inteligência artificial, escolha a tarefa "Traduzir textos", ative "Bot tradutor do Telegram (só traduz)" na lista e use Configurar para escrever o @nome do bot. O TeleZapp pergunta o idioma e envia o texto ao bot como uma mensagem comum, pela sua conta do Telegram. Se o bot pedir para escolher o idioma por botões (como o @traduciendobot), o TeleZapp carrega sozinho no botão do idioma que escolheu, pelo nome (português, inglês, espanhol, francês, alemão ou italiano) ou pela bandeira, e espera a tradução. O bot tem de responder sozinho, sem comando. Se não responder a tempo, ou não tiver o botão do idioma, o TeleZapp avisa e usa os fornecedores, como sempre. O bot é um serviço de terceiros: o texto vai para quem o mantém, e o pedido e a resposta ficam na sua conversa com ele. Evite-o com textos sensíveis.
+Se deixar a conversa com o bot arquivada, para ele trabalhar nos bastidores, o TeleZapp volta a pô-la em Arquivadas, já lida, depois de cada pedido, e não avisa nem toca som por causa das respostas dele.
+Resumir a mensagem selecionada e Resumir a conversa: as últimas 50 mensagens, numa janela de leitura.
+Resumir as mensagens não lidas: só as que chegaram depois do marcador, até 300.
+
+Quando o texto novo substitui o da caixa, Ctrl+Z volta ao anterior. Se mexer na caixa enquanto espera, o texto novo aparece numa janela em vez de substituir o seu.
+
+Nos resumos de conversa e de não lidas, se houver áudio, imagem ou autocolante ainda sem transcrição ou descrição, o TeleZapp diz quantos são e pergunta: Processar e resumir, Resumir só o texto ou Cancelar.
+
+Processar envia essa multimédia ao fornecedor da tarefa, o que pode gastar a sua quota e demorar alguns minutos, com barra de progresso e botão Cancelar. Vão no máximo 50 por resumo, os mais novos, e o resultado fica guardado na mensagem. O resumo avisa quantos ficheiros ficaram de fora. Vídeos e PDF não entram: use o item de transcrever ou descrever na própria mensagem.
+
+Antes é preciso marcar os fornecedores da tarefa "Redigir, resumir e corrigir textos" e introduzir a chave em Definições, Inteligência artificial. Na primeira vez de cada fornecedor, o TeleZapp pergunta se pode enviar o texto. O texto vai para um serviço de terceiros, e os resumos só acontecem quando os pede.
+
+# Transcrever e descrever com IA
+Em Definições, categoria Inteligência artificial, escolha a tarefa na caixa Tarefa: transcrição de voz e áudio, descrição de imagens e autocolantes, descrição de vídeos, PDF em texto acessível, redigir, resumir e corrigir textos, ou traduzir textos (com os mesmos fornecedores do texto e, se quiser, o bot tradutor do Telegram). A lista mostra os fornecedores que fazem essa tarefa, ao estilo da lista de sons e da de atalhos: cada item diz o nome, se está ativado ou desativado, a posição, se há chave guardada e o modelo, como "Google Gemini, ativado, posição 1 de 2, chave guardada, modelo automático". Espaço ativa e desativa o fornecedor. O Tab leva a Configurar, Subir na ordem e Descer na ordem. Subir e Descer põem os ativados pela ordem de tentativa, e se um falhar o TeleZapp tenta o seguinte. Sem nenhum ativado, a tarefa fica desligada.
+
+Os bots de descrever e transcrever (do Telegram e do WhatsApp) ficam nas listas de voz, imagem e vídeo, e o bot tradutor do Telegram na de texto. Neles, Configurar pede o @nome ou o número do bot.
+
+Num fornecedor, Configurar abre a janela dele. Nela:
+Introduza a chave, que fica cifrada neste computador.
+Deixe o Modelo em Automático ou escolha um na caixa.
+Obter modelos pede ao fornecedor a lista que a sua chave pode usar.
+Testar, Apagar a chave e os botões que abrem a página da chave e a de privacidade.
+
+Depois, OK na janela do fornecedor e OK ou Aplicar nas Definições.
+
+O último fornecedor da lista é o personalizado, para qualquer serviço compatível com a API de chat da OpenAI (DeepSeek, Together, Fireworks, Ollama, LM Studio e outros). Na janela dele escreve o Endereço (o início da API, como https://api.deepseek.com/v1; só vale https, ou http para este computador, como http://localhost:11434/v1), a chave (deixe vazia se o servidor não a pede) e o Modelo, que aqui é obrigatório: escreva o nome que o serviço usa ou use Obter modelos. Testar usa o endereço escrito. Descreve imagens, autocolantes e vídeos e redige textos, mas não transcreve voz nem converte PDF.
+
+Nenhum ficheiro sai do computador antes de usar a ação numa mensagem e confirmar o envio, da primeira vez, para esse fornecedor.
+
+No menu de contexto de uma mensagem de voz, áudio, foto, autocolante, vídeo ou PDF aparece a ação, como Transcrever o áudio. O ficheiro é transferido antes, se for preciso.
+
+No menu Mensagens há "Transcrever o áudio ou descrever a multimédia selecionada", que faz o mesmo para a mensagem em foco: se o texto já existir, abre-o; se não existir, transcreve ou descreve. Nasce sem tecla; escolha uma em Definições, Atalhos. Com mais de uma mensagem marcada no modo de seleção (Control Espaço), a ação vale para todas: as que ainda não têm texto entram numa fila e são processadas uma de cada vez, pela ordem da lista; se alguma falhar, a fila continua sem abrir uma caixa de erro por item e, no fim, uma única janela e a fala dizem quantas de quantas foram processadas. As que já têm texto e as que não são multimédia são ignoradas, e o aviso inicial diz quantas. A autorização para enviar ficheiros aos fornecedores é pedida uma vez para o conjunto. A mesma ação aparece no menu da seleção múltipla.
+
+O texto fica guardado na mensagem. A linha mostra o começo; Ver a transcrição, a descrição ou o texto do PDF abre o texto inteiro, com Copiar e Guardar em ficheiro; e Copiar copia só o texto. Para refazer, use a ação de novo.
+
+Se quiser as descrições à sua maneira, escreva o pedido em "Instruções personalizadas para descrições (opcional)", em Definições, Inteligência artificial. Vale para imagens, autocolantes, vídeos e PDF.
+
+A descrição de PDF mantém a ordem de leitura e põe, no lugar de cada imagem, gráfico ou tabela, uma descrição entre parênteses retos.
+
+Tamanho dos ficheiros: o TeleZapp só bloqueia um ficheiro que passa o limite que a documentação de cada fornecedor indica para esse tipo de multimédia. Se o fornecedor recusar um ficheiro por causa do tamanho, o TeleZapp regista esse tamanho como limite da sua conta durante 30 dias; se depois passar um ficheiro igual ou maior, o registo desaparece. Um ficheiro demasiado grande para um fornecedor segue para o próximo da ordem. Acima de 14 MB, o Gemini recebe o ficheiro por um envio separado, até 2 GB (50 MB em PDF), e o TeleZapp apaga-o lá logo depois de usar.
+
+Vídeos: o Gemini recebe o vídeo inteiro, até 2 GB. Os outros fornecedores recebem uma imagem com fotogramas espalhados pelo vídeo, cada um com a hora, e a fala é transcrita à parte pelos fornecedores da transcrição, sob o título "Fala no vídeo".
+
+Transcrição e descrição automáticas: no menu de contexto de uma conversa, "Ligar a transcrição e descrição automáticas". Nas conversas ligadas, a voz, os áudios, as fotos e os autocolantes que chegarem são transcritos ou descritos sozinhos; duas opções em Definições, Inteligência artificial, escolhem o que vale. Antes, use a ação uma vez no menu de uma mensagem para autorizar cada fornecedor.
+
+# Definições
+Ferramentas, Definições (Ctrl+vírgula) abre uma janela com todas as opções do TeleZapp.
+
+Em Definições, Interface, o Tamanho da letra aumenta as letras da janela principal de imediato (listas, caixa de escrita e botões).
+
+O primeiro campo é a pesquisa. Escreva uma palavra, como velocidade, e aparece no topo da lista de categorias Resultados da pesquisa, com tudo o que corresponde: as opções, que podem ser mudadas ali mesmo, e botões que levam ao que fica noutro lugar, como um item das janelas Lista de conversas e Lista de mensagens, um evento de som, um atalho, a privacidade da conta ou um fornecedor de inteligência artificial. Tab vai da pesquisa para a lista de categorias, depois para as opções da categoria escolhida e, por fim, para os botões OK, Cancelar e Aplicar.
+
+Estado do WhatsApp: em Novo estado, o botão Gravar mensagem de voz publica um estado de voz de até 1 minuto, sem texto. O botão Mencionar pessoas escolhe até 5 pessoas, que podem ver o estado e recebem um aviso. Num estado de outra pessoa, Control Shift G (Reagir) gosta, e Recompartilhar o estado, no menu de contexto ou em Mensagem, publica o conteúdo como um estado seu, depois de perguntar. A foto, o vídeo ou o áudio têm de estar transferidos antes.
+
+Sons de mensagem: em Definições, Sons, cada tipo de conversa tem o seu evento: mensagem individual, num grupo, num canal e numa comunidade do WhatsApp. Os pacotes que vêm com o programa já trazem um som para cada um. Num pacote personalizado, escolha um ficheiro para o evento; sem ficheiro, toca o som de mensagem recebida (a comunidade, o de grupo). A conversa aberta usa o som de mensagem recebida na conversa aberta. Para uma só conversa, use o botão Som desta conversa nos detalhes dela. Primeiro escolha o evento (mensagem recebida, mensagem recebida na conversa aberta, menção ou resposta num grupo, reação a uma mensagem sua ou voto numa sondagem sua); depois a lista traz o som desse evento em cada pacote, e também pode escolher um ficheiro seu. O som escolhido toca logo e vale só para essa conversa e esse evento, mesmo com os sons de mensagem desativados; o de mensagem recebida vale também com a conversa aberta, se ela não tiver um som próprio para isso. As conversas silenciadas, arquivadas ou bloqueadas continuam sem som.
+
+Cada opção é uma caixa de verificação ou uma lista de escolhas. Logo depois de chegar a ela, o TeleZapp diz a explicação; F1 repete. Se isso incomodar, desmarque "Falar a descrição de cada opção" (categoria Interface, botão Conteúdo falado), e a explicação passa a ser dita só com F1.
+
+As mudanças só valem ao premir OK ou Aplicar. Cancelar e Esc descartam. As mesmas opções continuam nos menus Ver, Multimédia e Depurar.
+
+Algumas categorias:
+Interface: o estado de presença no título da janela, o aviso de chamadas do WhatsApp, o botão Confirmações, com uma caixa para cada pergunta que o TeleZapp faz antes de eliminar mensagens, eliminar conversas, limpar multimédia, entrar ou sair de grupos e canais, bloquear e remover pessoas (desmarque as que não quiser; ao eliminar sem pergunta, as suas mensagens saem só para si e as conversas só deste computador), e o botão Conteúdo falado, que abre uma janela com tudo o que o leitor de ecrã diz: mensagens novas, mensagem enviada, reações, quantas conversas há ao mudar de filtro e a descrição de cada opção.
+Mensagens: pré-visualização de ligações, quantas ficam na lista, corretor ortográfico e a tecla Enter da caixa de escrita.
+Avançado: o modo de depuração, o registo técnico do WhatsApp e o botão "Redefinir as definições aos padrões de fábrica", que repõe as opções, as listas, os atalhos e o pacote de sons predefinidos (as contas, as chaves de IA, a privacidade e os pacotes de sons que criou não mudam; só vale ao premir OK ou Aplicar).
+Multimédia, Atalhos, Sons e as restantes.
+
+"Como me chamar nas mensagens", na categoria Interface, troca a palavra Eu pelo nome que preferir quando o autor é o próprio: nas mensagens, na lista de conversas, nas reações, nos votos, na pesquisa e nas conversas guardadas. Vale só neste computador; quem recebe as suas mensagens não vê este nome. Frases como "Saiu de: grupo" continuam iguais. Vazio, fica Eu.
+
+Na categoria Multimédia, "Pasta dos ficheiros guardados" define onde ficam a multimédia, os documentos, conversas, registos e textos que guarda. Com "Guardar direto na pasta, sem perguntar" marcada, o ficheiro vai diretamente para lá, sem substituir nada, e o TeleZapp diz onde ficou. Desmarcada, a janela de guardar abre de cada vez, começando nessa pasta. O backup continua com a sua própria pasta.
+
+# Sons dos avisos
+Em Definições, a categoria Sons tem uma caixa para cada aviso do TeleZapp: som predefinido, sem som ou Escolher um ficheiro de som. Ao lado de cada caixa há o botão Ouvir.
+
+Servem ficheiros WAV, Ogg, MP3 e FLAC. Nos ficheiros longos tocam só os primeiros 15 segundos.
+
+O ficheiro escolhido é copiado para a pasta sons, ao lado das contas e da multimédia; Ajuda, Abrir a pasta de sons abre a pasta. Se um som desaparecer, o TeleZapp usa o predefinido. A pasta vai junto no backup das definições.
+
+A caixa "Não cortar os sons dos avisos" decide o que acontece quando chega uma mensagem enquanto outro som ainda está a tocar. Desmarcada, o som novo corta o anterior. Marcada, os dois tocam ao mesmo tempo, sem cortar nenhum.
+
+# Segundo plano e abrir com o Windows
+Em Definições, categoria Sistema, "Continuar em segundo plano ao fechar a janela" faz o botão de fechar e Alt+F4 apenas minimizarem a janela. O TeleZapp continua ligado, a dar os avisos de mensagens, com o botão na barra de tarefas e um ícone na área de notificação do Windows.
+
+Para voltar, use a barra de tarefas ou o ícone, abra o TeleZapp de novo ou prima a tecla global da função "Chamar o TeleZapp quando está em segundo plano", em Definições, Atalhos. Vem sem tecla: escolha uma, por exemplo Ctrl+Alt+Z.
+
+Do mesmo modo, as funções "Atender a chamada que está a tocar" e "Recusar a chamada que está a tocar ou desligar a chamada em curso" aceitam uma tecla que funciona em qualquer programa. Com elas pode desmarcar, em Definições, Multimédia, Chamadas de voz e vídeo, a caixa "Abrir a janela da chamada quando alguém me ligar": a janela não abre enquanto toca (e não tira o foco de onde escreve, nem deixa a barra de espaços atender sem querer), o TeleZapp diz quem liga e qual é o atalho, e a janela abre depois de atender. Sem uma tecla para atender, a janela abre de qualquer forma.
+
+Para sair de verdade, use Sair: Ctrl+Q, o botão Sair ou o menu do ícone. "Minimizar a janela e continuar em segundo plano", em Ferramentas, minimiza a janela de imediato, mesmo com a opção desligada.
+
+"Abrir o TeleZapp ao entrar no Windows" abre o programa sozinho quando inicia sessão na sua conta. Com o segundo plano ligado, abre minimizado, sem tirar o foco do que está a fazer.
+
+# Backup e restauro
+Ferramentas, Fazer backup abre uma janela. O primeiro campo é o tipo de backup: Backup completo, que leva tudo, ou Backup seletivo, em que marca o que incluir. No completo, o Tab vai diretamente para os campos de palavra-passe. No seletivo aparecem as partes:
+As definições.
+Os atalhos personalizados.
+As definições de sons: o pacote, os sons ligados e desligados e os sons que importou.
+Os filtros personalizados da lista de conversas.
+As contas e sessões, que dão acesso às suas contas.
+As conversas, mensagens e contactos.
+A multimédia transferida.
+
+Com mais de uma conta, a janela também lista as contas, todas marcadas: desmarque as que ficam de fora. Isso vale para as sessões, as conversas e a multimédia; assim pode fazer o backup de uma só conta.
+
+Há campos de palavra-passe, opcionais, para proteger o ficheiro. Depois, escolhe onde guardar o zip. O TeleZapp avisa quando termina.
+
+Ferramentas, Restaurar backup pede o ficheiro e a palavra-passe, se tiver, e mostra o que o backup contém, para marcar o que volta.
+
+Se o backup tem mais de uma conta, a janela de restauro também lista as contas, para escolher quais voltam. Num backup de algumas contas, ou escolhendo só algumas, só os dados dessas contas são substituídos; as outras ficam como estão. As conversas do backup entram junto das que já existem, sem apagar as que só existem hoje.
+
+As definições valem de imediato. As contas, as conversas e a multimédia substituem o que existe hoje da próxima vez que o TeleZapp abrir, e ele propõe reiniciar agora. O que havia antes fica guardado na pasta antes-da-restauracao, dentro da pasta de dados.
+
+As conversas só aparecem juntamente com a conta a que pertencem. Para levar tudo para outra instalação ou cópia portátil, marque Contas e sessões e Conversas no mesmo backup, de preferência com palavra-passe. Sem as contas, o TeleZapp avisa ao fazer e ao restaurar: as conversas ficam guardadas, mas não aparecem, nem depois de emparelhar a conta de novo.
+
+Se perder a palavra-passe, não há forma de recuperar o backup.
+
+# Quando algo correr mal
+Se o leitor de ecrã disser "janela indisponível", ou se o teclado deixar de responder num programa, o foco pode ter ficado numa janela bloqueada por outra. Isso pode acontecer em qualquer programa, e pode tentar sair sem o fechar. Tente por esta ordem:
+Alt+Tab para ir a outro programa e voltar.
+Alt+Esc, que passa para a janela seguinte.
+Windows+T para ir ao botão do programa na barra de tarefas, com as setas e Enter.
+Esc, ou Alt+F4 se a janela que estava a bloquear receber o foco, para fechar só essa.
+Windows+D duas vezes, que mostra o ambiente de trabalho e restaura as janelas.
+
+Se nada disto resolver, será preciso fechar o programa pelo Gestor de Tarefas (Ctrl+Shift+Esc).
+
+Para pedir ajuda, abra Ajuda, Exportar logs. O TeleZapp comprime a pasta de logs e abre uma janela com os botões Fechar, Copiar e Guardar. Com Copiar, vá à conversa com quem dá apoio, prima Ctrl+V na caixa de mensagem e envie. Diga a versão (Ajuda, Sobre) e a hora do problema.
+
+O registo não guarda o texto das mensagens e mostra só o fim dos telefones, mas ainda tem nomes de grupos e identificadores técnicos.
+
+Nunca envie as pastas de sessões, o config.json, a base de dados das conversas, as chaves de IA nem ficheiros de backup, que dão acesso às suas contas.
+
+Na Ajuda ficam também:
+Página do projeto na internet: abre o site do TeleZapp no navegador.
+Feedback: abre uma janela do próprio TeleZapp, sem navegador, para comunicar um problema, sugerir algo ou tirar uma dúvida, sem precisar de conta em lado nenhum. Escolha em Retorno via (Telegram, WhatsApp ou e-mail), escreva o contacto (utilizador, número com indicativo ou endereço) e prima Enviar com os logs: os registos vão juntos, sem precisar de procurar ficheiros, e a descrição é opcional. Enviar sem os logs envia só o que escreveu, e então a descrição é obrigatória.
+Entrar no grupo de apoio no WhatsApp: leva ao grupo onde se tiram dúvidas e se conversa com quem desenvolve o TeleZapp e com outros utilizadores. Com uma conta de WhatsApp ligada, o TeleZapp mostra o nome e o número de membros do grupo e pergunta se quer entrar; com mais de uma conta, pergunta com qual. Sem conta ligada, abre o convite no navegador.
+
+Os dois primeiros itens nascem sem atalho; dê-lhes um em Definições, Atalhos.
+
+# Depurar
+O menu Depurar serve para perceber uma mensagem ou conversa que apareceu errada, sem precisar de ficheiros de registo.
+
+Depurar esta mensagem (Ctrl+Shift+D): abre um texto com tudo o que o TeleZapp guardou sobre a mensagem selecionada e, se o Modo de depuração estava ligado quando ela chegou, a estrutura original enviada pelo WhatsApp.
+Depurar esta conversa: mostra como o nome foi escolhido (agenda, perfil, empresa ou telefone) e um resumo das mensagens.
+
+A janela tem os botões Copiar tudo, para colar numa conversa de apoio, e Guardar em ficheiro, que grava em C:\logs. O texto contém mensagens e telefones, mas nunca palavras-passe ou chaves de acesso.
+
+O Modo de depuração fica desligado. Ligado, guarda no seu computador a estrutura das últimas 500 mensagens do WhatsApp que chegarem. Ao desligar, tudo é apagado.
+
+# Onde ficam os seus dados
+Fica tudo na pasta TeleZapp dentro de AppData\Roaming do seu utilizador: definições, sessões, conversas guardadas e registos de funcionamento (logs), sem o texto das suas mensagens. Na cópia portátil, fica na pasta dados, ao lado do programa.
+
+A multimédia transferida fica na subpasta midias e é apagada juntamente com a conta quando a remove.
+
+Os ficheiros temporários ficam numa subpasta do próprio programa e são apagados ao abrir e ao fechar.
+
+# Segurança e privacidade
+Para onde vão as suas mensagens: o TeleZapp não tem servidor próprio e não envia dados de utilização a ninguém. Comunica diretamente com o WhatsApp e com o Telegram, com a encriptação que esses serviços já usam. As suas conversas, sessões e multimédia ficam só neste computador. O que vai para quem mantém o TeleZapp é só o que enviar em Ajuda, Feedback. O código do programa é aberto, e qualquer pessoa o pode examinar.
+
+Consulta de versão nova: o TeleZapp consulta o GitHub e, uma vez por dia, transfere de lá um ficheiro público. O GitHub soma as transferências de cada ficheiro, e esse total dá uma ideia de quantas cópias estão em uso. Nada o identifica a si nem ao seu computador. Quem desligar "Avisar quando houver versão nova do TeleZapp" só faz essa transferência ao usar Ajuda, Verificar atualizações.
+
+Cópias oficiais: os canais oficiais do TeleZapp são a página do projeto e as atualizações feitas pelo próprio programa. As cópias obtidas fora deles não são da responsabilidade de Fábio Scheffer Moraes. A cada abertura, o TeleZapp transfere do GitHub a lista dos ficheiros publicados com esta versão e compara-a com os que estão no computador; o instalador faz o mesmo consigo próprio. O resultado aparece em Ajuda, Sobre. Se a cópia for diferente, ou se a versão não tiver sido publicada, o programa avisa e não procura atualizações: transfira a versão oficial pela página do projeto. Esta verificação ajuda, mas não é uma garantia, porque quem altera o programa também pode alterar o aviso, e ela só olha para os ficheiros do programa, não para o que vier à volta deles.
+
+O TeleZapp oficial funciona no Windows 10 ou 11 e não é distribuído em contentor. Uma cópia que funcione num Windows mais antigo ou que venha nesse formato não foi feita nem verificada pelo autor.
+
+Se recebeu o TeleZapp de outra pessoa, verifique o ficheiro recebido na página do projeto antes de o executar. Em caso de dúvida, transfira sempre pela página do projeto. Essa página também tem a secção Verificar um arquivo: escolha o instalador que recebeu, e o navegador diz, sem enviar o ficheiro a ninguém, se é o que foi publicado.
+
+Palavras-passe e códigos: o telefone, o código de confirmação e a palavra-passe de dois passos só são introduzidos nos ecrãs de entrada do WhatsApp e do Telegram. O TeleZapp não guarda a palavra-passe. O que fica guardado é a sessão, que mantém a conta ligada.
+
+O que fica cifrado: as chaves dos fornecedores de inteligência artificial são cifradas pelo Windows, de modo que só o seu utilizador, neste computador, as consegue ler, e não vão para os registos de funcionamento.
+
+O que não fica cifrado: as sessões, as conversas e a multimédia não são cifradas pelo TeleZapp. Ficam em ficheiros comuns na pasta de dados. Quem tiver acesso ao seu utilizador do Windows, ou copiar essa pasta, consegue usar as suas contas sem precisar de palavra-passe. O código secreto das conversas bloqueadas só as esconde dentro do programa.
+
+Como se proteger:
+Use uma conta do Windows com palavra-passe.
+Ative a encriptação do disco (BitLocker, em Definições do Windows, Privacidade e segurança, Encriptação do dispositivo), que protege toda a pasta de dados.
+Não deixe o computador desbloqueado com outras pessoas por perto.
+Use uma palavra-passe no backup, que assim fica cifrado (AES-256), e guarde-o com cuidado, porque o backup das contas e sessões dá acesso às suas contas.
+
+Inteligência artificial: é opcional e usa a sua chave. Nenhum ficheiro sai do computador antes de pedir a ação numa mensagem e confirmar o envio, da primeira vez, para esse fornecedor. Depois disso, o conteúdo vai para o fornecedor que escolheu e segue as regras dele. A pré-visualização de ligações obtida neste computador também é opcional e vem desligada, porque o site visitado veria o seu endereço de rede (IP).
+
+Se perder o computador ou suspeitar de que alguém copiou os ficheiros: no WhatsApp, abra no telemóvel Dispositivos associados e remova o dispositivo do TeleZapp. No Telegram, abra Definições, Dispositivos e termine a sessão. Mudar só a palavra-passe do Windows não termina as sessões.
+
+Risco de restrição da conta: o TeleZapp é um cliente não oficial, e os serviços podem restringir ou bloquear contas que usam clientes assim. Leia os termos de utilização do WhatsApp e do Telegram e decida tendo isso em mente.

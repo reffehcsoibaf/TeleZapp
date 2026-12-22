@@ -21,6 +21,7 @@ import webbrowser
 
 import wx
 
+from telezapp.nucleo import traducao
 from telezapp.nucleo.traducao import n_, ntr, tr
 from telezapp import (GRUPO_DE_SUPORTE, NOME, PAGINA_DO_PROJETO, VERSAO,
                       config)
@@ -48,6 +49,7 @@ from telezapp.interface import enquete as ui_enquete
 from telezapp.interface import nova_enquete as ui_nova_enquete
 from telezapp.interface import ortografia as ui_ortografia
 from telezapp.interface import teclas as ui_teclas
+from telezapp.interface import leitura_global
 from telezapp.interface.guia import mostrar_guia
 from telezapp.interface.progresso import JanelaDeProgresso
 from telezapp.interface.publicar_status import DialogoPublicarStatus
@@ -122,7 +124,7 @@ from telezapp.nucleo.midias import TEXTO_LIMPA
 log = logging.getLogger("telezapp.janela")
 
 # reações da chamada por link (o WhatsApp aceita qualquer emoji)
-REACOES_DA_CHAMADA = (("👍", "curti"), ("❤️", "coração"), ("😂", "risada"),
+REACOES_DA_CHAMADA = (("👍", n_("curti")), ("❤️", n_("coração")), ("😂", n_("risada")),
                       ("😮", "surpresa"), ("😢", "tristeza"),
                       ("🙏", "obrigado"), ("👏", "palmas"), ("🎉", "festa"))
 
@@ -179,11 +181,12 @@ def dividir_texto(texto, limite):
         partes.append(resto)
     return partes
 ATALHOS_GLOBAIS = ("mostrar_janela", "atender_global", "recusar_global",
-                   "atender_gravar_global")
+                   "atender_gravar_global") + leitura_global.CHAVES
 ROTULO_GLOBAL = {"mostrar_janela": n_("chamar o TeleZapp"),
                  "atender_global": n_("atender a chamada"),
                  "recusar_global": n_("recusar ou desligar a chamada"),
                  "atender_gravar_global": n_("atender e gravar a chamada")}
+ROTULO_GLOBAL.update((c, nome) for c, nome, _ in leitura_global.ATALHOS)
 TEXTO_SEM_CONVERSA = n_("Nenhuma conversa aberta. Aperte Enter numa conversa.")
 TEXTO_SEM_MENSAGENS = n_("Esta conversa ainda não tem mensagens.")
 TEXTO_SOMENTE_LEITURA = (n_("Esta conversa é somente leitura: você não pode "
@@ -719,7 +722,7 @@ class FilaDeIA:
         self.atual = None
 
 
-class Janela(wx.Frame):
+class Janela(leitura_global.LeituraGlobal, wx.Frame):
     def __init__(self, cfg, banco, barramento):
         super().__init__(None, title=NOME, size=(1000, 700))
         try:
@@ -1357,7 +1360,7 @@ class Janela(wx.Frame):
             "interno)"), tr("Navegador interno"), "")
         self.atalhos.registrar(
             "mostrar_janela", tr("Chamar o TeleZapp quando ele está em segundo "
-            "plano (atalho global)"), "Geral", "")
+            "plano (atalho global)"), n_("Geral"), "")
         self.atalhos.registrar(
             "atender_global", tr("Atender a chamada que está tocando (atalho "
             "global, vale em qualquer programa)"), "Chamadas", "")
@@ -1369,6 +1372,9 @@ class Janela(wx.Frame):
             "atender_gravar_global", tr("Atender e já gravar a chamada que está "
             "tocando (atalho global, vale em qualquer programa)"), "Chamadas",
             "")
+        for chave, _, descricao in leitura_global.ATALHOS:
+            self.atalhos.registrar(chave, tr(descricao),
+                                   tr(leitura_global.CATEGORIA), "")
         self._atualizar_atalhos()
 
         ligacoes = {
@@ -1819,6 +1825,9 @@ class Janela(wx.Frame):
             log.info("atalho global apertado (%s)", chave)
         if chave == "mostrar_janela":
             self._mostrar_da_bandeja()
+            return
+        if chave in leitura_global.CHAVES:
+            self._leitura_global(chave)
             return
         if self.espera_de_chamada is not None:
             # segunda chamada tocando: atender troca de chamada e recusar
@@ -2548,7 +2557,7 @@ class Janela(wx.Frame):
         if self._tempo_gravacao_titulo is not None:
             segundos, pausada = self._tempo_gravacao_titulo
             extras.append(tr("%s %d segundos") % (
-                "pausado" if pausada else "gravando", segundos))
+                tr("pausado") if pausada else tr("gravando"), segundos))
         if conv is None and not extras:
             n = self._conversas_nao_lidas()
             if n:
@@ -3375,7 +3384,7 @@ class Janela(wx.Frame):
             return conv
         da_comunidade = conv.chave in self._membros
         rotulos = [(tr("Avisos") if da_comunidade and t.nome.startswith(
-            "Avisos - ") else t.nome.split(" › ", 1)[-1]) + (
+            tr("Avisos - %s") % "") else t.nome.split(" › ", 1)[-1]) + (
             tr(", %d não lidas") % t.nao_lidas if t.nao_lidas > 1 else
             tr(", 1 não lida") if t.nao_lidas == 1 else "") for t in topicos]
         dlg = wx.SingleChoiceDialog(
@@ -3518,7 +3527,7 @@ class Janela(wx.Frame):
         for chave, filhos in grupos.items():
             if len(filhos) < 2 or chave in self.indice:
                 continue
-            filhos.sort(key=lambda c: (not c.nome.startswith("Avisos - "),
+            filhos.sort(key=lambda c: (not c.nome.startswith(tr("Avisos - %s") % ""),
                                        not c.fixada, -c.data))
             recente = max(filhos, key=lambda c: c.data)
             nome = next((c.comunidade_nome for c in filhos
@@ -3871,6 +3880,7 @@ class Janela(wx.Frame):
                                      if self.marcador_id else tr("fim")))
         if primeira:
             self._dar_foco_as_mensagens()
+        self._falar_a_aberta(chave)
 
     @staticmethod
     def _filtro_tipo_salvo(cfg):
@@ -5718,9 +5728,9 @@ class Janela(wx.Frame):
                           "conta escolhida, ou um serviço que tenha uma só "
                           "conta. Escolha uma na caixa de serviço ou conta."))
             else:
-                motivo = (tr("Esta conta do %s não tem %s.") % (
-                    "WhatsApp" if servico == "whatsapp" else "Telegram",
-                    "listas" if servico == "whatsapp" else "pastas"))
+                motivo = (tr("Esta conta do WhatsApp não tem listas.")
+                          if servico == "whatsapp" else
+                          tr("Esta conta do Telegram não tem pastas."))
             if prov is not None:
                 pastas = prov.pastas() if hasattr(prov, "pastas") else []
         self._motivo_sem_pasta = motivo
@@ -6637,13 +6647,26 @@ class Janela(wx.Frame):
         elif calados and e.motivo in ("editada", "apagada"):
             pass          # gravando: sem fala; o aviso fica so na barra
         elif aberta and e.motivo == "editada":
-            self.fala.falar(tr("%s editou uma mensagem.") % autor)
+            self.fala.falar(
+                tr("Você editou uma mensagem.")
+                if e.mensagem.minha and m.nome_padrao()
+                else tr("%s editou uma mensagem.") % autor)
         elif aberta and e.motivo == "apagada":
-            self.fala.falar(tr("%s apagou uma mensagem.") % autor)
+            self.fala.falar(
+                tr("Você apagou uma mensagem.")
+                if e.mensagem.minha and m.nome_padrao()
+                else tr("%s apagou uma mensagem.") % autor)
         elif e.motivo in ("editada", "apagada") and onde:
-            self.SetStatusText(tr("%s %s uma mensagem em %s") % (
-                autor, tr("editou") if e.motivo == "editada" else tr("apagou"),
-                onde))
+            if e.mensagem.minha and m.nome_padrao():
+                self.SetStatusText(
+                    (tr("Você editou uma mensagem em %s")
+                     if e.motivo == "editada"
+                     else tr("Você apagou uma mensagem em %s")) % onde)
+            else:
+                self.SetStatusText(tr("%s %s uma mensagem em %s") % (
+                    autor,
+                    tr("editou") if e.motivo == "editada" else tr("apagou"),
+                    onde))
 
     # ========================================================== chamadas
     def _provedor_de_chamada(self, conta_id):
@@ -7360,7 +7383,7 @@ class Janela(wx.Frame):
             return
         emoji = self._escolher_da_lista(
             tr("Reagir"), tr("Reagir com:"),
-            [(e, "%s %s" % (e, n)) for e, n in REACOES_DA_CHAMADA], "👍")
+            [(e, "%s %s" % (e, tr(n))) for e, n in REACOES_DA_CHAMADA], "👍")
         if emoji:
             p.reagir_na_chamada(c.conversa_id, emoji)
 
@@ -8631,7 +8654,9 @@ class Janela(wx.Frame):
                 conv.conta_id, conv.id, m.nome_para_autor(conv))
             self._quem_cache.clear()
 
-    def _abrir_conversa(self, conv):
+    def _abrir_conversa(self, conv, dar_foco=True):
+        """Sem `dar_foco` (leitura por atalho global) o foco fica onde
+        esta."""
         # conversa juntada com a de outra conta: abre a principal
         if conv.chave in self._irma_de:
             conv = self.indice.get(self._irma_de[conv.chave], conv)
@@ -8644,6 +8669,7 @@ class Janela(wx.Frame):
         self._thread = None
         self._thread_volta = (None, None)
         self.atual = conv.chave
+        self._leitura_escolhida = self._leitura_a_falar = None
         self.reacoes_novas.pop(conv.chave, None)
         self.quem_reagiu.pop(conv.chave, None)
         self.resposta_a = None
@@ -8739,6 +8765,10 @@ class Janela(wx.Frame):
         fases.fim(log)
         log.info("conversa aberta (%d no cache, %d não lidas)", len(lista),
                  self.marcador_n)
+        if not dar_foco:
+            self.aguardando_foco = False
+            self._preencher_conversas()
+            return
         if self.marcador_n > 0:
             # o foco espera o servico responder: assim o leitor de tela fala
             # uma vez so, no marcador de nao lidas
@@ -10270,7 +10300,8 @@ class Janela(wx.Frame):
         nova = next((y for y in self.cache.get(chave, []) if y.id == x.id), x)
         dlg = DialogoLocalizacao(
             self, m.meu_nome() if x.minha else (x.autor or "alguém"),
-            self._acao_de_localizacao(nova) or acao, self.fala.falar)
+            self._acao_de_localizacao(nova) or acao, self.fala.falar,
+            minha=x.minha and m.nome_padrao())
         self._acompanhando = (chave, x.id, dlg)
         try:
             dlg.ShowModal()
@@ -10427,9 +10458,9 @@ class Janela(wx.Frame):
         partes = [tr("%s na fila") % self._plural(
             len(processar), "mensagem", "mensagens")]
         if ja:
-            partes.append(tr("%s já %s texto") % (
-                self._plural(len(ja), "mensagem", "mensagens"),
-                "tinha" if len(ja) == 1 else "tinham"))
+            partes.append(ntr("%s já tinha texto", "%s já tinham texto",
+                              len(ja))
+                          % self._plural(len(ja), "mensagem", "mensagens"))
         if fora:
             partes.append(tr("%s sem mídia") % self._plural(
                 len(fora), "mensagem", "mensagens"))
@@ -10621,13 +10652,19 @@ class Janela(wx.Frame):
                 "WhatsApp)") if p == externos_ia.MUSE
                 else tr(cat_ia.PROVEDORES[p].nome) for p in novos)
             r = wx.MessageBox(
-                tr("Para isso o TeleZapp envia o arquivo (a voz, a imagem, o "
-                "vídeo ou o PDF) para %s, serviço%s de terceiros, com a sua "
+                ntr("Para isso o TeleZapp envia o arquivo (a voz, a imagem, o "
+                "vídeo ou o PDF) para %s, serviço de terceiros, com a sua "
                 "chave, na ordem escolhida. O que eles fazem com os dados "
                 "depende da política de cada um (o botão de privacidade, em "
                 "Configurações, abre a página). Continuar e lembrar esta "
-                "escolha para %s?") % (nomes, "" if len(novos) == 1 else "s",
-                                      nomes),
+                "escolha para %s?",
+                "Para isso o TeleZapp envia o arquivo (a voz, a imagem, o "
+                "vídeo ou o PDF) para %s, serviços de terceiros, com a sua "
+                "chave, na ordem escolhida. O que eles fazem com os dados "
+                "depende da política de cada um (o botão de privacidade, em "
+                "Configurações, abre a página). Continuar e lembrar esta "
+                "escolha para %s?",
+                len(novos)) % (nomes, nomes),
                 tr("Enviar para a inteligência artificial"),
                 wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
             if r != wx.YES:
@@ -10660,10 +10697,10 @@ class Janela(wx.Frame):
         if not auto:
             primeiro = total[0]
             self.fala.falar(tr("Enviando para %s. Aviso quando terminar.") %
-                            (("o " + externos[primeiro].nome[0].lower() +
-                              externos[primeiro].nome[1:]
+                            ((tr("o %s") % (externos[primeiro].nome[0].lower() +
+                                          externos[primeiro].nome[1:])
                               if externos[primeiro].nome.startswith("Bot")
-                              else "a " + externos[primeiro].nome)
+                              else tr("a %s") % externos[primeiro].nome)
                              if primeiro in externos else
                              tr(cat_ia.PROVEDORES[primeiro].nome)),
                             interromper=not em_fila)
@@ -10727,11 +10764,15 @@ class Janela(wx.Frame):
                 "WhatsApp)") if p == externos_ia.MUSE
                 else tr(cat_ia.PROVEDORES[p].nome) for p in novos)
             r = wx.MessageBox(
-                tr("Para isso o TeleZapp envia a imagem para %s, serviço%s de "
+                ntr("Para isso o TeleZapp envia a imagem para %s, serviço de "
                 "terceiros, com a sua chave. O que eles fazem com os dados "
                 "depende da política de cada um. Continuar e lembrar esta "
-                "escolha para %s?") % (nomes, "" if len(novos) == 1 else "s",
-                                      nomes),
+                "escolha para %s?",
+                "Para isso o TeleZapp envia a imagem para %s, serviços de "
+                "terceiros, com a sua chave. O que eles fazem com os dados "
+                "depende da política de cada um. Continuar e lembrar esta "
+                "escolha para %s?",
+                len(novos)) % (nomes, nomes),
                 tr("Enviar para a inteligência artificial"),
                 wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
             if r != wx.YES:
@@ -10798,9 +10839,10 @@ class Janela(wx.Frame):
             if auto:
                 # sem janela nem fala: chegou sem a pessoa pedir
                 log.info("IA automática falhou: %s", erro)
-                self.SetStatusText((tr("Não consegui %s: %s") % (
-                    "transcrever" if genero == "audio" else "descrever",
-                    erro))[:150])
+                self.SetStatusText(((tr("Não consegui transcrever: %s")
+                                     if genero == "audio"
+                                     else tr("Não consegui descrever: %s"))
+                                    % erro)[:150])
                 return
             bipe("erro")
             self.fala.falar(erro, interromper=not em_fila)
@@ -10893,13 +10935,19 @@ class Janela(wx.Frame):
                 "WhatsApp)") if p == externos.MUSE
                 else tr(cat_ia.PROVEDORES[p].nome) for p in novos)
             r = wx.MessageBox(
-                tr("Para isso o TeleZapp envia o texto (o que você digitou, a "
-                "mensagem ou o final da conversa aberta) para %s, serviço%s "
+                ntr("Para isso o TeleZapp envia o texto (o que você digitou, a "
+                "mensagem ou o final da conversa aberta) para %s, serviço de "
+                "terceiros, com a sua chave, na ordem escolhida. O que eles "
+                "fazem com os dados depende da política de cada um (o botão "
+                "de privacidade, em Configurações, abre a página). Continuar "
+                "e lembrar esta escolha para %s?",
+                "Para isso o TeleZapp envia o texto (o que você digitou, a "
+                "mensagem ou o final da conversa aberta) para %s, serviços "
                 "de terceiros, com a sua chave, na ordem escolhida. O que "
                 "eles fazem com os dados depende da política de cada um (o "
                 "botão de privacidade, em Configurações, abre a página). "
-                "Continuar e lembrar esta escolha para %s?") % (
-                    nomes, "" if len(novos) == 1 else "s", nomes),
+                "Continuar e lembrar esta escolha para %s?",
+                len(novos)) % (nomes, nomes),
                 tr("Enviar texto para a inteligência artificial"),
                 wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
             if r != wx.YES:
@@ -11010,7 +11058,8 @@ class Janela(wx.Frame):
     def _idioma_de_traducao(self):
         """Pergunta o idioma de destino (lembra o ultimo) ou None."""
         escolhido = self._escolher_da_lista(
-            tr("Traduzir para"), tr("Traduzir para qual idioma?"), cat_ia.IDIOMAS,
+            tr("Traduzir para"), tr("Traduzir para qual idioma?"),
+            [(v, tr(r)) for v, r in cat_ia.IDIOMAS],
             self.cfg.get("ia_idioma_traducao") or self._idioma_ia())
         if escolhido is not None:
             self.cfg.set("ia_idioma_traducao", escolhido)
@@ -11228,10 +11277,15 @@ class Janela(wx.Frame):
             return True
         nomes = ", ".join(tr(cat_ia.PROVEDORES[p].nome) for p in novos)
         r = wx.MessageBox(
-            tr("Para isso o TeleZapp envia as mídias para %s, "
-            "serviço%s de terceiros, com a sua chave. O que eles fazem com os "
-            "dados depende da política de cada um. Continuar e lembrar esta "
-            "escolha para %s?") % (nomes, "" if len(novos) == 1 else "s", nomes),
+            ntr("Para isso o TeleZapp envia as mídias para %s, serviço de "
+                "terceiros, com a sua chave. O que eles fazem com os dados "
+                "depende da política de cada um. Continuar e lembrar esta "
+                "escolha para %s?",
+                "Para isso o TeleZapp envia as mídias para %s, serviços de "
+                "terceiros, com a sua chave. O que eles fazem com os dados "
+                "depende da política de cada um. Continuar e lembrar esta "
+                "escolha para %s?",
+                len(novos)) % (nomes, nomes),
             tr("Enviar para a inteligência artificial"),
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
         if r != wx.YES:
@@ -11511,13 +11565,13 @@ class Janela(wx.Frame):
             self.fala.falar(texto, interromper=True)
             wx.MessageBox(texto, NOME, wx.OK | wx.ICON_INFORMATION, self)
             return
-        partes = [tr("Entrar %s %s?") % (
-            {"canal": "no canal", "comunidade": "na comunidade"}.get(
-                previa.get("tipo"), "em"), previa["nome"])]
+        partes = [tr({"canal": n_("Entrar no canal %s?"),
+                      "comunidade": n_("Entrar na comunidade %s?")}.get(
+            previa.get("tipo"), n_("Entrar em %s?"))) % previa["nome"]]
         if previa.get("membros"):
-            partes.append("%d %s." % (previa["membros"], "seguidores"
-                                      if previa.get("tipo") == "canal"
-                                      else "membros"))
+            partes.append((tr("%d seguidores.")
+                           if previa.get("tipo") == "canal"
+                           else tr("%d membros.")) % previa["membros"])
         if previa.get("descricao"):
             partes.append(tr("Descrição: %s") % previa["descricao"])
         pergunta = " ".join(partes)
@@ -11678,16 +11732,19 @@ class Janela(wx.Frame):
     # por idioma do aplicativo (opcao "idioma")
     def _idioma_ia(self):
         """O nome em ingles do idioma do aplicativo, para os provedores."""
-        return prompts_ia.nome_do_idioma(self.cfg.get("idioma"))
+        return prompts_ia.nome_do_idioma(self._codigo_do_idioma_ia())
+
+    def _codigo_do_idioma_ia(self):
+        return traducao.do_programa(self.cfg.get("idioma"))
 
     def _pedidos_meta_ai(self):
         return prompts_ia.pedidos_meta_ai(
-            self.cfg.get("idioma"),
+            self._codigo_do_idioma_ia(),
             self.cfg.get("ia_instrucoes_descricao") or "")
 
     def _pedidos_muse(self):
         return prompts_ia.pedidos_muse(
-            self.cfg.get("idioma"),
+            self._codigo_do_idioma_ia(),
             self.cfg.get("ia_instrucoes_descricao") or "")
 
     @seguro
@@ -12122,7 +12179,7 @@ class Janela(wx.Frame):
         if not contas:
             bipe("erro")
             self.fala.falar(tr("Nenhuma conta conectada cria %s.") %
-                            cc.NOMES[tipo][1], interromper=True)
+                            tr(cc.NOMES[tipo][1]), interromper=True)
             return
         dlg = DialogoCriarConversa(self, tipo, contas)
         try:
@@ -12442,7 +12499,7 @@ class Janela(wx.Frame):
     def _corretor(self):
         """O corretor do idioma escolhido; None (com aviso) se o Windows
         nao tiver o dicionario."""
-        idioma = self.cfg.get("ortografia_idioma") or "pt-BR"
+        idioma = traducao.do_programa(self.cfg.get("ortografia_idioma"))
         if getattr(self, "_corretor_ort", None) is None or                 self._corretor_ort.idioma != idioma:
             self._corretor_ort = ortografia.Corretor(idioma)
         if not self._corretor_ort.disponivel:
@@ -12487,17 +12544,18 @@ class Janela(wx.Frame):
         if not self.cfg.get("ortografia_ao_enviar"):
             return True
         corretor = getattr(self, "_corretor_ort", None)
-        idioma = self.cfg.get("ortografia_idioma") or "pt-BR"
+        idioma = traducao.do_programa(self.cfg.get("ortografia_idioma"))
         if corretor is None or corretor.idioma != idioma:
             corretor = self._corretor_ort = ortografia.Corretor(idioma)
         erros = corretor.verificar(texto) if corretor.disponivel else []
         if not erros:
             return True
         dlg = wx.MessageDialog(
-            self, tr("O corretor achou %d palavra%s que pode estar errada: %s. "
-            "Corrigir antes de enviar?") % (
-                len(erros), "" if len(erros) == 1 else "s",
-                ", ".join(e.palavra for e in erros[:5])),
+            self, ntr("O corretor achou %d palavra que pode estar errada: %s. "
+                "Corrigir antes de enviar?",
+                "O corretor achou %d palavras que podem estar erradas: %s. "
+                "Corrigir antes de enviar?",
+                len(erros)) % (len(erros), ", ".join(e.palavra for e in erros[:5])),
             tr("Ortografia"), wx.YES_NO | wx.CANCEL | wx.ICON_QUESTION)
         dlg.SetYesNoCancelLabels(tr("&Corrigir"), tr("&Enviar assim mesmo"),
                                  tr("Ca&ncelar"))
@@ -14224,8 +14282,11 @@ class Janela(wx.Frame):
         if not texto:
             bipe("erro")
             return
+        # se o envio demorar, o registro diz em que parte
+        fases = uso.Fases("enviar texto")
         if not self._checar_antes_de_enviar(texto):
             return
+        fases.marcar("ortografia")
         texto = self.caixa.GetValue().strip()
         destino = self._chave_do_envio()
         if destino is None:
@@ -14242,6 +14303,7 @@ class Janela(wx.Frame):
                 tr("A conta não está conectada. A mensagem não foi enviada."),
                 interromper=True)
             return
+        fases.marcar("conta")
         resposta = self.resposta_a.id if self.resposta_a else ""
         partes = [texto]
         if getattr(p, "servico", "") == "telegram" and \
@@ -14262,13 +14324,17 @@ class Janela(wx.Frame):
                 estado=m.ENVIANDO, resposta_a=resposta if not locais else "")
             locais.append(local)
             self._mesclar(self.atual, [local])
+        fases.marcar("juntar")
         self.caixa.Clear()
         if self.resposta_a is not None:
             self.resposta_a = None
             self._rotular_caixa()
+        fases.marcar("limpar a caixa")
         # a selecao fica na mensagem em que a pessoa estava
         self._preencher_mensagens()
+        fases.marcar("lista")
         self.caixa.SetFocus()
+        fases.marcar("foco")
         mencoes, self.mencoes = self.mencoes, []
         for k, parte in enumerate(partes):
             p.enviar_texto(conversa_id, parte, resposta if k == 0 else "",
@@ -14278,6 +14344,8 @@ class Janela(wx.Frame):
                             % len(partes), interromper=True)
         log.info("texto enviado para a fila (%d caracteres, %d mensagens)",
                  len(texto), len(partes))
+        fases.marcar("fila")
+        fases.fim(log)
 
     def _tirar_local(self, chave, texto, tipo=m.TEXTO, nome=""):
         """Troca a mensagem 'enviando' pela confirmada pelo servico."""
@@ -14315,10 +14383,10 @@ class Janela(wx.Frame):
         """"14 enviadas e 17 com erro." ao fim de uma fila de arquivos."""
         partes = []
         if ok:
-            partes.append(tr("%d enviada%s") % (ok, "" if ok == 1 else "s"))
+            partes.append(ntr("%d enviada", "%d enviadas", ok) % ok)
         if erro:
             partes.append(tr("%d com erro") % erro)
-        return " e ".join(partes) + "."
+        return tr(" e ").join(partes) + "."
 
     @staticmethod
     def _local_enviando(lista, texto, tipo, nome=""):
@@ -15889,9 +15957,9 @@ class Janela(wx.Frame):
                     (" " + " ".join(dict.fromkeys(motivos)))
                     if motivos else ""), interromper=True)
         else:
-            self.fala.falar(tr("Privacidade: %d mudança%s salva%s.") % (
-                aplicadas, "" if aplicadas == 1 else "s",
-                "" if aplicadas == 1 else "s"), interromper=True)
+            self.fala.falar(ntr("Privacidade: %d mudança salva.",
+                                "Privacidade: %d mudanças salvas.",
+                                aplicadas) % aplicadas, interromper=True)
 
     def _ir_para(self, controle, nome):
         if self.atual is None and controle is self.lista_msgs:

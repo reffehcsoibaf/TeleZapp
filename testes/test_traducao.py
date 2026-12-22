@@ -1,11 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Traducao: o carregador, o catalogo do menu principal e as teclas de acesso."""
+import ast
 import collections
 import os
+import re
 
 import pytest
 
 from ferramentas import textos_para_traduzir as textos
+from telezapp import config
 from telezapp.nucleo import traducao
 
 IDIOMAS = [c for c, _ in traducao.IDIOMAS if c != traducao.PADRAO]
@@ -84,3 +87,65 @@ def test_tecla_de_acesso_sem_repeticao_nova(idioma):
                  if n > 1 and n > antes.get(t, 0)}
         assert not novas, (menu, novas,
                            [traducao.tr(t) for t in itens])
+
+
+def test_nenhuma_palavra_solta_dentro_de_frase_traduzida():
+    """tr("Você %s administrador.") % ("é" if ...) sai em português em qualquer
+    idioma e prende a ordem das palavras: a frase inteira é que se traduz."""
+    liberadas = {"tr", "ntr", "n_", "_plural", "_quantas", "strftime", "get",
+                 "getattr", "join", "strip"}
+    nomes = {"WhatsApp", "Telegram", "whatsapp"}
+
+    def nome(f):
+        return getattr(f, "id", getattr(f, "attr", ""))
+
+    def soltas(no):
+        if isinstance(no, ast.Call) and nome(no.func) in liberadas:
+            return []
+        if isinstance(no, ast.Constant):
+            texto = no.value
+            return [texto] if isinstance(texto, str) and texto not in nomes \
+                and re.search(r"[^\W\d_]{2}", texto) else []
+        if isinstance(no, ast.Compare):
+            return []
+        if isinstance(no, ast.IfExp):
+            return soltas(no.body) + soltas(no.orelse)
+        if isinstance(no, ast.Subscript):
+            return soltas(no.value)
+        return [x for f in ast.iter_child_nodes(no) for x in soltas(f)]
+
+    achadas = []
+    raiz = os.path.dirname(traducao.PASTA)
+    for pasta, _, arquivos in os.walk(raiz):
+        for arquivo in arquivos:
+            # saude_dados monta com %(nome)s; uso tem unidades e o codec
+            if not arquivo.endswith(".py") or arquivo in ("saude_dados.py",
+                                                          "uso.py"):
+                continue
+            with open(os.path.join(pasta, arquivo), encoding="utf-8-sig") as f:
+                arvore = ast.parse(f.read())
+            for no in ast.walk(arvore):
+                if isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) \
+                        and isinstance(no.left, ast.Call) \
+                        and nome(no.left.func) in ("tr", "ntr"):
+                    achadas += [(arquivo, no.lineno, x)
+                                for x in soltas(no.right) if x != " (%d)"]
+    assert not achadas
+
+
+def test_ia_e_corretor_seguem_o_idioma_do_programa(tmp_path, monkeypatch):
+    caminho = tmp_path / "config.json"
+    cfg = config.Config(str(caminho))
+    assert cfg.get("idioma") == cfg.get("ortografia_idioma") == "programa"
+    monkeypatch.setattr(traducao, "_idioma", "pt-PT")
+    assert traducao.do_programa(cfg.get("idioma")) == "pt-PT"
+    assert traducao.do_programa("en-US") == "en-US"
+    # o pt-BR que era padrão de fábrica passa a seguir o programa
+    caminho.write_text('{"idioma": "pt-BR", "ortografia_idioma": "es-ES"}',
+                       encoding="utf-8")
+    cfg = config.Config(str(caminho))
+    assert cfg.get("idioma") == "programa"
+    assert cfg.get("ortografia_idioma") == "es-ES"
+    # e quem escolhe pt-BR depois fica com ele
+    cfg.set("idioma", "pt-BR")
+    assert config.Config(str(caminho)).get("idioma") == "pt-BR"

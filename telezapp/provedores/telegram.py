@@ -26,7 +26,7 @@ from telezapp.provedores.base import (PEDIR_CODIGO, PEDIR_SENHA,
                                       PEDIR_TELEFONE, DownloadCancelado,
                                       ErroBloqueio, ErroMidia, ErroPerfil,
                                       ErroPrivacidade, Provedor)
-from telezapp.nucleo.traducao import n_, tr
+from telezapp.nucleo.traducao import n_, ntr, tr
 
 log = logging.getLogger("telezapp.telegram")
 
@@ -215,8 +215,8 @@ def acoes_do_robo(msg):
                 acoes.append({"tipo": "robo_copiar", "rotulo": texto,
                               "texto": getattr(tipo, "copy_text", "") or ""})
             elif nome in ("WebView", "SimpleWebView"):
-                acoes.append({"tipo": "robo_web", "rotulo": texto + " (abre "
-                              "no navegador)",
+                acoes.append({"tipo": "robo_web", "rotulo": texto + tr(" (abre "
+                              "no navegador)"),
                               "url": getattr(tipo, "url", "") or "",
                               "robo": robo})
             elif nome == "Game":
@@ -355,7 +355,7 @@ def motivo_do_convite(erro):
     if nome == "FloodWaitError":
         segundos = getattr(erro, "seconds", 0)
         return (tr("O Telegram pediu para esperar%s antes de consultar de "
-                "novo.") % (" %d segundos" % segundos if segundos else ""))
+                "novo.") % (tr(" %d segundos") % segundos if segundos else ""))
     if nome in ("TimeoutError", "ConnectionError", "RPCError",
                 "ServerError", "RuntimeError"):
         return tr("O Telegram não respondeu agora. Tente de novo em instantes.")
@@ -372,7 +372,7 @@ def entradas_do_telegram(links):
             vistos.add(achou.group(1))
             entradas.append({"tipo": "entrar", "modo": "convite",
                              "codigo": achou.group(1),
-                             "rotulo": "Entrar no grupo ou canal (convite)"})
+                             "rotulo": tr("Entrar no grupo ou canal (convite)")})
             continue
         publico = RE_PUBLICO_TELEGRAM.search(url)
         if publico and publico.group(1).lower() not in RESERVADOS_TELEGRAM \
@@ -1283,7 +1283,7 @@ class ProvedorTelegram(Provedor):
             await self.cliente.disconnect()
         except Exception:
             log.exception("erro ao desconectar")
-        self._estado(ev.DESCONECTADA, "falha ao conectar")
+        self._estado(ev.DESCONECTADA, n_("falha ao conectar"))
 
     async def _conectar(self):
         from telethon import errors, events
@@ -2045,7 +2045,7 @@ class ProvedorTelegram(Provedor):
 
     def foto_do_grupo(self, conversa_id):
         """Baixa a foto atual do grupo: (True, bytes) ou (False, texto)."""
-        return self._baixar_foto(conversa_id, "Este grupo")
+        return self._baixar_foto(conversa_id, tr("Este grupo"))
 
     def foto_do_contato(self, conversa_id):
         """Baixa a foto de perfil do contato: (True, bytes) ou (False,
@@ -2130,7 +2130,7 @@ class ProvedorTelegram(Provedor):
                 # espiar sem entrar) traz so o `chat`: nada daqui pode
                 # supor um campo que a resposta nao tenha
                 nome = getattr(r, "title", None) or \
-                    nome_de(getattr(r, "chat", None)) or "este grupo ou canal"
+                    nome_de(getattr(r, "chat", None)) or tr("este grupo ou canal")
                 membros = getattr(r, "participants_count", None)
                 if membros is None:
                     membros = getattr(getattr(r, "chat", None),
@@ -2224,9 +2224,9 @@ class ProvedorTelegram(Provedor):
                 if acao == "anuncio":
                     return True, (tr("Agora só administradores enviam "
                                   "mensagens.") if valor else
-                                  "Agora todos enviam mensagens.")
+                                  tr("Agora todos enviam mensagens."))
                 return True, (tr("Agora só administradores editam o grupo.")
-                              if valor else "Agora todos editam o grupo.")
+                              if valor else tr("Agora todos editam o grupo."))
             if acao == "adicionar":
                 texto = str(valor).strip()
                 digitos = "".join(c for c in texto if c.isdigit())
@@ -2244,12 +2244,12 @@ class ProvedorTelegram(Provedor):
                 else:
                     await self.cliente(functions.messages.AddChatUserRequest(
                         ent.id, usuario, fwd_limit=50))
-                return True, "Participante adicionado."
+                return True, tr("Participante adicionado.")
             if acao in ("remover", "promover", "rebaixar"):
                 usuario = await self.cliente.get_entity(int(valor))
                 if acao == "remover":
                     await self.cliente.kick_participant(ent, usuario)
-                    return True, "Participante removido."
+                    return True, tr("Participante removido.")
                 if acao == "promover":
                     await self.cliente.edit_admin(
                         ent, usuario, is_admin=True, change_info=True,
@@ -2288,7 +2288,7 @@ class ProvedorTelegram(Provedor):
                     peer=T.InputNotifyPeer(peer=peer),
                     settings=T.InputPeerNotifySettings(
                         mute_until=2 ** 31 - 1 if valor else 0)))
-                return True, ("Canal silenciado." if valor
+                return True, (tr("Canal silenciado.") if valor
                               else tr("Som do canal reativado."))
             if acao == "deixar_de_seguir":
                 if isinstance(ent, T.Channel):
@@ -2449,7 +2449,7 @@ class ProvedorTelegram(Provedor):
                     functions.account.UpdateNotifySettingsRequest(
                         peer=InputNotifyPeer(peer=peer),
                         settings=InputPeerNotifySettings(mute_until=ate)))
-                return True, ("Canal silenciado." if valor
+                return True, (tr("Canal silenciado.") if valor
                               else tr("Som do canal reativado."))
             if acao == "deixar_de_seguir":
                 await self.cliente.delete_dialog(ent)
@@ -3071,7 +3071,7 @@ class ProvedorTelegram(Provedor):
         conv = self._conversas.get(cid)
         if conv is not None:
             return conv
-        titulo = "Geral" if topico == TOPICO_GERAL else ""
+        titulo = tr("Geral") if topico == TOPICO_GERAL else ""
         try:
             ent = await self._entidade(str(chat))
             r = await self.cliente(functions.messages.GetForumTopicsByIDRequest(
@@ -4769,25 +4769,26 @@ def _extras_do_anexo(anexo, entidades=None):
 
 def _rotulo_da_midia(msg):
     """"foto", "vídeo", "mensagem de voz"... da mensagem agendada."""
-    for atributo, rotulo in (("photo", "foto"), ("voice", "mensagem de voz"),
-                             ("video_note", "vídeo redondo"),
-                             ("video", "vídeo"), ("audio", "áudio"),
-                             ("sticker", "figurinha"),
-                             ("document", "documento")):
+    for atributo, rotulo in (("photo", n_("foto")),
+                             ("voice", n_("mensagem de voz")),
+                             ("video_note", n_("vídeo redondo")),
+                             ("video", n_("vídeo")), ("audio", n_("áudio")),
+                             ("sticker", n_("figurinha")),
+                             ("document", n_("documento"))):
         if getattr(msg, atributo, None):
-            return rotulo
-    return "mídia"
+            return tr(rotulo)
+    return tr("mídia")
 
 
 # tipos de conteudo que um grupo pode proibir (codigo do Telegram -> nome)
 _CONTEUDO_PROIBIDO = (
     ("SEND_VOICES", n_("mensagens de voz")), ("SEND_ROUNDVIDEOS", n_("vídeos redondos")),
-    ("SEND_AUDIOS", "áudios"), ("SEND_PHOTOS", "fotos"),
-    ("SEND_VIDEOS", "vídeos"), ("SEND_DOCS", "documentos"),
-    ("SEND_STICKERS", "figurinhas"), ("SEND_GIFS", "GIFs"),
-    ("SEND_POLL", "enquetes"), ("SEND_INLINE", n_("resultados de robôs")),
-    ("SEND_PLAIN", "mensagens de texto"), ("SEND_MEDIA", "mídias"),
-    ("SEND_GAME", "jogos"),
+    ("SEND_AUDIOS", n_("áudios")), ("SEND_PHOTOS", n_("fotos")),
+    ("SEND_VIDEOS", n_("vídeos")), ("SEND_DOCS", n_("documentos")),
+    ("SEND_STICKERS", n_("figurinhas")), ("SEND_GIFS", "GIFs"),
+    ("SEND_POLL", n_("enquetes")), ("SEND_INLINE", n_("resultados de robôs")),
+    ("SEND_PLAIN", n_("mensagens de texto")), ("SEND_MEDIA", n_("mídias")),
+    ("SEND_GAME", n_("jogos")),
 )
 
 
@@ -4798,12 +4799,12 @@ def _tempo_de_espera(seg):
     mi, s = divmod(resto, 60)
     partes = []
     if h:
-        partes.append("%d hora%s" % (h, "" if h == 1 else "s"))
+        partes.append(ntr("%d hora", "%d horas", h) % h)
     if mi:
-        partes.append("%d minuto%s" % (mi, "" if mi == 1 else "s"))
+        partes.append(ntr("%d minuto", "%d minutos", mi) % mi)
     if s and not h:
-        partes.append("%d segundo%s" % (s, "" if s == 1 else "s"))
-    return " e ".join(partes) if partes else "alguns segundos"
+        partes.append(ntr("%d segundo", "%d segundos", s) % s)
+    return tr(" e ").join(partes) if partes else tr("alguns segundos")
 
 
 def _motivo(erro):
@@ -4821,7 +4822,7 @@ def _motivo(erro):
         if "CHAT_" + codigo + "_FORBIDDEN" in texto:
             return (tr("os administradores deste grupo não permitem enviar %s. "
                     "Envie outro tipo de conteúdo ou peça a um administrador "
-                    "que libere") % conteudo)
+                    "que libere") % tr(conteudo))
     if "USER_BANNED_IN_CHANNEL" in texto:
         return (tr("você está impedido de enviar mensagens (o Telegram "
                 "restringiu sua conta neste grupo ou canal)"))
@@ -4832,7 +4833,7 @@ def _motivo(erro):
         return (tr("o Telegram não permite que você envie isto nesta conversa "
                 "(permissão negada)"))
     if isinstance(erro, (ConnectionError, OSError)):
-        return "sem conexão"
+        return tr("sem conexão")
     from telethon import errors
     if isinstance(erro, errors.ServerError) or (
             isinstance(erro, ValueError) and "unsuccessful" in str(erro)):

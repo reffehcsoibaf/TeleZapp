@@ -412,7 +412,7 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                             origem, sons).replace("\\", "/"),
                             compress_type=pyzipper.ZIP_STORED)
                         resumo["sons"] += 1
-                        andou("Copiando os sons")
+                        andou(tr("Copiando os sons"))
             if "contas" in partes:
                 da_conta = {c: cfg_dados[c] for c in CHAVES_CONTAS
                             if c in cfg_dados}
@@ -441,7 +441,7 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                                 origem, sessao).replace("\\", "/"))
                             os.remove(copia)
                             n += 1
-                            andou("Copiando as contas")
+                            andou(tr("Copiando as contas"))
                 resumo["contas"] = n
             if "conversas" in partes:
                 resumo["conversas"] = 0
@@ -461,7 +461,7 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                         z.write(copia, "contas/%s/conversas.db" % conta_id)
                         os.remove(copia)
                         resumo["conversas"] += 1
-                        andou("Copiando as conversas")
+                        andou(tr("Copiando as conversas"))
                 else:
                     copia = os.path.join(temporarios, "banco.db")
                     if copiar_banco is not None:
@@ -478,7 +478,7 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                         _filtrar_banco(copia, ids)
                     z.write(copia, "telezapp.db")
                     resumo["conversas"] = 1
-                    andou("Copiando as conversas")
+                    andou(tr("Copiando as conversas"))
             if "midias" in partes:
                 n = 0
                 raizes = [(c, os.path.join(_pasta_da_conta_no_disco(
@@ -513,7 +513,7 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
     finally:
         shutil.rmtree(temporarios, ignore_errors=True)
     if progresso:
-        progresso(100, "Backup pronto")
+        progresso(100, tr("Backup pronto"))
     return resumo
 
 
@@ -546,8 +546,8 @@ def ler_manifesto(arquivo, senha=""):
         except KeyError:
             raise ErroBackup(tr("Este arquivo não é um backup do TeleZapp."))
         except RuntimeError:
-            raise ErroBackup("Senha errada." if senha else
-                             "Este backup tem senha.")
+            raise ErroBackup(tr("Senha errada.") if senha else
+                             tr("Este backup tem senha."))
         except ValueError:
             raise ErroBackup(tr("O backup está danificado."))
     finally:
@@ -611,8 +611,8 @@ def contas_do_backup(arquivo, senha=""):
         except (KeyError, ValueError):
             pass
         except RuntimeError:
-            raise ErroBackup("Senha errada." if senha else
-                             "Este backup tem senha.")
+            raise ErroBackup(tr("Senha errada.") if senha else
+                             tr("Este backup tem senha."))
         for nome in z.namelist():
             partes = nome.split("/")
             if len(partes) > 2 and partes[0] in ("contas", "midias")                     and partes[1]:
@@ -717,12 +717,12 @@ def restaurar(arquivo, senha, partes, pasta_dados, resultado=None,
                     feitos += 1
                     if progresso:
                         progresso(min(feitos * 100 // total, 99),
-                                  "Lendo o backup")
+                                  tr("Lendo o backup"))
                 em_espera.append(parte)
         except RuntimeError:
             shutil.rmtree(espera, ignore_errors=True)
-            raise ErroBackup("Senha errada." if senha else
-                             "Este backup tem senha.")
+            raise ErroBackup(tr("Senha errada.") if senha else
+                             tr("Este backup tem senha."))
         except (KeyError, ValueError, OSError, pyzipper.BadZipFile) as e:
             shutil.rmtree(espera, ignore_errors=True)
             raise ErroBackup(tr("O backup está danificado (%s).") %

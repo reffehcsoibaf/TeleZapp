@@ -3,8 +3,11 @@ Windows 8 em diante), por ctypes, sem dependencia nova. Os dicionarios sao os
 dos idiomas instalados no Windows e "Adicionar ao dicionario" grava no
 dicionario pessoal do Windows, o mesmo dos outros programas."""
 import ctypes
+import functools
 import logging
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from ctypes import POINTER, byref, c_int, c_uint32, c_void_p, c_wchar_p
 from dataclasses import dataclass, field
 
@@ -39,6 +42,27 @@ class _GUID(ctypes.Structure):
 
 CLSID_FABRICA = "7AB36653-1796-484B-BDFA-E74F1DB7C1DC"
 IID_FABRICA = "8E018A9D-2415-4677-BF08-794EA61F94BB"
+
+
+def _preparar_linha():
+    ctypes.WinDLL("ole32").CoInitializeEx(None, 0)
+
+
+# O COM do corretor roda numa linha so dele. Na linha da janela, o Windows
+# atendia outros pedidos (do leitor de tela, por exemplo) enquanto esperava a
+# resposta, e o Enter demorava mais de um segundo.
+_linha = ThreadPoolExecutor(1, "corretor", _preparar_linha) \
+    if sys.platform == "win32" else None
+
+
+def _na_linha_do_corretor(metodo):
+    @functools.wraps(metodo)
+    def chamar(self, *args, **kwargs):
+        if _linha is None or threading.current_thread().name.startswith(
+                "corretor"):
+            return metodo(self, *args, **kwargs)
+        return _linha.submit(metodo, self, *args, **kwargs).result()
+    return chamar
 
 
 def _chamar(ptr, indice, restipo, *tipos):
@@ -77,10 +101,10 @@ class Corretor:
             log.exception("Verificador ortografico indisponivel")
             self.disponivel = False
 
+    @_na_linha_do_corretor
     def _iniciar(self, idioma):
         # so nosso: em windll, os argtypes abaixo valeriam para o programa todo
         ole = ctypes.WinDLL("ole32")
-        ole.CoInitializeEx(None, 2)       # ja pode estar iniciado: tudo bem
         clsid, iid = _GUID(CLSID_FABRICA), _GUID(IID_FABRICA)
         ole.CoCreateInstance.argtypes = [POINTER(_GUID), c_void_p, c_uint32,
                                          POINTER(_GUID), POINTER(c_void_p)]
@@ -98,13 +122,16 @@ class Corretor:
         self.disponivel = True
 
     def __del__(self):
+        # sem esperar: o coletor de lixo pode rodar em qualquer linha
         try:
-            _soltar(self._ver)
-            _soltar(self._fab)
+            if _linha is not None:
+                _linha.submit(_soltar, self._ver)
+                _linha.submit(_soltar, self._fab)
         except Exception:
             pass
 
     # ------------------------------------------------------------- consulta
+    @_na_linha_do_corretor
     def verificar(self, texto):
         """Lista de Erro, na ordem do texto."""
         if not self.disponivel or not texto.strip():
@@ -148,6 +175,7 @@ class Corretor:
             _soltar(enum)
         return erros
 
+    @_na_linha_do_corretor
     def sugerir(self, palavra, maximo=8):
         if not self.disponivel:
             return []
@@ -169,11 +197,13 @@ class Corretor:
         return achadas
 
     # ------------------------------------------------------------- dicionario
+    @_na_linha_do_corretor
     def adicionar(self, palavra):
         """Grava a palavra no dicionario pessoal do Windows."""
         if self.disponivel:
             _chamar(self._ver, 6, ctypes.c_long, c_wchar_p)(self._ver, palavra)
 
+    @_na_linha_do_corretor
     def ignorar(self, palavra):
         """Deixa de marcar a palavra enquanto o programa estiver aberto."""
         if self.disponivel:

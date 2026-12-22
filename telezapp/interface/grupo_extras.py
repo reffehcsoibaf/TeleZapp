@@ -10,7 +10,7 @@ import wx
 
 from telezapp.interface import dialogos
 from telezapp.nucleo import grupo as ng
-from telezapp.nucleo.traducao import tr
+from telezapp.nucleo.traducao import ntr, tr
 
 log = logging.getLogger("telezapp.grupo")
 
@@ -108,8 +108,8 @@ class DialogoPedidos(wx.Dialog):
             self.fala.falar(tr("Escolha um pedido na lista."), interromper=True)
             return
         if not aprovar:
-            r = dialogos.perguntar("confirmar_remover_pessoas", tr("Recusar %d pedido%s?") % (
-                len(alvos), "" if len(alvos) == 1 else "s"),
+            r = dialogos.perguntar("confirmar_remover_pessoas", ntr("Recusar %d pedido?", "Recusar %d pedidos?",
+                    len(alvos)) % len(alvos),
                 tr("Recusar pedidos"),
                 wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
             if r != wx.YES:

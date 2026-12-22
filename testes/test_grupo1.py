@@ -297,3 +297,62 @@ def test_detalhes_de_mensagem_de_grupo_mostram_so_o_resumo():
                                                "b@s.whatsapp.net"]
     assert m.texto_pessoas(1) == "1 pessoa" and m.texto_pessoas(3) == \
         "3 pessoas"
+
+
+def test_guia_em_pt_pt_tem_os_mesmos_assuntos(monkeypatch):
+    from telezapp.nucleo import traducao
+    br = paginas.ler_assuntos("guia.txt")
+    monkeypatch.setattr(traducao, "_idioma", "pt-PT")
+    assert paginas.guia_do_idioma() == "guia.pt_PT.txt"
+    pt = paginas.ler_assuntos()
+    assert len(pt) == len(br)
+    assert all(texto for _, texto in pt) and "{{" not in str(pt)
+
+
+def test_guia_sem_traducao_usa_o_pt_br(monkeypatch):
+    from telezapp.nucleo import traducao
+    monkeypatch.setattr(traducao, "_idioma", "es")
+    assert paginas.guia_do_idioma() == "guia.txt"
+
+
+def _versoes_das_novidades(nome):
+    import re
+    with open(os.path.join(paginas.PASTA_MODELOS, nome), encoding="utf-8") as f:
+        return re.findall(r"<h2>[^<]*?(\d{4}(?:\.\d+){3})</h2>", f.read())
+
+
+def test_versoes_novas_das_novidades_saem_traduzidas():
+    """Toda versao posterior a 2026.12.21.0 entra tambem em cada
+    novidades.<idioma>.html."""
+    import glob
+    ultima = (2026, 12, 21, 0)
+    novas = {v for v in _versoes_das_novidades("novidades.html")
+             if tuple(map(int, v.split("."))) > ultima}
+    traduzidas = glob.glob(os.path.join(paginas.PASTA_MODELOS,
+                                        "novidades.*.html"))
+    assert traduzidas
+    for caminho in traduzidas:
+        nome = os.path.basename(caminho)
+        assert novas == set(_versoes_das_novidades(nome)), nome
+
+
+def test_pagina_de_novidades_junta_a_traducao_ao_historico(tmp_path,
+                                                           monkeypatch):
+    base = ('<html lang="pt-BR"><main>\n<section>\n<h2>Versão 2099.1.2.0</h2>'
+            '<ul><li>novo</li></ul></section>\n<section>\n<h2>Versão '
+            '2099.1.1.0</h2><ul><li>velho</li></ul></section>\n</main></html>')
+    pt = ('<html lang="pt-PT"><main>\n<section>\n<h2>Versão 2099.1.2.0</h2>'
+          '<ul><li>recente</li></ul></section>\n</main></html>')
+    junto = paginas.juntar_novidades(base, pt)
+    assert junto.startswith('<html lang="pt-PT">') and "novo" not in junto
+    assert junto.index("recente") < junto.index("velho")
+    assert junto.count('<section lang="pt-BR">') == 1
+    monkeypatch.setattr(paginas.traducao, "atual", lambda: "pt-PT")
+    with open(paginas.gerar("novidades.html", str(tmp_path)),
+              encoding="utf-8") as f:
+        html = f.read()
+    assert 'lang="pt-PT"' in html and "{{" not in html
+    assert html.count("<section") == len(
+        paginas._SECAO.findall(open(os.path.join(
+            paginas.PASTA_MODELOS, "novidades.html"),
+            encoding="utf-8").read()))

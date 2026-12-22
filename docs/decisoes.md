@@ -1683,3 +1683,20 @@ Meta AI de volta (30/11/2026): ele tirou a Meta AI na 29.0 achando que poucos a 
 - CONFIRMADO no app real por ele: "melhorado muito" (abrir e usar) e "melhorou bastante a busca na janela de configurações".
 - A busca do guia de uso foi medida e não precisa de mudança (menos de 0,1 s por letra).
 - Pendentes, ainda sem OK: abrir conversa lendo o banco uma vez; teste de volume com banco sintético.
+
+## Leitura por atalhos globais, etapa 1 (22/12/2026)
+- Ideia vinda do "buffer virtual" de outro cliente, escrita do nosso jeito, com o OK do responsável. Etapa 1: só ler. Etapas 2 (enviar e responder numa janela pequena) e 3 (gravar, tocar, links, escolher o que é falado) ainda sem OK.
+- Sem caixa de ligar: os atalhos nascem sem tecla, e sem tecla nada é registrado no Windows.
+- Trancadas sempre de fora, porque a fala sai em qualquer programa.
+- Falta teste no app real.
+
+## neonize 0.13.0, meowcaller de dezembro e fila em lotes (22/12/2026)
+- DLL instalada no venv: neonize 0.13.0, meowcaller oficial de 07-08/12 sobre as nossas alterações e o patch 0019 do WinZapp (pendentes em lotes de 200). Compilada com `build-0.13.ps1 -Variante lotes`.
+- DLL anterior (sem os lotes) em `Backup/neonize-0.13.0-meowcaller-dezembro-antes-dos-lotes`; sem o meowcaller de dezembro, em `Backup/neonize-0.13.0-chamadas-antes-do-meowcaller-dezembro`.
+- Rajada simulada (janela e provedor reais, sem DLL nem servidor): 12.000 e 30.000 itens sem espera da janela acima de 0,33 s.
+- Decisão dele: as chamadas vão para o público testar; ele quase não usa.
+- Falta ver no uso real: conexão, envio, recebimento e o tempo da fila depois de muito tempo fechado.
+
+## 22/12/2026: novidades nos outros idiomas, só daqui para a frente
+
+Decisão do Fábio: as novidades passam a ser traduzidas a partir da próxima release; o histórico anterior fica em pt-BR. Motivo: virão mais idiomas e as novidades não podem ficar só em português do Brasil. Cada idioma tem `ajuda/novidades.<idioma>.html` só com as versões novas.

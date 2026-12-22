@@ -152,7 +152,7 @@ def pedido_de_modelos(provedor, chave):
     if provedor == cat.PERSONALIZADO:
         raise ErroIA("provedor", tr("Digite o endereço do provedor "
                                  "personalizado (https://...)."))
-    raise ErroIA("provedor", "Provedor desconhecido.")
+    raise ErroIA("provedor", tr("Provedor desconhecido."))
 
 
 def ler_modelos(provedor, corpo):
@@ -368,7 +368,7 @@ def ler_resposta(provedor, corpo, genero):
                                          "cortada."))
             texto = msg.get("content")
         else:
-            raise ErroIA("resposta", "Provedor desconhecido.")
+            raise ErroIA("resposta", tr("Provedor desconhecido."))
     except ErroIA:
         raise
     except (KeyError, IndexError, TypeError, AttributeError):

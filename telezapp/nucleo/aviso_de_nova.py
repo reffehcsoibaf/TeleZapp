@@ -37,11 +37,12 @@ FLAGS = {
 }
 CHAVE_POR_FLAG = {flag: chave for chave, flag in FLAGS.items()}
 PADRAO_OCULTOS = ("servico", "conta")
-MODELO_PADRAO = "$New em $conversation_out. $Sender_Name, $Time, $Content"
+MODELO_PADRAO = n_("$New em $conversation_out. $Sender_Name, $Time, $Content")
 _PADRAO_DE_FLAGS = re.compile(r"\$[A-Za-z_][A-Za-z0-9_]*")
 # Palavras de ligação que ficam soltas quando a flag seguinte não tem valor
 # ("Nova mensagem em ." -> "Nova mensagem.").
-_LIGACOES = re.compile(r"(?<!\w)(?:em|de|na|no|com|por|para)\s*(?=[.,;:]|$)")
+# (cada idioma traduz a lista, separada por "|")
+_LIGACOES = n_("em|de|na|no|com|por|para")
 
 TIPOS = ("privada", "grupo", "canal")
 TIPO_PADRAO = "privada"
@@ -233,7 +234,7 @@ def texto_do_item(valor, chave, tipo=TIPO_PADRAO):
 def _limpar(texto):
     """Tira o que ficou solto quando uma flag não tinha valor: ligações
     ("em ."), espaços antes de pontuação e separadores no começo e no fim."""
-    texto = _LIGACOES.sub("", texto)
+    texto = re.sub(r"(?<!\w)(?:%s)\s*(?=[.,;:]|$)" % tr(_LIGACOES), "", texto)
     texto = re.sub(r"\s+", " ", texto)
     texto = re.sub(r"\s+([.,;:])", r"\1", texto)
     texto = re.sub(r"(?:\.\s*,)+", ".", texto)
@@ -247,6 +248,8 @@ def renderizar(modelo, partes, aberta=False):
     flag desconhecida fica como texto. Modelo vazio não fala nada."""
     if not isinstance(modelo, str) or not modelo.strip():
         return ""
+    if modelo == MODELO_PADRAO:
+        modelo = tr(modelo)     # o modelo de fábrica fala o idioma do programa
 
     def troca(m):
         flag = m.group(0)

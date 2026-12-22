@@ -67,7 +67,7 @@ class DialogoPerfil(wx.Dialog):
 
     def _texto_da_foto(self):
         if self.foto:
-            return tr("Foto nova escolhida: %s.") % (self.nome_da_foto or "imagem")
+            return tr("Foto nova escolhida: %s.") % (self.nome_da_foto or tr("imagem"))
         return tr("A foto atual não muda, a menos que você escolha uma nova.")
 
     def _escolher_foto(self):

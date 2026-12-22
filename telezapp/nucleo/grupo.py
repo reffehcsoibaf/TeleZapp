@@ -123,7 +123,7 @@ def entradas_de_links(texto, vistos=None):
         if codigo not in vistos:
             vistos.add(codigo)
             entradas.append({"tipo": "entrar", "modo": "canal",
-                             "rotulo": "Seguir o canal (link)",
+                             "rotulo": tr("Seguir o canal (link)"),
                              "codigo": codigo})
     return entradas
 

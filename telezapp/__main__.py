@@ -515,5 +515,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception:
-        caixa_de_erro("Erro ao iniciar o TeleZapp:\n" + traceback.format_exc())
+        caixa_de_erro(tr("Erro ao iniciar o TeleZapp:\n") + traceback.format_exc())
         sys.exit(1)

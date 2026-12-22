@@ -296,8 +296,8 @@ class DialogoDadosDePagamento(wx.Dialog):
             tr("Estes dados vão para o vendedor, pelo Telegram."))), 0, wx.ALL, 8)
         for chave, rotulo, obrigatorio in nucleo.campos_pedidos(
                 formulario["pede"]):
-            caixa.Add(wx.StaticText(self, label=rotulo + (
-                "" if obrigatorio else " (opcional)")), 0, wx.LEFT | wx.RIGHT, 8)
+            caixa.Add(wx.StaticText(self, label=tr(rotulo) + (
+                "" if obrigatorio else tr(" (opcional)"))), 0, wx.LEFT | wx.RIGHT, 8)
             campo = wx.TextCtrl(self, value=valores.get(chave, "") or "")
             caixa.Add(campo, 0, wx.EXPAND | wx.ALL, 8)
             self.campos[chave] = campo

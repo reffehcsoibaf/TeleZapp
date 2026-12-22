@@ -59,21 +59,21 @@ def _destinos_da_lista(tipo, titulo, nucleo):
                       if hasattr(nucleo, "rotulo_tipo") else t)
             itens.append(Destino(
                 tr("%s: modelo — %s") % (titulo, rotulo), tipo, "modelo:%s" % t,
-                ajuda, "texto flag escrever personalizar modelo frase aviso "
+                ajuda, tr("texto flag escrever personalizar modelo frase aviso ")
                        + rotulo.lower()))
             itens.append(Destino(
                 tr("%s: inserir flag — %s") % (titulo, rotulo), tipo,
                 "inserir_flag:%s" % t, ajuda,
-                "flags disponíveis " + rotulo.lower()))
+                tr("flags disponíveis ") + rotulo.lower()))
             if hasattr(nucleo, "EXEMPLOS"):
                 itens.append(Destino(
                     tr("%s: testar notificação — %s") % (titulo, rotulo), tipo,
                     "testar:%s" % t, ajuda,
-                    "ouvir exemplo falso previa testar aviso "
+                    tr("ouvir exemplo falso previa testar aviso ")
                     + rotulo.lower()))
     itens += [
         Destino(tr("%s: mudar a ordem das informações") % titulo, tipo, "cima",
-                ajuda, "mover para cima baixo"),
+                ajuda, tr("mover para cima baixo")),
         Destino(tr("%s: restaurar o padrão") % titulo, tipo, "padrao", ajuda)]
     return itens
 
@@ -106,8 +106,8 @@ def _destinos_da_ia():
             tr("Inteligência artificial: configurar ") + prov.nome,
             "provedor_ia", prov.chave,
             tr("Abre a janela deste provedor."),
-            "chave modelo testar obter modelos apagar privacidade provedor "
-            "ia"))
+            tr("chave modelo testar obter modelos apagar privacidade "
+            "provedor ia")))
     return itens
 
 
@@ -115,7 +115,7 @@ def _destinos_dos_sons(estado):
     ajuda = tr("Leva à categoria Sons.")
     nomes = " ".join(n for _, n in estado.pacotes())
     itens = [Destino(tr("Sons: pacote de sons"), "sons", "", ajuda,
-                     nomes + " novo personalizado excluir")]
+                     nomes + tr(" novo personalizado excluir"))]
     for chave, rotulo in pacotes_de_som.eventos():
         itens.append(Destino(
             tr("Sons: ") + tr(rotulo), "sons", chave,
@@ -267,12 +267,12 @@ class ModeloConfiguracoes:
                                _aviso()) +
             [Destino(tr("Filtros: ativar e criar filtros personalizados"),
                      "filtros", "", tr("Abre a janela Filtros."),
-                     "filtro personalizado conta servico tipo conversa "
-                     "novo renomear excluir")] +
+                     tr("filtro personalizado conta servico tipo conversa "
+                    "novo renomear excluir"))] +
             [Destino(tr("Reações rápidas: escolher os emojis"),
                      "reacoes_rapidas", "",
                      tr("Abre a janela Reações rápidas."),
-                     "reagir reacao emoji mensagem")] +
+                     tr("reagir reacao emoji mensagem"))] +
             _destinos_dos_sons(self.sons) + _destinos_da_privacidade() +
             _destinos_do_codigo() + _destinos_da_ia())
             if casa(d.rotulo, d.descricao, d.termos)]

@@ -863,7 +863,7 @@ class ControleDetalhes:
         if conv.tipo == "privada":
             salvo = self.jan.banco.nome_de_contato(conv.conta_id, conv.id)
             linhas.append(tr("Contato salvo no TeleZapp: %s") % (
-                salvo if salvo else "não"))
+                salvo if salvo else tr("não")))
             for chave, rotulo in (("telefone", tr("Telefone")),
                                   ("usuario", tr("Nome de usuário")),
                                   ("nome_no_perfil", tr("Nome no perfil")),
@@ -892,14 +892,15 @@ class ControleDetalhes:
                     linhas.append(tr("Criado em: %s") % _quando(d["criado_em"]))
                 if d.get("dono"):
                     linhas.append(tr("Criador: %s") % d["dono"])
-                linhas.append(tr("Membros: %d (%d administrador%s)") % (
-                    len(gente), admins, "" if admins == 1 else "es"))
+                linhas.append(ntr("Membros: %d (%d administrador)",
+                                  "Membros: %d (%d administradores)",
+                                  admins) % (len(gente), admins))
                 linhas.append(tr("Quem envia mensagens: %s") % (
-                    tr("só administradores") if d.get("anuncio") else "todos"))
+                    tr("só administradores") if d.get("anuncio") else tr("todos")))
                 linhas.append(tr("Quem edita os dados do grupo: %s") % (
-                    tr("só administradores") if d.get("trancado") else "todos"))
-                linhas.append(tr("Você %s administrador.") % (
-                    "é" if d.get("sou_admin") else tr("não é")))
+                    tr("só administradores") if d.get("trancado") else tr("todos")))
+                linhas.append(tr("Você é administrador.") if d.get("sou_admin")
+                              else tr("Você não é administrador."))
             else:
                 linhas.append(tr("O serviço não informou os dados do grupo "
                               "agora (conta desconectada?)."))
@@ -909,7 +910,7 @@ class ControleDetalhes:
                     linhas.append(tr("Descrição: %s") % d["descricao"])
                 linhas.append(tr("Seguidores: %d") % d.get("seguidores", 0))
                 linhas.append(tr("Verificado: %s") % (
-                    "sim" if d.get("verificado") else "não"))
+                    tr("sim") if d.get("verificado") else tr("não")))
                 if d.get("papel"):
                     linhas.append(tr("Seu papel: %s") % d["papel"])
                 if d.get("criado_em"):
@@ -917,7 +918,7 @@ class ControleDetalhes:
                 if d.get("link"):
                     linhas.append(tr("Link: %s") % d["link"])
                 linhas.append(tr("Som do canal: %s") % (
-                    "silenciado" if d.get("silenciado") else "ligado"))
+                    tr("silenciado") if d.get("silenciado") else tr("ligado")))
             else:
                 linhas.append(tr("O serviço não informou os dados do canal "
                               "agora."))
@@ -1092,9 +1093,8 @@ class ControleDetalhes:
                     feitas += 1
                 else:
                     falhas.append("%s: %s" % (nome, texto))
-            resumo = (tr("%d mudança%s feita%s.") % (
-                feitas, "" if feitas == 1 else "s",
-                "" if feitas == 1 else "s")) if feitas else ""
+            resumo = (ntr("%d mudança feita.", "%d mudanças feitas.", feitas)
+                  % feitas) if feitas else ""
             if falhas:
                 resumo = (resumo + " " if resumo else "") + " ".join(falhas)
             wx.CallAfter(depois, resumo)

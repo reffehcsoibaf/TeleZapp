@@ -32,9 +32,14 @@ def main():
         sys.stderr = open(os.devnull, "w", encoding="utf-8")
     try:
         import wx
-        from telezapp.interface.instalacao import mostrar_boas_vindas
+        from telezapp.interface.instalacao import (escolher_idioma,
+                                                   mostrar_boas_vindas)
         from telezapp.nucleo import instalacao as ins
         app = wx.App(False)
+        # a primeira tela: o idioma, que vale para o resto do instalador
+        idioma = escolher_idioma(ins.dados_do_computador())
+        if idioma is None:
+            return 0
         pacote = caminho_do_pacote()
         if not os.path.isfile(pacote):
             wx.MessageBox(tr("Este instalador está incompleto: o pacote do "
@@ -42,7 +47,8 @@ def main():
                           "TeleZapp", wx.OK | wx.ICON_ERROR)
             return 1
         mostrar_boas_vindas(
-            lambda progresso=None: ins.extrair_pacote(pacote, progresso))
+            lambda progresso=None: ins.extrair_pacote(pacote, progresso),
+            idioma)
         del app
         return 0
     except Exception:

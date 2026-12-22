@@ -55,7 +55,7 @@ MODOS = (("tudo", n_("Contatos, conversas e grupos")),
 
 # Em que ordem a janela mostra a lista: valor e texto.
 ORDENS = (("alfabetica", n_("Ordem alfabética")),
-          ("recentes", "Mais recentes primeiro"))
+          ("recentes", n_("Mais recentes primeiro")))
 
 
 def ordenar(itens, ordem, data_de, nome_de=lambda t: t[1], id_de=lambda t: t[0]):

@@ -7,18 +7,52 @@ um texto dividido em assuntos, mostrado numa janela do programa; as novidades
 sao uma pagina HTML, gravada pronta na pasta temporaria do proprio app.
 """
 import os
+import re
 import unicodedata
 
 from telezapp import SITE, VERSAO
+from telezapp.nucleo import traducao
 
 PASTA_MODELOS = os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), "ajuda")
 PAGINAS = ("novidades.html",)
 GUIA = "guia.txt"
+# uma <section> das novidades e a versao do titulo dela, em qualquer idioma
+_SECAO = re.compile(r"<section>\s*<h2>(?:[^<]*?(\d{4}(?:\.\d+){3}))?.*?"
+                    r"</section>", re.S)
 
 
-def ler_assuntos(nome=GUIA):
+def do_idioma(arquivo):
+    """O nome do `arquivo` de ajuda no idioma do programa; sem traducao, o
+    proprio (pt-BR)."""
+    nome, ext = os.path.splitext(arquivo)
+    traduzido = "%s.%s%s" % (nome, traducao.atual().replace("-", "_"), ext)
+    if os.path.isfile(os.path.join(PASTA_MODELOS, traduzido)):
+        return traduzido
+    return arquivo
+
+
+def guia_do_idioma():
+    return do_idioma(GUIA)
+
+
+def juntar_novidades(base, traduzida):
+    """A pagina no idioma do programa: o arquivo traduzido traz o cabecalho,
+    o rodape e so as versoes publicadas desde que o idioma existe; as demais
+    vem da pagina em pt-BR, marcadas como tal para o leitor de tela."""
+    traduzidas = {m.group(1): m.group(0)
+                  for m in _SECAO.finditer(traduzida) if m.group(1)}
+    secoes = [traduzidas.get(m.group(1)) or m.group(0).replace(
+        "<section>", '<section lang="pt-BR">', 1)
+        for m in _SECAO.finditer(base)]
+    antes, resto = traduzida.split("<main>", 1)
+    depois = resto.split("</main>", 1)[1]
+    return "%s<main>\n%s\n</main>%s" % (antes, "\n".join(secoes), depois)
+
+
+def ler_assuntos(nome=None):
     """Lista de (titulo, texto); no arquivo, "# Titulo" abre cada assunto."""
+    nome = nome or guia_do_idioma()
     assuntos = []
     with open(os.path.join(PASTA_MODELOS, nome), encoding="utf-8") as f:
         for linha in f:
@@ -85,6 +119,11 @@ def gerar(nome, pasta_destino):
         return None
     with open(origem, encoding="utf-8") as f:
         html = f.read()
+    traduzido = do_idioma(nome)
+    if traduzido != nome:
+        with open(os.path.join(PASTA_MODELOS, traduzido),
+                  encoding="utf-8") as f:
+            html = juntar_novidades(html, f.read())
     html = html.replace("{{versao}}", VERSAO).replace("{{site}}", SITE)
     os.makedirs(pasta_destino, exist_ok=True)
     destino = os.path.join(pasta_destino, nome)
