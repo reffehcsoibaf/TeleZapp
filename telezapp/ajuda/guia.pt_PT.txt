@@ -864,6 +864,8 @@ Ferramentas, Definições (Ctrl+vírgula) abre uma janela com todas as opções 
 
 Em Definições, Interface, o Tamanho da letra aumenta as letras da janela principal de imediato (listas, caixa de escrita e botões).
 
+Na mesma categoria, Tema muda as cores das janelas: Claro (a predefinição), Escuro ou Seguir o Windows. Passa a valer da próxima vez que o TeleZapp abrir. O modo escuro ainda é experimental no Windows, e alguma parte pode continuar clara. O QR Code do emparelhamento fica sempre em fundo branco.
+
 O primeiro campo é a pesquisa. Escreva uma palavra, como velocidade, e aparece no topo da lista de categorias Resultados da pesquisa, com tudo o que corresponde: as opções, que podem ser mudadas ali mesmo, e botões que levam ao que fica noutro lugar, como um item das janelas Lista de conversas e Lista de mensagens, um evento de som, um atalho, a privacidade da conta ou um fornecedor de inteligência artificial. Tab vai da pesquisa para a lista de categorias, depois para as opções da categoria escolhida e, por fim, para os botões OK, Cancelar e Aplicar.
 
 Estado do WhatsApp: em Novo estado, o botão Gravar mensagem de voz publica um estado de voz de até 1 minuto, sem texto. O botão Mencionar pessoas escolhe até 5 pessoas, que podem ver o estado e recebem um aviso. Num estado de outra pessoa, Control Shift G (Reagir) gosta, e Recompartilhar o estado, no menu de contexto ou em Mensagem, publica o conteúdo como um estado seu, depois de perguntar. A foto, o vídeo ou o áudio têm de estar transferidos antes.

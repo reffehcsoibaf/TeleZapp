@@ -518,6 +518,47 @@ class VigiaDeSilencio:
         return None
 
 
+# Quanto tempo sem quadro do outro lado, depois de o som ter comecado, ja vale
+# uma linha no registro (o aviso na tela e outro, bem depois).
+PARADA_DO_SOM_S = 3
+
+
+class MedidorDeParada:
+    """So para o registro: quando o som do outro lado para no meio da chamada,
+    quando volta e quanto chegou ao todo."""
+
+    def __init__(self, agora=time.monotonic):
+        self._agora = agora
+        self.quadros = 0
+        self._primeiro = self._ultimo = None
+        self._parado = False
+
+    def quadro(self):
+        """Segundos que ficou parado, se o som acabou de voltar; senao None."""
+        agora = self._agora()
+        voltou = agora - self._ultimo if self._parado else None
+        if self._primeiro is None:
+            self._primeiro = agora
+        self._ultimo, self._parado = agora, False
+        self.quadros += 1
+        return voltou
+
+    def parou(self):
+        """Uma vez por parada: segundos de som que houve antes dela."""
+        if (self._ultimo is None or self._parado
+                or self._agora() - self._ultimo < PARADA_DO_SOM_S):
+            return None
+        self._parado = True
+        return self._ultimo - self._primeiro
+
+    def resumo(self):
+        if not self.quadros:
+            return "nenhum quadro do outro lado"
+        return ("%d quadros do outro lado em %.1f s; o último %.1f s antes do "
+                "fim" % (self.quadros, self._ultimo - self._primeiro,
+                         self._agora() - self._ultimo))
+
+
 def rotulo_silenciar(mudo):
     return tr("&Ativar o microfone") if mudo else tr("&Silenciar o microfone")
 

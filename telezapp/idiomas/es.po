@@ -13408,8 +13408,11 @@ msgstr "Campos solicitados: %s."
 msgid "Você escolheu: %s."
 msgstr "Elegiste: %s."
 
-msgid "Abrir a página de login"
-msgstr "Abrir la página de inicio de sesión"
+msgid "Fazer login no Muse"
+msgstr "Iniciar sesión en Muse"
+
+msgid "Faça o login pelo muse.ai: entrar direto no site não vale para o Muse."
+msgstr "Inicia sesión en muse.ai: entrar directamente en el sitio no le sirve a Muse."
 
 msgid "Conectar"
 msgstr "Conectar"
@@ -14521,3 +14524,18 @@ msgstr "Cuenta %s"
 
 msgid "o estado da conta está fora de sincronia com o celular; abra o WhatsApp no celular, deixe-o aberto por um minuto e tente de novo."
 msgstr "el estado de la cuenta está fuera de sincronización con el teléfono; abre WhatsApp en el teléfono, déjalo abierto un minuto e inténtalo de nuevo."
+
+msgid "Tema"
+msgstr "Tema"
+
+msgid "As cores das janelas do TeleZapp. Escuro: fundo escuro e letras claras. Seguir o Windows: claro ou escuro, como estiver o modo dos aplicativos no Windows. O modo escuro ainda é experimental no Windows, e algum trecho pode continuar claro; se isso atrapalhar, avise em Ajuda, Feedback. Vale na próxima vez que o TeleZapp abrir."
+msgstr "Los colores de las ventanas de TeleZapp. Oscuro: fondo oscuro y letras claras. Seguir a Windows: claro u oscuro, según el modo de las aplicaciones en Windows. El modo oscuro todavía es experimental en Windows, y alguna parte puede seguir clara; si eso molesta, avisa en Ayuda, Feedback. Se aplica la próxima vez que TeleZapp se abra."
+
+msgid "Claro"
+msgstr "Claro"
+
+msgid "Escuro"
+msgstr "Oscuro"
+
+msgid "Seguir o Windows"
+msgstr "Seguir a Windows"

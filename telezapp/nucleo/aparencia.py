@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Fábio Scheffer Moraes
-"""Aparencia da janela: o modo de exibicao e o tamanho da letra.
+"""Aparencia da janela: o modo de exibicao, o tema e o tamanho da letra.
 
 O modo "para leitor de tela" e a janela de sempre, feita para ser ouvida. O
 modo "visual" e para quem le na tela. No automatico, vale o que o Windows
@@ -15,6 +15,9 @@ log = logging.getLogger("telezapp.aparencia")
 AUTOMATICO = "automatico"
 LEITOR = "leitor"
 VISUAL = "visual"
+
+# opcao "tema" -> aparencia do wx. O claro nao entra: nada a pedir
+TEMAS = {"escuro": "Dark", "windows": "System"}
 
 LETRA_NORMAL = 100
 SPI_GETSCREENREADER = 0x0046
@@ -46,6 +49,19 @@ def modo(escolha, leitor_ligado=None):
     if leitor_ligado is None:
         leitor_ligado = leitor_de_tela_ligado()
     return LEITOR if leitor_ligado else VISUAL
+
+
+def aplicar_tema(app, escolha):
+    """Pede ao wx o tema escuro, ou o do Windows. Tem de ser antes de criar
+    a primeira janela. No claro nao faz nada. Diz se o wx aceitou."""
+    nome = TEMAS.get(escolha)
+    if not nome:
+        return False
+    resposta = app.SetAppearance(getattr(app.Appearance, nome))
+    aceito = resposta == app.AppearanceResult.Ok
+    log.info("tema %s: %s", escolha, "aplicado" if aceito else
+             "o Windows recusou (%s)" % resposta)
+    return aceito
 
 
 def fala_da_selecao(modo_exibicao, texto):

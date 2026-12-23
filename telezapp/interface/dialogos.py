@@ -1121,6 +1121,8 @@ class JanelaQrCheia(wx.Frame):
         self.imagem = wx.StaticBitmap(self.painel, name=tr("QR Code"))
         self.aguarde = wx.StaticText(self.painel, label=tr("Aguardando o QR "
                                      "Code do WhatsApp..."))
+        # o fundo e branco em qualquer tema: no escuro a letra seria branca
+        self.aguarde.SetForegroundColour(wx.BLACK)
         self.codigo = ""
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla)
         self.Bind(wx.EVT_CLOSE, self._fechar)

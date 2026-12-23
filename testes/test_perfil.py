@@ -78,15 +78,32 @@ def test_preparar_foto_aceita_nome_com_acento_e_recusa_o_que_nao_e_imagem(
 
 # ------------------------------------------------------------- WhatsApp
 class ClienteWhatsApp:
-    def __init__(self, recusa=(), nome_falhas=(), busca_falha=False):
+    def __init__(self, recusa=(), nome_falhas=(), busca_falha=False,
+                 nome_perfil="Fábio", usuario="5551999998888",
+                 nome_ao_enviar_presenca=None):
         self.chamadas, self.recusa = [], set(recusa)
         self.nome_falhas = list(nome_falhas)
         self.busca_falha, self.buscas = busca_falha, []
+        self.nome_perfil, self.usuario = nome_perfil, usuario
+        self.nome_ao_enviar_presenca = nome_ao_enviar_presenca
+        self.pushnames = []
+        self.contact = types.SimpleNamespace(
+            put_pushname=self._put_pushname)
+
+    def _put_pushname(self, jid, nome):
+        self.pushnames.append((jid.User, jid.Server, nome))
+        self.chamadas.append(("pushname", nome))
+
+    def send_presence(self, presenca):
+        self.chamadas.append(("presenca", presenca))
+        if self.nome_ao_enviar_presenca:
+            # a DLL recupera o nome do contato ao enviar a presenca
+            self.nome_perfil = self.nome_ao_enviar_presenca
 
     def get_me(self):
         from neonize.proto import Neonize_pb2 as N
-        return N.Device(JID=wa._jid_obj("5551999998888", "s.whatsapp.net"),
-                        PushName="Fábio")
+        return N.Device(JID=wa._jid_obj(self.usuario, "s.whatsapp.net"),
+                        PushName=self.nome_perfil)
 
     def get_user_info(self, *jids):
         from neonize.proto import Neonize_pb2 as N
@@ -173,6 +190,96 @@ def test_whatsapp_nome_com_colecao_ja_fora_nem_tenta():
     feitos, erros = p.salvar_perfil({"nome": "Novo"})
     assert feitos == [] and "celular" in erros[0][1]
     assert p.cliente.chamadas == [] and p.cliente.buscas == []
+
+
+def whatsapp_com_pasta(tmp_path, conta_id="whatsapp-1", **k):
+    p = whatsapp(**k)
+    p.conta = types.SimpleNamespace(id=conta_id,
+                                    telefone="+5551999998888")
+    p.pasta_sessoes = str(tmp_path)
+    p._go_pronto = threading.Event()
+    p._go_pronto.set()
+    return p
+
+
+def test_whatsapp_nome_guardado_sobrevive_ao_repareamento(tmp_path):
+    from telezapp.nucleo.contas import apagar_sessao
+    p = whatsapp_com_pasta(tmp_path, nome_perfil="Blindtec")
+    assert p._conferir_nome_perfil() == "Blindtec"
+    # reparear apaga a sessao, nao o arquivo do nome guardado
+    (tmp_path / "whatsapp-1.db").write_bytes(b"sessao")
+    apagar_sessao("whatsapp-1", pasta=str(tmp_path))
+    assert not (tmp_path / "whatsapp-1.db").exists()
+    # na sessao nova o nome volta vazio: reaplica o guardado no contato
+    # da propria conta, de onde a DLL o copia antes da presenca
+    p = whatsapp_com_pasta(tmp_path, nome_perfil="")
+    assert p._conferir_nome_perfil() == "Blindtec"
+    assert p.cliente.pushnames == [
+        ("5551999998888", "s.whatsapp.net", "Blindtec")]
+    assert p.meu_perfil()["nome"] == "Blindtec"
+
+
+def test_whatsapp_nome_sincronizado_vence_o_guardado(tmp_path):
+    p = whatsapp_com_pasta(tmp_path, nome_perfil="Antigo")
+    p._conferir_nome_perfil()
+    p = whatsapp_com_pasta(tmp_path, nome_perfil="Novo Nome")
+    assert p._conferir_nome_perfil() == "Novo Nome"
+    assert p.cliente.pushnames == []
+    assert p._nome_perfil_guardado() == ("+5551999998888", "Novo Nome")
+
+
+def test_whatsapp_nome_guardado_nao_mistura_contas(tmp_path):
+    p = whatsapp_com_pasta(tmp_path, nome_perfil="Da Primeira")
+    p._conferir_nome_perfil()
+    outra = whatsapp_com_pasta(tmp_path, conta_id="whatsapp-2",
+                               nome_perfil="", usuario="5551888887777")
+    assert outra._conferir_nome_perfil() == ""
+    assert outra.cliente.pushnames == []
+    # mesma pasta de conta, telefone diferente: nao reaplica nome alheio
+    trocada = whatsapp_com_pasta(tmp_path, nome_perfil="",
+                                 usuario="5551888887777")
+    assert trocada._conferir_nome_perfil() == ""
+    assert trocada.cliente.pushnames == []
+
+
+def test_whatsapp_sem_nome_nunca_conhecido_continua_sem_nome(tmp_path):
+    p = whatsapp_com_pasta(tmp_path, nome_perfil="")
+    assert p._conferir_nome_perfil() == ""
+    assert p.cliente.pushnames == []
+    assert p.meu_perfil()["nome"] == ""
+
+
+def test_whatsapp_salvar_nome_atualiza_o_guardado(tmp_path):
+    p = whatsapp_com_pasta(tmp_path)
+    feitos, erros = p.salvar_perfil({"nome": "Nome Novo"})
+    assert (feitos, erros) == (["nome"], [])
+    assert p._nome_perfil_guardado() == ("+5551999998888", "Nome Novo")
+    p = whatsapp_com_pasta(tmp_path, recusa={"nome"})
+    # recusa generica no set_profile_name via nome_falhas nao guarda
+    p.cliente.nome_falhas = ["recusou"]
+    feitos, erros = p.salvar_perfil({"nome": "Nao Foi"})
+    assert feitos == [] and erros
+    assert p._nome_perfil_guardado() == ("+5551999998888", "Nome Novo")
+
+
+def test_whatsapp_disponivel_reaplica_o_nome_antes_da_presenca(tmp_path):
+    p = whatsapp_com_pasta(tmp_path, nome_perfil="Blindtec")
+    p._conferir_nome_perfil()
+    p = whatsapp_com_pasta(tmp_path, nome_perfil="")
+    p._disponivel = False
+    p._ficar_disponivel()
+    assert p._disponivel
+    assert [c[0] for c in p.cliente.chamadas] == ["pushname", "presenca"]
+
+
+def test_whatsapp_nome_recuperado_ao_enviar_presenca_fica_guardado(
+        tmp_path):
+    p = whatsapp_com_pasta(
+        tmp_path, nome_perfil="",
+        nome_ao_enviar_presenca="Recuperado")
+    p._disponivel = False
+    p._ficar_disponivel()
+    assert p._nome_perfil_guardado() == ("+5551999998888", "Recuperado")
 
 
 def test_whatsapp_desconectado_nao_tenta():

@@ -794,9 +794,12 @@ def _texto_interativo(x):
         "\n".join(detalhes))
 
 
+ENDERECO_DO_MUSE = "https://muse.ai"
+
+
 def _botoes_da_meta_ai(x):
     """[(rotulo, endereco)] dos cartoes de conectar um servico (GitHub etc.)
-    de uma resposta da Meta AI: o link de autorizacao vira botao."""
+    e dos pedidos de login de uma resposta da Meta AI."""
     botoes = []
     if not x.unifiedResponse.data:
         return botoes
@@ -808,9 +811,11 @@ def _botoes_da_meta_ai(x):
             primitivos = [modelo["primitive"]]
         for p in primitivos:
             if p.get("__typename") == "GenAISecureCredentialRequestPrimitive":
-                url = (p.get("page_url") or "").strip()
-                if url.lower().startswith("https://"):
-                    botoes.append((tr("Abrir a página de login"), url))
+                # nunca o page_url: entrar no site por este computador nao da
+                # a sessao ao Muse; o login e na tela do proprio Muse
+                botao = (tr("Fazer login no Muse"), ENDERECO_DO_MUSE)
+                if botao not in botoes:
+                    botoes.append(botao)
                 continue
             if p.get("__typename") != "GenAIMuseConnectorActionCardPrimitive":
                 continue
@@ -1239,6 +1244,8 @@ def _texto_de_primitivo(p):
                           % ", ".join(c for c in campos if c))
         linhas.append(tr("Atenção: informar usuário e senha dá ao Muse "
                          "acesso à sua conta nesse site."))
+        linhas.append(tr("Faça o login pelo muse.ai: entrar direto no site "
+                         "não vale para o Muse."))
         return chr(10).join(linhas)
     # cartoes e conectores (ainda nao conhecidos): le os textos que trazem
     # e registra so a forma, para ajustarmos depois
@@ -2630,7 +2637,7 @@ class ProvedorWhatsApp(Provedor):
         try:
             eu = self.cliente.get_me()
             telefone = "+" + eu.JID.User if eu.JID.User else telefone
-            nome = eu.PushName or nome or telefone
+            nome = self._conferir_nome_perfil(eu) or nome or telefone
         except Exception:
             log.exception("não consegui ler os dados da conta")
         self.conta.nome, self.conta.telefone = nome, telefone
@@ -5168,12 +5175,92 @@ class ProvedorWhatsApp(Provedor):
     # ------------------------------------------------------------ perfil
     PODE_EDITAR_PERFIL = True
 
+    # O nome de perfil mora no estado critical_block e, recuperado, no
+    # banco da sessao (contato da propria conta): parear de novo apaga a
+    # sessao e, se a sincronizacao desse estado nao responde no celular,
+    # o nome volta vazio e a presenca para de novo. Por isso o nome
+    # conhecido fica tambem num arquivo da conta, ao lado da sessao
+    # (apagar_sessao so apaga o .db e o .session), e e reaplicado no
+    # contato da propria conta ao conectar: e dai que a DLL o copia para
+    # o aparelho antes de enviar a presenca. Nome que a sincronizacao
+    # trouxer vale mais e atualiza o guardado.
+    def _arquivo_nome_perfil(self):
+        pasta = getattr(self, "pasta_sessoes", "")
+        conta = getattr(self, "conta", None)
+        if not pasta or conta is None:
+            return ""
+        return os.path.join(pasta, "%s-nome-perfil.json" % conta.id)
+
+    def _nome_perfil_guardado(self):
+        """(telefone, nome) guardados entre pareamentos; ("", "") se
+        nunca houve nome conhecido."""
+        caminho = self._arquivo_nome_perfil()
+        if not caminho:
+            return "", ""
+        try:
+            with open(caminho, encoding="utf-8") as f:
+                dados = json.load(f)
+            nome = str(dados.get("nome") or "").strip()
+            telefone = str(dados.get("telefone") or "").strip()
+            return (telefone, nome) if nome and nome != "-" else ("", "")
+        except (OSError, ValueError, AttributeError):
+            return "", ""
+
+    def _guardar_nome_perfil(self, nome, telefone=""):
+        nome = (nome or "").strip()
+        caminho = self._arquivo_nome_perfil()
+        if not caminho or not nome or nome == "-":
+            return
+        telefone = (telefone or "").strip() or \
+            self._nome_perfil_guardado()[0]
+        if self._nome_perfil_guardado() == (telefone, nome):
+            return
+        try:
+            with open(caminho, "w", encoding="utf-8") as f:
+                json.dump({"telefone": telefone, "nome": nome}, f,
+                          ensure_ascii=False)
+        except OSError:
+            log.warning("não guardei o nome de perfil da conta")
+
+    def _conferir_nome_perfil(self, eu=None, reaplicar=True):
+        """O nome de perfil da conta, guardando o que a sincronizacao
+        trouxe e reaplicando o guardado quando ela nao trouxe nenhum.
+        Devolve o nome conhecido, ou "" se nunca houve um. Nunca levanta:
+        sem nome, quem chama segue como antes."""
+        try:
+            eu = eu or self.cliente.get_me()
+            telefone = "+" + eu.JID.User if eu.JID.User else ""
+            nome = (eu.PushName or "").strip()
+            if nome and nome != "-":
+                self._guardar_nome_perfil(nome, telefone)
+                return nome
+            if not reaplicar:
+                return ""
+            guardado_telefone, guardado = self._nome_perfil_guardado()
+            if not guardado or (guardado_telefone and telefone and
+                                guardado_telefone != telefone):
+                return ""
+            for jid in (eu.JID, getattr(eu, "LID", None)):
+                if jid is not None and jid.User and jid.Server:
+                    try:
+                        self._contatos().put_pushname(
+                            _jid_obj(jid.User, jid.Server), guardado)
+                    except Exception as e:
+                        log.info("não reapliquei o nome no endereço %s: "
+                                 "%r", jid.Server, e)
+            log.info("nome de perfil vazio; reaplicado o guardado "
+                     "entre pareamentos")
+            return guardado
+        except Exception as e:
+            log.warning("não conferi o nome de perfil: %r", e)
+            return ""
+
     def meu_perfil(self):
         if self.cliente is None or not self._conectada:
             raise ErroPerfil(tr("A conta do WhatsApp não está conectada."))
         try:
             eu = self.cliente.get_me()
-            perfil = {"nome": eu.PushName or ""}
+            perfil = {"nome": self._conferir_nome_perfil(eu)}
         except Exception as e:
             log.exception("não consegui ler o perfil")
             raise ErroPerfil(tr("Não consegui ler o seu perfil no WhatsApp.")) \
@@ -5236,6 +5323,11 @@ class ProvedorWhatsApp(Provedor):
             try:
                 fazer()
                 feitos.append(campo)
+                if campo == "nome":
+                    self._guardar_nome_perfil(
+                        mudancas["nome"],
+                        getattr(getattr(self, "conta", None),
+                                "telefone", ""))
             except ColecaoFora:
                 log.warning("perfil, %s: estado fora de sincronia",
                             campo)
@@ -5937,8 +6029,15 @@ class ProvedorWhatsApp(Provedor):
         outros a quem esta disponivel)."""
         from neonize.utils.enum import Presence
         if not self._disponivel:
+            # sem nome de perfil o WhatsApp recusa a presenca: reaplica
+            # o guardado entre pareamentos no contato da propria conta,
+            # de onde a DLL o copia para o aparelho
+            self._conferir_nome_perfil()
             self.cliente.send_presence(Presence.AVAILABLE)
             self._disponivel = True
+            # a DLL pode ter recuperado o nome do contato ao enviar:
+            # guarda para ele sobreviver ao proximo pareamento
+            self._conferir_nome_perfil(reaplicar=False)
 
     def _formas_da_pessoa(self, jid):
         """O endereco assinado e o outro da mesma pessoa (telefone <-> LID):

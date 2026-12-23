@@ -47,6 +47,22 @@ def pasta(*partes):
     return caminho
 
 
+# o que vai tambem para chamadas.log
+REGISTROS_DE_CHAMADA = ("whatsmeow.Client.Chamadas", "telezapp.chamadas",
+                        "telezapp.gravacao_chamada", "telezapp.uso_chamadas")
+
+
+def _registro_de_chamadas(formato):
+    """logs\\chamadas.log (ate 2 arquivos de 512 KB): so as linhas de chamada,
+    para o resto do uso do programa nao as empurrar para fora."""
+    h = logging.handlers.RotatingFileHandler(
+        os.path.join(pasta("logs"), "chamadas.log"), maxBytes=512 * 1024,
+        backupCount=1, encoding="utf-8", delay=True)
+    h.setFormatter(formato)
+    h.addFilter(lambda r: r.name.startswith(REGISTROS_DE_CHAMADA))
+    return h
+
+
 def configurar_registro():
     """Grava em logs\\telezapp.log (ate 5 arquivos de 1 MB)."""
     raiz = logging.getLogger("telezapp")
@@ -58,6 +74,8 @@ def configurar_registro():
     h.setFormatter(FormatadorSemTelefones(
         "%(asctime)s %(levelname)s %(name)s: %(message)s", "%Y-%m-%d %H:%M:%S"))
     raiz.addHandler(h)
+    chamadas = _registro_de_chamadas(h.formatter)
+    raiz.addHandler(chamadas)
     raiz.setLevel(logging.INFO)
     raiz.propagate = False
     # Avisos das bibliotecas (reconexao, limites) ajudam a investigar
@@ -67,6 +85,8 @@ def configurar_registro():
                  "neonize.utils.log"):
         lib = logging.getLogger(nome)
         lib.addHandler(h)
+        if nome == "whatsmeow":     # o da DLL vem de whatsmeow.Client.Chamadas
+            lib.addHandler(chamadas)
         lib.setLevel(logging.WARNING)
         lib.propagate = False
     raiz.info("==== %s %s iniciado ====", NOME, VERSAO)
@@ -400,6 +420,15 @@ OPCOES = (
           "digitar e botões. Vale na hora.",
           escolhas=((100, "Normal"), (125, "Grande"), (150, "Maior"),
                     (175, "Bem maior"), (200, "Dobro do normal"))),
+    Opcao("tema", "Tema", "Interface", "claro",
+          "As cores das janelas do TeleZapp. Escuro: fundo escuro e letras "
+          "claras. Seguir o Windows: claro ou escuro, como estiver o modo dos "
+          "aplicativos no Windows. O modo escuro ainda é experimental no "
+          "Windows, e algum trecho pode continuar claro; se isso atrapalhar, "
+          "avise em Ajuda, Feedback. Vale na próxima vez que o TeleZapp abrir.",
+          escolhas=(("claro", "Claro"), ("escuro", "Escuro"),
+                    ("windows", "Seguir o Windows")),
+          reabrir=True),
     Opcao("status_no_titulo",
           "Mostrar status de presença no título da janela",
           "Interface", True,

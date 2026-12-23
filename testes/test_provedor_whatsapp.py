@@ -6849,6 +6849,22 @@ def test_cartao_de_conectar_da_meta_ai_vira_texto_e_botao():
     assert w.botoes_do_whatsapp(msg) == []
 
 
+def test_pedido_de_login_do_muse_leva_ao_muse_e_nao_ao_site():
+    import json as _json
+    from telezapp.provedores import whatsapp as w
+    from neonize.proto.waE2E.WAWebProtobufsE2E_pb2 import Message
+    prim = {"__typename": "GenAISecureCredentialRequestPrimitive",
+            "host": "accounts.google.com",
+            "page_url": "https://accounts.google.com/signin",
+            "fields": [{"type": "PASSWORD", "label": "Senha"}]}
+    msg = Message()
+    msg.richResponseMessage.unifiedResponse.data = _json.dumps(
+        {"sections": [{"view_model": {"primitive": prim}}]}).encode()
+    assert w.botoes_do_whatsapp(msg) == [("Fazer login no Muse",
+                                          "https://muse.ai")]
+    assert "muse.ai" in w._texto_de_primitivo(prim)
+
+
 def test_conversa_pelo_lid_passa_para_o_telefone_e_ganha_o_nome(amb):
     amb.f["Connected"](amb.c, N.Connected())
     esperar(amb.fila, ev.ContaPronta)

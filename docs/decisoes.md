@@ -1700,3 +1700,34 @@ Meta AI de volta (30/11/2026): ele tirou a Meta AI na 29.0 achando que poucos a 
 ## 22/12/2026: novidades nos outros idiomas, só daqui para a frente
 
 Decisão do Fábio: as novidades passam a ser traduzidas a partir da próxima release; o histórico anterior fica em pt-BR. Motivo: virão mais idiomas e as novidades não podem ficar só em português do Brasil. Cada idioma tem `ajuda/novidades.<idioma>.html` só com as versões novas.
+
+## Muse: pedido de login (23/12/2026)
+- Cartão capturado: `GenAISecureCredentialRequestPrimitive` traz request_id, host, page_url, campos e status PENDING, mas nenhum endereço da área de credenciais seguras; o celular monta a tela sozinho.
+- No computador o botão é "Fazer login no Muse" (https://muse.ai), por decisão do responsável; entrar direto no site pedido não dá a sessão ao Muse. Texto e botão conferidos no app real; falta ver o que o muse.ai mostra.
+
+## Tema escuro (23/12/2026)
+
+Pedido de usuário com baixa visão. Opção "tema" (Claro, padrão; Escuro; Seguir o Windows), pelo modo escuro nativo do wxPython (`SetAppearance`), aplicado antes da primeira janela. Claro não chama o wx. QR do pareamento sempre em fundo branco. Falta o retorno de quem tem baixa visão; o navegador interno e o instalador não foram mexidos.
+
+## Dois servidores ao mesmo tempo nas chamadas recebidas (23/12/2026)
+
+Aprovado pelo responsável. Informações de uso de 30 dias: 92 de 360 chamadas recebidas precisaram do 2º relay ou mais (som ~6 s ou ~11 s depois; na 4ª tentativa, sem som); nas feitas, só 11 de 228. Por isso o paralelo vale só para recebidas 1:1: a primeira tentativa aloca nos dois primeiros candidatos, envia a mídia aos dois e, no primeiro SRTCP/áudio autenticado, fecha o outro (`engine_paralelo_telezapp.go`; diff em `docs/neonize/mc-whatsmeow-dois-relays.diff`). Sem protocolo novo nem campo novo nas informações de uso: `relay_tentativa` 1 passa a significar "um dos dois primeiros", e 2 o terceiro relay; comparar por versão. Testado só com canais simulados; falta saber numa chamada real se o WhatsApp aceita as duas alocações.
+
+Confirmado em uso real (23/12/2026): três chamadas recebidas, vindas do participante virtual. O WhatsApp aceitou os dois servidores ao mesmo tempo, o segundo venceu nas três e houve som nos dois sentidos. Como o chamador e a rede eram sempre os mesmos, isso mostra que nada quebrou, não quanto melhora para os outros usuários.
+
+## Som das gravações de chamada (23/12/2026)
+
+Queixa: gravação muito comprimida. O `converter_m4a` passava de 16 para 48 kHz por interpolação em linha reta, o que abafava os agudos e criava chiado; agora usa o reamostrador do PyAV. A taxa do M4A ficou em 64 kbps no estéreo (subir para 96 rendeu pouco na medição).
+
+Receber a outra voz em mais de 16 kHz: não hoje. O TeleZapp anuncia `rate="16000"` e o decodificador MLow do meowcaller só trata 16 kHz em quadros de 60 ms. O MLow prevê 32 kHz, mas seria preciso implementar essa parte; não sabemos se o outro lado a enviaria.
+
+Confirmado por ele em 23/12/2026, ouvindo uma chamada nova em M4A (o participante virtual tocando uma fala): "muito bom". Sem commit.
+
+## Registro próprio das chamadas (23/12/2026)
+
+Uma chamada de 11/12 teve 1,5 s de som do outro lado e depois silêncio; quando foi notado, o `telezapp.log` já não tinha o dia. As informações de uso mostraram que os quadros pararam de chegar, mas não o porquê.
+
+- `logs\chamadas.log` (+ `.1`, 512 KB cada): só as linhas de chamada (DLL e `telezapp.chamadas`, `gravacao_chamada`, `uso_chamadas`), com o mesmo mascaramento de telefones. Cabem umas 60 chamadas. Vai no "Exportar logs" e nos relatos.
+- Linha quando o som do outro lado para por 3 s depois de ter começado (com quantos quadros o microfone mandou nesse tempo), outra quando volta, e um resumo ao fim. Não depende da opção do aviso de silêncio (20 s), que continua igual.
+
+Não corrige a parada; serve para apurá-la.

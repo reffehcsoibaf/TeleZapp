@@ -186,3 +186,23 @@ def test_sem_pasta_a_gravacao_avisa_e_a_chamada_segue(mundo):
     assert v.ligacoes[CID].gravacao is None
     assert any(isinstance(e, ev.Aviso) for e in bus.eventos)
     assert esperar(lambda: ponte.escritos > 2)
+
+
+def test_m4a_da_chamada_nao_abafa_os_agudos(tmp_path):
+    # 16 kHz -> 48 kHz: interpolar em linha reta tirava quase 6 dB em 7 kHz
+    import av
+    import numpy as np
+    import soundfile as sf
+
+    from telezapp.midia import gravador
+
+    t = np.arange(32000) / 16000.0
+    tom = (0.5 * np.sin(2 * np.pi * 6500 * t)).astype("float32")
+    wav, m4a = tmp_path / "t.wav", tmp_path / "t.m4a"
+    sf.write(str(wav), np.stack([tom, tom], axis=1), 16000, subtype="PCM_16")
+    gravador.converter_m4a(str(wav), str(m4a), 128)
+    with av.open(str(m4a)) as c:
+        som = np.concatenate([f.to_ndarray()[0] for f in c.decode(audio=0)])
+    meio = som[24000:72000]
+    assert abs(np.sqrt(np.mean(meio ** 2)) - 0.5 / np.sqrt(2)) < 0.04
+    assert abs(len(som) / 48000.0 - 2.0) < 0.1

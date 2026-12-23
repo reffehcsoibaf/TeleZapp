@@ -864,6 +864,8 @@ Tools, Settings (Ctrl+comma) opens a window with all of TeleZapp's options.
 
 In Settings, Interface, Text size increases the text of the main window right away (lists, message box, and buttons).
 
+In the same category, Theme changes the colors of the windows: Light (the default), Dark, or Follow Windows. It takes effect the next time TeleZapp opens. Dark mode is still experimental on Windows, and some parts may stay light. The pairing QR code is always shown on a white background.
+
 The first field is the search. Type a word, such as speed, and Search results appears at the top of the category list, with everything that matches: the options, which can be changed right there, and buttons that take you to what is somewhere else, such as an item in the Chat list and Message list windows, a sound event, a shortcut, the account's privacy, or an artificial intelligence provider. Tab goes from the search to the category list, then to the options of the chosen category, and finally to the OK, Cancel, and Apply buttons.
 
 WhatsApp status: in New status, the Record voice message button publishes a voice status of up to 1 minute, with no text. The Mention people button chooses up to 5 people, who can see the status and receive an announcement. On someone else's status, Control Shift G (React) likes it, and Reshare the status, in the context menu or in Message, publishes the content as a status of your own, after asking. A photo, video, or audio needs to be downloaded first.

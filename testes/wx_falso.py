@@ -25,6 +25,7 @@ EVT_TEXT_ENTER, EVT_TEXT_PASTE = object(), object()
 EVT_TEXT_MAXLEN = object()
 TE_CENTER = 0
 WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
 escolha_lista = [0]       # o que o SingleChoiceDialog "escolhe"
 resposta_lista = [ID_OK]
 WXK_ESCAPE, WXK_RETURN, WXK_NUMPAD_ENTER = 27, 13, 370
@@ -398,6 +399,9 @@ class CheckBox(Janela):
 
 
 class StaticText(Janela):
+    def SetForegroundColour(self, c):
+        pass
+
     def __init__(self, pai=None, label="", **k):
         super().__init__()
         self.label = label

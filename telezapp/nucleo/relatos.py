@@ -22,7 +22,9 @@ ENDERECO = "https://telezapp.fabioscheffer.workers.dev/relato"
 LIMITE_LOGS = 4800 * 1024
 # (nome, quanto do fim do arquivo cabe); a queda nativa vem antes por ser curta
 # e explicar um fechamento do programa
-ARQUIVOS = (("falha-nativa.log", 512 * 1024), ("telezapp.log", LIMITE_LOGS),
+ARQUIVOS = (("falha-nativa.log", 512 * 1024),
+            ("chamadas.log", 512 * 1024), ("chamadas.log.1", 512 * 1024),
+            ("telezapp.log", LIMITE_LOGS),
             ("telezapp.log.1", LIMITE_LOGS))
 SEM_DESCRICAO = "(sem descrição: só os logs)"
 

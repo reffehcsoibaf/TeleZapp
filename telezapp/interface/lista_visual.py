@@ -16,14 +16,21 @@ from telezapp.nucleo import aparencia
 # (tipo, dia, estado) de um item; o que a janela nao informou vira aviso
 AVISO = ("aviso", "", "")
 
-# cores: claras, com texto escuro (contraste acima de 7:1 em todas)
-COR_FUNDO = wx.Colour(255, 255, 255)
-COR_MINHA = wx.Colour(222, 236, 255)
-COR_OUTRA = wx.Colour(241, 241, 241)
-COR_MARCADOR = wx.Colour(255, 244, 214)
-COR_TEXTO = wx.Colour(26, 26, 26)
-COR_SUAVE = wx.Colour(90, 90, 90)
-COR_DIA = wx.Colour(230, 230, 230)
+# cores de cada tema (contraste do texto acima de 7:1 sobre os baloes)
+CLARAS = {"fundo": (255, 255, 255), "minha": (222, 236, 255),
+          "outra": (241, 241, 241), "marcador": (255, 244, 214),
+          "texto": (26, 26, 26), "suave": (90, 90, 90),
+          "dia": (230, 230, 230), "borda": 85}
+ESCURAS = {"fundo": (25, 25, 25), "minha": (24, 52, 92),
+           "outra": (48, 48, 48), "marcador": (74, 60, 20),
+           "texto": (242, 242, 242), "suave": (190, 190, 190),
+           "dia": (60, 60, 60), "borda": 130}
+
+
+def cores_do_tema(escuro):
+    cores = ESCURAS if escuro else CLARAS
+    return {nome: wx.Colour(*v) if isinstance(v, tuple) else v
+            for nome, v in cores.items()}
 
 MARGEM = 10           # entre a borda da lista e o balao
 RECUO = 60            # o lado vazio, que mostra de quem e o balao
@@ -37,7 +44,9 @@ class ListaVisual(wx.VListBox):
         super().__init__(pai, name=name, style=wx.BORDER_THEME)
         self._textos = []
         self._info = []
-        self.SetBackgroundColour(COR_FUNDO)
+        self._cores = cores_do_tema(
+            wx.SystemSettings.GetAppearance().IsUsingDarkBackground())
+        self.SetBackgroundColour(self._cores["fundo"])
         self.Bind(wx.EVT_SIZE, self._ao_redimensionar)
 
     # ------------------------------------------- a interface do wx.ListBox
@@ -133,7 +142,7 @@ class ListaVisual(wx.VListBox):
         return altura + ESPACO
 
     def OnDrawBackground(self, dc, rect, n):
-        dc.SetBrush(wx.Brush(COR_FUNDO))
+        dc.SetBrush(wx.Brush(self._cores["fundo"]))
         dc.SetPen(wx.TRANSPARENT_PEN)
         dc.DrawRectangle(rect)
 
@@ -155,34 +164,35 @@ class ListaVisual(wx.VListBox):
         larg_balao = largura + 2 * DENTRO
         if tipo == "minha":
             x = rect.x + rect.width - MARGEM - larg_balao
-            cor = COR_MINHA
+            cor = self._cores["minha"]
         elif tipo in ("marcador", "aviso"):
             x = rect.x + (rect.width - larg_balao) // 2
-            cor = COR_MARCADOR if tipo == "marcador" else COR_FUNDO
+            cor = self._cores["marcador" if tipo == "marcador" else "fundo"]
         else:
             x = rect.x + MARGEM
-            cor = COR_OUTRA
+            cor = self._cores["outra"]
         selecionado = self.IsSelected(n)
         dc.SetBrush(wx.Brush(cor))
         dc.SetPen(wx.Pen(wx.SystemSettings.GetColour(wx.SYS_COLOUR_HIGHLIGHT),
-                         3) if selecionado else wx.Pen(cor.ChangeLightness(85)))
+                         3) if selecionado else
+                  wx.Pen(cor.ChangeLightness(self._cores["borda"])))
         dc.DrawRoundedRectangle(x, topo, larg_balao, altura, 8)
-        dc.SetTextForeground(COR_TEXTO)
+        dc.SetTextForeground(self._cores["texto"])
         y = topo + DENTRO
         for linha in linhas:
             dc.DrawText(linha, x + DENTRO, y)
             y += altura_linha
         if estado:
-            dc.SetTextForeground(COR_SUAVE)
+            dc.SetTextForeground(self._cores["suave"])
             dc.DrawText(estado, x + larg_balao - DENTRO -
                         dc.GetTextExtent(estado)[0], y)
 
     def _desenhar_dia(self, dc, rect, topo, dia, altura_linha):
         largura = dc.GetTextExtent(dia)[0] + 2 * DENTRO
         x = rect.x + (rect.width - largura) // 2
-        dc.SetBrush(wx.Brush(COR_DIA))
+        dc.SetBrush(wx.Brush(self._cores["dia"]))
         dc.SetPen(wx.TRANSPARENT_PEN)
         dc.DrawRoundedRectangle(x, topo + ESPACO, largura, altura_linha, 6)
-        dc.SetTextForeground(COR_SUAVE)
+        dc.SetTextForeground(self._cores["suave"])
         dc.DrawText(dia, x + DENTRO, topo + ESPACO)
         return topo + altura_linha + 2 * ESPACO

@@ -7,6 +7,19 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
+## 2026.12.23.1
+
+- **Chamadas recebidas do WhatsApp: som mais rápido** (DLL): a chamada de uma pessoa abre os dois melhores servidores ao mesmo tempo e fica com aquele por onde o outro lado chegar primeiro. Antes, quando o primeiro não trazia nada (cerca de 1 em cada 4 nas informações de uso), eram 5 s de silêncio até tentar o seguinte. Se nenhum dos dois trouxer nada em 5 s, seguem os demais, como antes. O microfone vai aos dois só nesses primeiros segundos: diferença de consumo desprezível. Chamadas feitas e em grupo não mudam.
+- **Registro próprio das chamadas**: `logs\chamadas.log` (até 1 MB, com os telefones mascarados) guarda só as linhas de chamada, segue no Exportar logs e nos relatos, e ganhou a anotação de quando o som do outro lado para de chegar por 3 s ou mais, com o que o microfone seguiu mandando.
+- **Gravação de chamadas com som mais claro**: ao salvar em M4A, a passagem dos 16 kHz da chamada para 48 kHz usa um filtro de reamostragem. A interpolação em linha reta de antes abafava os agudos (cerca de 5 dB entre 5 e 7,5 kHz) e criava chiado acima de 8 kHz. O arquivo tem o mesmo tamanho. Não muda o que já vem comprimido pela própria chamada, nem as gravações já salvas.
+- **Tema escuro**: em Configurações, Interface, a nova opção "Tema" tem
+  Claro (o padrão, como era), Escuro e Seguir o Windows. Vale ao abrir o
+  TeleZapp de novo. O modo escuro do Windows para programas como este ainda
+  é experimental, então algum trecho pode continuar claro. Não aumenta o
+  tamanho nem o consumo do programa.
+- **Pedido de login do Muse**: o botão do cartão passa a ser "Fazer login no Muse" e abre https://muse.ai, no lugar da página do site pedido (entrar nela por este computador não dava a sessão ao Muse); o texto do cartão explica isso. Cartões já recebidos ficam com o botão antigo.
+- **Nome de perfil guardado entre pareamentos** (WhatsApp): o nome conhecido da conta fica também num arquivo dela (`<conta>-nome-perfil.json`, ao lado da sessão, que o repareamento não apaga). Ao conectar e antes de ficar disponível, se o nome vier vazio, ele é reaplicado no contato da própria conta, de onde a DLL o copia para o aparelho antes da presença; nome que a sincronização trouxer vale mais e atualiza o guardado, e salvar o nome no perfil também. Sem nome nunca conhecido, nada é inventado. Caso do Blindtec: a sincronização do `critical_block` não responde no celular dele, a recuperação da 2026.12.23.0 funcionou e o repareamento a desfez. Testes em `test_perfil.py`.
+
 ## 2026.12.23.0
 
 - **Pedido de reenvio sem erro**: o neonize trata o retorno de `RequestUnavailableMessage` (texto C) como bytes, e cada pedido ao celular terminava em exceção; `consertar_pedido_de_reenvio` devolve o tratamento de texto.

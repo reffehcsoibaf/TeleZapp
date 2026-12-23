@@ -538,21 +538,26 @@ def converter_m4a(wav, destino, kbps=None):
             fluxo = saida.add_stream("aac", rate=TAXA, layout="stereo")
             fluxo.bit_rate = int((kbps or 128) * 1000)
             fonte = entrada.samplerate
+            # mudanca de taxa com filtro (gravacao de chamada vem em 16 kHz):
+            # interpolar em linha reta abafava os agudos e criava chiado
+            taxa = av.AudioResampler(format="fltp", layout="stereo",
+                                     rate=TAXA) if fonte != TAXA else None
+
+            def codificar(quadro):
+                for pronto in taxa.resample(quadro) if taxa else [quadro]:
+                    for pacote in fluxo.encode(pronto):
+                        saida.mux(pacote)
+
             for bloco in entrada.blocks(blocksize=fonte, dtype="float32"):
                 if bloco.ndim == 1:
                     bloco = estereo_de(bloco)
-                if fonte != TAXA:
-                    n = int(round(len(bloco) * TAXA / float(fonte)))
-                    xs = np.linspace(0, len(bloco) - 1, n)
-                    bloco = np.stack([np.interp(xs, np.arange(len(bloco)),
-                                                bloco[:, i])
-                                      for i in range(2)], axis=1)
                 quadro = av.AudioFrame.from_ndarray(
                     np.ascontiguousarray(bloco[:, :2].T.astype("float32")),
                     format="fltp", layout="stereo")
-                quadro.sample_rate = TAXA
-                for pacote in fluxo.encode(quadro):
-                    saida.mux(pacote)
+                quadro.sample_rate = fonte
+                codificar(quadro)
+            if taxa:
+                codificar(None)      # o resto que ficou no filtro
             for pacote in fluxo.encode(None):
                 saida.mux(pacote)
         finally:

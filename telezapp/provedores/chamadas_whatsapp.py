@@ -547,6 +547,7 @@ class _Ligacao:
         self.retorno = None             # midia.eco.CancelaRetorno da chamada
         self.quadros_retorno = 0
         self.quadros_mic = 0
+        self.quadros_enviados = 0       # os que a DLL aceitou
         self.vigia_audio = False
         self.silencio = ch.VigiaDeSilencio()   # som do outro lado parado
         self.era_grupo = False          # a oferta era de uma chamada em grupo
@@ -2293,6 +2294,7 @@ class ChamadasWhatsApp:
                         continue
                     falhas = 0
                     enviados += 1
+                    lig.quadros_enviados = enviados
                 except Exception:
                     falhas += 1
                     log.exception("erro no microfone da chamada")
@@ -2396,6 +2398,7 @@ class ChamadasWhatsApp:
         fluxo, falhas, tocados = None, 0, 0
         ident = prioridade.thread_de_audio()
         diag = _DiagnosticoDoAltoFalante(lig.call_id)
+        parada, enviados_no_ultimo = ch.MedidorDeParada(), 0
         try:
             while not lig.parar.is_set():
                 try:
@@ -2416,8 +2419,22 @@ class ChamadasWhatsApp:
                         break
                     if quadro:
                         lig.silencio.quadro()
+                        voltou = parada.quadro()
+                        enviados_no_ultimo = lig.quadros_enviados
+                        if voltou is not None:
+                            log.info("chamada %s: o som do outro lado voltou "
+                                     "a chegar depois de %.1f s", lig.call_id,
+                                     voltou)
                     else:
                         diag.sem_quadro()
+                        tocou = parada.parou()
+                        if tocou is not None:
+                            log.warning(
+                                "chamada %s: o som do outro lado parou de "
+                                "chegar depois de %.1f s (%d quadros); desde "
+                                "então o microfone mandou %d quadros",
+                                lig.call_id, tocou, parada.quadros,
+                                lig.quadros_enviados - enviados_no_ultimo)
                     try:
                         self._vigiar_silencio(lig)
                     except Exception:   # o aviso nunca derruba o som
@@ -2449,3 +2466,4 @@ class ChamadasWhatsApp:
             prioridade.soltar_thread(ident)
             log.info("alto-falante da chamada encerrado (%d quadros "
                      "tocados)", tocados)
+            log.info("chamada %s: %s", lig.call_id, parada.resumo())

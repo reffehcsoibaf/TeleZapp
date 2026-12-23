@@ -92,3 +92,32 @@ def test_aviso_na_barra_so_no_visual():
     # texto longo e cortado: a barra e uma linha so
     longo = ap.aviso_na_barra(ap.VISUAL, "x" * 500, agora=agora)
     assert len(longo) <= 210 and longo.endswith("\u2026")
+
+
+def test_tema_claro_e_o_padrao_e_nao_pede_nada_ao_wx():
+    opcao = next(o for o in config.OPCOES if o.chave == "tema")
+    assert opcao.padrao == "claro" and opcao.reabrir
+    assert [v for v, _ in opcao.escolhas] == ["claro", "escuro", "windows"]
+    assert ap.aplicar_tema(None, "claro") is False
+    assert ap.aplicar_tema(None, "outro") is False
+
+
+def test_tema_escuro_e_do_windows_pedem_a_aparencia_certa():
+    class App:
+        class Appearance:
+            Dark, System = "Dark", "System"
+
+        class AppearanceResult:
+            Ok, Failure = 1, 0
+
+        def __init__(self, resposta=1):
+            self.pedidos, self.resposta = [], resposta
+
+        def SetAppearance(self, qual):
+            self.pedidos.append(qual)
+            return self.resposta
+
+    app = App()
+    assert ap.aplicar_tema(app, "escuro") and ap.aplicar_tema(app, "windows")
+    assert app.pedidos == ["Dark", "System"]
+    assert ap.aplicar_tema(App(resposta=0), "escuro") is False

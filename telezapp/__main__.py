@@ -325,6 +325,11 @@ def main():
     etapa(log, "componentes carregados")
     app = wx.App(False)
     etapa(log, "aplicativo wx criado")
+    try:                             # antes de qualquer janela
+        from telezapp.nucleo import aparencia
+        aparencia.aplicar_tema(app, config.Config().get("tema"))
+    except Exception:
+        log.exception("não consegui aplicar o tema")
     try:
         from telezapp.interface import limite_de_lista
         limite_de_lista.instalar()     # som de limite em todas as listas

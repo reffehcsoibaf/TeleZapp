@@ -864,6 +864,8 @@ Herramientas, Configuración (Ctrl+coma) abre una ventana con todas las opciones
 
 En Configuración, Interfaz, el Tamaño del texto aumenta las letras de la ventana principal al instante (listas, cuadro para escribir y botones).
 
+En la misma categoría, Tema cambia los colores de las ventanas: Claro (el predeterminado), Oscuro o Seguir a Windows. Se aplica la próxima vez que TeleZapp se abra. El modo oscuro todavía es experimental en Windows, y alguna parte puede seguir clara. El código QR de vinculación siempre aparece sobre fondo blanco.
+
 El primer campo es la búsqueda. Escribe una palabra, como velocidad, y aparece en la parte superior de la lista de categorías Resultados de la búsqueda, con todo lo que coincide: las opciones, que pueden cambiarse allí mismo, y botones que llevan a lo que está en otro lugar, como un elemento de las ventanas Lista de chats y Lista de mensajes, un evento de sonido, un atajo, la privacidad de la cuenta o un proveedor de inteligencia artificial. Tab va de la búsqueda a la lista de categorías, después a las opciones de la categoría elegida y, por último, a los botones OK, Cancelar y Aplicar.
 
 Estado de WhatsApp: en Nuevo estado, el botón Grabar mensaje de voz publica un estado de voz de hasta 1 minuto, sin texto. El botón Mencionar personas elige hasta 5 personas, que pueden ver el estado y reciben un aviso. En un estado de otra persona, Control Shift G (Reaccionar) da me gusta, y Volver a compartir el estado, en el menú contextual o en Mensaje, publica el contenido como un estado tuyo, después de preguntar. La foto, el video o el audio tienen que estar descargados antes.
