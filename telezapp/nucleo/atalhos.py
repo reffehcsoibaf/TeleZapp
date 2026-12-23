@@ -5,12 +5,22 @@ das funcoes que aceitam atalho e a deteccao de conflitos. Sem wx, para testar
 em qualquer sistema.
 
 Uma combinacao e escrita sempre na forma canonica: modificadores na ordem
-Ctrl, Alt, Shift e depois a tecla ("Ctrl+Alt+Shift+F5")."""
+Ctrl, Alt, Shift, Windows e depois a tecla ("Ctrl+Alt+Shift+F5"). A tecla
+Windows so vale nos atalhos globais."""
 import re
 from dataclasses import dataclass
+from telezapp.nucleo.teclas_windows import DO_WINDOWS
 from telezapp.nucleo.traducao import n_, tr
 
-MODIFICADORES = ("Ctrl", "Alt", "Shift")
+MODIFICADORES = ("Ctrl", "Alt", "Shift", "Windows")
+
+# as funcoes com atalho global (vale em qualquer programa): so elas aceitam a
+# tecla Windows, porque o menu do programa nao aceita
+GLOBAIS = ("mostrar_janela", "atender_global", "recusar_global",
+           "atender_gravar_global", "ler_conversa_anterior",
+           "ler_conversa_seguinte", "ler_mensagem_anterior",
+           "ler_mensagem_seguinte", "ler_primeira_mensagem",
+           "ler_ultima_mensagem", "reproduzir_midia_global")
 
 TECLAS_NOMEADAS = ("Up", "Down", "Left", "Right", "Home", "End", "PgUp",
                    "PgDn", "Insert", "Delete", "Space", "Enter", "Esc", "Tab",
@@ -19,7 +29,7 @@ SIMBOLOS = ",.;/\\'[]-=`"
 TECLAS_F = tuple("F%d" % n for n in range(1, 13))
 
 _APELIDOS = {"control": "Ctrl", "ctrl": "Ctrl", "alt": "Alt",
-             "shift": "Shift", "pageup": "PgUp", "pgup": "PgUp",
+             "shift": "Shift", "win": "Windows", "windows": "Windows", "pageup": "PgUp", "pgup": "PgUp",
              "pagedown": "PgDn", "pgdn": "PgDn", "del": "Delete",
              "ins": "Insert", "return": "Enter", "escape": "Esc",
              "esc": "Esc", "bksp": "Backspace", "back": "Backspace",
@@ -92,20 +102,39 @@ def partes(canon):
     return "Ctrl" in p[:-1], "Alt" in p[:-1], "Shift" in p[:-1], tecla
 
 
-def montar(ctrl, alt, shift, tecla):
+def tem_windows(canon):
+    """A combinacao usa a tecla Windows?"""
+    return "Windows" in canon.split("+")[:-1]
+
+
+def montar(ctrl, alt, shift, tecla, windows=False):
     """A combinacao canonica de modificadores e uma tecla ja nomeada."""
     return normalizar("+".join(
-        [m for m, a in (("Ctrl", ctrl), ("Alt", alt), ("Shift", shift))
+        [m for m, a in zip(MODIFICADORES, (ctrl, alt, shift, windows))
          if a] + [tecla]))
 
 
-def problema(canon):
-    """Por que a combinacao nao serve de atalho, ou "" se serve."""
+def teclas_do_windows():
+    """["Alt+Windows+B: liga ou desliga o HDR", ...] para mostrar na tela."""
+    return ["%s: %s" % (exibir(c), tr(uso)) for c, uso in DO_WINDOWS.items()]
+
+
+def problema(canon, global_=False):
+    """Por que a combinacao nao serve de atalho, ou "" se serve. `global_`: e
+    para um atalho que vale em qualquer programa."""
     if canon is None:
         return tr("Essa combinação de teclas não é válida.")
     if canon in _RESERVADAS:
         return "%s." % tr(_RESERVADAS[canon])
     ctrl, alt, shift, tecla = partes(canon)
+    if tem_windows(canon):
+        if not global_:
+            return tr("A tecla Windows só vale nos atalhos que funcionam em "
+                      "qualquer programa.")
+        if canon in DO_WINDOWS:
+            return tr("O Windows já usa essa combinação: %s.") % tr(
+                DO_WINDOWS[canon])
+        return ""
     if tecla in TECLAS_F:
         return ""
     if not (ctrl or alt):

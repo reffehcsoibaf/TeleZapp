@@ -180,8 +180,7 @@ def dividir_texto(texto, limite):
     if resto:
         partes.append(resto)
     return partes
-ATALHOS_GLOBAIS = ("mostrar_janela", "atender_global", "recusar_global",
-                   "atender_gravar_global") + leitura_global.CHAVES
+ATALHOS_GLOBAIS = nucleo_atalhos.GLOBAIS
 ROTULO_GLOBAL = {"mostrar_janela": n_("chamar o TeleZapp"),
                  "atender_global": n_("atender a chamada"),
                  "recusar_global": n_("recusar ou desligar a chamada"),
@@ -1338,43 +1337,53 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                       m_baixar: tr("Mídias"), m_tipos: tr("Ir para")}
         # nos grupos de opcoes o nome do item sozinho nao diz do que se trata
         grupos = {m_baixar: tr("Quando baixar as mídias"),
-                  m_tipos: tr("Tipo de conversa")}
+                  m_tipos: tr("Tipo de conversa"),
+                  m_lista: tr("Lista de conversas"),
+                  m_lista_msg: tr("Lista de mensagens")}
+        # na janela de Atalhos a categoria "Ir para" ja e dita: sem repetir
+        sem_ir_para = {
+            "ir_conv": tr("Lista de conversas"),
+            "ir_msgs": tr("Lista de mensagens"),
+            "ir_caixa": tr("Campo editável"),
+            "ir_filtro_conta": tr("Filtro de serviço ou conta"),
+            "ir_filtro_tipo": tr("Filtro de tipo de conversa"),
+            "ir_pasta": tr("Caixa de pastas ou listas"),
+            "ir_respondida": tr("Mensagem respondida"),
+            "ir_navegador": tr("Navegador interno")}
         for chave, it in self.itens.items():
             grupo = grupos.get(self._menu_do_item[chave])
             self.atalhos.registrar(
-                chave, (grupo + ": " if grupo else "") + self._base_menu[chave],
+                chave, (grupo + ": " if grupo else "")
+                + sem_ir_para.get(chave, self._base_menu[chave]),
                 categorias.get(self._menu_do_item[chave], "Menu"),
                 self._padrao_menu[chave])
         # atalhos de dentro do navegador interno (a janela dele os le daqui)
         self.atalhos.registrar(
-            "navegador_copiar_link", tr("Copiar o link da página atual (dentro "
-            "do navegador interno)"), tr("Navegador interno"), "")
+            "navegador_copiar_link", tr("Copiar o link da página atual"),
+            tr("Navegador interno"), "")
         self.atalhos.registrar(
-            "navegador_leitura", tr("Modo de leitura, só o artigo (dentro do "
-            "navegador interno)"), tr("Navegador interno"), "")
+            "navegador_leitura", tr("Modo de leitura, só o artigo"),
+            tr("Navegador interno"), "")
         self.atalhos.registrar(
-            "navegador_texto_pagina", tr("Texto da página, selecionar e copiar "
-            "(dentro do navegador interno)"), tr("Navegador interno"), "")
+            "navegador_texto_pagina", tr("Texto da página, selecionar e copiar"),
+            tr("Navegador interno"), "")
         self.atalhos.registrar(
-            "navegador_endereco", tr("Ir para um endereço (dentro do navegador "
-            "interno)"), tr("Navegador interno"), "")
+            "navegador_endereco", tr("Ir para um endereço"),
+            tr("Navegador interno"), "")
         self.atalhos.registrar(
-            "mostrar_janela", tr("Chamar o TeleZapp quando ele está em segundo "
-            "plano (atalho global)"), n_("Geral"), "")
+            "mostrar_janela", tr("Chamar o TeleZapp quando ele está em segundo plano"), tr("Atalhos globais"), "")
         self.atalhos.registrar(
-            "atender_global", tr("Atender a chamada que está tocando (atalho "
-            "global, vale em qualquer programa)"), "Chamadas", "")
+            "atender_global", tr("Atender a chamada que está tocando"), tr("Atalhos globais"), "")
         self.atalhos.registrar(
-            "recusar_global", tr("Recusar a chamada que está tocando ou desligar "
-            "a chamada em andamento (atalho global, vale em qualquer "
-            "programa)"), "Chamadas", "")
+            "recusar_global", tr("Recusar a chamada que está tocando ou "
+                                 "desligar a chamada em andamento"), tr("Atalhos globais"), "")
         self.atalhos.registrar(
-            "atender_gravar_global", tr("Atender e já gravar a chamada que está "
-            "tocando (atalho global, vale em qualquer programa)"), "Chamadas",
-            "")
+            "atender_gravar_global", tr("Atender e já gravar a chamada que "
+                                        "está tocando"),
+            tr("Atalhos globais"), "")
         for chave, _, descricao in leitura_global.ATALHOS:
             self.atalhos.registrar(chave, tr(descricao),
-                                   tr(leitura_global.CATEGORIA), "")
+                                   tr("Atalhos globais"), "")
         self._atualizar_atalhos()
 
         ligacoes = {
@@ -5909,7 +5918,9 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             self._base_menu[chave] = nome
             self._menu_do_item[chave] = menu
             self._padrao_menu[chave] = ""
-            self.atalhos.registrar(chave, nome, tr("Ir para"), "")
+            self.atalhos.registrar(
+                chave, nome if valor == m.CONTA_TODAS
+                else tr("Conta %s") % rotulo, tr("Ir para"), "")
             self.Bind(wx.EVT_MENU,
                       seguro(lambda e, v=valor: self._ir_para_conta(v)), it)
         self._atualizar_atalhos()
@@ -15169,6 +15180,9 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                 # _tocar_sem_janela: falar os dois separados cortava o
                 # primeiro (cada fala interrompe a anterior)
                 self._proximo_chave = x.chave
+                # quem comecou pelo atalho global segue sem abrir janela
+                if self._tocar_ao_fundo == chave:
+                    self._tocar_ao_fundo = x.chave
                 self._acompanhar_audio(x)
                 self._abrir_midia(x=x)
                 return True
@@ -15226,10 +15240,14 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         return True
 
     def _mostrar_midia(self, x, caminho):
-        if visualizadores.escolher(x.tipo, caminho) == visualizadores.AUDIO \
-                and self.cfg.get("audio_janela") == "sem" and \
-                self._tocar_sem_janela(x, caminho):
-            return
+        if visualizadores.escolher(x.tipo, caminho) == visualizadores.AUDIO:
+            ao_fundo = x.chave == self._tocar_ao_fundo
+            if (ao_fundo or self.cfg.get("audio_janela") == "sem") and \
+                    self._tocar_sem_janela(x, caminho):
+                return
+            if ao_fundo and not self.IsActive():
+                self._dizer(tr("Este item só abre na janela do TeleZapp."))
+                return
         if x.tipo in (m.VOZ, m.AUDIO):
             self._marcar_ouvida(x)
         conv = self.indice.get((x.conta_id, x.conversa_id))

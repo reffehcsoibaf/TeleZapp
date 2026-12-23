@@ -109,3 +109,15 @@ def test_buscar_dentro_de_uma_categoria():
     # "gato" sem categoria acha tambem de outras (rosto de gato, por ex.)
     todos = emojis.buscar("gato", 400)
     assert len(todos) > len(gatos)
+
+
+def test_nomes_e_busca_em_espanhol_e_ingles(monkeypatch):
+    from telezapp.nucleo import traducao
+    monkeypatch.setattr(traducao, "_idioma", "es")
+    assert emojis.nome_de("👍") == "pulgar hacia arriba"
+    assert "😂" in achados("risa")
+    assert "🎂" in achados("cumpleaños")
+    monkeypatch.setattr(traducao, "_idioma", "en-US")
+    assert emojis.nome_de("👍") == "thumbs up"
+    assert "😂" in achados("laugh")
+    assert "🎂" in achados("birthday")

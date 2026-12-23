@@ -160,3 +160,11 @@ def test_backup_saneia_os_tres_tipos():
     assert an.bloco(boas, "grupo")["modelo"] == "$Content"
     assert an.bloco(boas, "privada") == an.bloco(an.padrao(), "privada")
     assert an.bloco(boas, "canal") == an.bloco(an.padrao(), "canal")
+
+
+def test_desligar_itens_nao_deixa_virgula_dobrada():
+    # o modelo que sobra ao desligar inicio, hora e conteudo e religar a
+    # conversa (ela volta no fim): entre autor e conversa fica ", ,"
+    v = an.definir_modelo(
+        None, "em . $Sender_Name, , $conversation_out", "grupo")
+    assert an.montar(v, PARTES, tipo="grupo") == "Ana, Família"

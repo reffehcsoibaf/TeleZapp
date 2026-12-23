@@ -10,6 +10,7 @@ from telezapp.nucleo import atalhos as at
 from telezapp.nucleo.traducao import tr
 
 REMOVER = "remover"
+_ID_DO_TESTE = 0x2FFF       # registro de atalho global so para ver se esta livre
 
 
 class DialogoAtalho(wx.Dialog):
@@ -18,10 +19,15 @@ class DialogoAtalho(wx.Dialog):
     Nenhum controle daqui tem letra de acesso (&): um Alt mais letra apertado
     para escolher a combinacao acionaria o botao em vez de ser lido."""
 
-    def __init__(self, pai, funcao, atual, falar=None):
+    def __init__(self, pai, funcao, atual, falar=None, global_=False,
+                 minhas=()):
+        """`global_`: o atalho vale em qualquer programa; `minhas`: as
+        combinacoes globais que o proprio TeleZapp ja reservou."""
         super().__init__(pai, title=tr("Atalho de %s") % funcao,
                          style=wx.DEFAULT_DIALOG_STYLE)
         self.falar = falar
+        self.global_ = global_
+        self.minhas = set(minhas)
         self.escolhida = atual or ""
         self.resultado = None            # combinacao, "" ou REMOVER
         lay = wx.BoxSizer(wx.VERTICAL)
@@ -38,6 +44,19 @@ class DialogoAtalho(wx.Dialog):
         lay.Add(self.campo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         self.aviso = wx.StaticText(self, label="", name=tr("Aviso"))
         lay.Add(self.aviso, 0, wx.ALL, 10)
+        if global_:
+            dica = wx.StaticText(self, label=tr(
+                "Este atalho vale em qualquer programa e aceita a tecla "
+                "Windows. Com Alt e Windows há menos teclas ocupadas. A lista "
+                "abaixo mostra as que o Windows usa."))
+            dica.Wrap(420)
+            lay.Add(dica, 0, wx.LEFT | wx.RIGHT, 10)
+            rotulo = tr("Teclas que o Windows já usa")
+            lay.Add(wx.StaticText(self, label=rotulo), 0,
+                    wx.LEFT | wx.RIGHT | wx.TOP, 10)
+            self.lista_windows = wx.ListBox(self, choices=at.teclas_do_windows(),
+                                            size=(420, 150), name=rotulo)
+            lay.Add(self.lista_windows, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         botoes = wx.BoxSizer(wx.HORIZONTAL)
         self.ok = wx.Button(self, wx.ID_OK, "OK")
         self.remover = wx.Button(self, wx.ID_ANY, tr("Remover o atalho"))
@@ -65,7 +84,8 @@ class DialogoAtalho(wx.Dialog):
 
     def _ao_tecla(self, evt):
         tab = evt.GetKeyCode() == wx.WXK_TAB
-        sem_mod = not (evt.ControlDown() or evt.AltDown() or evt.ShiftDown())
+        sem_mod = not (evt.ControlDown() or evt.AltDown() or evt.ShiftDown()
+                       or teclas.windows_apertada())
         if tab or (sem_mod and evt.GetKeyCode() in (
                 wx.WXK_RETURN, wx.WXK_ESCAPE, wx.WXK_NUMPAD_ENTER)):
             evt.Skip()               # navegar, confirmar e cancelar
@@ -73,7 +93,7 @@ class DialogoAtalho(wx.Dialog):
         canon = teclas.combinacao_do_evento(evt)
         if canon is None:
             return                   # so um modificador apertado
-        motivo = at.problema(canon)
+        motivo = at.problema(canon, self.global_) or self._ocupada(canon)
         if motivo:
             self.aviso.SetLabel(motivo)
             self._dizer(tr("%s não serve. %s") % (at.texto_falado(canon), motivo))
@@ -83,6 +103,20 @@ class DialogoAtalho(wx.Dialog):
         self.aviso.SetLabel("")
         self._atualizar_ok()
         self._dizer(at.texto_falado(canon))
+
+    def _ocupada(self, canon):
+        """Para atalho global: pede a combinacao ao Windows e devolve logo.
+        Recusada, e do Windows ou de outro programa."""
+        registrar = getattr(self, "RegisterHotKey", None)
+        if not self.global_ or registrar is None or canon in self.minhas:
+            return ""
+        par = teclas.para_atalho_global(canon)
+        if par is None:
+            return ""
+        if registrar(_ID_DO_TESTE, *par):
+            self.UnregisterHotKey(_ID_DO_TESTE)
+            return ""
+        return tr("O Windows ou outro programa já usa essa combinação.")
 
     def _ao_ok(self, evt):
         if self.escolhida:
@@ -94,10 +128,11 @@ class DialogoAtalho(wx.Dialog):
         self.EndModal(wx.ID_OK)
 
 
-def escolher_atalho(pai, funcao, atual, falar=None):
+def escolher_atalho(pai, funcao, atual, falar=None, global_=False,
+                    minhas=()):
     """A combinacao escolhida, REMOVER para tirar o atalho ou None se a
     pessoa cancelou."""
-    dlg = DialogoAtalho(pai, funcao, atual, falar)
+    dlg = DialogoAtalho(pai, funcao, atual, falar, global_, minhas)
     try:
         return dlg.resultado if dlg.ShowModal() == wx.ID_OK else None
     finally:

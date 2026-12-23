@@ -19,7 +19,12 @@ log = logging.getLogger("telezapp")
 
 PADRAO = "pt-BR"
 AUTOMATICO = "automatico"
-IDIOMAS = (("pt-BR", "Português (Brasil)"), ("pt-PT", "Português (Portugal)"))
+# O nome de cada idioma nele mesmo: é o que a primeira tela do instalador
+# mostra, para quem ainda não lê o idioma da tela se achar.
+IDIOMAS = (("pt-BR", "Português (Brasil)"),
+           ("pt-PT", "Português (Portugal)"),
+           ("es", "Español"),
+           ("en-US", "English (United States)"))
 PASTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
     __file__))), "idiomas")
 
@@ -64,13 +69,28 @@ def ler_po(caminho):
 
 
 def idioma_do_windows():
-    """"pt-PT" se o Windows está em português de Portugal; senão o padrão."""
+    """O idioma do programa conforme o do Windows: português de Portugal,
+    espanhol (qualquer variante) ou inglês (qualquer variante, na tradução
+    dos Estados Unidos); nos demais, o padrão."""
     try:
         import ctypes
         codigo = ctypes.windll.kernel32.GetUserDefaultUILanguage()
     except Exception:
         return PADRAO
-    return "pt-PT" if codigo == 0x0816 else PADRAO
+    return _do_codigo_do_windows(codigo)
+
+
+def _do_codigo_do_windows(codigo):
+    """O idioma do programa para um código de idioma do Windows
+    (GetUserDefaultUILanguage)."""
+    if codigo == 0x0816:            # português de Portugal
+        return "pt-PT"
+    primario = codigo & 0x3FF       # a língua, sem a variante do país
+    if primario == 0x0A:            # espanhol
+        return "es"
+    if primario == 0x09:            # inglês
+        return "en-US"
+    return PADRAO
 
 
 def definir(escolha):

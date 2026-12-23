@@ -992,7 +992,17 @@ def test_idioma_das_respostas_da_ia():
     opcao = {o.chave: o for o in config.OPCOES}["idioma"]
     assert opcao.categoria == "Inteligência artificial"
     assert opcao.padrao == "programa"
-    assert [v for v, _ in opcao.escolhas] == ["programa", "pt-BR", "pt-PT"]
+    assert [v for v, _ in opcao.escolhas] == ["programa", "pt-BR", "pt-PT",
+                                              "es", "en-US"]
+    assert prompts.nome_do_idioma("es") == "Spanish"
+    assert prompts.nome_do_idioma("en-US") == \
+        "American English (United States)"
+    for codigo, nome in (("es", "Spanish"),
+                         ("en-US", "American English (United States)")):
+        idioma = prompts.nome_do_idioma(codigo)
+        assert nome in prompts.instrucoes("imagem", idioma=idioma)
+        assert nome in prompts.instrucoes_de_texto(
+            prompts.RESUMIR_MENSAGEM, idioma=idioma)
     assert prompts.nome_do_idioma("pt-BR") == "Brazilian Portuguese"
     assert prompts.nome_do_idioma("pt-PT") == \
         "European Portuguese (Portugal)"
@@ -1043,6 +1053,24 @@ def test_pedidos_ao_claude_e_a_meta_ai_no_idioma_do_aplicativo():
     meta_pt = prompts.pedidos_meta_ai("pt-PT")
     assert "português de Portugal" in meta_pt["imagem"]
     assert prompts.pedidos_meta_ai("pt-BR")["imagem"].startswith("Descreva")
+    # espanhol e inglês: pedidos no idioma, audiodescrição só nas pausas
+    es = prompts.pedidos_muse("es")
+    assert es["imagem"].startswith("Describe esta imagen")
+    assert "solo en las pausas" in es["video"]
+    assert "sin traducir" in es["audio"]
+    en = prompts.pedidos_muse("en-US")
+    assert en["imagem"].startswith("Describe this image")
+    assert "only in the pauses" in en["video"]
+    assert "without translating" in en["audio"]
+    assert prompts.pedidos_meta_ai("es")["imagem"].startswith(
+        "Describe esta imagen")
+    assert prompts.pedidos_meta_ai("en-US")["imagem"].startswith(
+        "Describe this image")
+    # instruções personalizadas com o cabeçalho no idioma do pedido
+    assert "Instrucciones personalizadas de quien usa:" in \
+        prompts.pedidos_muse("es", "minhas")["imagem"]
+    assert "Custom instructions from the user:" in \
+        prompts.pedidos_muse("en-US", "minhas")["imagem"]
 
 
 def test_botao_do_idioma_de_portugal_nao_pega_o_do_brasil():

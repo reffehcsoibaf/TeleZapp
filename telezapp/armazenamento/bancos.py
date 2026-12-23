@@ -165,6 +165,9 @@ class Bancos:
         self._de(conta_id).atualizar_conversa(conta_id, conversa_id,
                                               **valores)
 
+    def unir_conversa(self, conta_id, de, para):
+        self._de(conta_id).unir_conversa(conta_id, de, para)
+
     def apagar_conversa(self, conta_id, conversa_id, data):
         return self._de(conta_id).apagar_conversa(conta_id, conversa_id, data)
 

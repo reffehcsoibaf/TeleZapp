@@ -146,3 +146,24 @@ def test_texto_dos_atalhos_mostra_o_que_esta_em_uso_agora():
     texto = at.texto_dos_atalhos(r)
     assert "Alfa: Ctrl+9" in texto and "Ctrl+1" not in texto
     assert "Gama" not in texto                 # ficou sem tecla
+
+
+def test_tecla_windows_so_nos_atalhos_globais():
+    assert at.normalizar("win+alt+up") == "Alt+Windows+Up"
+    assert at.montar(False, True, False, "L", True) == "Alt+Windows+L"
+    assert at.problema("Alt+Windows+L", global_=True) == ""
+    assert at.problema("Shift+Windows+L", global_=True) == ""
+    assert "só vale" in at.problema("Alt+Windows+L")
+    assert "áreas de trabalho" in at.problema("Ctrl+Windows+Left",
+                                              global_=True)
+    assert "HDR" in at.problema("Alt+Windows+B", global_=True)
+
+
+def test_lista_das_teclas_do_windows_esta_na_forma_canonica():
+    assert all(at.normalizar(c) == c for c in at.DO_WINDOWS)
+    assert "Alt+Windows+B: liga ou desliga o HDR" in at.teclas_do_windows()
+
+
+def test_globais_cobrem_a_leitura_sem_abrir():
+    from telezapp.interface import leitura_global
+    assert at.GLOBAIS[-len(leitura_global.CHAVES):] == leitura_global.CHAVES

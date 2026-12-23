@@ -169,7 +169,6 @@ class DialogoListaConversas(wx.Dialog):
         self.preencher(posicao)
         self._dizer(tr("%s, posição %d de %d.") % (
             tr(self.lc.ROTULOS[chave]), posicao + 1, len(self.lc.CHAVES)))
-        self.lista.SetFocus()
 
     def mudar_so_quando_muda(self):
         ligado = bool(self.so_muda.GetValue())
@@ -346,7 +345,6 @@ class BlocoAviso:
         self.preencher(pos)
         self._dizer(tr("%s, posição %d de %d.") % (
             tr(self.lc.ROTULOS[chave]), pos + 1, len(self.lc.CHAVES)))
-        self.lista.SetFocus()
 
     def _mostrar_modelo(self, valor):
         self._sincronizando = True

@@ -121,15 +121,17 @@ def test_mensagens_so_de_controle_sao_ignoradas():
 
 
 def test_resumo_do_historico_sem_conteudo():
+    from neonize.proto.waWeb import WAWebProtobufsWeb_pb2 as W
     h = H.HistorySync(syncType=0, progress=50, conversations=[
         H.Conversation(ID="5551@s.whatsapp.net", name="Ana", unreadCount=2,
                        messages=[H.HistorySyncMsg(), H.HistorySyncMsg()]),
         H.Conversation(ID="123@g.us"),
-        H.Conversation(ID="999@lid")])
+        H.Conversation(ID="999@lid")],
+        statusV3Messages=[W.WebMessageInfo()])
     r = wa.resumo_historico(h)
     assert r == {"tipo": 0, "conversas": 3, "mensagens": 2, "com_nome": 1,
-                 "grupos": 1, "lid": 1, "nao_lidas": 2, "pushnames": 0,
-                 "progresso": 50}
+                 "grupos": 1, "lid": 1, "nao_lidas": 2, "status": 1,
+                 "pushnames": 0, "progresso": 50}
 
 
 # ------------------------------------------------- provedor de verdade
@@ -651,6 +653,42 @@ def test_historico_guarda_conversas_nomes_e_mensagens(amb):
     esperar(amb.fila, ev.MensagemNova)
     assert amb.c.lidas == [(["H3"], "5551988887777@s.whatsapp.net",
                             "5551988887777")]
+
+
+def test_historico_guarda_status_do_pacote(amb):
+    # Os status vem a parte no pacote (statusV3Messages), nao nas
+    # conversas: sem ler esse campo, so aparecia o status ao vivo.
+    from neonize.proto.waWeb import WAWebProtobufsWeb_pb2 as W
+    from neonize.proto.waCommon import WACommon_pb2 as C
+    import time as t
+    agora = int(t.time())
+
+    def status(id, texto, ts, visto=False):
+        return W.WebMessageInfo(
+            key=C.MessageKey(
+                remoteJID="status@broadcast", ID=id,
+                participant="5551988887777:3@s.whatsapp.net"),
+            message=E.Message(conversation=texto), messageTimestamp=ts,
+            pushName="Ana", statusAlreadyViewed=visto)
+
+    amb.p._go_pronto.set()
+    h = H.HistorySync(syncType=0, statusV3Messages=[
+        status("ST1", "na praia", agora - 3600),
+        status("ST2", "ja vi no celular", agora - 1800, visto=True),
+        status("ST0", "vencido", agora - 3 * 86400)])
+    amb.p.guardar_historico(h)
+    sid = "status:5551988887777@s.whatsapp.net"
+    convs = {c.id: c for c in amb.banco.conversas("w1")}
+    assert convs[sid].tipo == "status"
+    assert convs[sid].nome == "Status de Ana Silva"
+    assert convs[sid].nao_lidas == 1        # o ja visto nao conta
+    msgs = amb.banco.mensagens("w1", sid)
+    assert [x.id for x in msgs] == ["ST1", "ST2"]   # o vencido fica fora
+    assert msgs[0].remetente == "5551988887777@s.whatsapp.net"
+    # o mesmo pacote de novo nao duplica nem conta nao lida outra vez
+    amb.p.guardar_historico(h)
+    assert [x.id for x in amb.banco.mensagens("w1", sid)] == ["ST1", "ST2"]
+    assert {c.id: c for c in amb.banco.conversas("w1")}[sid].nao_lidas == 1
 
 
 def test_historico_ignora_contato_sem_conversa_iniciada(amb):
@@ -4259,6 +4297,32 @@ def test_consertar_decifrar_voto_poe_o_tratamento_que_faltava():
     assert Go.DecryptPollVote.errcheck(None, None, ()) == b""
     # um cliente sem a biblioteca (os testes) nao quebra
     assert wa.consertar_decifrar_voto(object()) is False
+
+
+def test_consertar_pedido_de_reenvio_trata_o_retorno_como_texto():
+    import ctypes
+    texto = ctypes.create_string_buffer(b"falhou")
+
+    class Funcao:
+        restype = ctypes.c_void_p
+        errcheck = staticmethod(lambda r, f, a: r.contents)   # o da biblioteca
+
+    class Go:
+        RequestUnavailableMessage = Funcao()
+        liberados = []
+
+        def FreeString(self, ponteiro):
+            self.liberados.append(ponteiro)
+
+    class Cliente:
+        _NewClient__client = Go()
+    assert wa.consertar_pedido_de_reenvio(Cliente()) is True
+    assert wa.consertar_pedido_de_reenvio(Cliente()) is False   # so uma vez
+    tratar = Go.RequestUnavailableMessage.errcheck
+    assert tratar(ctypes.addressof(texto), None, ()) == b"falhou"
+    assert Go.liberados == [ctypes.addressof(texto)]
+    assert tratar(None, None, ()) == b""                        # sem erro
+    assert wa.consertar_pedido_de_reenvio(object()) is False
 
 
 def test_criar_grupo_comunidade_e_canal_no_whatsapp(tmp_path):

@@ -266,7 +266,9 @@ def test_dialogo_ativa_desativa_e_recusa_o_ultimo():
 def test_dialogo_muda_a_ordem_e_restaura_o_padrao():
     d, g, fala = dialogo(lc.padrao())
     d.lista.SetSelection(3)
+    d.botoes["cima"].SetFocus()
     d.mover(-1)
+    assert d.botoes["cima"].HasFocus()              # o foco fica no botao
     assert g.valor["ordem"][:4] == ["nome", "servico", "nao_lidas", "tipo"]
     assert d.lista.GetSelection() == 2
     assert fala.ditas[-1] == "Quantidade de mensagens não lidas, posição 3 " \

@@ -42,7 +42,7 @@ def test_nascem_sem_tecla_e_registram_quando_escolhidas(j):  # noqa: F811
     j.UnregisterHotKey = lambda id_: None
     j._registrar_atalho_global()
     assert registros == {}
-    assert [j.atalhos.efetivo(c) for c in leitura_global.CHAVES] == [""] * 6
+    assert [j.atalhos.efetivo(c) for c in leitura_global.CHAVES] == [""] * len(leitura_global.CHAVES)
     j._aplicar_opcao("atalhos", {"ler_conversa_seguinte": "Ctrl+Alt+G"})
     assert list(registros) == [j._ids_globais["ler_conversa_seguinte"]]
 
@@ -136,3 +136,20 @@ def test_com_a_janela_na_frente_o_leitor_ja_le_a_lista(fora):
     assert fora.ditas == [] and fora.lista_conv.GetSelection() == 1
     tecla(fora, "ler_conversa_seguinte")             # na borda nada muda
     assert fora.ditas == ["Fim. Bruno, Telegram"]
+
+
+def test_reproduzir_toca_o_audio_escolhido_sem_janela(fora):
+    abertas = []
+    fora._abrir_midia = lambda abrir=True, x=None: abertas.append(x.id)
+    fora.lista_conv.SetSelection(0)
+    tecla(fora, "reproduzir_midia_global")       # primeiro so abre a conversa
+    chegam(fora)
+    assert fora.atual == ("t1", "10") and abertas == []
+    tecla(fora, "ler_ultima_mensagem")
+    tecla(fora, "reproduzir_midia_global")
+    assert abertas == [] and "não tem áudio nem vídeo" in fora.ditas[-1]
+    audio = msg("5", "")
+    audio.tipo = leitura_global.m.VOZ
+    fora._mensagem_selecionada = lambda: audio
+    tecla(fora, "reproduzir_midia_global")
+    assert abertas == ["5"] and fora._tocar_ao_fundo == audio.chave

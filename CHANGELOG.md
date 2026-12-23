@@ -7,6 +7,21 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
+## 2026.12.23.0
+
+- **Pedido de reenvio sem erro**: o neonize trata o retorno de `RequestUnavailableMessage` (texto C) como bytes, e cada pedido ao celular terminava em exceção; `consertar_pedido_de_reenvio` devolve o tratamento de texto.
+- **Unir conversa @lid com contas em pastas**: faltava `unir_conversa` em `Bancos`, e a união da conversa duplicada falhava.
+- **Tecla Windows nos atalhos globais** (chamar o TeleZapp, chamadas e leitura sem abrir a janela): `Windows` entra como modificador em `nucleo/atalhos.py`, só para as funções de `GLOBAIS`; os atalhos de menu não a aceitam. `nucleo/teclas_windows.py` lista o que o Windows já usa e para quê; a janela de escolha mostra a lista, recusa essas combinações e testa com `RegisterHotKey` se a tecla está livre.
+- **Categoria Atalhos globais** na janela de Atalhos: chamar o TeleZapp, as chamadas, a leitura sem abrir a janela e a mídia, antes em Geral, Chamadas e Leitura sem abrir a janela.
+- **Nomes mais curtos na janela de Atalhos**: sem repetir a categoria nos atalhos globais, nos do navegador interno e nos de Ir para (os menus não mudam).
+- **Itens das listas na janela de Atalhos**: os de Exibir começam com "Lista de conversas:" ou "Lista de mensagens:", sem nomes repetidos.
+- **Contatos online sem nome de perfil** (DLL, `docs/neonize/chamadas-nome_perfil.go`): quando o estado `critical_block` falha no pareamento, o whatsmeow fica sem o nome da conta e recusa a presença ("can't send presence without PushName set"). Antes de enviar a presença, a DLL agora copia o nome guardado no contato da própria conta.
+- **Ordem das informações**: ao acionar Mover para cima ou para baixo (lista de conversas, lista de mensagens e aviso falado), o foco fica no botão, como nos provedores de IA; a nova posição continua sendo falada.
+- **Atalho global para reproduzir a mídia** da mensagem escolhida, com as teclas de leitura (`reproduzir_midia_global`, sem tecla de fábrica): áudio e voz tocam ao fundo, com qualquer opção de janela de áudio, e seguem assim na sequência; de novo pausa e continua; vídeo traz a janela para a frente.
+- **Idioma do programa: espanhol e inglês dos Estados Unidos** (`idioma_programa`, Interface; automático segue o idioma do Windows entre pt-PT, espanhol e inglês, senão pt-BR): menus, janelas, Configurações, listas, falas, chamadas, nomes dos emojis (pacote `emoji` + palavras-chave do CLDR em `emojis_cldr_es.py`/`emojis_cldr_en.py`, geradas por `ferramentas/gerar_emojis_cldr.py --es`/`--en`) e textos guardados no banco, no mesmo mecanismo do pt-PT (`telezapp/idiomas/es.po` e `en_US.po`). Espanhol neutro, com tratamento por tú. A primeira tela do instalador oferece os dois, com o nome de cada idioma nele mesmo. O Telegram e a prévia de links passam a pedir o idioma do programa (antes, sempre pt-BR).
+- **Guia de uso e novidades em espanhol e inglês** (`ajuda/guia.es.txt`, `ajuda/guia.en_US.txt`, `ajuda/novidades.es.html`, `ajuda/novidades.en_US.html`): o guia inteiro traduzido; as novidades trazem a seção da 2026.12.22.0 traduzida e o histórico anterior em pt-BR, como no pt-PT. Ao definir a próxima versão, escrever a seção nas quatro páginas de novidades (há teste que cobra).
+- **IA e corretor em espanhol e inglês**: a opção de idioma das respostas da IA ganha `es` e `en-US` (pedidos ao Muse e à Meta AI traduzidos, nota de variante neutra/americana); seguindo o idioma do programa, o corretor usa o dicionário es-ES do Windows para o espanhol neutro e o en-US para o inglês, quando instalados.
+
 ## 2026.12.22.0
 
 - **Idioma do programa: português de Portugal** (`idioma_programa`, Interface; automático, pt-BR ou pt-PT): menus, janelas, Configurações, listas, falas, chamadas, nomes dos emojis e textos guardados no banco. O texto em pt-BR é a chave (`nucleo/traducao.py`), as traduções ficam em `telezapp/idiomas/*.po` e o que faltar volta ao pt-BR. Guarda nos testes para texto de tela fora de `tr()`; `ferramentas/textos_para_traduzir.py` lista o que falta.

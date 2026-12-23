@@ -31,6 +31,26 @@ def test_pt_pt_traduz_e_o_que_falta_fica_como_esta():
     assert traducao.tr("texto que nao existe") == "texto que nao existe"
 
 
+def test_espanhol_e_ingles_traduzem():
+    assert traducao.definir("es") == "es"
+    assert traducao.tr("Configurações") == "Configuración"
+    assert traducao.tr("Conversas") == "Chats"
+    assert traducao.definir("en-US") == "en-US"
+    assert traducao.tr("Configurações") == "Settings"
+    assert traducao.tr("Conversas") == "Chats"
+
+
+def test_idioma_do_windows_por_codigo():
+    do_codigo = traducao._do_codigo_do_windows
+    assert do_codigo(0x0816) == "pt-PT"    # português de Portugal
+    assert do_codigo(0x0416) == "pt-BR"    # português do Brasil
+    assert do_codigo(0x0C0A) == "es"       # espanhol (Espanha)
+    assert do_codigo(0x080A) == "es"       # espanhol (México)
+    assert do_codigo(0x0409) == "en-US"    # inglês (Estados Unidos)
+    assert do_codigo(0x0809) == "en-US"    # inglês (Reino Unido)
+    assert do_codigo(0x040C) == "pt-BR"    # francês: cai no padrão
+
+
 def test_idioma_desconhecido_vira_o_padrao():
     assert traducao.definir("xx-XX") == "pt-BR"
 

@@ -12,6 +12,7 @@ _NOMEADAS = {"Up": "UP", "Down": "DOWN", "Left": "LEFT", "Right": "RIGHT",
              "PgDn": "PAGEDOWN", "Insert": "INSERT", "Delete": "DELETE",
              "Space": "SPACE", "Enter": "RETURN", "Esc": "ESCAPE",
              "Tab": "TAB", "Backspace": "BACK"}
+_TECLAS_WINDOWS = ("WINDOWS_LEFT", "WINDOWS_RIGHT")
 _MODIFICADORES = ("SHIFT", "CONTROL", "ALT", "WINDOWS_LEFT", "WINDOWS_RIGHT",
                   "COMMAND", "RAW_CONTROL", "MENU")
 
@@ -53,13 +54,21 @@ def nome_da_tecla(codigo, unicode_=0):
     return None
 
 
+def windows_apertada():
+    """A tecla Windows esta apertada? O evento de teclado do wx nao diz."""
+    estado = getattr(wx, "GetKeyState", None)
+    return estado is not None and any(
+        _wxk(n) != -1 and estado(_wxk(n)) for n in _TECLAS_WINDOWS)
+
+
 def combinacao_do_evento(evt):
     """A combinacao canonica de um wx.KeyEvent, ou None enquanto so ha
     modificadores apertados."""
     nome = nome_da_tecla(evt.GetKeyCode(), evt.GetUnicodeKey())
     if nome is None:
         return None
-    return at.montar(evt.ControlDown(), evt.AltDown(), evt.ShiftDown(), nome)
+    return at.montar(evt.ControlDown(), evt.AltDown(), evt.ShiftDown(), nome,
+                     windows_apertada())
 
 
 def entrada_de_aceleracao(canon, id_):
@@ -76,7 +85,8 @@ def para_atalho_global(canon):
     RegisterHotKey, ou None se a tecla nao tiver codigo virtual."""
     ctrl, alt, shift, tecla = at.partes(canon)
     mods = (wx.MOD_CONTROL if ctrl else 0) | (wx.MOD_ALT if alt else 0) | \
-        (wx.MOD_SHIFT if shift else 0)
+        (wx.MOD_SHIFT if shift else 0) | \
+        (wx.MOD_WIN if at.tem_windows(canon) else 0)
     virtual = _virtual(tecla)
     return (mods, virtual) if virtual else None
 

@@ -9,7 +9,9 @@ IDIOMA = "Brazilian Portuguese"
 # ingles, que e o que vai ao provedor. O idioma definido rege as respostas
 # da IA (descricao, resumo, redacao); a transcricao segue a lingua falada.
 IDIOMAS_DO_APLICATIVO = {"pt-BR": "Brazilian Portuguese",
-                         "pt-PT": "European Portuguese (Portugal)"}
+                         "pt-PT": "European Portuguese (Portugal)",
+                         "es": "Spanish",
+                         "en-US": "American English (United States)"}
 
 
 def nome_do_idioma(codigo):
@@ -24,6 +26,11 @@ def _nota_da_variante(idioma):
         return ("Use European Portuguese from Portugal (vocabulary, "
                 "grammar and spelling), not Brazilian Portuguese, and "
                 "avoid gerund constructions. ")
+    if idioma == IDIOMAS_DO_APLICATIVO["es"]:
+        return ("Use neutral Spanish understood in Spain and Latin "
+                "America, addressing the reader as tú. ")
+    if idioma == IDIOMAS_DO_APLICATIVO["en-US"]:
+        return "Use American English spelling and vocabulary. "
     return ""
 
 
@@ -86,6 +93,59 @@ PEDIDOS_MUSE = {
                "português de Portugal, sem gerúndio. Responde só com o "
                "texto do documento.",
     },
+    "es": {
+        "audio": "Transcribe este audio palabra por palabra, en el idioma "
+                 "hablado y sin traducir, sin comentarios y sin resumir. "
+                 "Responde solo con la transcripción.",
+        "imagem": "Describe esta imagen en detalle para una persona "
+                  "ciega, en español neutro y sin inventar: lo que se ve, "
+                  "los colores, las personas y todo el texto escrito. "
+                  "Responde solo con la descripción.",
+        "figurinha": "Describe este sticker para una persona ciega, en "
+                     "español neutro y sin inventar, con el texto escrito "
+                     "en él, si lo hay. Responde solo con la descripción.",
+        "video": "Describe este video para una persona ciega, con "
+                 "audiodescripción en español neutro y sin inventar, de lo "
+                 "que se ve y lo que se oye, en el orden en que sucede, "
+                 "incluyendo las voces y todo el texto en pantalla. "
+                 "Responde con la descripción en texto y, además, devuelve "
+                 "también el video como mensaje de video MP4, no como "
+                 "documento, con la audiodescripción hablada solo en las "
+                 "pausas entre las voces, nunca sobre las voces originales; "
+                 "con música, la descripción puede acompañar la música.",
+        "pdf": "Convierte este PDF en texto accesible para una persona "
+               "ciega, en el orden de lectura, con todo el texto, los "
+               "valores y la descripción de las imágenes y tablas que "
+               "haya; las descripciones que agregues van en español "
+               "neutro. Responde solo con el texto del documento.",
+    },
+    "en-US": {
+        "audio": "Transcribe this audio word for word, in the spoken "
+                 "language and without translating, with no comments and "
+                 "no summary. Reply with the transcription only.",
+        "imagem": "Describe this image in detail for a blind person, in "
+                  "American English and without inventing anything: what "
+                  "is in it, the colors, the people, and all written "
+                  "text. Reply with the description only.",
+        "figurinha": "Describe this sticker for a blind person, in "
+                     "American English and without inventing anything, "
+                     "including any written text in it. Reply with the "
+                     "description only.",
+        "video": "Describe this video for a blind person, with audio "
+                 "description in American English and without inventing "
+                 "anything, covering what is seen and heard in the order "
+                 "it happens, including speech and all on-screen text. "
+                 "Reply with the description as text and also return the "
+                 "video as an MP4 video message, not as a document, with "
+                 "the spoken audio description only in the pauses between "
+                 "speech, never over the original voices; with music, the "
+                 "description may play along with the music.",
+        "pdf": "Convert this PDF into accessible text for a blind person, "
+               "in reading order, with all the text, values, and "
+               "descriptions of any images and tables; anything you add "
+               "goes in American English. Reply with the document text "
+               "only.",
+    },
 }
 
 # O que se pede a Meta AI (ela le portugues; pedidos curtos), por idioma
@@ -118,6 +178,35 @@ PEDIDOS_META_AI = {
                    "Descreve o vídeo para uma pessoa cega, em "
                    "português de Portugal, sem gerúndio.",
     },
+    "es": {
+        "audio": "Transcribe este audio palabra por palabra, en el idioma "
+                 "hablado y sin traducir, sin comentarios y sin resumir. "
+                 "Solo la transcripción.",
+        "imagem": "Describe esta imagen en detalle para una persona "
+                  "ciega, en español neutro y sin inventar: lo que se ve, "
+                  "los colores, las personas y todo el texto escrito.",
+        "figurinha": "Describe este sticker para una persona ciega, en "
+                     "español neutro y sin inventar, con el texto escrito "
+                     "en él, si lo hay.",
+        "quadros": "Estos son cuadros de un video, en orden, de izquierda "
+                   "a derecha y de arriba abajo. Describe el video para "
+                   "una persona ciega, en español neutro.",
+    },
+    "en-US": {
+        "audio": "Transcribe this audio word for word, in the spoken "
+                 "language and without translating, with no comments and "
+                 "no summary. The transcription only.",
+        "imagem": "Describe this image in detail for a blind person, in "
+                  "American English and without inventing anything: what "
+                  "is in it, the colors, the people, and all written "
+                  "text.",
+        "figurinha": "Describe this sticker for a blind person, in "
+                     "American English and without inventing anything, "
+                     "including any written text in it.",
+        "quadros": "These are frames from a video, in order, left to "
+                   "right and top to bottom. Describe the video for a "
+                   "blind person, in American English.",
+    },
 }
 
 
@@ -127,7 +216,13 @@ PEDIDOS_META_AI = {
 GENEROS_DE_DESCRICAO = ("imagem", "figurinha", "video", "pdf", "quadros")
 
 
-def _com_personalizadas(pedidos, personalizadas):
+_CABECALHO_PERSONALIZADAS = {
+    "es": "Instrucciones personalizadas de quien usa:",
+    "en-US": "Custom instructions from the user:",
+}
+
+
+def _com_personalizadas(pedidos, personalizadas, codigo="pt-BR"):
     """Copia dos pedidos com as instrucoes personalizadas acrescentadas
     aos de descricao, depois do pedido do aplicativo. Vazio: os pedidos
     como sempre foram."""
@@ -137,22 +232,24 @@ def _com_personalizadas(pedidos, personalizadas):
     saida = dict(pedidos)
     for genero in GENEROS_DE_DESCRICAO:
         if genero in saida:
-            saida[genero] = (saida[genero] + "\n\nInstruções "
-                             "personalizadas de quem usa:\n" + texto)
+            cabecalho = _CABECALHO_PERSONALIZADAS.get(
+                codigo, "Instruções personalizadas de quem usa:")
+            saida[genero] = saida[genero] + "\n\n" + cabecalho + "\n" + texto
     return saida
 
 
 def pedidos_muse(codigo, personalizadas=""):
     """Os pedidos ao Muse no idioma do aplicativo."""
     return _com_personalizadas(
-        PEDIDOS_MUSE.get(codigo, PEDIDOS_MUSE["pt-BR"]), personalizadas)
+        PEDIDOS_MUSE.get(codigo, PEDIDOS_MUSE["pt-BR"]), personalizadas,
+        codigo)
 
 
 def pedidos_meta_ai(codigo, personalizadas=""):
     """Os pedidos a Meta AI no idioma do aplicativo."""
     return _com_personalizadas(
         PEDIDOS_META_AI.get(codigo, PEDIDOS_META_AI["pt-BR"]),
-        personalizadas)
+        personalizadas, codigo)
 
 _TAMANHO = {"curto": "A short paragraph",
             "medio": "Two or three concise paragraphs",

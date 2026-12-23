@@ -1,16 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Fábio Scheffer Moraes
-"""Emojis para reagir e para escrever: a lista completa, com nomes em
-portugues, e a busca por palavras. Os dados vem do pacote `emoji`; o resto
-do programa so enxerga `Emoji`.
+"""Emojis para reagir e para escrever: a lista completa, com nomes no
+idioma do programa, e a busca por palavras. Os dados vem do pacote `emoji`;
+o resto do programa so enxerga `Emoji`.
 
 A lista traz uma linha por emoji, sem as variantes de tom de pele; cada emoji
 que tem variantes forma uma "familia" (o sem tom, depois do claro ao escuro)
 pela qual as setas da janela passam (`passo_de_tom`).
 
 A busca acha pelo nome, por apelidos, por sinonimos escritos a mao
-(SINONIMOS) e pelas palavras-chave em portugues do CLDR do Unicode
-(emojis_cldr_pt.py, gerado por ferramentas/gerar_emojis_cldr.py): quem digita
+(SINONIMOS, em portugues) e pelas palavras-chave do CLDR do Unicode no
+idioma do programa (emojis_cldr_<idioma>.py, gerados por
+ferramentas/gerar_emojis_cldr.py): quem digita
 "gargalhada", "kkk" ou "aniversario" acha o emoji mesmo que o nome nao diga
 isso. O que casa com o nome vem antes do que casa so pelas palavras-chave."""
 import unicodedata
@@ -70,16 +71,16 @@ SINONIMOS = {
 @dataclass(frozen=True)
 class Emoji:
     simbolo: str
-    nome: str          # em portugues, para ler e para a busca
+    nome: str          # no idioma do programa, para ler e para a busca
     busca: str         # tudo o que acha este emoji, sem acento
     palavras: tuple = ()           # as palavras de `busca`, sem repetir
-    palavras_nome: tuple = ()      # so as do nome em portugues
+    palavras_nome: tuple = ()      # so as do nome no idioma do programa
     palavras_base: tuple = ()      # nome, ingles, apelidos e sinonimos a mao
 
 
 _lista = None
 _idioma_da_lista = None
-_cldr = None
+_cldr = {}          # idioma do pacote emoji -> palavras-chave do CLDR
 _familias = {}      # emoji sem tom (e sem variacao) -> (o emoji, claro ... escuro)
 _TONS = tuple(chr(c) for c in range(0x1F3FB, 0x1F400))
 
@@ -93,17 +94,22 @@ def _nome(codigo):
     return (codigo or "").strip(":").replace("_", " ")
 
 
-def _palavras_do_cldr(simbolo):
-    """As palavras-chave do CLDR para o emoji (vazio se o arquivo gerado nao
-    estiver ou nao o conhece)."""
-    global _cldr
-    if _cldr is None:
+# idioma do programa -> idioma dos nomes no pacote `emoji` e do arquivo
+# de palavras-chave do CLDR (emojis_cldr_<este>.py)
+_IDIOMA_DO_PACOTE = {"pt-BR": "pt", "pt-PT": "pt", "es": "es", "en-US": "en"}
+
+
+def _palavras_do_cldr(simbolo, idioma):
+    """As palavras-chave do CLDR para o emoji, no idioma (vazio se o arquivo
+    gerado nao estiver ou nao o conhece)."""
+    if idioma not in _cldr:
         try:
-            from telezapp.nucleo import emojis_cldr_pt
-            _cldr = emojis_cldr_pt.PALAVRAS
+            modulo = __import__("telezapp.nucleo.emojis_cldr_" + idioma,
+                                fromlist=["PALAVRAS"])
+            _cldr[idioma] = modulo.PALAVRAS
         except ImportError:
-            _cldr = {}
-    return _cldr.get(simbolo.replace(chr(0xFE0F), ""), "")
+            _cldr[idioma] = {}
+    return _cldr[idioma].get(simbolo.replace(chr(0xFE0F), ""), "")
 
 
 def _de_portugal():
@@ -140,14 +146,16 @@ def todos():
         _idioma_da_lista = traducao.atual()
         _familias.clear()
         nomes_pt, palavras_pt = _de_portugal()
+        idioma = _IDIOMA_DO_PACOTE.get(traducao.atual(), "pt")
         import emoji
-        emoji.demojize("😂", language="pt")        # carrega os nomes
+        emoji.demojize("😂", language=idioma)      # carrega os nomes
         lista = []
         variantes = {}
         for simbolo, dados in emoji.EMOJI_DATA.items():
             if dados.get("status") != emoji.STATUS["fully_qualified"]:
                 continue
-            nome = _nome(dados.get("pt")) or _nome(dados.get("en"))
+            nome = (_nome(dados.get(idioma)) or _nome(dados.get("en"))
+                    or _nome(dados.get("pt")))
             sem_variacao = simbolo.replace(chr(0xFE0F), "")
             nome_br, nome = nome, nomes_pt.get(sem_variacao, nome)
             if _tom_de_pele(simbolo):
@@ -158,9 +166,9 @@ def todos():
             apelidos = " ".join(_nome(a) for a in dados.get("alias", []))
             base = _sem_acento(" ".join((
                 nome, nome_br if nome_br != nome else "", ingles, apelidos,
-                SINONIMOS.get(simbolo, ""))))
+                SINONIMOS.get(simbolo, "") if idioma == "pt" else "")))
             busca = _sem_acento(" ".join((
-                base, _palavras_do_cldr(simbolo),
+                base, _palavras_do_cldr(simbolo, idioma),
                 palavras_pt.get(sem_variacao, ""))))
             lista.append(Emoji(
                 simbolo, nome, busca,
@@ -198,8 +206,8 @@ def separar(texto):
 
 
 def nome_de(simbolo):
-    """O nome em portugues, para falar ("polegar para cima"); o proprio
-    emoji se nao o conhecemos."""
+    """O nome no idioma do programa, para falar ("polegar para cima"); o
+    proprio emoji se nao o conhecemos."""
     sem_variacao = simbolo.replace("️", "")
     for e in todos():
         if e.simbolo == simbolo or e.simbolo.replace("️", "") == \

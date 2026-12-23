@@ -41,6 +41,17 @@ def test_cada_conta_tem_o_seu_banco(cfg):
     b.fechar()
 
 
+def test_unir_conversa_vai_para_o_banco_da_conta(cfg):
+    b = Bancos(cfg)
+    lid, pn = "99@lid", "5551@s.whatsapp.net"
+    b.salvar_conversas([m.Conversa("w1", lid, "Ana", "whatsapp")])
+    b.salvar_mensagens([m.Mensagem("w1", lid, "A", data=1, texto="a")])
+    b.unir_conversa("w1", lid, pn)
+    assert [c.id for c in b.conversas("w1")] == [pn]
+    assert [x.texto for x in b.mensagens("w1", pn)] == ["a"]
+    b.fechar()
+
+
 def test_listas_globais_juntam_todas_as_contas(cfg):
     b = Bancos(cfg)
     b.salvar_conversas([m.Conversa("t1", "1", "A", "telegram"),

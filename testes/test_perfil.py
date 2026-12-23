@@ -2,6 +2,7 @@
 """Editar o proprio perfil: regras, foto e os dois provedores, com clientes
 simulados."""
 import asyncio
+import threading
 import types
 
 import pytest
@@ -77,8 +78,10 @@ def test_preparar_foto_aceita_nome_com_acento_e_recusa_o_que_nao_e_imagem(
 
 # ------------------------------------------------------------- WhatsApp
 class ClienteWhatsApp:
-    def __init__(self, recusa=()):
+    def __init__(self, recusa=(), nome_falhas=(), busca_falha=False):
         self.chamadas, self.recusa = [], set(recusa)
+        self.nome_falhas = list(nome_falhas)
+        self.busca_falha, self.buscas = busca_falha, []
 
     def get_me(self):
         from neonize.proto import Neonize_pb2 as N
@@ -96,7 +99,14 @@ class ClienteWhatsApp:
         self.chamadas.append((nome, valor))
 
     def set_profile_name(self, nome):
+        if self.nome_falhas:
+            raise RuntimeError(self.nome_falhas.pop(0))
         self._pedido("nome", nome)
+
+    def fetch_app_state(self, nome, full_sync=False):
+        self.buscas.append((nome, full_sync))
+        if self.busca_falha:
+            raise RuntimeError("mismatching LTHash")
 
     def set_status_message(self, recado):
         self._pedido("recado", recado)
@@ -108,6 +118,13 @@ class ClienteWhatsApp:
 def whatsapp(**k):
     p = wa.ProvedorWhatsApp.__new__(wa.ProvedorWhatsApp)
     p.cliente, p._conectada = ClienteWhatsApp(**k), True
+    p._colecoes_fora = set()
+    p.recuperacoes, p._recuperou = [], threading.Event()
+
+    def recuperar(nome):
+        p.recuperacoes.append(nome)
+        p._recuperou.set()
+    p._recuperar_colecao = recuperar
     return p
 
 
@@ -126,6 +143,36 @@ def test_whatsapp_salva_so_o_que_mudou_e_conta_o_que_recusou():
     feitos, erros = p.salvar_perfil({"nome": "Novo"}, b"JPEG")
     assert feitos == ["nome"]
     assert erros[0][0] == "foto" and "WhatsApp" in erros[0][1]
+
+
+def test_whatsapp_nome_fora_de_sincronia_baixa_e_tenta_de_novo():
+    # o nome mora na critical_block: recusado por conflito, baixa a
+    # colecao e grava na segunda tentativa
+    p = whatsapp(nome_falhas=["mismatching LTHash"])
+    feitos, erros = p.salvar_perfil({"nome": "Novo"})
+    assert (feitos, erros) == (["nome"], [])
+    assert p.cliente.buscas == [("critical_block", True)]
+    assert p.cliente.chamadas == [("nome", "Novo")]
+
+
+def test_whatsapp_nome_sem_sincronia_pede_copia_ao_celular():
+    # nem baixando confere: pede a copia ao celular e a pessoa ouve o
+    # que fazer, nao o nome tecnico do erro
+    p = whatsapp(nome_falhas=["mismatching LTHash"], busca_falha=True)
+    feitos, erros = p.salvar_perfil({"nome": "Novo"})
+    assert feitos == []
+    assert erros[0][0] == "nome" and "celular" in erros[0][1]
+    assert "SendAppStateError" not in erros[0][1]
+    assert "critical_block" in p._colecoes_fora
+    assert p._recuperou.wait(5) and p.recuperacoes == ["critical_block"]
+
+
+def test_whatsapp_nome_com_colecao_ja_fora_nem_tenta():
+    p = whatsapp()
+    p._colecoes_fora.add("critical_block")
+    feitos, erros = p.salvar_perfil({"nome": "Novo"})
+    assert feitos == [] and "celular" in erros[0][1]
+    assert p.cliente.chamadas == [] and p.cliente.buscas == []
 
 
 def test_whatsapp_desconectado_nao_tenta():

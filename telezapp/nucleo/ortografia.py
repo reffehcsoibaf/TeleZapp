@@ -89,6 +89,10 @@ class Corretor:
     oferece o servico ou o idioma; nesse caso nada e marcado como erro."""
 
     def __init__(self, idioma="pt-BR"):
+        # o espanhol do programa é neutro ("es"); o dicionário do Windows
+        # é o da Espanha, o mesmo da opção "Espanhol" do corretor
+        if idioma == "es":
+            idioma = "es-ES"
         self.idioma = idioma
         self._fab = c_void_p()
         self._ver = c_void_p()

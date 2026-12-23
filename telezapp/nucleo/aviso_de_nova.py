@@ -238,6 +238,8 @@ def _limpar(texto):
     texto = re.sub(r"\s+", " ", texto)
     texto = re.sub(r"\s+([.,;:])", r"\1", texto)
     texto = re.sub(r"(?:\.\s*,)+", ".", texto)
+    # desligar itens do modelo deixa ", ," entre os que ficaram
+    texto = re.sub(r"([,;:])(\s*\1)+", r"\1", texto)
     texto = re.sub(r"^[.,;:]\s*", "", texto)   # pontuacao solta no comeco
     return re.sub(r"[\s,;:]+$", "", texto).strip()
 

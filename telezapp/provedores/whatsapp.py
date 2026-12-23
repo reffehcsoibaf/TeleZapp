@@ -1546,6 +1546,32 @@ def consertar_decifrar_voto(cliente):
     return True
 
 
+def consertar_pedido_de_reenvio(cliente):
+    """O neonize (0.10.0 e 0.13.0) declara o retorno de
+    `RequestUnavailableMessage` como texto C (o erro, ou vazio), mas o poe
+    tambem na lista dos retornos em bytes: cada pedido de reenvio terminava
+    em excecao. Devolve o tratamento de texto. Roda uma vez por biblioteca;
+    se a declaracao mudar, nao mexe."""
+    import ctypes
+    go = next((getattr(cliente, a) for a in dir(cliente)
+               if a.endswith("__client")), None)
+    funcao = getattr(go, "RequestUnavailableMessage", None)
+    if (funcao is None or getattr(funcao, "consertada", False)
+            or getattr(funcao, "restype", None) is not ctypes.c_void_p):
+        return False
+
+    def consumir(resultado, func, argumentos):
+        if not resultado:
+            return b""
+        try:
+            return ctypes.string_at(resultado)
+        finally:
+            go.FreeString(resultado)
+    funcao.errcheck = consumir
+    funcao.consertada = True
+    return True
+
+
 def indices_do_voto(opcoes, selecionados):
     """Posicoes das opcoes escolhidas num voto: o WhatsApp manda o SHA-256 do
     texto de cada opcao marcada."""
@@ -2073,6 +2099,7 @@ def resumo_historico(dados):
         "grupos": sum(1 for c in convs if c.ID.endswith("@g.us")),
         "lid": sum(1 for c in convs if c.ID.endswith("@lid")),
         "nao_lidas": sum(c.unreadCount for c in convs),
+        "status": len(dados.statusV3Messages),
         "pushnames": len(dados.pushnames),
         "progresso": int(dados.progress),
     }
@@ -5162,12 +5189,41 @@ class ProvedorWhatsApp(Provedor):
             perfil["recado"] = ""
         return perfil
 
+    def _mudar_nome_perfil(self, nome):
+        """Grava o nome de perfil. Ele mora na colecao critical_block, a
+        mesma do nome e do idioma da conta: fora de sincronia (LTHash), o
+        WhatsApp recusa a gravacao como recusa a leitura, e era esse o
+        SendAppStateError de quem tentava mudar o nome com o estado
+        quebrado. Recusado por conflito, baixa a colecao e tenta mais uma
+        vez, como _mandar_estado; se ela nao confere, pede a copia ao
+        celular em segundo plano e levanta ColecaoFora."""
+        if "critical_block" in self._colecoes_fora:
+            raise ColecaoFora("critical_block")
+        try:
+            self.cliente.set_profile_name(nome)
+            return
+        except Exception as e:
+            if "LTHash" not in str(e) and "409" not in str(e):
+                raise
+        try:
+            self.cliente.fetch_app_state("critical_block", full_sync=True)
+            self.cliente.set_profile_name(nome)
+            return
+        except Exception as e:
+            if "LTHash" not in str(e) and "409" not in str(e):
+                raise
+        self._colecoes_fora.add("critical_block")
+        threading.Thread(target=self._recuperar_colecao,
+                         args=("critical_block",), daemon=True,
+                         name="recuperar-estado").start()
+        raise ColecaoFora("critical_block")
+
     def salvar_perfil(self, mudancas, foto=None):
         if self.cliente is None or not self._conectada:
             raise ErroPerfil(tr("A conta do WhatsApp não está conectada."))
         passos = []
         if "nome" in mudancas:
-            passos.append(("nome", lambda: self.cliente.set_profile_name(
+            passos.append(("nome", lambda: self._mudar_nome_perfil(
                 mudancas["nome"])))
         if "recado" in mudancas:
             passos.append(("recado", lambda: self.cliente.set_status_message(
@@ -5180,6 +5236,13 @@ class ProvedorWhatsApp(Provedor):
             try:
                 fazer()
                 feitos.append(campo)
+            except ColecaoFora:
+                log.warning("perfil, %s: estado fora de sincronia",
+                            campo)
+                erros.append((campo, tr(
+                    "o estado da conta está fora de sincronia com o "
+                    "celular; abra o WhatsApp no celular, deixe-o "
+                    "aberto por um minuto e tente de novo.")))
             except Exception as e:
                 log.warning("perfil, %s: %s: %s", campo, type(e).__name__,
                             str(e)[:200])
@@ -6798,6 +6861,7 @@ class ProvedorWhatsApp(Provedor):
             if pedir is None:
                 log.info("reenvio de %s: esta DLL não sabe pedir", id_)
                 return
+            consertar_pedido_de_reenvio(self.cliente)
             pedir(chat, remetente, id_)
             log.info("reenvio pedido ao celular: id=%s conversa=%s "
                      "tentativa=%d", id_, cid, tentativa + 1)
@@ -10126,6 +10190,62 @@ class ProvedorWhatsApp(Provedor):
                                self._buscar_nome_grupo(cid, _jid_obj(u, s)))
             convs.append(conv)
             msgs.extend(novas)
+        # Os status nao vem nas conversas do pacote: vem a parte, em
+        # statusV3Messages. Sem ler esse campo, so aparecia o status que
+        # chegava ao vivo com o programa aberto (relato do Blindtec,
+        # 22/12/2026: no celular todos, aqui so os de depois de abrir).
+        status_guardados = 0
+        limite_status = time.time() - VALIDADE_STATUS
+        for wmi in dados.statusV3Messages:
+            autor = _sem_aparelho(
+                wmi.key.participant or wmi.participant or "")
+            minha = bool(wmi.key.fromMe)
+            if minha and not autor:
+                try:
+                    autor = jid_texto(self.cliente.get_me().JID)
+                except Exception:
+                    autor = ""
+            if not autor:
+                continue
+            autor = self._normalizar_id(autor)
+            sid = PREFIXO_STATUS + autor
+            if self.banco.mensagem(self.conta.id, sid,
+                                   wmi.key.ID) is not None:
+                continue        # ja chegou ao vivo ou num pacote anterior
+            usuario, servidor = jid_de_texto(autor)
+            nome = "Você" if minha else self._nome_contato(
+                _jid_obj(usuario, servidor),
+                wmi.pushName or wmi.verifiedBizName)
+            x, rem = converter_historico(wmi, self.conta.id, sid, nome)
+            if x is None or x.data < limite_status:
+                continue
+            x.autor, x.remetente = nome, autor
+            self._enriquecer_mencoes(x, rede=False)
+            if x.tipo in armazem.BAIXAVEIS and wmi.HasField("message"):
+                ficha = ficha_de(desembrulhar(wmi.message))
+                if ficha:
+                    fichas.append((self.conta.id, sid, x.id, ficha))
+            titulo = tr("Meu status") if minha else \
+                tr("Status de %s") % nome
+            with self._trava:
+                conv = self._conversas.get(sid)
+                if conv is None:
+                    conv = m.Conversa(self.conta.id, sid, titulo,
+                                      self.servico, "status", data=x.data)
+                    self._conversas[sid] = conv
+                conv.nome = titulo
+                conv.data = max(conv.data, x.data)
+                if not minha and not wmi.statusAlreadyViewed:
+                    conv.nao_lidas += 1
+                    self._nao_lidas.setdefault(sid, []).append(
+                        (x.id, _jid_obj(usuario, servidor)))
+            if all(c is not conv for c in convs):
+                convs.append(conv)
+            msgs.append(x)
+            status_guardados += 1
+        if status_guardados:
+            log.info("status do historico guardados: %d de %d",
+                     status_guardados, len(dados.statusV3Messages))
         so_telefone = [c.id for c in convs if c.tipo == "privada" and (
             c.nome.startswith("+") or c.nome == SEM_NOME)
             and c.id not in self._nomes_empresa_pedidos]

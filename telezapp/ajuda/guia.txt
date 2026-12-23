@@ -64,11 +64,14 @@ Os atalhos personalizados entram no backup, na parte Configurações, e voltam n
 Em Configurações, "Mostrar as teclas de atalho nos controles" põe a tecla no nome dos botões e dos itens de menu. Desmarcada, os nomes ficam limpos e os atalhos continuam valendo.
 
 # Ler sem abrir a janela
-Você pode percorrer conversas e mensagens do WhatsApp e do Telegram a partir de qualquer programa, ouvindo pelo leitor de tela, sem trazer o TeleZapp para a frente. São atalhos globais que nascem sem tecla: escolha os seus em Configurações, Atalhos, categoria "Leitura sem abrir a janela". Há teclas para a conversa anterior e a próxima, para a mensagem anterior e a próxima, e para a primeira e a última mensagem. O TeleZapp precisa estar aberto, mesmo que minimizado ou só na área de notificação.
+Você pode percorrer conversas e mensagens do WhatsApp e do Telegram a partir de qualquer programa, ouvindo pelo leitor de tela, sem trazer o TeleZapp para a frente. São atalhos globais que nascem sem tecla: escolha os seus em Configurações, Atalhos, categoria "Atalhos globais". Há teclas para a conversa anterior e a próxima, para a mensagem anterior e a próxima, e para a primeira e a última mensagem. O TeleZapp precisa estar aberto, mesmo que minimizado ou só na área de notificação.
+Os atalhos que funcionam em qualquer programa, como estes e o de atender chamadas, aceitam também a tecla Windows, junto com Control, Alt ou Shift. Com Alt e Windows há menos teclas ocupadas pelo sistema. Na janela de escolha da tecla, Tab leva à lista das combinações que o Windows já usa e para quê. Se você apertar uma delas, ou uma que outro programa reservou, o TeleZapp avisa e não aceita. Algumas o próprio Windows executa na hora, antes de o TeleZapp receber a tecla.
+
 
 As teclas de conversa percorrem a lista de conversas como ela está, com o filtro e a busca que você deixou, e não abrem nem marcam nada como lido. A primeira tecla de mensagem abre a conversa escolhida e ela passa a contar como lida, também no celular: se há mensagens não lidas, você ouve o marcador delas; senão, o ponto em que parou. A partir daí, as teclas andam de mensagem em mensagem, e anterior na primeira traz as mais antigas. Ao voltar à janela, você está onde parou.
 
 Conversas trancadas ficam sempre de fora, mesmo liberadas pelo código. Tópicos e grupos de uma comunidade agrupada só abrem na janela. Se a conversa aberta tiver uma resposta, edição, anexo ou gravação em andamento, o TeleZapp avisa e não troca de conversa. Lembre-se de que a leitura sai em voz alta, também numa reunião ou durante o compartilhamento de tela.
+O atalho de reproduzir mídia age na mensagem em que você parou: áudio e mensagem de voz tocam sem abrir a janela, e apertar de novo pausa e continua. Vídeo precisa do player, então o TeleZapp vem para a frente. Se a conversa ainda não estava aberta, a primeira tecla só abre e diz onde você está.
 
 # Conta do Telegram
 Em Novo, Nova conta, escolha o Telegram. Informe o telefone, depois o código que o Telegram envia e, se existir, a senha da verificação em duas etapas.

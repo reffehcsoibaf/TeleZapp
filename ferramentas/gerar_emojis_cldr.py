@@ -13,6 +13,10 @@ Com --pt-PT (depois do de cima) gera emojis_cldr_pt_PT.py, com o que muda em
 Portugal: os nomes (inclusive os de tom de pele) e as palavras a mais, dos
 arquivos pt_PT.xml do CLDR (baixados, ou dados na linha de comando).
 
+Com --es ou --en gera emojis_cldr_es.py ou emojis_cldr_en.py, as
+palavras-chave em espanhol ou em ingles (os nomes vem do pacote `emoji`),
+dos arquivos es.xml/en.xml do CLDR.
+
 O CLDR e distribuido sob a Unicode License v3 (SPDX Unicode-3.0); o aviso
 fica no cabecalho do arquivo gerado. So entram os emojis completos que a
 busca mostra (os de tom de pele usam as palavras do emoji sem tom)."""
@@ -110,14 +114,23 @@ def gerar_pt_pt(argv):
           "| arquivo:", round(os.path.getsize(saida) / 1024), "KB")
 
 
+# --es/--en: codigo -> nome do idioma no cabecalho do arquivo gerado
+IDIOMAS = {"es": "espanhol", "en": "ingles"}
+
+
 def main(argv):
     import emoji
     if argv[:1] == ["--pt-PT"]:
         return gerar_pt_pt(argv[1:])
+    idioma = "pt"
+    if argv[:1] and argv[0].lstrip("-") in IDIOMAS:
+        idioma = argv[0].lstrip("-")
+        argv = argv[1:]
     validos = {chave(k) for k, v in emoji.EMOJI_DATA.items()
                if v["status"] == emoji.STATUS["fully_qualified"]
                and not any(c in TONS for c in k)}
-    fontes = argv or list(FONTES)
+    fontes = argv or [f.replace("/pt.xml", "/%s.xml" % idioma)
+                      for f in FONTES]
     dados = {}
     for origem in fontes:
         for nó in ler(origem).iter("annotation"):
@@ -131,23 +144,28 @@ def main(argv):
     linhas = []
     for cp in sorted(dados, key=lambda c: [ord(x) for x in c]):
         linhas.append("    %r: %r," % (cp, " ".join(dados[cp])))
+    nome = IDIOMAS.get(idioma, "portugues (Brasil)")
+    comando = ("ferramentas/gerar_emojis_cldr.py"
+               + ("" if idioma == "pt" else " --" + idioma))
     cabecalho = '''# SPDX-License-Identifier: GPL-3.0-or-later
-"""Palavras-chave em portugues (Brasil) de cada emoji, para a busca: sinonimos
-e termos equivalentes. GERADO por ferramentas/gerar_emojis_cldr.py a partir
+"""Palavras-chave em %s de cada emoji, para a busca: sinonimos
+e termos equivalentes. GERADO por %s a partir
 do CLDR do Unicode; nao edite a mao.
 
-Dados do Unicode CLDR (common/annotations/pt.xml e
-common/annotationsDerived/pt.xml).
+Dados do Unicode CLDR (common/annotations/%s.xml e
+common/annotationsDerived/%s.xml).''' % (nome, comando, idioma, idioma)
+    cabecalho += '''
 Copyright (c) 1991-2026 Unicode, Inc. Distribuido sob a Unicode License v3
 (SPDX-License-Identifier: Unicode-3.0), em https://www.unicode.org/license.txt
 """
 # emoji (sem o seletor de variacao U+FE0F) -> palavras-chave
 PALAVRAS = {
 '''
-    with open(SAIDA, "w", encoding="utf-8", newline="\n") as f:
+    saida = SAIDA.replace("_pt.py", "_%s.py" % idioma)
+    with open(saida, "w", encoding="utf-8", newline="\n") as f:
         f.write(cabecalho + "\n".join(linhas) + "\n}\n")
     print("emojis com palavras:", len(dados), "de", len(validos),
-          "| arquivo:", round(os.path.getsize(SAIDA) / 1024), "KB")
+          "| arquivo:", round(os.path.getsize(saida) / 1024), "KB")
 
 
 if __name__ == "__main__":

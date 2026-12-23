@@ -549,9 +549,12 @@ class DialogoConfiguracoes(wx.Dialog):
         if chave is None:
             return
         acao = self.modelo.registro.acoes[chave]
+        globais = nucleo_atalhos.GLOBAIS
         escolha = ui_atalhos.escolher_atalho(
             self, acao.rotulo, self.modelo.atalho_de(chave),
-            lambda texto, interromper=True: self._atalhos_dizer(texto))
+            lambda texto, interromper=True: self._atalhos_dizer(texto),
+            global_=chave in globais,
+            minhas={self.modelo.registro.efetivo(c) for c in globais} - {""})
         if escolha is None:
             return
         canon = "" if escolha == ui_atalhos.REMOVER else escolha

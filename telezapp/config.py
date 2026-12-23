@@ -383,14 +383,17 @@ OPCOES = (
     Opcao("idioma_programa", "Idioma do programa", "Interface",
           "automatico",
           "O idioma dos menus, mensagens e janelas do TeleZapp. Automático: "
-          "português de Portugal se o Windows estiver nesse idioma; senão, "
-          "português do Brasil. A inteligência artificial e o corretor "
-          "ortográfico seguem este idioma, a não ser que você escolha outro "
-          "nas opções deles. Se algo soar errado, avise em Ajuda, Feedback. "
-          "Vale na próxima vez que o TeleZapp abrir.",
+          "segue o idioma do Windows, entre português de Portugal, espanhol "
+          "e inglês dos Estados Unidos; nos demais idiomas, português do "
+          "Brasil. A inteligência artificial e o corretor ortográfico "
+          "seguem este idioma, a não ser que você escolha outro nas opções "
+          "deles. Se algo soar errado, avise em Ajuda, Feedback. Vale na "
+          "próxima vez que o TeleZapp abrir.",
           escolhas=(("automatico", "Automático, conforme o Windows"),
                     ("pt-BR", "Português (Brasil)"),
-                    ("pt-PT", "Português (Portugal)")),
+                    ("pt-PT", "Português (Portugal)"),
+                    ("es", "Espanhol"),
+                    ("en-US", "Inglês (Estados Unidos)")),
           reabrir=True),
     Opcao("tamanho_letra", "Tamanho da letra", "Interface", 100,
           "O tamanho das letras da janela principal: listas, caixa de "
@@ -1686,7 +1689,9 @@ def _opcoes_de_ia():
               "segue o que estiver em Interface, Idioma do programa.",
               escolhas=(("programa", "Igual ao idioma do programa"),
                         ("pt-BR", "Português (Brasil)"),
-                        ("pt-PT", "Português (Portugal)"))),
+                        ("pt-PT", "Português (Portugal)"),
+                        ("es", "Espanhol"),
+                        ("en-US", "Inglês (Estados Unidos)"))),
         Opcao("ia_perfil", "Tamanho das descrições", "Inteligência "
               "artificial", "medio", "Quanto o provedor escreve ao descrever "
               "imagens, figurinhas e vídeos. Transcrições e PDFs sempre "

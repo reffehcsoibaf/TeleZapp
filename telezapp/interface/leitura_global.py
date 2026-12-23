@@ -11,27 +11,28 @@ import logging
 
 import wx
 
+from telezapp.nucleo import modelos as m
 from telezapp.nucleo.traducao import n_, tr
 
 log = logging.getLogger("telezapp.leitura_global")
 
-CATEGORIA = n_("Leitura sem abrir a janela")
 
 # (chave do atalho, nome curto para o aviso de atalho ocupado, descricao)
 ATALHOS = (
     ("ler_conversa_anterior", n_("ler a conversa anterior"),
-     n_("Ler a conversa anterior sem abrir a janela (atalho global)")),
+     n_("Ler a conversa anterior sem abrir a janela")),
     ("ler_conversa_seguinte", n_("ler a próxima conversa"),
-     n_("Ler a próxima conversa sem abrir a janela (atalho global)")),
+     n_("Ler a próxima conversa sem abrir a janela")),
     ("ler_mensagem_anterior", n_("ler a mensagem anterior"),
-     n_("Ler a mensagem anterior sem abrir a janela (atalho global)")),
+     n_("Ler a mensagem anterior sem abrir a janela")),
     ("ler_mensagem_seguinte", n_("ler a próxima mensagem"),
-     n_("Ler a próxima mensagem sem abrir a janela (atalho global)")),
+     n_("Ler a próxima mensagem sem abrir a janela")),
     ("ler_primeira_mensagem", n_("ler a primeira mensagem"),
-     n_("Ler a primeira mensagem da lista sem abrir a janela (atalho "
-        "global)")),
+     n_("Ler a primeira mensagem da lista sem abrir a janela")),
     ("ler_ultima_mensagem", n_("ler a última mensagem"),
-     n_("Ler a última mensagem sem abrir a janela (atalho global)")),
+     n_("Ler a última mensagem sem abrir a janela")),
+    ("reproduzir_midia_global", n_("reproduzir a mídia da mensagem"),
+     n_("Reproduzir a mídia da mensagem escolhida")),
 )
 CHAVES = tuple(a[0] for a in ATALHOS)
 
@@ -44,6 +45,7 @@ class LeituraGlobal:
 
     _leitura_escolhida = None     # conversa escolhida pelas teclas de conversa
     _leitura_a_falar = None       # conversa aberta esperando o servico
+    _tocar_ao_fundo = None        # audio pedido pelo atalho: sem janela
 
     def _leitura_global(self, chave):
         if chave in ("ler_conversa_anterior", "ler_conversa_seguinte"):
@@ -147,6 +149,10 @@ class LeituraGlobal:
         else:
             self._avisar_leitura_pendente()     # quem le aqui, leu
         self._leitura_escolhida = None
+        if acao == "reproduzir_midia_global" and not abriu:
+            self._leitura_a_falar = None
+            self._reproduzir_da_leitura()
+            return
         total = self.lista_msgs.GetCount()
         if acao in ("ler_primeira_mensagem", "ler_ultima_mensagem"):
             self._leitura_a_falar = None
@@ -195,6 +201,30 @@ class LeituraGlobal:
         partes.append(borda)
         partes.append(self.lista_msgs.GetString(i))
         self._dizer(". ".join(p for p in partes if p))
+
+    def _reproduzir_da_leitura(self):
+        """Audio e voz tocam ao fundo (de novo: pausa e continua). Video so
+        toca no player, entao a janela vem para a frente."""
+        x = self._mensagem_selecionada()
+        if x is not None and x.tipo == m.FIGURINHA and x.segundos:
+            self._tocar_audio_da_figurinha(x)
+            return
+        if x is None or x.tipo not in (m.VOZ, m.AUDIO, m.VIDEO):
+            self._dizer(tr("Esta mensagem não tem áudio nem vídeo para "
+                           "reproduzir."))
+            return
+        if x.tipo == m.VIDEO:
+            self._mostrar_da_bandeja()
+        else:
+            # a pergunta de arquivo grande ficaria escondida atras do programa
+            limite = int(self.cfg.get("midias_confirmar_mb") or 0) * 1048576
+            if (x.tamanho and x.tamanho > limite and self.midias is not None
+                    and not self.midias.caminho(x) and not self.IsActive()):
+                self._dizer(tr("Esta mídia é grande. Volte ao TeleZapp para "
+                               "baixar."))
+                return
+            self._tocar_ao_fundo = x.chave
+        self._abrir_midia(x=x)
 
     def _falar_a_aberta(self, chave):
         """O servico entregou as mensagens (ou o prazo passou): diz onde a

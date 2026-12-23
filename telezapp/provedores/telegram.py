@@ -20,7 +20,8 @@ from telezapp.nucleo import eventos as ev
 from telezapp.nucleo import mencoes as nucleo_mencoes
 from telezapp.nucleo import pastas as pastas_nucleo
 from telezapp.nucleo import modelos as m
-from telezapp.nucleo import localizacao, ponte_web_app, previa_links, robos
+from telezapp.nucleo import (localizacao, ponte_web_app, previa_links,
+                             robos, traducao)
 from telezapp.nucleo.ia import catalogo
 from telezapp.provedores.base import (PEDIR_CODIGO, PEDIR_SENHA,
                                       PEDIR_TELEFONE, DownloadCancelado,
@@ -1273,8 +1274,10 @@ class ProvedorTelegram(Provedor):
         # 03/11/2026: "erro do Telegram (ValueError)" numa falha do servidor)
         return TelegramClient(
             caminho, api_id, api_hash, device_model=NOME,
-            system_version="Windows", app_version=VERSAO, lang_code="pt",
-            system_lang_code="pt-BR", raise_last_call_error=True)
+            system_version="Windows", app_version=VERSAO,
+            lang_code=traducao.atual().split("-")[0],
+            system_lang_code=traducao.atual(),
+            raise_last_call_error=True)
 
     async def _desistir_de_conectar(self):
         """Sem isto o cliente seguiria reconectando sozinho, para sempre, em

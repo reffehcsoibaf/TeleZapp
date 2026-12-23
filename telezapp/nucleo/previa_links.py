@@ -19,6 +19,7 @@ import urllib.request
 
 from telezapp import VERSAO
 from telezapp.nucleo import modelos as m
+from telezapp.nucleo import traducao
 
 log = logging.getLogger("telezapp.previa")
 
@@ -26,6 +27,14 @@ TEMPO_LIMITE = 5          # segundos
 MAX_BYTES = 400 * 1024
 MAX_REDIRECIONAMENTOS = 4
 USER_AGENT = "Mozilla/5.0 (compatible; TeleZapp/%s; previa de link)" % VERSAO
+
+# a previa vem no idioma do programa, quando a pagina o oferece
+_ACEITE_DE_IDIOMA = {
+    "pt-BR": "pt-BR,pt;q=0.9,en;q=0.5",
+    "pt-PT": "pt-PT,pt;q=0.9,en;q=0.5",
+    "es": "es,en;q=0.5",
+    "en-US": "en-US,en;q=0.9",
+}
 
 # Ligadas pela janela a partir das opcoes `previa_receber` e `previa_enviar`
 LIGADAS = {"receber": False, "enviar": False}
@@ -137,7 +146,8 @@ def baixar_pagina(url):
     """(tipo de conteudo, primeiros bytes) da pagina; levanta OSError."""
     req = urllib.request.Request(url, headers={
         "User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml",
-        "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.5"})
+        "Accept-Language": _ACEITE_DE_IDIOMA.get(
+            traducao.atual(), _ACEITE_DE_IDIOMA["pt-BR"])})
     opener = urllib.request.build_opener(_SoPublico)
     with opener.open(req, timeout=TEMPO_LIMITE) as r:
         return r.headers.get("Content-Type", ""), r.read(MAX_BYTES)

@@ -309,9 +309,22 @@ def test_guia_em_pt_pt_tem_os_mesmos_assuntos(monkeypatch):
     assert all(texto for _, texto in pt) and "{{" not in str(pt)
 
 
+def test_guia_em_espanhol_e_ingles_tem_os_mesmos_assuntos(monkeypatch):
+    from telezapp.nucleo import traducao
+    br = paginas.ler_assuntos("guia.txt")
+    for idioma, arquivo in (("es", "guia.es.txt"),
+                            ("en-US", "guia.en_US.txt")):
+        monkeypatch.setattr(traducao, "_idioma", idioma)
+        assert paginas.guia_do_idioma() == arquivo
+        assuntos = paginas.ler_assuntos()
+        assert len(assuntos) == len(br)
+        assert all(texto for _, texto in assuntos)
+        assert "{{" not in str(assuntos)
+
+
 def test_guia_sem_traducao_usa_o_pt_br(monkeypatch):
     from telezapp.nucleo import traducao
-    monkeypatch.setattr(traducao, "_idioma", "es")
+    monkeypatch.setattr(traducao, "_idioma", "fr")
     assert paginas.guia_do_idioma() == "guia.txt"
 
 

@@ -9189,29 +9189,29 @@ msgstr "Pedido enviado. Um administrador do grupo %s precisa de aprovar a sua en
 msgid "Você já tem um pedido de entrada pendente no grupo %s."
 msgstr "Já tem um pedido de entrada pendente no grupo %s."
 
-msgid "Copiar o link da página atual (dentro do navegador interno)"
-msgstr "Copiar a ligação da página atual (dentro do navegador interno)"
+msgid "Copiar o link da página atual"
+msgstr "Copiar a ligação da página atual"
 
-msgid "Modo de leitura, só o artigo (dentro do navegador interno)"
-msgstr "Modo de leitura, só o artigo (dentro do navegador interno)"
+msgid "Modo de leitura, só o artigo"
+msgstr "Modo de leitura, só o artigo"
 
-msgid "Texto da página, selecionar e copiar (dentro do navegador interno)"
-msgstr "Texto da página, selecionar e copiar (dentro do navegador interno)"
+msgid "Texto da página, selecionar e copiar"
+msgstr "Texto da página, selecionar e copiar"
 
-msgid "Ir para um endereço (dentro do navegador interno)"
-msgstr "Ir para um endereço (dentro do navegador interno)"
+msgid "Ir para um endereço"
+msgstr "Ir para um endereço"
 
-msgid "Chamar o TeleZapp quando ele está em segundo plano (atalho global)"
-msgstr "Chamar o TeleZapp quando está em segundo plano (atalho global)"
+msgid "Chamar o TeleZapp quando ele está em segundo plano"
+msgstr "Chamar o TeleZapp quando está em segundo plano"
 
-msgid "Atender a chamada que está tocando (atalho global, vale em qualquer programa)"
-msgstr "Atender a chamada que está a tocar (atalho global, vale em qualquer programa)"
+msgid "Atender a chamada que está tocando"
+msgstr "Atender a chamada que está a tocar"
 
-msgid "Recusar a chamada que está tocando ou desligar a chamada em andamento (atalho global, vale em qualquer programa)"
-msgstr "Recusar a chamada que está a tocar ou desligar a chamada em curso (atalho global, vale em qualquer programa)"
+msgid "Recusar a chamada que está tocando ou desligar a chamada em andamento"
+msgstr "Recusar a chamada que está a tocar ou desligar a chamada em curso"
 
-msgid "Atender e já gravar a chamada que está tocando (atalho global, vale em qualquer programa)"
-msgstr "Atender e já gravar a chamada que está a tocar (atalho global, vale em qualquer programa)"
+msgid "Atender e já gravar a chamada que está tocando"
+msgstr "Atender e já gravar a chamada que está a tocar"
 
 msgid "Ainda estou conferindo esta cópia."
 msgstr "Ainda estou a verificar esta cópia."
@@ -12245,44 +12245,44 @@ msgid "Instruções suas, acrescentadas ao pedido de descrição enviado ao prov
 msgstr "Instruções suas, acrescentadas ao pedido de descrição enviado ao fornecedor: valem para descrever imagens, autocolantes e vídeos (incluindo a audiodescrição) e para converter PDF em texto acessível, em todos os fornecedores, incluindo o Muse e a Meta AI. Não valem para transcrição de áudio, resumo, tradução nem redação de texto. Vazio, as descrições saem como sempre. Exemplo: descreva as cores e a posição de cada elemento, sem inventar nada."
 
 # ---- leitura por atalhos globais
-msgid "Leitura sem abrir a janela"
-msgstr "Leitura sem abrir a janela"
+msgid "Atalhos globais"
+msgstr "Atalhos globais"
 
 msgid "ler a conversa anterior"
 msgstr "ler a conversa anterior"
 
-msgid "Ler a conversa anterior sem abrir a janela (atalho global)"
-msgstr "Ler a conversa anterior sem abrir a janela (atalho global)"
+msgid "Ler a conversa anterior sem abrir a janela"
+msgstr "Ler a conversa anterior sem abrir a janela"
 
 msgid "ler a próxima conversa"
 msgstr "ler a conversa seguinte"
 
-msgid "Ler a próxima conversa sem abrir a janela (atalho global)"
-msgstr "Ler a conversa seguinte sem abrir a janela (atalho global)"
+msgid "Ler a próxima conversa sem abrir a janela"
+msgstr "Ler a conversa seguinte sem abrir a janela"
 
 msgid "ler a mensagem anterior"
 msgstr "ler a mensagem anterior"
 
-msgid "Ler a mensagem anterior sem abrir a janela (atalho global)"
-msgstr "Ler a mensagem anterior sem abrir a janela (atalho global)"
+msgid "Ler a mensagem anterior sem abrir a janela"
+msgstr "Ler a mensagem anterior sem abrir a janela"
 
 msgid "ler a próxima mensagem"
 msgstr "ler a mensagem seguinte"
 
-msgid "Ler a próxima mensagem sem abrir a janela (atalho global)"
-msgstr "Ler a mensagem seguinte sem abrir a janela (atalho global)"
+msgid "Ler a próxima mensagem sem abrir a janela"
+msgstr "Ler a mensagem seguinte sem abrir a janela"
 
 msgid "ler a primeira mensagem"
 msgstr "ler a primeira mensagem"
 
-msgid "Ler a primeira mensagem da lista sem abrir a janela (atalho global)"
-msgstr "Ler a primeira mensagem da lista sem abrir a janela (atalho global)"
+msgid "Ler a primeira mensagem da lista sem abrir a janela"
+msgstr "Ler a primeira mensagem da lista sem abrir a janela"
 
 msgid "ler a última mensagem"
 msgstr "ler a última mensagem"
 
-msgid "Ler a última mensagem sem abrir a janela (atalho global)"
-msgstr "Ler a última mensagem sem abrir a janela (atalho global)"
+msgid "Ler a última mensagem sem abrir a janela"
+msgstr "Ler a última mensagem sem abrir a janela"
 
 msgid "Nenhuma conversa na lista."
 msgstr "Nenhuma conversa na lista."
@@ -13066,11 +13066,194 @@ msgstr "$New em $conversation_out. $Sender_Name, $Time, $Content"
 msgid "em|de|na|no|com|por|para"
 msgstr "em|de|na|no|com|por|para"
 
-msgid "O idioma dos menus, mensagens e janelas do TeleZapp. Automático: português de Portugal se o Windows estiver nesse idioma; senão, português do Brasil. A inteligência artificial e o corretor ortográfico seguem este idioma, a não ser que você escolha outro nas opções deles. Se algo soar errado, avise em Ajuda, Feedback. Vale na próxima vez que o TeleZapp abrir."
-msgstr "O idioma dos menus, mensagens e janelas do TeleZapp. Automático: português de Portugal se o Windows estiver nesse idioma; caso contrário, português do Brasil. A inteligência artificial e o corretor ortográfico seguem este idioma, a não ser que escolha outro nas opções deles. Se algo soar mal, avise em Ajuda, Feedback. Tem efeito da próxima vez que o TeleZapp abrir."
+msgid "O idioma dos menus, mensagens e janelas do TeleZapp. Automático: segue o idioma do Windows, entre português de Portugal, espanhol e inglês dos Estados Unidos; nos demais idiomas, português do Brasil. A inteligência artificial e o corretor ortográfico seguem este idioma, a não ser que você escolha outro nas opções deles. Se algo soar errado, avise em Ajuda, Feedback. Vale na próxima vez que o TeleZapp abrir."
+msgstr "O idioma dos menus, mensagens e janelas do TeleZapp. Automático: segue o idioma do Windows, entre português de Portugal, espanhol e inglês dos Estados Unidos; nos demais idiomas, português do Brasil. A inteligência artificial e o corretor ortográfico seguem este idioma, a não ser que escolha outro nas opções deles. Se algo soar mal, avise em Ajuda, Feedback. Tem efeito da próxima vez que o TeleZapp abrir."
 
 msgid "Igual ao idioma do programa"
 msgstr "Igual ao idioma do programa"
 
 msgid "O idioma em que a inteligência artificial responde: descrições de imagem, vídeo e PDF, audiodescrição, resumos e textos redigidos saem na variante escolhida, em todos os provedores, incluindo o Muse e a Meta AI. A transcrição de áudio segue a língua falada, sem traduzir. Traduzir para português passa a oferecer também a variante de Portugal. Igual ao idioma do programa: segue o que estiver em Interface, Idioma do programa."
 msgstr "O idioma em que a inteligência artificial responde: descrições de imagem, vídeo e PDF, audiodescrição, resumos e textos redigidos saem na variante escolhida, em todos os fornecedores, incluindo o Muse e a Meta AI. A transcrição de áudio segue a língua falada, sem traduzir. Traduzir para português passa a oferecer também a variante de Portugal. Igual ao idioma do programa: segue o que estiver em Interface, Idioma do programa."
+
+msgid "Inglês (Estados Unidos)"
+msgstr "Inglês (Estados Unidos)"
+
+msgid "O Windows ou outro programa já usa essa combinação."
+msgstr "O Windows ou outro programa já usa essa combinação."
+
+msgid "Teclas que o Windows já usa"
+msgstr "Teclas que o Windows já usa"
+
+msgid "Este atalho vale em qualquer programa e aceita a tecla Windows. Com Alt e Windows há menos teclas ocupadas. A lista abaixo mostra as que o Windows usa."
+msgstr "Este atalho funciona em qualquer programa e aceita a tecla Windows. Com Alt e Windows há menos teclas ocupadas. A lista abaixo mostra as que o Windows usa."
+
+msgid "A tecla Windows só vale nos atalhos que funcionam em qualquer programa."
+msgstr "A tecla Windows só é aceite nos atalhos que funcionam em qualquer programa."
+
+msgid "O Windows já usa essa combinação: %s."
+msgstr "O Windows já usa essa combinação: %s."
+
+msgid "programas da barra de tarefas"
+msgstr "programas da barra de tarefas"
+
+msgid "ajusta a janela na tela"
+msgstr "ajusta a janela no ecrã"
+
+msgid "troca o idioma do teclado"
+msgstr "muda o idioma do teclado"
+
+msgid "visão de tarefas"
+msgstr "vista de tarefas"
+
+msgid "Lupa"
+msgstr "Lupa"
+
+msgid "reconversão de texto"
+msgstr "reconversão de texto"
+
+msgid "painel de emojis"
+msgstr "painel de emojis"
+
+msgid "leiautes de janela"
+msgstr "esquemas de janela"
+
+msgid "realidade mista"
+msgstr "realidade mista"
+
+msgid "menu do botão Iniciar"
+msgstr "menu do botão Iniciar"
+
+msgid "histórico da área de transferência"
+msgstr "histórico da área de transferência"
+
+msgid "acessibilidade"
+msgstr "acessibilidade"
+
+msgid "janela Executar"
+msgstr "janela Executar"
+
+msgid "pesquisa"
+msgstr "pesquisa"
+
+msgid "trava a orientação da tela"
+msgstr "bloqueia a orientação do ecrã"
+
+msgid "notificações"
+msgstr "notificações"
+
+msgid "bloqueia o computador"
+msgstr "bloqueia o computador"
+
+msgid "telas sem fio e projeção"
+msgstr "ecrãs sem fios e projeção"
+
+msgid "Configurações do Windows"
+msgstr "Definições do Windows"
+
+msgid "digitação por voz"
+msgstr "escrita por voz"
+
+msgid "Barra de Jogos"
+msgstr "Barra de Jogo"
+
+msgid "Hub de Comentários"
+msgstr "Hub de Comentários"
+
+msgid "Explorador de Arquivos"
+msgstr "Explorador de Ficheiros"
+
+msgid "mostra a área de trabalho"
+msgstr "mostra o ambiente de trabalho"
+
+msgid "barra de tarefas"
+msgstr "barra de tarefas"
+
+msgid "configurações rápidas"
+msgstr "definições rápidas"
+
+msgid "move a janela"
+msgstr "move a janela"
+
+msgid "captura a tela"
+msgstr "captura o ecrã"
+
+msgid "restaura as janelas"
+msgstr "restaura as janelas"
+
+msgid "dicas do Windows"
+msgstr "sugestões do Windows"
+
+msgid "reinicia o vídeo"
+msgstr "reinicia o vídeo"
+
+msgid "saída de som"
+msgstr "saída de som"
+
+msgid "Assistência Rápida"
+msgstr "Assistência Rápida"
+
+msgid "teclado virtual"
+msgstr "teclado virtual"
+
+msgid "Narrador"
+msgstr "Narrador"
+
+msgid "configurações da Lupa"
+msgstr "definições da Lupa"
+
+msgid "procura computadores na rede"
+msgstr "procura computadores na rede"
+
+msgid "áreas de trabalho virtuais"
+msgstr "ambientes de trabalho virtuais"
+
+msgid "filtros de cor"
+msgstr "filtros de cor"
+
+msgid "configurações da barra de tarefas"
+msgstr "definições da barra de tarefas"
+
+msgid "silencia o microfone"
+msgstr "silencia o microfone"
+
+msgid "grava a tela (Barra de Jogos)"
+msgstr "grava o ecrã (Barra de Jogo)"
+
+msgid "liga ou desliga o HDR"
+msgstr "liga ou desliga o HDR"
+
+msgid "mostra a data e a hora"
+msgstr "mostra a data e a hora"
+
+msgid "reproduzir a mídia da mensagem"
+msgstr "reproduzir o multimédia da mensagem"
+
+msgid "Reproduzir a mídia da mensagem escolhida"
+msgstr "Reproduzir o multimédia da mensagem escolhida"
+
+msgid "Esta mensagem não tem áudio nem vídeo para reproduzir."
+msgstr "Esta mensagem não tem áudio nem vídeo para reproduzir."
+
+msgid "Esta mídia é grande. Volte ao TeleZapp para baixar."
+msgstr "Este ficheiro multimédia é grande. Volte ao TeleZapp para transferir."
+
+msgid "Campo editável"
+msgstr "Campo editável"
+
+msgid "Filtro de serviço ou conta"
+msgstr "Filtro de serviço ou conta"
+
+msgid "Filtro de tipo de conversa"
+msgstr "Filtro de tipo de conversa"
+
+msgid "Caixa de pastas ou listas"
+msgstr "Caixa de pastas ou listas"
+
+msgid "Mensagem respondida"
+msgstr "Mensagem respondida"
+
+msgid "Conta %s"
+msgstr "Conta %s"
+
+msgid "o estado da conta está fora de sincronia com o celular; abra o WhatsApp no celular, deixe-o aberto por um minuto e tente de novo."
+msgstr "o estado da conta está fora de sincronia com o telemóvel; abra o WhatsApp no telemóvel, deixe-o aberto durante um minuto e tente novamente."

@@ -137,7 +137,8 @@ def atalhos_validos(lidos):
             boas[funcao] = ""
             continue
         canon = at.normalizar(valor)
-        if canon is None or at.problema(canon) or canon in usadas:
+        if canon is None or at.problema(canon, funcao in at.GLOBAIS) \
+                or canon in usadas:
             continue
         usadas.add(canon)
         boas[funcao] = canon
