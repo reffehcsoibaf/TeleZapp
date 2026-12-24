@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Fábio Scheffer Moraes
 """Janela "Colaborar financeiramente": mostra a chave Pix do projeto, com um
-botao para copiar. So texto e botoes nativos, sem link externo, para o leitor
-de tela ler tudo em ordem."""
+botao para copiar, e o GitHub Sponsors, com um botao que abre a pagina no
+navegador do sistema. So texto e botoes nativos, para o leitor de tela ler
+tudo em ordem."""
+import webbrowser
+
 import wx
 
 from telezapp import NOME
@@ -13,6 +16,7 @@ PIX_CHAVE = "51989404175"
 PIX_TIPO = "celular"
 PIX_NOME = "Fabio Scheffer Moraes"
 PIX_BANCO = "Caixa Econômica Federal"
+SPONSORS = "https://github.com/sponsors/reffehcsoibaf"
 
 ROTULO_BOTAO = n_("&Colaborar financeiramente...")
 
@@ -32,6 +36,11 @@ def texto_do_pix():
         tr("Para pagar: no aplicativo do seu banco, escolha Pix, pagar com "
         "chave, e cole a chave com o botão Copiar a chave Pix. Confira que "
         "o nome que o banco mostra é o acima antes de confirmar."),
+        "",
+        tr("Também dá para colaborar pelo GitHub Sponsors, com cartão, uma vez "
+        "só ou todo mês, inclusive de fora do Brasil. É preciso ter uma conta "
+        "no GitHub."),
+        tr("Endereço: %s") % SPONSORS,
     ])
 
 
@@ -61,9 +70,12 @@ class DialogoColaborar(wx.Dialog):
         lay.Add(self.texto, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         linha = wx.BoxSizer(wx.HORIZONTAL)
         self.copiar = wx.Button(self, label=tr("Copiar a chave &Pix"))
+        self.sponsors = wx.Button(self, label=tr("Abrir o &GitHub Sponsors"))
         self.fechar = wx.Button(self, wx.ID_CANCEL, tr("&Fechar"))
         self.copiar.Bind(wx.EVT_BUTTON, self._copiar)
         linha.Add(self.copiar, 0, wx.RIGHT, 8)
+        self.sponsors.Bind(wx.EVT_BUTTON, self._abrir_sponsors)
+        linha.Add(self.sponsors, 0, wx.RIGHT, 8)
         linha.Add(self.fechar)
         lay.Add(linha, 0, wx.ALL | wx.ALIGN_RIGHT, 8)
         self.SetSizer(lay)
@@ -78,6 +90,15 @@ class DialogoColaborar(wx.Dialog):
                  else tr("Não foi possível copiar. A chave é %s") % PIX_CHAVE)
         if self.fala is not None:
             self.fala.falar(aviso, interromper=True)
+
+    def _abrir_sponsors(self, evt):
+        try:
+            aberto = webbrowser.open(SPONSORS)
+        except webbrowser.Error:
+            aberto = False
+        if not aberto and self.fala is not None:
+            self.fala.falar(tr("Não consegui abrir o navegador. O endereço "
+                               "é %s") % SPONSORS, interromper=True)
 
 
 def mostrar(pai, fala=None):

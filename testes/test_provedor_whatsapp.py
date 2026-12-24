@@ -3113,6 +3113,30 @@ def test_verificar_presenca_assina_cada_pessoa_e_solta_a_conta(amb,
     assert (e.conversa_id, e.estado) == (bia, "online")
 
 
+def test_log_conta_os_tipos_de_presenca_sem_nome_nem_numero(amb, caplog):
+    amb.f["Connected"](amb.c, N.Connected())
+    esperar(amb.fila, ev.ContaPronta)
+    p = amb.p
+    p.observar_presenca("5551988887777@s.whatsapp.net")
+    for _ in range(100):
+        if getattr(amb.c, "assinadas", None):
+            break
+        threading.Event().wait(0.02)
+    caplog.set_level("INFO")
+    for indisponivel, visto in ((True, 0), (True, 0), (False, 0),
+                                (True, 1760000000)):
+        p._ao_presenca(amb.c, types.SimpleNamespace(
+            From=jid("5551988887777"), Unavailable=indisponivel,
+            LastSeen=visto))
+    linhas = [r.getMessage() for r in caplog.records
+              if "conversa aberta" in r.getMessage()]
+    assert [x.split(": ", 1)[1].split(" (")[0] for x in linhas] == [
+        "offline sem visto por último", "online",
+        "offline com visto por último"]
+    assert not any("988887777" in x for x in linhas)
+    assert p._presencas_tipos["offline sem visto por último"] == 2
+
+
 def test_verificar_presenca_sem_ninguem_termina_na_hora(amb):
     amb.f["Connected"](amb.c, N.Connected())
     esperar(amb.fila, ev.ContaPronta)

@@ -50,6 +50,30 @@ def test_botao_fica_entre_o_texto_e_o_sim():
         del app
 
 
+def test_texto_e_site_trazem_o_github_sponsors():
+    assert co.SPONSORS in co.texto_do_pix()
+    html = open(os.path.join(RAIZ, "site", "index.html"),
+                encoding="utf-8").read()
+    assert co.SPONSORS in html
+
+
+def test_botao_do_sponsors_abre_a_pagina(monkeypatch):
+    exigir_wx_real()
+    app = wx.App(False)
+    abertos, ditas = [], []
+    monkeypatch.setattr(co.webbrowser, "open",
+                        lambda u: abertos.append(u) or False)
+    fala = types.SimpleNamespace(falar=lambda t, interromper=False:
+                                 ditas.append(t))
+    dlg = co.DialogoColaborar(None, fala)
+    try:
+        dlg._abrir_sponsors(None)
+    finally:
+        dlg.Destroy()
+        del app
+    assert abertos == [co.SPONSORS] and co.SPONSORS in ditas[0]
+
+
 def test_copiar_usa_a_chave_e_avisa(monkeypatch):
     exigir_wx_real()
     app = wx.App(False)

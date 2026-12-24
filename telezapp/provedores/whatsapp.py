@@ -2152,6 +2152,8 @@ class ProvedorWhatsApp(Provedor):
         self._varridas = {}         # JID verificado (contatos online) -> id
         self._presencas_recebidas = 0
         self._presencas_sem_par = 0
+        self._presencas_tipos = {}
+        self._presenca_anotada = None   # ultima resposta da conversa aberta
         self._varrendo = False      # verificando quem esta online
         self._cancelar_varredura = threading.Event()
         self._janela_usada = False  # a janela do programa esta em uso
@@ -5954,6 +5956,7 @@ class ProvedorWhatsApp(Provedor):
         from neonize.utils.enum import Presence
         self._observadas = {}       # so uma conversa aberta por vez
         self._presenca_cid = cid
+        self._presenca_anotada = None
         try:
             self._ficar_disponivel()
             self._membros_do_grupo = {}
@@ -6149,6 +6152,7 @@ class ProvedorWhatsApp(Provedor):
         from neonize.utils.enum import Presence
         total, feitas = len(ids), 0
         self._presencas_recebidas = self._presencas_sem_par = 0
+        self._presencas_tipos = {}
         disponivel_antes = self._disponivel
         try:
             try:
@@ -6180,6 +6184,12 @@ class ProvedorWhatsApp(Provedor):
                      feitas, self._presencas_recebidas,
                      self._presencas_sem_par, disponivel_antes,
                      bool(self._presenca_cid), self._janela_usada)
+            tipos = self._presencas_tipos
+            log.info("verificação de presença: %d online, %d offline com visto "
+                     "por último, %d offline sem visto por último",
+                     tipos.get("online", 0),
+                     tipos.get("offline com visto por último", 0),
+                     tipos.get("offline sem visto por último", 0))
             if self._cancelar_varredura is parar:
                 self._varrendo = False
             self.barramento.publicar(ev.ProgressoPresenca(
@@ -6232,10 +6242,22 @@ class ProvedorWhatsApp(Provedor):
                              "servidor=%s, %d dígitos, resolvido=%s",
                              e.From.Server, len(e.From.User),
                              cid.endswith("@s.whatsapp.net"))
+            visto = _ultima_vez(e.LastSeen) if e.Unavailable else 0.0
+            tipo = "online" if not e.Unavailable else (
+                "offline com visto por último" if visto
+                else "offline sem visto por último")
+            self._presencas_tipos[tipo] = \
+                self._presencas_tipos.get(tipo, 0) + 1
+            # sem nome nem numero; so quando muda, para nao encher o log
+            if (cid == self._presenca_cid
+                    or jid_texto(e.From) in self._observadas) \
+                    and tipo != self._presenca_anotada:
+                self._presenca_anotada = tipo
+                log.info("presença da conversa aberta: %s (servidor=%s)",
+                         tipo, e.From.Server)
             if e.Unavailable:
                 self.barramento.publicar(ev.Presenca(
-                    self.conta.id, cid, "offline",
-                    quando=_ultima_vez(e.LastSeen)))
+                    self.conta.id, cid, "offline", quando=visto))
             else:
                 self.barramento.publicar(ev.Presenca(
                     self.conta.id, cid, "online"))

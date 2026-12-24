@@ -5385,8 +5385,8 @@ msgstr "&Abrir o %s instalado ao terminar"
 msgid "Não mostrar a tela de boas-vindas.\n"
 msgstr "Não mostrar o ecrã de boas-vindas.\n"
 
-msgid "Nenhuma conversa aberta. Aperte Enter numa conversa."
-msgstr "Nenhuma conversa aberta. Carregue em Enter numa conversa."
+msgid "Nenhuma conversa aberta."
+msgstr "Nenhuma conversa aberta."
 
 msgid "Esta conversa ainda não tem mensagens."
 msgstr "Esta conversa ainda não tem mensagens."
@@ -13275,3 +13275,15 @@ msgstr "Escuro"
 
 msgid "Seguir o Windows"
 msgstr "Seguir o Windows"
+
+msgid "Também dá para colaborar pelo GitHub Sponsors, com cartão, uma vez só ou todo mês, inclusive de fora do Brasil. É preciso ter uma conta no GitHub."
+msgstr "Também pode colaborar através do GitHub Sponsors, com cartão, uma só vez ou todos os meses, inclusive de fora do Brasil. É preciso ter uma conta no GitHub."
+
+msgid "Endereço: %s"
+msgstr "Endereço: %s"
+
+msgid "Abrir o &GitHub Sponsors"
+msgstr "Abrir o &GitHub Sponsors"
+
+msgid "Não consegui abrir o navegador. O endereço é %s"
+msgstr "Não consegui abrir o navegador. O endereço é %s"

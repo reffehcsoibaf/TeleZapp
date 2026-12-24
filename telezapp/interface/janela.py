@@ -186,7 +186,7 @@ ROTULO_GLOBAL = {"mostrar_janela": n_("chamar o TeleZapp"),
                  "recusar_global": n_("recusar ou desligar a chamada"),
                  "atender_gravar_global": n_("atender e gravar a chamada")}
 ROTULO_GLOBAL.update((c, nome) for c, nome, _ in leitura_global.ATALHOS)
-TEXTO_SEM_CONVERSA = n_("Nenhuma conversa aberta. Aperte Enter numa conversa.")
+TEXTO_SEM_CONVERSA = n_("Nenhuma conversa aberta.")
 TEXTO_SEM_MENSAGENS = n_("Esta conversa ainda não tem mensagens.")
 TEXTO_SOMENTE_LEITURA = (n_("Esta conversa é somente leitura: você não pode "
                          "escrever nela."))

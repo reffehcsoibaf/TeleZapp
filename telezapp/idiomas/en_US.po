@@ -6652,8 +6652,8 @@ msgstr "Open inst&alled %s when done"
 msgid "Não mostrar a tela de boas-vindas.\n"
 msgstr "Do not show the welcome screen.\n"
 
-msgid "Nenhuma conversa aberta. Aperte Enter numa conversa."
-msgstr "No chat open. Press Enter on a chat."
+msgid "Nenhuma conversa aberta."
+msgstr "No chat open."
 
 msgid "Esta conversa ainda não tem mensagens."
 msgstr "This chat has no messages yet."
@@ -14539,3 +14539,15 @@ msgstr "Dark"
 
 msgid "Seguir o Windows"
 msgstr "Follow Windows"
+
+msgid "Também dá para colaborar pelo GitHub Sponsors, com cartão, uma vez só ou todo mês, inclusive de fora do Brasil. É preciso ter uma conta no GitHub."
+msgstr "You can also contribute through GitHub Sponsors, by card, just once or every month, including from outside Brazil. You need a GitHub account."
+
+msgid "Endereço: %s"
+msgstr "Address: %s"
+
+msgid "Abrir o &GitHub Sponsors"
+msgstr "Open &GitHub Sponsors"
+
+msgid "Não consegui abrir o navegador. O endereço é %s"
+msgstr "I couldn't open the browser. The address is %s"

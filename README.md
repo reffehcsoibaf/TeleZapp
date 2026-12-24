@@ -172,6 +172,14 @@ experimentos/historico testes do projeto anterior baseado em WPPConnect/Node
 Veja [`experimentos/README.md`](experimentos/README.md) para a lista de testes e
 como rodá-los.
 
+## Colaborar
+
+O TeleZapp é gratuito e sem anúncios. Quem quiser colaborar financeiramente
+pode usar o [GitHub Sponsors](https://github.com/sponsors/reffehcsoibaf), com cartão, uma vez só ou todo mês, ou o
+Pix, com a chave que está na [página do projeto](https://reffehcsoibaf.github.io/TeleZapp/)
+e no menu Ajuda, Colaborar financeiramente. É totalmente opcional e não muda
+nada no programa.
+
 ## Segurança
 
 Sessões do WhatsApp e do Telegram, `api_hash`, códigos e senhas **dão acesso às
