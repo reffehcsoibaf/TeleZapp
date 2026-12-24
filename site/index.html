@@ -44,6 +44,22 @@ header { padding: 2.5rem 0 1rem; }
 h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 .5rem; }
 h2 { font-size: 1.4rem; margin: 2.2rem 0 .6rem; }
 .lema { font-size: 1.2rem; color: var(--suave); margin: 0; }
+.idiomas { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 1.6rem; }
+.idiomas .rotulo { font-weight: 700; }
+.idiomas button {
+  font: inherit;
+  background: transparent;
+  color: var(--destaque);
+  border: 2px solid var(--destaque);
+  border-radius: .5rem;
+  padding: .35rem .8rem;
+  cursor: pointer;
+}
+.idiomas button[aria-pressed="true"] {
+  background: var(--destaque);
+  color: var(--destaque-texto);
+  font-weight: 700;
+}
 .baixar { margin: 1.6rem 0 .4rem; display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
 .botao {
   display: inline-block;
@@ -81,93 +97,488 @@ footer { border-top: 1px solid var(--linha); margin-top: 3rem; padding: 1.5rem 0
 <body>
 <header>
   <div class="conteudo">
+    <nav class="idiomas" id="seletor-idioma" aria-label="Idioma">
+      <span class="rotulo" data-i18n="idiomaRotulo">Idioma:</span>
+      <button type="button" lang="pt-BR" data-idioma="pt-BR" aria-pressed="true">Português (Brasil)</button>
+      <button type="button" lang="pt-PT" data-idioma="pt-PT" aria-pressed="false">Português (Portugal)</button>
+      <button type="button" lang="es" data-idioma="es" aria-pressed="false">Español</button>
+      <button type="button" lang="en" data-idioma="en" aria-pressed="false">English</button>
+    </nav>
     <h1>TeleZapp</h1>
-    <p class="lema">Aplicativo para conversar pelo WhatsApp e pelo Telegram na mesma janela, feito para quem usa leitor de tela no Windows.</p>
+    <p class="lema" data-i18n="lema">Aplicativo para conversar pelo WhatsApp e pelo Telegram na mesma janela, feito para quem usa leitor de tela no Windows.</p>
   </div>
 </header>
 <main class="conteudo">
   <section aria-labelledby="baixar">
-    <h2 id="baixar">Baixar</h2>
+    <h2 id="baixar" data-i18n="baixarTitulo">Baixar</h2>
     <div class="baixar">
       <a class="botao" id="botao-baixar" href="https://github.com/reffehcsoibaf/TeleZapp/releases">Baixar o instalador</a>
-      <a class="botao secundario" href="https://github.com/reffehcsoibaf/TeleZapp/releases">Todas as versões</a>
+      <a class="botao secundario" href="https://github.com/reffehcsoibaf/TeleZapp/releases" data-i18n="todasVersoes">Todas as versões</a>
     </div>
     <p class="nota" id="versao" role="status">Para Windows 10 ou 11. Gratuito, sem anúncios.</p>
-    <p class="nota">Esta página, as versões publicadas no GitHub do projeto e as atualizações feitas pelo próprio programa são os canais oficiais. Cópias obtidas fora deles não são de responsabilidade de Fábio Scheffer Moraes. Em Ajuda, Sobre, o programa diz se a cópia confere com a versão publicada.</p>
-    <div class="aviso" role="note">
+    <p class="nota" data-i18n="canaisOficiais">Esta página, as versões publicadas no GitHub do projeto e as atualizações feitas pelo próprio programa são os canais oficiais. Cópias obtidas fora deles não são de responsabilidade de Fábio Scheffer Moraes. Em Ajuda, Sobre, o programa diz se a cópia confere com a versão publicada.</p>
+    <div class="aviso" role="note" data-i18n-html="avisoExperimental">
       <strong>Software experimental.</strong> O TeleZapp está em desenvolvimento e pode ter erros, inclusive em mensagens e conversas. Use por sua conta e risco. Não é um produto oficial do WhatsApp nem do Telegram.
     </div>
   </section>
 
   <section aria-labelledby="como">
-    <h2 id="como">Como instalar</h2>
+    <h2 id="como" data-i18n="comoTitulo">Como instalar</h2>
     <ol>
-      <li>Baixe o <code>TeleZapp.exe</code> e abra.</li>
-      <li>A tela de boas-vindas tem os botões <strong>Instalar</strong> (sem precisar de administrador), <strong>Criar cópia portátil</strong> (para levar num pendrive), <strong>Guia de uso</strong> e <strong>Fechar</strong>.</li>
-      <li>Para atualizar, use <em>Ajuda, Verificar atualizações</em> dentro do programa: ele baixa a versão nova, confere o arquivo e se reabre atualizado, mantendo os seus dados.</li>
+      <li data-i18n-html="como1">Baixe o <code>TeleZapp.exe</code> e abra.</li>
+      <li data-i18n-html="como2">A tela de boas-vindas tem os botões <strong>Instalar</strong> (sem precisar de administrador), <strong>Criar cópia portátil</strong> (para levar num pendrive), <strong>Guia de uso</strong> e <strong>Fechar</strong>.</li>
+      <li data-i18n-html="como3">Para atualizar, use <em>Ajuda, Verificar atualizações</em> dentro do programa: ele baixa a versão nova, confere o arquivo e se reabre atualizado, mantendo os seus dados.</li>
     </ol>
-    <p>Na página de cada versão há também o <code>TeleZapp.zip</code>, a pasta do programa pronta para extrair, que o próprio TeleZapp usa para se atualizar, e o código de conferência SHA-256 dele.</p>
+    <p data-i18n-html="comoZip">Na página de cada versão há também o <code>TeleZapp.zip</code>, a pasta do programa pronta para extrair, que o próprio TeleZapp usa para se atualizar, e o código de conferência SHA-256 dele.</p>
   </section>
 
   <section aria-labelledby="verificar">
-    <h2 id="verificar">Verificar um arquivo</h2>
-    <p>Recebeu o TeleZapp de outra pessoa ou de outro site? Escolha o arquivo aqui para saber se é o que foi publicado. Serve para o instalador <code>TeleZapp.exe</code>, para o <code>TeleZapp.zip</code> e para o <code>TeleZapp.exe</code> da pasta do programa instalado. O arquivo não é enviado a lugar nenhum: a conferência acontece no seu navegador.</p>
-    <p>O TeleZapp oficial funciona no Windows 10 ou 11 e não é distribuído em contêiner. Uma cópia que rode em Windows mais antigo ou que venha nesse formato não foi feita nem verificada pelo autor. Use esta seção antes de executar.</p>
-    <p>Confira se está mesmo em <code>reffehcsoibaf.github.io/TeleZapp</code> ou em <code>telezapp.fabioscheffer.workers.dev</code>, porque um site falso poderia dizer que qualquer arquivo é oficial.</p>
+    <h2 id="verificar" data-i18n="verificarTitulo">Verificar um arquivo</h2>
+    <p data-i18n-html="verificarTexto1">Recebeu o TeleZapp de outra pessoa ou de outro site? Escolha o arquivo aqui para saber se é o que foi publicado. Serve para o instalador <code>TeleZapp.exe</code>, para o <code>TeleZapp.zip</code> e para o <code>TeleZapp.exe</code> da pasta do programa instalado. O arquivo não é enviado a lugar nenhum: a conferência acontece no seu navegador.</p>
+    <p data-i18n="verificarTexto2">O TeleZapp oficial funciona no Windows 10 ou 11 e não é distribuído em contêiner. Uma cópia que rode em Windows mais antigo ou que venha nesse formato não foi feita nem verificada pelo autor. Use esta seção antes de executar.</p>
+    <p data-i18n-html="verificarTexto3">Confira se está mesmo em <code>reffehcsoibaf.github.io/TeleZapp</code> ou em <code>telezapp.fabioscheffer.workers.dev</code>, porque um site falso poderia dizer que qualquer arquivo é oficial.</p>
     <form class="verificar" id="form-verificar">
-      <label for="arquivo-verificar">Arquivo a verificar</label>
+      <label for="arquivo-verificar" data-i18n="arquivoRotulo">Arquivo a verificar</label>
       <input type="file" id="arquivo-verificar" accept=".exe,.zip" required>
-      <button type="submit" class="botao" id="botao-verificar">Verificar</button>
+      <button type="submit" class="botao" id="botao-verificar" data-i18n="verificarBotao">Verificar</button>
     </form>
     <p class="resultado" id="resultado-verificar" role="status"></p>
-    <p class="nota">Na pasta instalada, só o <code>TeleZapp.exe</code> é conferido aqui. A conferência de todos os arquivos fica em Ajuda, Sobre, dentro do programa.</p>
+    <p class="nota" data-i18n-html="verificarNota">Na pasta instalada, só o <code>TeleZapp.exe</code> é conferido aqui. A conferência de todos os arquivos fica em Ajuda, Sobre, dentro do programa.</p>
   </section>
 
   <section aria-labelledby="recursos">
-    <h2 id="recursos">O que ele faz</h2>
+    <h2 id="recursos" data-i18n="recursosTitulo">O que ele faz</h2>
     <ul class="cartoes">
-      <li><strong>WhatsApp e Telegram, uma lista só</strong>Todas as suas contas dos dois serviços juntas numa lista, com filtros.</li>
-      <li><strong>Mensagens completas</strong>Texto, fotos, vídeos, áudios, figurinhas, documentos, reações e emojis.</li>
-      <li><strong>Status e histórias</strong>Ver, responder, curtir e postar.</li>
-      <li><strong>Feito para leitores de tela</strong>Controles nativos do Windows, avisos falados e sons para cada evento.</li>
-      <li><strong>Inteligência artificial opcional</strong>Transcreve áudios, descreve imagens e vídeos e ajuda com o texto (corrigir, redigir, traduzir e resumir), com a sua chave.</li>
-      <li><strong>Chamadas de voz</strong>Faz e atende chamadas de voz no Telegram e no WhatsApp, com microfone e saída de som à sua escolha.</li>
-      <li><strong>Backup e portátil</strong>Faça backup dos seus dados e leve o programa numa pasta.</li>
+      <li><strong data-i18n="recurso1Titulo">WhatsApp e Telegram, uma lista só</strong><span data-i18n="recurso1Texto">Todas as suas contas dos dois serviços juntas numa lista, com filtros.</span></li>
+      <li><strong data-i18n="recurso2Titulo">Mensagens completas</strong><span data-i18n="recurso2Texto">Texto, fotos, vídeos, áudios, figurinhas, documentos, reações e emojis.</span></li>
+      <li><strong data-i18n="recurso3Titulo">Status e histórias</strong><span data-i18n="recurso3Texto">Ver, responder, curtir e postar.</span></li>
+      <li><strong data-i18n="recurso4Titulo">Feito para leitores de tela</strong><span data-i18n="recurso4Texto">Controles nativos do Windows, avisos falados e sons para cada evento.</span></li>
+      <li><strong data-i18n="recurso5Titulo">Inteligência artificial opcional</strong><span data-i18n="recurso5Texto">Transcreve áudios, descreve imagens e vídeos e ajuda com o texto (corrigir, redigir, traduzir e resumir), com a sua chave.</span></li>
+      <li><strong data-i18n="recurso6Titulo">Chamadas de voz</strong><span data-i18n="recurso6Texto">Faz e atende chamadas de voz no Telegram e no WhatsApp, com microfone e saída de som à sua escolha.</span></li>
+      <li><strong data-i18n="recurso7Titulo">Backup e portátil</strong><span data-i18n="recurso7Texto">Faça backup dos seus dados e leve o programa numa pasta.</span></li>
     </ul>
   </section>
 
   <section aria-labelledby="colaborar">
-    <h2 id="colaborar">Colaborar financeiramente</h2>
-    <p>O TeleZapp é gratuito, sem anúncios, e é feito por uma pessoa só. Se ele te ajuda e você quiser colaborar, qualquer valor é bem-vindo, por Pix. É totalmente opcional e não muda nada no programa.</p>
-    <p>Chave Pix (celular): <code id="chave-pix">51989404175</code><br>Nome: Fabio Scheffer Moraes<br>Banco: Caixa Econômica Federal</p>
-    <p><button type="button" class="botao" id="botao-copiar-pix">Copiar a chave Pix</button></p>
+    <h2 id="colaborar" data-i18n="colaborarTitulo">Colaborar financeiramente</h2>
+    <p data-i18n="colaborarTexto">O TeleZapp é gratuito, sem anúncios, e é feito por uma pessoa só. Se ele te ajuda e você quiser colaborar, qualquer valor é bem-vindo, por Pix. É totalmente opcional e não muda nada no programa.</p>
+    <p><span data-i18n="pixChave">Chave Pix (celular):</span> <code id="chave-pix">51989404175</code><br><span data-i18n="pixNome">Nome: Fabio Scheffer Moraes</span><br><span data-i18n="pixBanco">Banco: Caixa Econômica Federal</span></p>
+    <p><button type="button" class="botao" id="botao-copiar-pix" data-i18n="copiarPix">Copiar a chave Pix</button></p>
     <p class="resultado" id="resultado-pix" role="status"></p>
-    <p class="nota">Confira que o nome mostrado pelo seu banco é o acima antes de confirmar o Pix.</p>
+    <p class="nota" data-i18n="pixConfira">Confira que o nome mostrado pelo seu banco é o acima antes de confirmar o Pix.</p>
   </section>
 
   <section aria-labelledby="mais">
-    <h2 id="mais">Mais informações</h2>
+    <h2 id="mais" data-i18n="maisTitulo">Mais informações</h2>
     <ul>
-      <li><a href="https://github.com/reffehcsoibaf/TeleZapp#readme">Leia o README</a>, com o que já foi comprovado e como rodar pelo código-fonte.</li>
-      <li>Para relatar um problema, sugerir algo ou tirar uma dúvida, use <em>Ajuda, Feedback</em> dentro do programa, sem precisar de conta em lugar nenhum. Quem prefere pode usar o <a href="https://github.com/reffehcsoibaf/TeleZapp/issues">GitHub</a>.</li>
-      <li><a href="https://github.com/reffehcsoibaf/TeleZapp">Código-fonte no GitHub</a>.</li>
+      <li data-i18n-html="maisReadme"><a href="https://github.com/reffehcsoibaf/TeleZapp#readme">Leia o README</a>, com o que já foi comprovado e como rodar pelo código-fonte.</li>
+      <li data-i18n-html="maisFeedback">Para relatar um problema, sugerir algo ou tirar uma dúvida, use <em>Ajuda, Feedback</em> dentro do programa, sem precisar de conta em lugar nenhum. Quem prefere pode usar o <a href="https://github.com/reffehcsoibaf/TeleZapp/issues">GitHub</a>.</li>
+      <li><a href="https://github.com/reffehcsoibaf/TeleZapp" data-i18n="maisCodigo">Código-fonte no GitHub</a>.</li>
     </ul>
   </section>
 </main>
 <footer>
-  <div class="conteudo">
+  <div class="conteudo" data-i18n="rodape">
     Software livre sob a licença GPL versão 3 ou posterior. WhatsApp e Telegram são marcas dos seus donos; o TeleZapp não é afiliado a eles.
   </div>
 </footer>
 <script>
+// Idiomas da página: pt-BR (padrão), pt-PT, espanhol e inglês, os mesmos do
+// programa, numa página só e num endereço só. Sem JavaScript, a página fica
+// completa em pt-BR, como está escrita acima. A escolha inicial vem do
+// parâmetro ?lang= do endereço, depois da escolha guardada no navegador,
+// depois do idioma do navegador; a escolha manual prevalece e fica guardada.
+var TEXTOS = {
+"pt-BR": {
+"titulo": "TeleZapp: WhatsApp e Telegram para leitores de tela",
+"descricaoMeta": "Aplicativo gratuito e de código aberto para conversar pelo WhatsApp e pelo Telegram na mesma janela, feito para quem usa leitor de tela no Windows.",
+"idiomaRotulo": "Idioma:",
+"idiomaGrupo": "Idioma",
+"lema": "Aplicativo para conversar pelo WhatsApp e pelo Telegram na mesma janela, feito para quem usa leitor de tela no Windows.",
+"baixarTitulo": "Baixar",
+"baixarInstalador": "Baixar o instalador",
+"baixarVersao": "Baixar o instalador do TeleZapp {versao}",
+"todasVersoes": "Todas as versões",
+"versaoNota": "Para Windows 10 ou 11. Gratuito, sem anúncios.",
+"versaoRecente": "Versão mais recente: {versao}{detalhes}. Para Windows 10 ou 11. Gratuito, sem anúncios.",
+"preLancamento": " (pré-lançamento)",
+"tamanhoMB": ", {mb} MB",
+"canaisOficiais": "Esta página, as versões publicadas no GitHub do projeto e as atualizações feitas pelo próprio programa são os canais oficiais. Cópias obtidas fora deles não são de responsabilidade de Fábio Scheffer Moraes. Em Ajuda, Sobre, o programa diz se a cópia confere com a versão publicada.",
+"avisoExperimental": "<strong>Software experimental.</strong> O TeleZapp está em desenvolvimento e pode ter erros, inclusive em mensagens e conversas. Use por sua conta e risco. Não é um produto oficial do WhatsApp nem do Telegram.",
+"comoTitulo": "Como instalar",
+"como1": "Baixe o <code>TeleZapp.exe</code> e abra.",
+"como2": "A tela de boas-vindas tem os botões <strong>Instalar</strong> (sem precisar de administrador), <strong>Criar cópia portátil</strong> (para levar num pendrive), <strong>Guia de uso</strong> e <strong>Fechar</strong>.",
+"como3": "Para atualizar, use <em>Ajuda, Verificar atualizações</em> dentro do programa: ele baixa a versão nova, confere o arquivo e se reabre atualizado, mantendo os seus dados.",
+"comoZip": "Na página de cada versão há também o <code>TeleZapp.zip</code>, a pasta do programa pronta para extrair, que o próprio TeleZapp usa para se atualizar, e o código de conferência SHA-256 dele.",
+"verificarTitulo": "Verificar um arquivo",
+"verificarTexto1": "Recebeu o TeleZapp de outra pessoa ou de outro site? Escolha o arquivo aqui para saber se é o que foi publicado. Serve para o instalador <code>TeleZapp.exe</code>, para o <code>TeleZapp.zip</code> e para o <code>TeleZapp.exe</code> da pasta do programa instalado. O arquivo não é enviado a lugar nenhum: a conferência acontece no seu navegador.",
+"verificarTexto2": "O TeleZapp oficial funciona no Windows 10 ou 11 e não é distribuído em contêiner. Uma cópia que rode em Windows mais antigo ou que venha nesse formato não foi feita nem verificada pelo autor. Use esta seção antes de executar.",
+"verificarTexto3": "Confira se está mesmo em <code>reffehcsoibaf.github.io/TeleZapp</code> ou em <code>telezapp.fabioscheffer.workers.dev</code>, porque um site falso poderia dizer que qualquer arquivo é oficial.",
+"arquivoRotulo": "Arquivo a verificar",
+"verificarBotao": "Verificar",
+"verificarNota": "Na pasta instalada, só o <code>TeleZapp.exe</code> é conferido aqui. A conferência de todos os arquivos fica em Ajuda, Sobre, dentro do programa.",
+"recursosTitulo": "O que ele faz",
+"recurso1Titulo": "WhatsApp e Telegram, uma lista só",
+"recurso1Texto": "Todas as suas contas dos dois serviços juntas numa lista, com filtros.",
+"recurso2Titulo": "Mensagens completas",
+"recurso2Texto": "Texto, fotos, vídeos, áudios, figurinhas, documentos, reações e emojis.",
+"recurso3Titulo": "Status e histórias",
+"recurso3Texto": "Ver, responder, curtir e postar.",
+"recurso4Titulo": "Feito para leitores de tela",
+"recurso4Texto": "Controles nativos do Windows, avisos falados e sons para cada evento.",
+"recurso5Titulo": "Inteligência artificial opcional",
+"recurso5Texto": "Transcreve áudios, descreve imagens e vídeos e ajuda com o texto (corrigir, redigir, traduzir e resumir), com a sua chave.",
+"recurso6Titulo": "Chamadas de voz",
+"recurso6Texto": "Faz e atende chamadas de voz no Telegram e no WhatsApp, com microfone e saída de som à sua escolha.",
+"recurso7Titulo": "Backup e portátil",
+"recurso7Texto": "Faça backup dos seus dados e leve o programa numa pasta.",
+"colaborarTitulo": "Colaborar financeiramente",
+"colaborarTexto": "O TeleZapp é gratuito, sem anúncios, e é feito por uma pessoa só. Se ele te ajuda e você quiser colaborar, qualquer valor é bem-vindo, por Pix. É totalmente opcional e não muda nada no programa.",
+"pixChave": "Chave Pix (celular):",
+"pixNome": "Nome: Fabio Scheffer Moraes",
+"pixBanco": "Banco: Caixa Econômica Federal",
+"copiarPix": "Copiar a chave Pix",
+"pixConfira": "Confira que o nome mostrado pelo seu banco é o acima antes de confirmar o Pix.",
+"maisTitulo": "Mais informações",
+"maisReadme": "<a href=\"https://github.com/reffehcsoibaf/TeleZapp#readme\">Leia o README</a>, com o que já foi comprovado e como rodar pelo código-fonte.",
+"maisFeedback": "Para relatar um problema, sugerir algo ou tirar uma dúvida, use <em>Ajuda, Feedback</em> dentro do programa, sem precisar de conta em lugar nenhum. Quem prefere pode usar o <a href=\"https://github.com/reffehcsoibaf/TeleZapp/issues\">GitHub</a>.",
+"maisCodigo": "Código-fonte no GitHub",
+"rodape": "Software livre sob a licença GPL versão 3 ou posterior. WhatsApp e Telegram são marcas dos seus donos; o TeleZapp não é afiliado a eles.",
+"pixCopiada": "Chave Pix copiada: {chave}",
+"pixFalhou": "Não foi possível copiar. A chave é {chave}",
+"verificarSemCrypto": "Este navegador não consegue fazer a conferência. Baixe o TeleZapp pelo botão desta página.",
+"verificando": "Conferindo o arquivo, aguarde...",
+"arquivoOficial": "Arquivo oficial: é {oque} da versão {versao}, publicada em {data}.",
+"arquivoNaoConfere": "Este arquivo não confere com nenhuma versão registrada. Não o execute: baixe o TeleZapp pelo botão desta página.",
+"verificarSemConsulta": "Não consegui consultar as versões publicadas no GitHub. Tente de novo daqui a uma hora, ou baixe o TeleZapp pelo botão desta página.",
+"verificarSemLeitura": "Não consegui ler este arquivo. Baixe o TeleZapp pelo botão desta página.",
+"nomeZip": "o TeleZapp.zip",
+"nomeInstalador": "o instalador",
+"nomePrograma": "o programa instalado"
+},
+"pt-PT": {
+"titulo": "TeleZapp: WhatsApp e Telegram para leitores de ecrã",
+"descricaoMeta": "Aplicação gratuita e de código aberto para conversar pelo WhatsApp e pelo Telegram na mesma janela, feita para quem usa leitor de ecrã no Windows.",
+"idiomaRotulo": "Idioma:",
+"idiomaGrupo": "Idioma",
+"lema": "Aplicação para conversar pelo WhatsApp e pelo Telegram na mesma janela, feita para quem usa leitor de ecrã no Windows.",
+"baixarTitulo": "Descarregar",
+"baixarInstalador": "Descarregar o instalador",
+"baixarVersao": "Descarregar o instalador do TeleZapp {versao}",
+"todasVersoes": "Todas as versões",
+"versaoNota": "Para Windows 10 ou 11. Gratuito, sem publicidade.",
+"versaoRecente": "Versão mais recente: {versao}{detalhes}. Para Windows 10 ou 11. Gratuito, sem publicidade.",
+"preLancamento": " (pré-lançamento)",
+"tamanhoMB": ", {mb} MB",
+"canaisOficiais": "Esta página, as versões publicadas no GitHub do projeto e as atualizações feitas pelo próprio programa são os canais oficiais. Cópias obtidas fora deles não são da responsabilidade de Fábio Scheffer Moraes. Em Ajuda, Sobre, o programa diz se a cópia confere com a versão publicada.",
+"avisoExperimental": "<strong>Software experimental.</strong> O TeleZapp está em desenvolvimento e pode ter erros, inclusive em mensagens e conversas. Use por sua conta e risco. Não é um produto oficial do WhatsApp nem do Telegram.",
+"comoTitulo": "Como instalar",
+"como1": "Descarregue o <code>TeleZapp.exe</code> e abra-o.",
+"como2": "O ecrã de boas-vindas tem os botões <strong>Instalar</strong> (sem precisar de administrador), <strong>Criar cópia portátil</strong> (para levar numa pen USB), <strong>Guia de uso</strong> e <strong>Fechar</strong>.",
+"como3": "Para atualizar, use <em>Ajuda, Verificar atualizações</em> dentro do programa: ele descarrega a versão nova, confere o ficheiro e reabre-se atualizado, mantendo os seus dados.",
+"comoZip": "Na página de cada versão há também o <code>TeleZapp.zip</code>, a pasta do programa pronta para extrair, que o próprio TeleZapp usa para se atualizar, e o código de conferência SHA-256 dele.",
+"verificarTitulo": "Verificar um ficheiro",
+"verificarTexto1": "Recebeu o TeleZapp de outra pessoa ou de outro site? Escolha o ficheiro aqui para saber se é o que foi publicado. Serve para o instalador <code>TeleZapp.exe</code>, para o <code>TeleZapp.zip</code> e para o <code>TeleZapp.exe</code> da pasta do programa instalado. O ficheiro não é enviado para lado nenhum: a conferência acontece no seu navegador.",
+"verificarTexto2": "O TeleZapp oficial funciona no Windows 10 ou 11 e não é distribuído em contentor. Uma cópia que funcione em Windows mais antigo ou que venha nesse formato não foi feita nem verificada pelo autor. Use esta secção antes de executar.",
+"verificarTexto3": "Confira se está mesmo em <code>reffehcsoibaf.github.io/TeleZapp</code> ou em <code>telezapp.fabioscheffer.workers.dev</code>, porque um site falso poderia dizer que qualquer ficheiro é oficial.",
+"arquivoRotulo": "Ficheiro a verificar",
+"verificarBotao": "Verificar",
+"verificarNota": "Na pasta instalada, só o <code>TeleZapp.exe</code> é conferido aqui. A conferência de todos os ficheiros fica em Ajuda, Sobre, dentro do programa.",
+"recursosTitulo": "O que ele faz",
+"recurso1Titulo": "WhatsApp e Telegram, uma lista só",
+"recurso1Texto": "Todas as suas contas dos dois serviços juntas numa lista, com filtros.",
+"recurso2Titulo": "Mensagens completas",
+"recurso2Texto": "Texto, fotografias, vídeos, áudios, autocolantes, documentos, reações e emojis.",
+"recurso3Titulo": "Estados e histórias",
+"recurso3Texto": "Ver, responder, gostar e publicar.",
+"recurso4Titulo": "Feito para leitores de ecrã",
+"recurso4Texto": "Controlos nativos do Windows, avisos falados e sons para cada evento.",
+"recurso5Titulo": "Inteligência artificial opcional",
+"recurso5Texto": "Transcreve áudios, descreve imagens e vídeos e ajuda com o texto (corrigir, redigir, traduzir e resumir), com a sua chave.",
+"recurso6Titulo": "Chamadas de voz",
+"recurso6Texto": "Faz e atende chamadas de voz no Telegram e no WhatsApp, com microfone e saída de som à sua escolha.",
+"recurso7Titulo": "Cópia de segurança e portátil",
+"recurso7Texto": "Faça uma cópia de segurança dos seus dados e leve o programa numa pasta.",
+"colaborarTitulo": "Colaborar financeiramente",
+"colaborarTexto": "O TeleZapp é gratuito, sem publicidade, e é feito por uma pessoa só. Se ele ajuda e quiser colaborar, qualquer valor é bem-vindo, por Pix, o sistema de pagamentos instantâneos do Brasil. É totalmente opcional e não muda nada no programa.",
+"pixChave": "Chave Pix (telemóvel):",
+"pixNome": "Nome: Fabio Scheffer Moraes",
+"pixBanco": "Banco: Caixa Econômica Federal",
+"copiarPix": "Copiar a chave Pix",
+"pixConfira": "Confira se o nome mostrado pelo seu banco é o acima antes de confirmar o Pix.",
+"maisTitulo": "Mais informações",
+"maisReadme": "<a href=\"https://github.com/reffehcsoibaf/TeleZapp#readme\">Leia o README</a> (em português do Brasil), com o que já foi comprovado e como executar a partir do código-fonte.",
+"maisFeedback": "Para relatar um problema, sugerir algo ou tirar uma dúvida, use <em>Ajuda, Feedback</em> dentro do programa, sem precisar de conta em lado nenhum. Quem prefere pode usar o <a href=\"https://github.com/reffehcsoibaf/TeleZapp/issues\">GitHub</a>.",
+"maisCodigo": "Código-fonte no GitHub",
+"rodape": "Software livre sob a licença GPL versão 3 ou posterior. WhatsApp e Telegram são marcas dos seus donos; o TeleZapp não é afiliado a eles.",
+"pixCopiada": "Chave Pix copiada: {chave}",
+"pixFalhou": "Não foi possível copiar. A chave é {chave}",
+"verificarSemCrypto": "Este navegador não consegue fazer a conferência. Descarregue o TeleZapp pelo botão desta página.",
+"verificando": "A conferir o ficheiro, aguarde...",
+"arquivoOficial": "Ficheiro oficial: é {oque} da versão {versao}, publicada em {data}.",
+"arquivoNaoConfere": "Este ficheiro não confere com nenhuma versão registada. Não o execute: descarregue o TeleZapp pelo botão desta página.",
+"verificarSemConsulta": "Não consegui consultar as versões publicadas no GitHub. Tente de novo daqui a uma hora, ou descarregue o TeleZapp pelo botão desta página.",
+"verificarSemLeitura": "Não consegui ler este ficheiro. Descarregue o TeleZapp pelo botão desta página.",
+"nomeZip": "o TeleZapp.zip",
+"nomeInstalador": "o instalador",
+"nomePrograma": "o programa instalado"
+},
+"es": {
+"titulo": "TeleZapp: WhatsApp y Telegram para lectores de pantalla",
+"descricaoMeta": "Aplicación gratuita y de código abierto para conversar por WhatsApp y Telegram en la misma ventana, hecha para quienes usan lector de pantalla en Windows.",
+"idiomaRotulo": "Idioma:",
+"idiomaGrupo": "Idioma",
+"lema": "Aplicación para conversar por WhatsApp y Telegram en la misma ventana, hecha para quienes usan lector de pantalla en Windows.",
+"baixarTitulo": "Descargar",
+"baixarInstalador": "Descargar el instalador",
+"baixarVersao": "Descargar el instalador de TeleZapp {versao}",
+"todasVersoes": "Todas las versiones",
+"versaoNota": "Para Windows 10 u 11. Gratis, sin anuncios.",
+"versaoRecente": "Versión más reciente: {versao}{detalhes}. Para Windows 10 u 11. Gratis, sin anuncios.",
+"preLancamento": " (versión preliminar)",
+"tamanhoMB": ", {mb} MB",
+"canaisOficiais": "Esta página, las versiones publicadas en el GitHub del proyecto y las actualizaciones hechas por el propio programa son los canales oficiales. Las copias obtenidas fuera de ellos no son responsabilidad de Fábio Scheffer Moraes. En Ayuda, Acerca de, el programa dice si la copia coincide con la versión publicada.",
+"avisoExperimental": "<strong>Software experimental.</strong> TeleZapp está en desarrollo y puede tener errores, incluso en mensajes y conversaciones. Úsalo bajo tu propia responsabilidad. No es un producto oficial de WhatsApp ni de Telegram.",
+"comoTitulo": "Cómo instalar",
+"como1": "Descarga <code>TeleZapp.exe</code> y ábrelo.",
+"como2": "La pantalla de bienvenida tiene los botones <strong>Instalar</strong> (sin necesitar administrador), <strong>Crear copia portable</strong> (para llevarla en un pendrive), <strong>Guía de uso</strong> y <strong>Cerrar</strong>.",
+"como3": "Para actualizar, usa <em>Ayuda, Buscar actualizaciones</em> dentro del programa: descarga la versión nueva, comprueba el archivo y se reabre actualizado, manteniendo tus datos.",
+"comoZip": "En la página de cada versión también está <code>TeleZapp.zip</code>, la carpeta del programa lista para extraer, que el propio TeleZapp usa para actualizarse, y su código de comprobación SHA-256.",
+"verificarTitulo": "Comprobar un archivo",
+"verificarTexto1": "¿Recibiste TeleZapp de otra persona o de otro sitio? Elige el archivo aquí para saber si es el que se publicó. Sirve para el instalador <code>TeleZapp.exe</code>, para <code>TeleZapp.zip</code> y para el <code>TeleZapp.exe</code> de la carpeta del programa instalado. El archivo no se envía a ningún lado: la comprobación ocurre en tu navegador.",
+"verificarTexto2": "El TeleZapp oficial funciona en Windows 10 u 11 y no se distribuye en contenedor. Una copia que funcione en un Windows más antiguo o que venga en ese formato no fue hecha ni comprobada por el autor. Usa esta sección antes de ejecutarla.",
+"verificarTexto3": "Comprueba que estás realmente en <code>reffehcsoibaf.github.io/TeleZapp</code> o en <code>telezapp.fabioscheffer.workers.dev</code>, porque un sitio falso podría decir que cualquier archivo es oficial.",
+"arquivoRotulo": "Archivo a comprobar",
+"verificarBotao": "Comprobar",
+"verificarNota": "En la carpeta instalada, aquí solo se comprueba <code>TeleZapp.exe</code>. La comprobación de todos los archivos está en Ayuda, Acerca de, dentro del programa.",
+"recursosTitulo": "Qué hace",
+"recurso1Titulo": "WhatsApp y Telegram, una sola lista",
+"recurso1Texto": "Todas tus cuentas de los dos servicios juntas en una lista, con filtros.",
+"recurso2Titulo": "Mensajes completos",
+"recurso2Texto": "Texto, fotos, videos, audios, stickers, documentos, reacciones y emojis.",
+"recurso3Titulo": "Estados e historias",
+"recurso3Texto": "Ver, responder, dar me gusta y publicar.",
+"recurso4Titulo": "Hecho para lectores de pantalla",
+"recurso4Texto": "Controles nativos de Windows, avisos hablados y sonidos para cada evento.",
+"recurso5Titulo": "Inteligencia artificial opcional",
+"recurso5Texto": "Transcribe audios, describe imágenes y videos y ayuda con el texto (corregir, redactar, traducir y resumir), con tu clave.",
+"recurso6Titulo": "Llamadas de voz",
+"recurso6Texto": "Hace y atiende llamadas de voz en Telegram y WhatsApp, con micrófono y salida de sonido a tu elección.",
+"recurso7Titulo": "Copia de seguridad y portable",
+"recurso7Texto": "Haz una copia de seguridad de tus datos y lleva el programa en una carpeta.",
+"colaborarTitulo": "Colaborar económicamente",
+"colaborarTexto": "TeleZapp es gratis, sin anuncios, y lo hace una sola persona. Si te ayuda y quieres colaborar, cualquier importe es bienvenido, por Pix, el sistema de pagos instantáneos de Brasil. Es totalmente opcional y no cambia nada en el programa.",
+"pixChave": "Clave Pix (celular):",
+"pixNome": "Nombre: Fabio Scheffer Moraes",
+"pixBanco": "Banco: Caixa Econômica Federal",
+"copiarPix": "Copiar la clave Pix",
+"pixConfira": "Comprueba que el nombre que muestra tu banco es el de arriba antes de confirmar el Pix.",
+"maisTitulo": "Más información",
+"maisReadme": "<a href=\"https://github.com/reffehcsoibaf/TeleZapp#readme\">Lee el README</a> (en portugués de Brasil), con lo que ya está comprobado y cómo ejecutarlo desde el código fuente.",
+"maisFeedback": "Para informar un problema, sugerir algo o hacer una pregunta, usa <em>Ayuda, Feedback</em> dentro del programa, sin necesitar una cuenta en ningún lado. Quien lo prefiera puede usar <a href=\"https://github.com/reffehcsoibaf/TeleZapp/issues\">GitHub</a>.",
+"maisCodigo": "Código fuente en GitHub",
+"rodape": "Software libre bajo la licencia GPL versión 3 o posterior. WhatsApp y Telegram son marcas de sus dueños; TeleZapp no está afiliado a ellos.",
+"pixCopiada": "Clave Pix copiada: {chave}",
+"pixFalhou": "No fue posible copiar. La clave es {chave}",
+"verificarSemCrypto": "Este navegador no puede hacer la comprobación. Descarga TeleZapp con el botón de esta página.",
+"verificando": "Comprobando el archivo, espera...",
+"arquivoOficial": "Archivo oficial: es {oque} de la versión {versao}, publicada el {data}.",
+"arquivoNaoConfere": "Este archivo no coincide con ninguna versión registrada. No lo ejecutes: descarga TeleZapp con el botón de esta página.",
+"verificarSemConsulta": "No pude consultar las versiones publicadas en GitHub. Inténtalo de nuevo dentro de una hora, o descarga TeleZapp con el botón de esta página.",
+"verificarSemLeitura": "No pude leer este archivo. Descarga TeleZapp con el botón de esta página.",
+"nomeZip": "TeleZapp.zip",
+"nomeInstalador": "el instalador",
+"nomePrograma": "el programa instalado"
+},
+"en": {
+"titulo": "TeleZapp: WhatsApp and Telegram for screen readers",
+"descricaoMeta": "Free, open-source app for chatting on WhatsApp and Telegram in the same window, made for people who use a screen reader on Windows.",
+"idiomaRotulo": "Language:",
+"idiomaGrupo": "Language",
+"lema": "App for chatting on WhatsApp and Telegram in the same window, made for people who use a screen reader on Windows.",
+"baixarTitulo": "Download",
+"baixarInstalador": "Download the installer",
+"baixarVersao": "Download the TeleZapp {versao} installer",
+"todasVersoes": "All versions",
+"versaoNota": "For Windows 10 or 11. Free, no ads.",
+"versaoRecente": "Latest version: {versao}{detalhes}. For Windows 10 or 11. Free, no ads.",
+"preLancamento": " (prerelease)",
+"tamanhoMB": ", {mb} MB",
+"canaisOficiais": "This page, the versions published on the project's GitHub, and the updates made by the program itself are the official channels. Copies obtained elsewhere are not the responsibility of Fábio Scheffer Moraes. Under Help, About, the program says whether your copy matches the published version.",
+"avisoExperimental": "<strong>Experimental software.</strong> TeleZapp is under development and may have bugs, including in messages and conversations. Use it at your own risk. It is not an official WhatsApp or Telegram product.",
+"comoTitulo": "How to install",
+"como1": "Download <code>TeleZapp.exe</code> and open it.",
+"como2": "The welcome screen has the buttons <strong>Install</strong> (no administrator needed), <strong>Create portable copy</strong> (to carry on a USB drive), <strong>User guide</strong>, and <strong>Close</strong>.",
+"como3": "To update, use <em>Help, Check for updates</em> inside the program: it downloads the new version, checks the file, and reopens updated, keeping your data.",
+"comoZip": "Each version's page also has <code>TeleZapp.zip</code>, the program folder ready to extract, which TeleZapp itself uses to update, and its SHA-256 check code.",
+"verificarTitulo": "Check a file",
+"verificarTexto1": "Did you get TeleZapp from someone else or from another site? Choose the file here to find out whether it is the one that was published. It works for the <code>TeleZapp.exe</code> installer, for <code>TeleZapp.zip</code>, and for the <code>TeleZapp.exe</code> in the installed program folder. The file is not sent anywhere: the check happens in your browser.",
+"verificarTexto2": "The official TeleZapp runs on Windows 10 or 11 and is not distributed in a container. A copy that runs on an older Windows or comes in that format was not made or checked by the author. Use this section before running it.",
+"verificarTexto3": "Make sure you really are at <code>reffehcsoibaf.github.io/TeleZapp</code> or <code>telezapp.fabioscheffer.workers.dev</code>, because a fake site could say any file is official.",
+"arquivoRotulo": "File to check",
+"verificarBotao": "Check",
+"verificarNota": "In the installed folder, only <code>TeleZapp.exe</code> is checked here. Checking all files is under Help, About, inside the program.",
+"recursosTitulo": "What it does",
+"recurso1Titulo": "WhatsApp and Telegram, one list",
+"recurso1Texto": "All your accounts from both services together in one list, with filters.",
+"recurso2Titulo": "Complete messages",
+"recurso2Texto": "Text, photos, videos, voice messages, stickers, documents, reactions, and emojis.",
+"recurso3Titulo": "Status and stories",
+"recurso3Texto": "View, reply, like, and post.",
+"recurso4Titulo": "Made for screen readers",
+"recurso4Texto": "Native Windows controls, spoken notices, and sounds for each event.",
+"recurso5Titulo": "Optional artificial intelligence",
+"recurso5Texto": "Transcribes voice messages, describes images and videos, and helps with text (correcting, writing, translating, and summarizing), with your own key.",
+"recurso6Titulo": "Voice calls",
+"recurso6Texto": "Makes and answers voice calls on Telegram and WhatsApp, with the microphone and sound output of your choice.",
+"recurso7Titulo": "Backup and portable",
+"recurso7Texto": "Back up your data and carry the program in a folder.",
+"colaborarTitulo": "Support financially",
+"colaborarTexto": "TeleZapp is free, with no ads, and is made by one person. If it helps you and you would like to support it, any amount is welcome via Pix, Brazil's instant payment system. It is entirely optional and changes nothing in the program.",
+"pixChave": "Pix key (mobile phone):",
+"pixNome": "Name: Fabio Scheffer Moraes",
+"pixBanco": "Bank: Caixa Econômica Federal",
+"copiarPix": "Copy the Pix key",
+"pixConfira": "Check that the name shown by your bank is the one above before confirming the Pix payment.",
+"maisTitulo": "More information",
+"maisReadme": "<a href=\"https://github.com/reffehcsoibaf/TeleZapp#readme\">Read the README</a> (in Brazilian Portuguese), with what has already been verified and how to run it from the source code.",
+"maisFeedback": "To report a problem, suggest something, or ask a question, use <em>Help, Feedback</em> inside the program, with no account needed anywhere. If you prefer, you can use <a href=\"https://github.com/reffehcsoibaf/TeleZapp/issues\">GitHub</a>.",
+"maisCodigo": "Source code on GitHub",
+"rodape": "Free software under the GPL license, version 3 or later. WhatsApp and Telegram are trademarks of their owners; TeleZapp is not affiliated with them.",
+"pixCopiada": "Pix key copied: {chave}",
+"pixFalhou": "Could not copy. The key is {chave}",
+"verificarSemCrypto": "This browser cannot perform the check. Download TeleZapp using the button on this page.",
+"verificando": "Checking the file, please wait...",
+"arquivoOficial": "Official file: it is {oque} from version {versao}, published on {data}.",
+"arquivoNaoConfere": "This file does not match any registered version. Do not run it: download TeleZapp using the button on this page.",
+"verificarSemConsulta": "I could not look up the published versions on GitHub. Try again in an hour, or download TeleZapp using the button on this page.",
+"verificarSemLeitura": "I could not read this file. Download TeleZapp using the button on this page.",
+"nomeZip": "TeleZapp.zip",
+"nomeInstalador": "the installer",
+"nomePrograma": "the installed program"
+}
+};
+var IDIOMAS = ["pt-BR", "pt-PT", "es", "en"];
+var LOCAIS = { "pt-BR": "pt-BR", "pt-PT": "pt-PT", "es": "es", "en": "en-US" };
+var idiomaAtual = "pt-BR";
+var estadoVersao = null;      // {versao, pre, mb} quando o GitHub responde
+var ultimaMensagemPix = null; // {chaveTexto, valores} para retraduzir ao trocar
+var ultimaMensagemVerificar = null;
+
+function texto(chave, valores) {
+  var t = (TEXTOS[idiomaAtual] && TEXTOS[idiomaAtual][chave]) || TEXTOS["pt-BR"][chave] || chave;
+  if (valores) {
+    Object.keys(valores).forEach(function (nome) {
+      t = t.split("{" + nome + "}").join(valores[nome]);
+    });
+  }
+  return t;
+}
+
+function mostrarVersao() {
+  var botao = document.getElementById("botao-baixar");
+  var aviso = document.getElementById("versao");
+  if (!estadoVersao) {
+    botao.textContent = texto("baixarInstalador");
+    aviso.textContent = texto("versaoNota");
+    return;
+  }
+  botao.textContent = texto("baixarVersao", { versao: estadoVersao.versao });
+  var detalhes = (estadoVersao.pre ? texto("preLancamento") : "") +
+    (estadoVersao.mb ? texto("tamanhoMB", { mb: estadoVersao.mb }) : "");
+  aviso.textContent = texto("versaoRecente",
+    { versao: estadoVersao.versao, detalhes: detalhes });
+}
+
+function mostrarMensagem(id, guardada) {
+  var elemento = document.getElementById(id);
+  if (guardada) { elemento.textContent = texto(guardada.chaveTexto, guardada.valores); }
+}
+
+function aplicarIdioma(idioma) {
+  if (IDIOMAS.indexOf(idioma) < 0) { idioma = "pt-BR"; }
+  idiomaAtual = idioma;
+  document.documentElement.lang = idioma;
+  document.title = texto("titulo");
+  var meta = document.querySelector('meta[name="description"]');
+  if (meta) { meta.setAttribute("content", texto("descricaoMeta")); }
+  document.getElementById("seletor-idioma")
+    .setAttribute("aria-label", texto("idiomaGrupo"));
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
+    el.textContent = texto(el.getAttribute("data-i18n"));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-html]"), function (el) {
+    el.innerHTML = texto(el.getAttribute("data-i18n-html"));
+  });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#seletor-idioma button[data-idioma]"),
+    function (botao) {
+      botao.setAttribute("aria-pressed",
+        botao.getAttribute("data-idioma") === idioma ? "true" : "false");
+    });
+  mostrarVersao();
+  mostrarMensagem("resultado-pix", ultimaMensagemPix);
+  mostrarMensagem("resultado-verificar", ultimaMensagemVerificar);
+}
+
+function normalizarIdioma(valor) {
+  if (!valor) { return null; }
+  var v = String(valor).toLowerCase().replace("_", "-");
+  if (v === "pt-pt") { return "pt-PT"; }
+  if (v.indexOf("pt") === 0) { return "pt-BR"; }
+  if (v.indexOf("es") === 0) { return "es"; }
+  if (v.indexOf("en") === 0) { return "en"; }
+  return null;
+}
+
+function idiomaInicial() {
+  var parametro = null;
+  try {
+    parametro = normalizarIdioma(
+      new URLSearchParams(window.location.search).get("lang"));
+  } catch (e) {}
+  if (parametro) { return parametro; }
+  var guardado = null;
+  try { guardado = normalizarIdioma(window.localStorage.getItem("telezapp-idioma")); }
+  catch (e) {}
+  if (guardado) { return guardado; }
+  var doNavegador = navigator.languages || [navigator.language];
+  for (var i = 0; i < doNavegador.length; i++) {
+    var achado = normalizarIdioma(doNavegador[i]);
+    if (achado) { return achado; }
+  }
+  return "pt-BR";
+}
+
+Array.prototype.forEach.call(
+  document.querySelectorAll("#seletor-idioma button[data-idioma]"),
+  function (botao) {
+    botao.addEventListener("click", function () {
+      var idioma = botao.getAttribute("data-idioma");
+      aplicarIdioma(idioma);
+      try { window.localStorage.setItem("telezapp-idioma", idioma); } catch (e) {}
+      try {
+        var endereco = new URL(window.location.href);
+        endereco.searchParams.set("lang", idioma);
+        window.history.replaceState(null, "", endereco);
+      } catch (e) {}
+    });
+  });
+aplicarIdioma(idiomaInicial());
+
 // Copia a chave Pix. Sem acesso à área de transferência, mostra a chave no aviso.
 (function () {
   var botao = document.getElementById("botao-copiar-pix");
-  var aviso = document.getElementById("resultado-pix");
   var chave = document.getElementById("chave-pix").textContent;
   botao.addEventListener("click", function () {
-    function ok() { aviso.textContent = "Chave Pix copiada: " + chave; }
-    function falhou() { aviso.textContent = "Não foi possível copiar. A chave é " + chave; }
+    function ok() {
+      ultimaMensagemPix = { chaveTexto: "pixCopiada", valores: { chave: chave } };
+      mostrarMensagem("resultado-pix", ultimaMensagemPix);
+    }
+    function falhou() {
+      ultimaMensagemPix = { chaveTexto: "pixFalhou", valores: { chave: chave } };
+      mostrarMensagem("resultado-pix", ultimaMensagemPix);
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(chave).then(ok, falhou);
     } else { falhou(); }
@@ -178,7 +589,6 @@ footer { border-top: 1px solid var(--linha); margin-top: 3rem; padding: 1.5rem 0
 // resposta do GitHub, o botão leva à lista de versões.
 (function () {
   var botao = document.getElementById("botao-baixar");
-  var aviso = document.getElementById("versao");
   fetch("https://api.github.com/repos/reffehcsoibaf/TeleZapp/releases?per_page=15",
         { headers: { Accept: "application/vnd.github+json" } })
     .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
@@ -197,12 +607,13 @@ footer { border-top: 1px solid var(--linha); margin-top: 3rem; padding: 1.5rem 0
       var zip = (melhor.r.assets || []).filter(function (a) {
         return a.name === "TeleZapp.exe";
       })[0];
-      botao.textContent = "Baixar o instalador do TeleZapp " + melhor.v;
       botao.href = zip ? zip.browser_download_url : melhor.r.html_url;
-      aviso.textContent = "Versão mais recente: " + melhor.v +
-        (melhor.r.prerelease ? " (pré-lançamento)" : "") +
-        (zip ? ", " + Math.round(zip.size / 1048576) + " MB" : "") +
-        ". Para Windows 10 ou 11. Gratuito, sem anúncios.";
+      estadoVersao = {
+        versao: melhor.v,
+        pre: !!melhor.r.prerelease,
+        mb: zip ? Math.round(zip.size / 1048576) : null
+      };
+      mostrarVersao();
     })
     .catch(function () {});
 })();
@@ -213,9 +624,8 @@ footer { border-top: 1px solid var(--linha); margin-top: 3rem; padding: 1.5rem 0
   var form = document.getElementById("form-verificar");
   var entrada = document.getElementById("arquivo-verificar");
   var botao = document.getElementById("botao-verificar");
-  var saida = document.getElementById("resultado-verificar");
-  var NOMES = { "zip": "o TeleZapp.zip", "instalador": "o instalador",
-                "programa instalado": "o programa instalado" };
+  var NOMES = { "zip": "nomeZip", "instalador": "nomeInstalador",
+                "programa instalado": "nomePrograma" };
 
   function publicados() {
     return fetch("https://api.github.com/repos/reffehcsoibaf/TeleZapp/releases?per_page=100",
@@ -242,8 +652,9 @@ footer { border-top: 1px solid var(--linha); margin-top: 3rem; padding: 1.5rem 0
     }).join("");
   }
 
-  function mostrar(texto) {
-    saida.textContent = texto;
+  function mostrar(chaveTexto, valores) {
+    ultimaMensagemVerificar = { chaveTexto: chaveTexto, valores: valores };
+    mostrarMensagem("resultado-verificar", ultimaMensagemVerificar);
     botao.disabled = false;
   }
 
@@ -252,11 +663,12 @@ footer { border-top: 1px solid var(--linha); margin-top: 3rem; padding: 1.5rem 0
     var arquivo = entrada.files[0];
     if (!arquivo) { return; }
     if (!window.crypto || !crypto.subtle) {
-      mostrar("Este navegador não consegue fazer a conferência. Baixe o TeleZapp pelo botão desta página.");
+      mostrar("verificarSemCrypto");
       return;
     }
     botao.disabled = true;
-    saida.textContent = "Conferindo o arquivo, aguarde...";
+    ultimaMensagemVerificar = { chaveTexto: "verificando" };
+    mostrarMensagem("resultado-verificar", ultimaMensagemVerificar);
     arquivo.arrayBuffer()
       .then(function (dados) { return crypto.subtle.digest("SHA-256", dados); })
       .then(function (resumo) {
@@ -264,19 +676,20 @@ footer { border-top: 1px solid var(--linha); margin-top: 3rem; padding: 1.5rem 0
         return publicados().then(function (achados) {
           var a = achados[hash];
           if (a) {
-            mostrar("Arquivo oficial: é " + a.oque + " da versão " + a.versao +
-                    ", publicada em " + new Date(a.data).toLocaleDateString("pt-BR") + ".");
+            mostrar("arquivoOficial", {
+              oque: texto(a.oque),
+              versao: a.versao,
+              data: new Date(a.data).toLocaleDateString(LOCAIS[idiomaAtual])
+            });
           } else {
-            mostrar("Este arquivo não confere com nenhuma versão registrada. " +
-                    "Não o execute: baixe o TeleZapp pelo botão desta página.");
+            mostrar("arquivoNaoConfere");
           }
         }, function () {
-          mostrar("Não consegui consultar as versões publicadas no GitHub. " +
-                  "Tente de novo daqui a uma hora, ou baixe o TeleZapp pelo botão desta página.");
+          mostrar("verificarSemConsulta");
         });
       })
       .catch(function () {
-        mostrar("Não consegui ler este arquivo. Baixe o TeleZapp pelo botão desta página.");
+        mostrar("verificarSemLeitura");
       });
   });
 })();
