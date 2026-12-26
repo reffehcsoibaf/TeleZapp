@@ -75,7 +75,9 @@ from telezapp.midia import prioridade
 from telezapp.midia import velocidade as vel
 from telezapp.midia.gravador import (LONGA_PARA_CODIFICAR_NA_HORA, MICROFONE,
                                      SOM_E_MICROFONE, SOM_INTERNO,
-                                     ErroGravacao, Gravador, gravando_agora,
+                                     ErroGravacao, Gravador,
+                                     fim_do_bipe_gravando, gravando_agora,
+                                     iniciar_em_segundo_plano,
                                      parar_em_segundo_plano)
 from telezapp.interface.localizacao import DialogoLocalizacao
 from telezapp.provedores.base import APAGAR_PENDENTE
@@ -12428,8 +12430,16 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                 c = self.indice.get((conta_id, id_))
                 return c.data if c is not None else None
             return nm.ordenar(pessoas + grupos, ordem, data_de)
-        escolha = contatos.dialogo_nova_mensagem(self, contas, buscar,
-                                                 com_modo=True)
+        def lembrar(filtros):
+            self.cfg.set("nova_mensagem_conta", filtros["conta"])
+            self.cfg.set("nova_mensagem_mostrar", filtros["mostrar"])
+            self.cfg.set("nova_mensagem_ordem", filtros["ordem"])
+        escolha = contatos.dialogo_nova_mensagem(
+            self, contas, buscar, com_modo=True,
+            inicial={"conta": self.cfg.get("nova_mensagem_conta"),
+                     "mostrar": self.cfg.get("nova_mensagem_mostrar"),
+                     "ordem": self.cfg.get("nova_mensagem_ordem")},
+            ao_escolher=lembrar)
         if escolha is None:
             return
         conta_id, destino, pessoa = escolha
@@ -14855,16 +14865,20 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             self.fala.falar(tr("Nenhuma conta conectada publica status."),
                             interromper=True)
             return
-        dlg = DialogoPublicarStatus(self, contas, self._escolher_midia_status,
-                                    self.atalhos.efetivo("inserir_emoji"),
-                                    self.fala, self._gravar_voz_do_status,
-                                    self._escolher_mencoes_do_status)
+        dlg = DialogoPublicarStatus(
+            self, contas, self._escolher_midia_status,
+            self.atalhos.efetivo("inserir_emoji"), self.fala,
+            self._gravar_voz_do_status, self._escolher_mencoes_do_status,
+            conta_inicial=self.cfg.get("status_conta"),
+            publico_inicial=self.cfg.get("status_publico"))
         try:
             if dlg.ShowModal() != wx.ID_OK or dlg.resultado is None:
                 return
             r = dlg.resultado
         finally:
             dlg.Destroy()
+        self.cfg.set("status_conta", r["conta_id"])
+        self.cfg.set("status_publico", r["publico"])
         p = self.contas.provedor(r["conta_id"])
         if p is None:
             return
@@ -15334,6 +15348,9 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             self.fala.falar(tr("Já há uma gravação em andamento."),
                             interromper=True)
 
+    def _fim_do_bipe_gravando(self, origem):
+        return fim_do_bipe_gravando(origem, duracao_do_som("gravando"))
+
     def _gravar_rapido(self, origem):
         """O atalho de gravar: o primeiro aperto comeca a gravar e o
         seguinte para e ja envia a nota de voz, sem janela. Esc descarta.
@@ -15356,23 +15373,55 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         if self._destino_do_envio() is None:
             return
         g = self._novo_gravador(config.pasta_temporaria(), origem, 3600)
+        # a gravacao ja nasce com dona, ainda abrindo: a abertura do
+        # dispositivo roda em segundo plano, na hora e em paralelo com o
+        # bipe, e so o audio anterior ao fim do bipe e descartado (e so
+        # onde a captura inclui o som do computador; microfone puro
+        # grava desde o primeiro quadro).
+        # Esperar o bipe acabar antes de abrir (o desenho antigo, com a
+        # janela travada servindo de sinal) cortava o comeco de quem
+        # falava logo ao apertar. Apertar de novo, Esc ou fechar a
+        # janela dona enquanto abre descarta a abertura, sem fantasma.
+        est = {"gravador": g, "origem": origem, "chave": self.atual,
+               "destino": self._contexto_ativo, "abrindo": True}
+        self._gravacao_rapida = est
+        fim_do_bipe = self._fim_do_bipe_gravando(origem)
         bipe("gravando")
-        time.sleep(0.4)     # o bipe nao pode entrar na gravacao
-        try:
-            g.iniciar()
-        except ErroGravacao as e:
-            bipe("erro")
-            self.fala.falar(str(e), interromper=True)
+        iniciar_em_segundo_plano(
+            g, lambda erro: self._abertura_da_gravacao_rapida(est, erro),
+            descartar_ate=fim_do_bipe)
+
+    @seguro
+    def _abertura_da_gravacao_rapida(self, est, erro):
+        """A captura abriu (ou falhou) em segundo plano."""
+        g = est["gravador"]
+        if self._gravacao_rapida is not est:
+            # descartada enquanto abria: fecha a captura sem anunciar nada
+            if erro is None:
+                threading.Thread(target=g.cancelar, daemon=True,
+                                 name="descartar-gravacao").start()
             return
-        self._gravacao_rapida = {"gravador": g, "origem": origem,
-                                 "chave": self.atual,
-                                 "destino": self._contexto_ativo}
+        if erro is not None:
+            self._gravacao_rapida = None
+            self._limpar_contador_da_gravacao(est.get("destino"))
+            bipe("erro")
+            self.fala.falar(str(erro), interromper=True)
+            return
+        est["abrindo"] = False
+        if est.pop("pausar_ao_abrir", False):
+            g.pausar()
+            self._status_da_gravacao(tr("Gravação pausada"))
+            self._tick_titulo_gravacao()
+            self._timer_titulo_gravacao.Start(500)
+            self.fala.falar(tr("Gravação pausada em %s.") % formatar_tempo(
+                g.decorrido), interromper=True)
+            return
         self._status_da_gravacao(tr("Gravando..."))
         self._tick_titulo_gravacao()
         self._timer_titulo_gravacao.Start(500)
         # sem anuncio falado: o bipe de "gravando" ja avisa, e a fala poderia
         # entrar na gravacao do som do computador
-        if origem == SOM_E_MICROFONE and not g.microfone_disponivel:
+        if est["origem"] == SOM_E_MICROFONE and not g.microfone_disponivel:
             self.fala.falar(tr("Não achei um microfone: gravando só o som do "
                             "computador."), interromper=True)
 
@@ -15388,10 +15437,18 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             self._avisar_gravacao_em_outra_janela()
             return
         g = est["gravador"]
+        if est.get("abrindo"):
+            # ainda abrindo: a pausa vale assim que a captura comecar (e
+            # apertar de novo desfaz o pedido)
+            est["pausar_ao_abrir"] = not est.get("pausar_ao_abrir")
+            return
         if g.pausado:
+            # retoma na hora, em paralelo com o bipe: so o trecho ate o
+            # fim dele e descartado (e so com som do computador na
+            # captura), sem esperar e sem cortar a fala
+            fim_do_bipe = self._fim_do_bipe_gravando(est["origem"])
             bipe("gravando")
-            time.sleep(0.4)         # o bipe nao pode entrar na gravacao
-            g.continuar()
+            g.continuar(descartar_ate=fim_do_bipe)
             self._status_da_gravacao(tr("Gravando..."))
             self._tick_titulo_gravacao()
             self.fala.falar(tr("Gravando de novo."), interromper=True)
@@ -15448,7 +15505,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         est = self._gravacao_rapida
         if est is not None:
             g = est["gravador"]
-            tempo = (g.decorrido, bool(getattr(g, "pausado", False)))
+            tempo = (g.decorrido, bool(getattr(g, "pausado", False))
+                     or bool(est.get("pausar_ao_abrir")))
         else:
             dlg = getattr(self, "_dlg_gravacao", None)
             tempo = None
@@ -15490,6 +15548,14 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         # gravacao fantasma presa no titulo
         self._limpar_contador_da_gravacao(est.get("destino"))
         g = est["gravador"]
+        if est.get("abrindo"):
+            # ainda abrindo em segundo plano: nada foi gravado para enviar;
+            # quando a abertura terminar, a captura e fechada em silencio
+            # (ver _abertura_da_gravacao_rapida)
+            if not getattr(self, "_saindo", False):
+                bipe("erro")
+                self.fala.falar(tr("Gravação descartada."), interromper=True)
+            return
         if not enviar:
             g.cancelar()
             bipe("erro")
