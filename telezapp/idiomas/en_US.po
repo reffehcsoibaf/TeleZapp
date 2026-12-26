@@ -32,6 +32,12 @@ msgstr "Me&dia"
 msgid "&Exibir"
 msgstr "&View"
 
+msgid "Bac&kup"
+msgstr "Bac&kup"
+
+msgid "Backup"
+msgstr "Backup"
+
 msgid "&Ferramentas"
 msgstr "&Tools"
 
@@ -6676,8 +6682,8 @@ msgstr "WINDOW STRUCTURE\nWith no chat open, only the Chats list appears. Enter 
 msgid "OUTRAS TECLAS (estas não mudam)\nEnd: ir para o fim da lista (Home: para o início)\nControl Espaço (nas listas de conversas e de mensagens): ligar o modo de\nseleção e marcar o item em foco; depois, Espaço marca ou desmarca os outros,\na tecla Menu mostra as ações para todos os marcados e Esc desfaz tudo; os\natalhos de apagar, fixar, encaminhar e copiar também valem para todos os\nmarcados\nControl V na caixa de digitar: colar arquivos ou imagens copiados, que\nsão enviados com o Enter; o texto da caixa vira a legenda\nTab (na mensagem): vai aos botões de resposta e depois aos links, botões\nde endereço e pessoas mencionadas; Espaço ou Enter abre\nTecla Aplicativos ou Shift F10: menu da mensagem selecionada\n\n"
 msgstr "OTHER KEYS (these do not change)\nEnd: go to the end of the list (Home: to the beginning)\nControl Space (in the chat and message lists): turn on selection\nmode and check the focused item; then Space checks or unchecks the others,\nthe Menu key shows the actions for all checked items and Esc undoes everything; the\ndelete, pin, forward, and copy shortcuts also apply to all\nchecked items\nControl V in the message box: paste copied files or images, which\nare sent with Enter; the text in the box becomes the caption\nTab (in the message): goes to the reply buttons and then to links, address\nbuttons, and mentioned people; Space or Enter opens\nApplications key or Shift F10: menu for the selected message\n\n"
 
-msgid "NA LISTA DE CONVERSAS\nSetas: percorrem as conversas (cada uma é lida com o número de não lidas).\nEnter: abre a conversa e leva o foco para as mensagens: para o item \"Início\ndas mensagens não lidas\", se houver não lidas, ou para a última mensagem.\n\nNA LISTA DE MENSAGENS\nEsc: fecha a conversa e volta para a lista de conversas.\nEnter: numa mensagem com foto, vídeo, áudio, voz ou documento, abre a mídia\n(toca o áudio e o vídeo), mesmo com link na legenda. Numa mensagem só de\ntexto, abre o texto numa caixa somente leitura, com os botões Copiar texto e\nFechar (Esc também fecha). Alt Enter mostra os detalhes de qualquer mensagem.\nEsc cancela um download.\n\nNO LEITOR DE ÁUDIO E VÍDEO\nEspaço: tocar ou pausar. Seta para a direita e para a esquerda: avançar e\nvoltar 5 segundos (com Shift, 30). Home: voltar ao início. + e -: mais\nrápido e mais lento. Esc: fechar.\n\nNA CAIXA DE DIGITAÇÃO\nEnter e Control Enter: enviam (a tecla de enviar muda em Configurações,\nAtalhos; em Mensagens dá para o Enter só quebrar a linha). Shift Enter: nova\nlinha. Esc: cancela a\nresposta, se houver, esconde a caixa e volta para as mensagens.\nDepois do botão Enviar há três botões: Anexar e enviar arquivo, Gravar do\nmicrofone e Gravar som do computador. O texto da caixa vai como legenda do arquivo.\n\nMENU\nAperte Alt para abrir o Menu. Ele tem submenus (Novo, Ir para, Mensagens,\nConversas, Contatos, Chamadas, Mídias, Exibir, Ferramentas e Ajuda): use a seta\npara a direita para entrar e a seta para a esquerda para voltar. F1 abre o guia de uso completo.\n\nEXIBIÇÃO\nEscolha como cada mensagem é lida (autor e hora primeiro, conteúdo primeiro\nou autor só quando muda) e ligue ou desligue o som e a fala das mensagens\nnovas.\n"
-msgstr "IN THE CHAT LIST\nArrow keys: move through the chats (each one is read with the number of unread messages).\nEnter: opens the chat and moves focus to the messages: to the \"Start of\nunread messages\" item, if there are unread messages, or to the last message.\n\nIN THE MESSAGE LIST\nEsc: closes the chat and returns to the chat list.\nEnter: on a message with a photo, video, audio, voice, or document, opens the media\n(plays the audio and video), even if there is a link in the caption. On a text-only\nmessage, opens the text in a read-only box, with the Copy text and\nClose buttons (Esc also closes). Alt Enter shows the details of any message.\nEsc cancels a download.\n\nIN THE AUDIO AND VIDEO PLAYER\nSpace: play or pause. Right and Left arrows: skip forward and\nback 5 seconds (with Shift, 30). Home: go back to the start. + and -: faster\nand slower. Esc: close.\n\nIN THE MESSAGE BOX\nEnter and Control Enter: send (the send key can be changed in Settings,\nShortcuts; in Messages, Enter can be set to only break the line). Shift Enter: new\nline. Esc: cancels the\nreply, if any, hides the box, and returns to the messages.\nAfter the Send button there are three buttons: Attach and send file, Record from the\nmicrophone, and Record computer sound. The text in the box goes as the file caption.\n\nMENU\nPress Alt to open the Menu. It has submenus (New, Go to, Messages,\nChats, Contacts, Calls, Media, View, Tools, and Help): use the Right arrow\nto enter and the Left arrow to go back. F1 opens the full user guide.\n\nDISPLAY\nChoose how each message is read (sender and time first, content first,\nor sender only when it changes) and turn the sound and speech for new messages\non or off.\n"
+msgid "NA LISTA DE CONVERSAS\nSetas: percorrem as conversas (cada uma é lida com o número de não lidas).\nEnter: abre a conversa e leva o foco para as mensagens: para o item \"Início\ndas mensagens não lidas\", se houver não lidas, ou para a última mensagem.\n\nNA LISTA DE MENSAGENS\nEsc: fecha a conversa e volta para a lista de conversas.\nEnter: numa mensagem com foto, vídeo, áudio, voz ou documento, abre a mídia\n(toca o áudio e o vídeo), mesmo com link na legenda. Numa mensagem só de\ntexto, abre o texto numa caixa somente leitura, com os botões Copiar texto e\nFechar (Esc também fecha). Alt Enter mostra os detalhes de qualquer mensagem.\nEsc cancela um download.\n\nNO LEITOR DE ÁUDIO E VÍDEO\nEspaço: tocar ou pausar. Seta para a direita e para a esquerda: avançar e\nvoltar 5 segundos (com Shift, 30). Home: voltar ao início. + e -: mais\nrápido e mais lento. Esc: fechar.\n\nNA CAIXA DE DIGITAÇÃO\nEnter e Control Enter: enviam (a tecla de enviar muda em Configurações,\nAtalhos; em Mensagens dá para o Enter só quebrar a linha). Shift Enter: nova\nlinha. Esc: cancela a\nresposta, se houver, esconde a caixa e volta para as mensagens.\nDepois do botão Enviar há três botões: Anexar e enviar arquivo, Gravar do\nmicrofone e Gravar som do computador. O texto da caixa vai como legenda do arquivo.\n\nMENU\nAperte Alt para abrir o Menu. Ele tem submenus (Novo, Ir para, Mensagens,\nConversas, Contatos, Chamadas, Mídias, Exibir, Backup, Ferramentas e Ajuda): use a seta\npara a direita para entrar e a seta para a esquerda para voltar. F1 abre o guia de uso completo.\n\nEXIBIÇÃO\nEscolha como cada mensagem é lida (autor e hora primeiro, conteúdo primeiro\nou autor só quando muda) e ligue ou desligue o som e a fala das mensagens\nnovas.\n"
+msgstr "IN THE CHAT LIST\nArrow keys: move through the chats (each one is read with the number of unread messages).\nEnter: opens the chat and moves focus to the messages: to the \"Start of\nunread messages\" item, if there are unread messages, or to the last message.\n\nIN THE MESSAGE LIST\nEsc: closes the chat and returns to the chat list.\nEnter: on a message with a photo, video, audio, voice, or document, opens the media\n(plays the audio and video), even if there is a link in the caption. On a text-only\nmessage, opens the text in a read-only box, with the Copy text and\nClose buttons (Esc also closes). Alt Enter shows the details of any message.\nEsc cancels a download.\n\nIN THE AUDIO AND VIDEO PLAYER\nSpace: play or pause. Right and Left arrows: skip forward and\nback 5 seconds (with Shift, 30). Home: go back to the start. + and -: faster\nand slower. Esc: close.\n\nIN THE MESSAGE BOX\nEnter and Control Enter: send (the send key can be changed in Settings,\nShortcuts; in Messages, Enter can be set to only break the line). Shift Enter: new\nline. Esc: cancels the\nreply, if any, hides the box, and returns to the messages.\nAfter the Send button there are three buttons: Attach and send file, Record from the\nmicrophone, and Record computer sound. The text in the box goes as the file caption.\n\nMENU\nPress Alt to open the Menu. It has submenus (New, Go to, Messages,\nChats, Contacts, Calls, Media, View, Backup, Tools, and Help): use the Right arrow\nto enter and the Left arrow to go back. F1 opens the full user guide.\n\nDISPLAY\nChoose how each message is read (sender and time first, content first,\nor sender only when it changes) and turn the sound and speech for new messages\non or off.\n"
 
 msgid "Quer ajudar a melhorar o TeleZapp compartilhando informações de uso com o desenvolvedor? É opcional.\n\nO que é enviado, no máximo uma vez por dia: a versão do programa e do Windows, o leitor de tela, quantas contas de cada serviço, uma faixa da quantidade de conversas, os recursos experimentais ligados, o tempo que o programa levou para abrir e para atualizar as conversas, e o nome e o tempo das ações que demoraram ou deram erro, e quantas vezes a janela ficou sem responder por mais de 0,2 s (só a contagem e o pior tempo). Também vão dados técnicos: quedas de conexão e a causa, quantos avisos e erros o registro teve (só a contagem por módulo), se o banco de conversas estava inteiro ao abrir e a faixa do tamanho dele, se a vez anterior terminou sem fechar e as versões do Python e das bibliotecas. Também vai uma amostra, de até 10 por dia, das chamadas que você fez ou recebeu: se foi voz, vídeo ou grupo, como terminou, quanto demorou, o codec, a plataforma e a versão do WhatsApp de quem ligou. Serve para achar o que fica lento ou falha em outros computadores.\n\nO que nunca é enviado: mensagens, nomes, telefones, ids de conversa e de chamada, arquivos, textos de erro e registros (logs). O identificador é sorteado e não tem ligação com suas contas.\n\nEnquanto você não decidir, nada é enviado. Esc deixa para depois: a pergunta volta numa versão futura. Não compartilhar encerra o assunto. Dá para mudar quando quiser em Configurações, Avançado, Compartilhar informações de uso. Em Ajuda, Ver o que o compartilhamento de uso envia, você vê o texto exato."
 msgstr "Would you like to help improve TeleZapp by sharing usage information with the developer? It is optional.\n\nWhat is sent, at most once a day: the program and Windows versions, the screen reader, how many accounts of each service, a range for the number of chats, the experimental features turned on, how long the program took to open and to update the chats, and the name and duration of actions that were slow or had errors, and how many times the window stopped responding for more than 0.2 s (only the count and the worst time). Technical data is also sent: connection drops and their cause, how many warnings and errors the log had (only the count per module), whether the chat database was intact on opening and a range for its size, whether the previous run ended without closing, and the Python and library versions. A sample is also sent, up to 10 per day, of the calls you made or received: whether it was voice, video, or group, how it ended, how long it lasted, the codec, the platform, and the WhatsApp version of the caller. This helps find what is slow or fails on other computers.\n\nWhat is never sent: messages, names, phone numbers, chat and call IDs, files, error texts, and logs. The identifier is randomly generated and has no connection to your accounts.\n\nUntil you decide, nothing is sent. Esc leaves it for later: the question comes back in a future version. Not sharing ends the matter. You can change this whenever you want in Settings, Advanced, Share usage information. In Help, See what usage sharing sends, you can see the exact text."
@@ -14551,3 +14557,333 @@ msgstr "Open &GitHub Sponsors"
 
 msgid "Não consegui abrir o navegador. O endereço é %s"
 msgstr "I couldn't open the browser. The address is %s"
+
+msgid "P&ular por tipo de mensagem"
+msgstr "&Jump by message type"
+
+msgid "Próxima &voz não ouvida"
+msgstr "Next unplayed &voice message"
+
+msgid "Voz não ouvida anterior"
+msgstr "Previous unplayed voice message"
+
+msgid "Próxima &foto, vídeo ou figurinha"
+msgstr "Next &photo, video or sticker"
+
+msgid "Foto, vídeo ou figurinha anterior"
+msgstr "Previous photo, video or sticker"
+
+msgid "Próximo &documento"
+msgstr "Next &document"
+
+msgid "Documento anterior"
+msgstr "Previous document"
+
+msgid "Próxima &enquete"
+msgstr "Next p&oll"
+
+msgid "Enquete anterior"
+msgstr "Previous poll"
+
+msgid "Próximo &link"
+msgstr "Next &link"
+
+msgid "Link anterior"
+msgstr "Previous link"
+
+msgid "Voz não ouvida"
+msgstr "Unplayed voice message"
+
+msgid "Nenhuma voz não ouvida depois desta mensagem."
+msgstr "No unplayed voice message after this one."
+
+msgid "Nenhuma voz não ouvida antes desta mensagem."
+msgstr "No unplayed voice message before this one."
+
+msgid "Foto, vídeo ou figurinha"
+msgstr "Photo, video or sticker"
+
+msgid "Nenhuma foto, vídeo ou figurinha depois desta mensagem."
+msgstr "No photo, video or sticker after this message."
+
+msgid "Nenhuma foto, vídeo ou figurinha antes desta mensagem."
+msgstr "No photo, video or sticker before this message."
+
+msgid "Nenhum documento depois desta mensagem."
+msgstr "No document after this message."
+
+msgid "Nenhum documento antes desta mensagem."
+msgstr "No document before this message."
+
+msgid "Nenhuma enquete depois desta mensagem."
+msgstr "No poll after this message."
+
+msgid "Nenhuma enquete antes desta mensagem."
+msgstr "No poll before this message."
+
+msgid "Nenhum link depois desta mensagem."
+msgstr "No link after this message."
+
+msgid "Nenhum link antes desta mensagem."
+msgstr "No link before this message."
+
+msgid "%s: %d de %d"
+msgstr "%s: %d of %d"
+
+msgid "\n\nO TeleZapp não mostra este tipo de arquivo dentro do app. O botão Abrir com o programa do Windows usa o programa que o Windows tem para ele; o arquivo continua guardado onde está."
+msgstr "\n\nTeleZapp doesn't show this type of file inside the app. The Open with the Windows program button uses the program Windows has for it; the file stays where it is."
+
+msgid "Não guardar duas cópias da mídia salva"
+msgstr "Don't keep two copies of saved media"
+
+msgid "Marcada, depois de salvar uma foto, áudio, vídeo ou documento num arquivo, o TeleZapp passa a usar esse arquivo e apaga a cópia da pasta de dados. Se você mover ou apagar o arquivo, ele baixa de novo, se o serviço ainda tiver a mídia. O TeleZapp nunca apaga os arquivos que você salvou."
+msgstr "When checked, after you save a photo, audio, video or document to a file, TeleZapp uses that file and deletes the copy in the data folder. If you move or delete the file, it downloads it again, if the service still has the media. TeleZapp never deletes the files you saved."
+
+msgid "Lendo o arquivo..."
+msgstr "Reading the file..."
+
+msgid "Comparando com as mensagens guardadas..."
+msgstr "Comparing with the saved messages..."
+
+msgid "Conversa de destino: %s.\nMensagens novas: %d.\nJá estavam guardadas: %d.\nArquivos no pacote: %d.\n\nAs mensagens já guardadas não mudam, e a importação pode ser desfeita. Importar?"
+msgstr "Destination chat: %s.\nNew messages: %d.\nAlready saved: %d.\nFiles in the package: %d.\n\nMessages already saved don't change, and the import can be undone. Import?"
+
+msgid "Importação concluída: %d mensagens e %d arquivos."
+msgstr "Import finished: %d messages and %d files."
+
+msgid "Ainda estou importando. Aguarde o aviso."
+msgstr "Still importing. Wait for the notice."
+
+msgid "Nenhum: não escrevi nesta conversa"
+msgstr "None: I didn't write in this chat"
+
+msgid "Qual destes nomes é o seu no arquivo?"
+msgstr "Which of these names is yours in the file?"
+
+msgid "Importar conversa"
+msgstr "Import chat"
+
+msgid "Todas as mensagens do arquivo já estão nesta conversa. Nada foi importado."
+msgstr "All the messages in the file are already in this chat. Nothing was imported."
+
+msgid "Esta conversa não tem importação para desfazer."
+msgstr "This chat has no import to undo."
+
+msgid "Desfazer importação"
+msgstr "Undo import"
+
+msgid "Conversa exportada de %s"
+msgstr "Exported chat of %s"
+
+msgid "Conversa exportada (*.zip;*.txt)|*.zip;*.txt"
+msgstr "Exported chat (*.zip;*.txt)|*.zip;*.txt"
+
+msgid "Arquivos que não consegui copiar: %d."
+msgstr "Files I couldn't copy: %d."
+
+msgid "Arquivos que não estão no backup: %d."
+msgstr "Files that are not in the backup: %d."
+
+msgid "Arquivos que não puderam ser copiados: %d."
+msgstr "Files that could not be copied: %d."
+
+msgid "Tirar o que a última importação pôs na conversa com %s?"
+msgstr "Remove what the last import added to the chat with %s?"
+
+msgid "Importação desfeita: %d mensagens retiradas."
+msgstr "Import undone: %d messages removed."
+
+msgid "Não consegui importar: %s"
+msgstr "I couldn't import: %s"
+
+msgid "Importar conversa exportada do &WhatsApp..."
+msgstr "Import chat exported from &WhatsApp..."
+
+msgid "Desfazer a última importação..."
+msgstr "Undo the last import..."
+
+msgid "Esta mensagem veio de uma conversa importada: o WhatsApp não a conhece."
+msgstr "This message came from an imported chat: WhatsApp doesn't know it."
+
+msgid "Importar conversa exportada do WhatsApp..."
+msgstr "Import chat exported from WhatsApp..."
+
+msgid " Ela foi importada: some só daqui."
+msgstr " It was imported: it is removed only from here."
+
+msgid "O arquivo não parece uma conversa exportada pelo WhatsApp."
+msgstr "The file doesn't look like a chat exported by WhatsApp."
+
+msgid "O arquivo .zip está danificado."
+msgstr "The .zip file is damaged."
+
+msgid "Não consegui ler o arquivo."
+msgstr "I couldn't read the file."
+
+msgid "Falta espaço no disco para importar esta conversa."
+msgstr "There isn't enough disk space to import this chat."
+
+msgid "Esta mensagem veio de uma conversa importada sem este arquivo."
+msgstr "This message came from a chat imported without this file."
+
+msgid "Em qual conta?"
+msgstr "In which account?"
+
+msgid "Procurando backups do iPhone..."
+msgstr "Looking for iPhone backups..."
+
+msgid "Abrindo o backup. Isso pode levar alguns minutos."
+msgstr "Opening the backup. This may take a few minutes."
+
+msgid "O que importar?"
+msgstr "What do you want to import?"
+
+msgid "Copiar também as fotos, vídeos, áudios, documentos e figurinhas?"
+msgstr "Also copy photos, videos, audio, documents and stickers?"
+
+msgid "Backup do iPhone"
+msgstr "iPhone backup"
+
+msgid "Mensagens novas: %d.\nJá estavam guardadas: %d.\nConversas novas: %d.\nArquivos no backup: %d.\n\nAs mensagens já guardadas não mudam, e a importação pode ser desfeita. Importar?"
+msgstr "New messages: %d.\nAlready saved: %d.\nNew chats: %d.\nFiles in the backup: %d.\n\nMessages already saved don't change, and the import can be undone. Import?"
+
+msgid "Desfazendo. Aviso quando terminar."
+msgstr "Undoing. I'll tell you when it's done."
+
+msgid "Não há conta do WhatsApp."
+msgstr "There is no WhatsApp account."
+
+msgid "com senha"
+msgstr "password protected"
+
+msgid "Escolher a pasta de um backup..."
+msgstr "Choose a backup folder..."
+
+msgid "Qual backup?"
+msgstr "Which backup?"
+
+msgid "Não achei backups neste computador."
+msgstr "I found no backups on this computer."
+
+msgid "Este backup não tem conversas do WhatsApp."
+msgstr "This backup has no WhatsApp chats."
+
+msgid "Tudo o que foi escolhido já está no TeleZapp. Nada foi importado."
+msgstr "Everything you chose is already in TeleZapp. Nothing was imported."
+
+msgid "Não há importação do iPhone para desfazer."
+msgstr "There is no iPhone import to undo."
+
+msgid "Tirar tudo o que a última importação do iPhone trouxe?"
+msgstr "Remove everything the last iPhone import brought?"
+
+msgid "Pasta do backup do iPhone"
+msgstr "iPhone backup folder"
+
+msgid "Senha do backup (a mesma do iTunes ou do app Dispositivos Apple). Ela não é guardada."
+msgstr "Backup password (the one from iTunes or the Apple Devices app). It isn't stored."
+
+msgid "Todas as conversas (%d)"
+msgstr "All chats (%d)"
+
+msgid "Só as conversas com pessoas (%d)"
+msgstr "Only chats with people (%d)"
+
+msgid "Só os grupos (%d)"
+msgstr "Only groups (%d)"
+
+msgid "%s, %d mensagens"
+msgstr "%s, %d messages"
+
+msgid "Importar backup do iPhone..."
+msgstr "Import iPhone backup..."
+
+msgid "Desfazer a importação do iPhone..."
+msgstr "Undo the iPhone import..."
+
+msgid "Este backup é protegido por senha."
+msgstr "This backup is password protected."
+
+msgid "A senha do backup não confere."
+msgstr "The backup password doesn't match."
+
+msgid "Não achei o WhatsApp nesta pasta de backup."
+msgstr "I didn't find WhatsApp in this backup folder."
+
+msgid "Não consegui ler o backup: ele parece incompleto ou danificado."
+msgstr "I couldn't read the backup: it seems incomplete or damaged."
+
+msgid "Este backup não traz as conversas do WhatsApp em um formato que dê para ler."
+msgstr "This backup doesn't contain WhatsApp chats in a readable format."
+
+msgid "Este iPhone tem mais de um WhatsApp. Importar de qual?"
+msgstr "This iPhone has more than one WhatsApp. Import from which one?"
+
+msgid "Gravando as mensagens..."
+msgstr "Saving the messages..."
+
+msgid "Copiando os arquivos..."
+msgstr "Copying the files..."
+
+msgid "Procurando os arquivos no backup..."
+msgstr "Looking for the files in the backup..."
+
+msgid "%s %d de %d."
+msgstr "%s %d of %d."
+
+msgid "Ainda trabalhando. %s"
+msgstr "Still working. %s"
+
+msgid "Abra uma conversa ou um grupo do WhatsApp e acione de novo."
+msgstr "Open a WhatsApp chat or group and run the command again."
+
+msgid "Só conversas e grupos do WhatsApp podem receber uma conversa exportada. A conversa atual é %s. Abra uma do WhatsApp e acione de novo."
+msgstr "Only WhatsApp chats and groups can receive an exported chat. The current chat is %s. Open a WhatsApp one and run the command again."
+
+msgid "A importação vai para a conversa com %s. Para usar outra, cancele, abra a outra conversa e acione de novo."
+msgstr "The import goes into the chat with %s. To use another one, cancel, open the other chat and run the command again."
+
+msgid "Backup do Android"
+msgstr "Android backup"
+
+msgid "Esta pasta tem mais de um WhatsApp. Importar de qual?"
+msgstr "This folder has more than one WhatsApp. Import from which one?"
+
+msgid "Não há importação do Android para desfazer."
+msgstr "There is no Android import to undo."
+
+msgid "Tirar tudo o que a última importação do Android trouxe?"
+msgstr "Remove everything the last Android import brought?"
+
+msgid "Antes, no celular: no WhatsApp, em Configurações, Conversas, Backup de conversas, ative o backup criptografado de ponta a ponta com a chave de 64 dígitos e faça um backup. Depois copie a pasta WhatsApp do celular para o computador. A seguir, escolha essa pasta."
+msgstr "First, on the phone: in WhatsApp, under Settings, Chats, Chat backup, turn on end-to-end encrypted backup with the 64-digit key and make a backup. Then copy the phone's WhatsApp folder to the computer. Next, choose that folder."
+
+msgid "Pasta do WhatsApp copiada do Android"
+msgstr "WhatsApp folder copied from Android"
+
+msgid "Chave de 64 dígitos do backup (pode colar; os espaços não importam). Ela não é guardada."
+msgstr "The backup's 64-digit key (you can paste it; spaces don't matter). It is not saved."
+
+msgid "A chave precisa ter 64 caracteres, de 0 a 9 e de a até f. A digitada tem %d."
+msgstr "The key must have 64 characters, from 0 to 9 and a to f. The one typed has %d."
+
+msgid "A pasta escolhida não tem a pasta Media: só as mensagens serão importadas."
+msgstr "The chosen folder has no Media folder: only the messages will be imported."
+
+msgid "A chave não confere com este backup."
+msgstr "The key doesn't match this backup."
+
+msgid "Não achei o arquivo msgstore.db.crypt15 nesta pasta. Se ela só tem arquivos .crypt14 ou .crypt12, ative no celular o backup com a chave de 64 dígitos e faça outro backup."
+msgstr "I didn't find the msgstore.db.crypt15 file in this folder. If it only has .crypt14 or .crypt12 files, turn on backup with the 64-digit key on the phone and make another backup."
+
+msgid "O formato deste backup não é reconhecido."
+msgstr "The format of this backup is not recognized."
+
+msgid "Importar backup do Android (experimental)..."
+msgstr "Import Android backup (experimental)..."
+
+msgid "Recurso experimental: ainda não foi testado com o backup de um celular de verdade. Se algo sair errado, use Desfazer a importação do Android. O backup só existe no celular principal, o que tem o número."
+msgstr "Experimental feature: it has not been tested with a backup from a real phone yet. If something goes wrong, use Undo the Android import. The backup only exists on the primary phone, the one with the number."
+
+msgid "Desfazer a importação do Android..."
+msgstr "Undo the Android import..."

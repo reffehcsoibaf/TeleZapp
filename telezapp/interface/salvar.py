@@ -1,11 +1,45 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Fábio Scheffer Moraes
 """Onde gravar um arquivo: direto na pasta das configuracoes ou pela janela."""
+import contextlib
+
 import wx
 
 from telezapp.nucleo import pasta_salvar
 
 _cfg = None
+_ao_salvar = None
+_adiados = None      # midia aberta num leitor: o arquivo dela ainda em uso
+
+
+def definir_ao_salvar(funcao):
+    """funcao(msg, origem, destino), depois de salvar a copia de uma midia."""
+    global _ao_salvar
+    _ao_salvar = funcao
+
+
+def salvou(msg, origem, destino):
+    if _adiados is not None:
+        _adiados.append((msg, origem, destino))
+    elif _ao_salvar is not None:
+        _ao_salvar(msg, origem, destino)
+
+
+@contextlib.contextmanager
+def depois_de_fechar():
+    """Enquanto um leitor de midia esta aberto, o que se salva nele so e
+    tratado quando fecha: o leitor ainda usa o arquivo."""
+    global _adiados
+    if _adiados is not None:
+        yield
+        return
+    _adiados = []
+    try:
+        yield
+    finally:
+        pendentes, _adiados = _adiados, None
+        for pendente in pendentes:
+            salvou(*pendente)
 
 
 def definir_cfg(cfg):

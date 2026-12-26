@@ -66,7 +66,7 @@ def selecionar(banco, filtros, agora=None):
             minimo) if tuple(linha[:3]) not in favoritas]
         for conta, conversa, mensagem, *_ in sel.itens:
             reg = banco.midia(conta, conversa, mensagem)
-            if reg:
+            if reg and not banco.e_copia_salva(conta, reg[0]):
                 sel.bytes += _tamanho(*reg)
         return sel
     for linha in banco.todas_midias():
@@ -81,6 +81,8 @@ def selecionar(banco, filtros, agora=None):
             continue
         if corte is not None and data > corte:
             continue
+        if banco.e_copia_salva(conta, caminho):
+            continue            # e da pessoa: nao ocupa a pasta de dados
         real = _tamanho(caminho, tam)
         if minimo and real <= minimo:
             continue
@@ -89,9 +91,14 @@ def selecionar(banco, filtros, agora=None):
     return sel
 
 
-def _apagar_arquivo(caminho):
-    if os.path.isfile(caminho):
-        os.remove(caminho)
+def _apagar_arquivo(banco, conta_id, caminho):
+    """Apaga a midia guardada e devolve os bytes liberados. O arquivo que a
+    pessoa salvou fica onde esta."""
+    if not os.path.isfile(caminho) or banco.e_copia_salva(conta_id, caminho):
+        return 0
+    tamanho = os.path.getsize(caminho)
+    os.remove(caminho)
+    return tamanho
 
 
 def apagar(banco, selecao):
@@ -104,9 +111,7 @@ def apagar(banco, selecao):
             reg = banco.midia(conta, conversa, mensagem)
             if reg:
                 try:
-                    real = _tamanho(*reg)
-                    _apagar_arquivo(reg[0])
-                    liberados += real
+                    liberados += _apagar_arquivo(banco, conta, reg[0])
                 except OSError:
                     falhas += 1       # em uso: a mensagem fica
                     continue
@@ -118,12 +123,10 @@ def apagar(banco, selecao):
     feitas = []
     for conta, conversa, mensagem, _, caminho, tam, _d in selecao.itens:
         try:
-            real = _tamanho(caminho, tam)
-            _apagar_arquivo(caminho)
+            liberados += _apagar_arquivo(banco, conta, caminho)
         except OSError:
             falhas += 1
             continue
-        liberados += real
         banco.esquecer_midia(conta, conversa, mensagem)
         feitas.append((conta, conversa, mensagem))
     banco.apagar_fichas(feitas)
@@ -150,8 +153,7 @@ def apagar_mensagem(banco, conta_id, conversa_id, mensagem_id):
     reg = banco.midia(conta_id, conversa_id, mensagem_id)
     if reg:
         try:
-            liberados = _tamanho(*reg)
-            _apagar_arquivo(reg[0])
+            liberados = _apagar_arquivo(banco, conta_id, reg[0])
         except OSError:
             liberados = 0
     chave = [(conta_id, conversa_id, mensagem_id)]
@@ -170,8 +172,7 @@ def apagar_mensagens(banco, chaves):
         reg = banco.midia(*chave)
         if reg:
             try:
-                liberados += _tamanho(*reg)
-                _apagar_arquivo(reg[0])
+                liberados += _apagar_arquivo(banco, chave[0], reg[0])
             except OSError:
                 pass
     if chaves:
@@ -188,8 +189,7 @@ def apagar_midia_da_mensagem(banco, conta_id, conversa_id, mensagem_id):
         return 0
     liberados = 0
     try:
-        liberados = _tamanho(*reg)
-        _apagar_arquivo(reg[0])
+        liberados = _apagar_arquivo(banco, conta_id, reg[0])
     except OSError:
         return 0
     banco.esquecer_midia(conta_id, conversa_id, mensagem_id)
@@ -200,8 +200,8 @@ def resumo_de_espaco(banco, n_conversas):
     """Texto do espaco usado: conversas, mensagens de texto, midias baixadas
     (quantas e quanto ocupam) e o mesmo por tipo, como na limpeza."""
     por_tipo = {}                  # tipo -> [quantidade, bytes]
-    for _, _, _, tipo, caminho, tamanho, _ in banco.todas_midias():
-        if not os.path.isfile(caminho):
+    for conta, _, _, tipo, caminho, tamanho, _ in banco.todas_midias():
+        if not os.path.isfile(caminho) or banco.e_copia_salva(conta, caminho):
             continue
         item = por_tipo.setdefault(tipo, [0, 0])
         item[0] += 1

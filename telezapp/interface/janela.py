@@ -39,6 +39,8 @@ from telezapp.nucleo import agendamento as ag_nucleo
 from telezapp.nucleo import copia_oficial, localizacao, saude_dados, silenciados
 from telezapp.nucleo import links_externos, links_recebidos, resumo_midias
 from telezapp.nucleo import uso
+from telezapp.nucleo import midias as nucleo_midias
+from telezapp.nucleo import saltos
 from telezapp.nucleo import uso_chamadas
 from telezapp.nucleo import ritmo_de_envio as ritmo
 from telezapp.nucleo.links_externos import motivo_de_nao_achar
@@ -112,6 +114,10 @@ from telezapp.nucleo import encaminhar as enc
 from telezapp.nucleo import publicar_status as ps_nucleo
 from telezapp.nucleo import eventos as ev
 from telezapp.nucleo import exportar
+from telezapp.interface.aviso_menu import AvisoDoMenu
+from telezapp.interface import importar as ui_importar
+from telezapp.interface import importar_android as ui_android
+from telezapp.interface import importar_iphone as ui_iphone
 from telezapp.nucleo import instalacao
 from telezapp.nucleo import limpeza
 from telezapp.nucleo import modelos as m
@@ -259,7 +265,7 @@ microfone e Gravar som do computador. O texto da caixa vai como legenda do arqui
 
 MENU
 Aperte Alt para abrir o Menu. Ele tem submenus (Novo, Ir para, Mensagens,
-Conversas, Contatos, Chamadas, Mídias, Exibir, Ferramentas e Ajuda): use a seta
+Conversas, Contatos, Chamadas, Mídias, Exibir, Backup, Ferramentas e Ajuda): use a seta
 para a direita para entrar e a seta para a esquerda para voltar. F1 abre o guia de uso completo.
 
 EXIBIÇÃO
@@ -735,6 +741,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         m.definir_meu_nome(cfg.get("como_me_chamar"))
         m.definir_ocultar_telefone(cfg.get("ocultar_telefone_sem_nome"))
         ui_salvar.definir_cfg(cfg)
+        ui_salvar.definir_ao_salvar(self._depois_de_salvar_midia)
         self.banco = banco
         self.contas = None            # definido por quem cria a janela
         self.midias = None            # gerente de downloads (idem)
@@ -818,6 +825,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self._itens_msgs = []         # texto de cada item da lista
         self.alvo_inicial = None      # ponto guardado da conversa aberta
         self.volta_para = []          # ids de onde a pessoa pulou (Esc volta)
+        self._ultimo_salto = None     # destino do ultimo salto por tipo
         self.carga_inicial = False
         self.aguardando_foco = False  # esperando o servico para dar o foco
         self.mapa = [None]            # por item da lista: msg id, MARCADOR...
@@ -834,7 +842,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         limites_ia.carregar(
             self.cfg.get("ia_limites_aprendidos"),
             lambda d: wx.CallAfter(self.cfg.set, "ia_limites_aprendidos", d))
-        self._ocultas = []        # [(nome, janela)] escondidas pela pessoa
+        self._janelas_ocultas = []  # [(nome, janela)] escondidas pela pessoa
         self._ia_pendentes = {}   # chave da mensagem -> esperando o download
         self._bme_pendentes = {}  # idem, para o Be My Eyes
         self._copia_pendente = {}  # chave -> mensagem a copiar ao baixar
@@ -984,6 +992,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
     def _criar_menus(self):
         barra = wx.MenuBar()
         self.itens = {}
+        self._avisos_do_menu = AvisoDoMenu(self)
 
         def item(menu, chave, rotulo, tipo="normal"):
             # o atalho do rotulo e o padrao; o que vale (e aparece) e posto
@@ -1007,7 +1016,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         # Menu vertical: uma unica entrada na barra, aberta pelo Alt, com as
         # secoes como submenus (seta para a direita), na ordem: Novo, Ir para,
         # Mensagens, Conversas, Busca, Contatos, Chamadas, Midias, Exibir,
-        # Ferramentas e Ajuda. E um menu nativo: o NVDA le como qualquer outro.
+        # Backup, Ferramentas e Ajuda. E um menu nativo: o NVDA le como qualquer outro.
         raiz = wx.Menu()
 
         m_novo = wx.Menu()
@@ -1047,6 +1056,20 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
              tr("Próxima menção ou res&posta a mim"))
         item(m_ir, "ir_citacao_anterior",
              tr("Menção ou resposta a mim an&terior"))
+        m_pular = wx.Menu()
+        for tipo, tecla, depois, antes in (
+                ("voz", "F5", tr("Próxima &voz não ouvida"),
+                 tr("Voz não ouvida anterior")),
+                ("midia", "F6", tr("Próxima &foto, vídeo ou figurinha"),
+                 tr("Foto, vídeo ou figurinha anterior")),
+                ("documento", "F7", tr("Próximo &documento"),
+                 tr("Documento anterior")),
+                ("enquete", "F8", tr("Próxima &enquete"),
+                 tr("Enquete anterior")),
+                ("link", "F9", tr("Próximo &link"), tr("Link anterior"))):
+            item(m_pular, "pular_" + tipo, depois + "\tAlt+" + tecla)
+            item(m_pular, "voltar_" + tipo, antes + "\tAlt+Shift+" + tecla)
+        m_ir.AppendSubMenu(m_pular, tr("P&ular por tipo de mensagem"))
         item(m_ir, "ir_navegador", tr("Ir para o &navegador interno"))
         item(m_ir, "mostrar_oculta",
              tr("Mostrar a janela &oculta\tCtrl+Shift+O"))
@@ -1189,8 +1212,9 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         for valor, nome in next(o for o in config.OPCOES
                                 if o.chave == "midias_baixar").escolhas:
             it = item(m_baixar, "baixar_" + valor, nome, "radio")
-            self.Bind(wx.EVT_MENU,
-                      lambda e, v=valor: self._mudar_baixar(v), it)
+            self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
+                lambda e, v=valor: self._mudar_baixar(v),
+                "baixar_" + valor), it)
         m_mid.AppendSubMenu(m_baixar, tr("&Quando baixar as mídias"))
         m_mid.AppendSeparator()
         item(m_mid, "anexar", tr("&Anexar e enviar arquivo como "
@@ -1298,13 +1322,26 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         m_aj.AppendSubMenu(m_dep, tr("&Depurar"))
         item(m_aj, "sobre", tr("&Sobre o %s") % NOME)
 
+        m_bkp = wx.Menu()
+        item(m_bkp, "backup", tr("Fazer &backup..."))
+        item(m_bkp, "restaurar_backup", tr("&Restaurar backup..."))
+        m_bkp.AppendSeparator()
+        item(m_bkp, "importar_iphone", tr("Importar backup do iPhone..."))
+        item(m_bkp, "desfazer_iphone",
+             tr("Desfazer a importação do iPhone..."))
+        item(m_bkp, "importar_android", tr("Importar backup do Android (experimental)..."))
+        item(m_bkp, "desfazer_android",
+             tr("Desfazer a importação do Android..."))
+        item(m_bkp, "importar_conv", tr("Importar conversa exportada do "
+                                     "&WhatsApp..."))
+        item(m_bkp, "desfazer_importacao",
+             tr("Desfazer a última importação..."))
+
         m_fer = wx.Menu()
         item(m_fer, "gerenciar_contas", tr("&Gerenciar contas..."))
         item(m_fer, "reconectar", tr("Reco&nectar as contas"))
         item(m_fer, "editar_perfil", tr("Editar o &meu perfil..."))
         m_fer.AppendSeparator()
-        item(m_fer, "backup", tr("Fazer &backup..."))
-        item(m_fer, "restaurar_backup", tr("&Restaurar backup..."))
         item(m_fer, "configuracoes", tr("C&onfigurações...\tCtrl+,"))
         m_fer.AppendSeparator()
         item(m_fer, "instalar", tr("&Instalar o %s neste computador...") % NOME)
@@ -1322,6 +1359,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                                 (m_msg, tr("&Mensagens")), (m_conv, tr("C&onversas")),
                                 (m_busca, tr("&Busca")), (m_ctt, tr("Conta&tos")), (m_cham, tr("C&hamadas")),
                                 (m_mid, tr("Mí&dias")), (m_exib, tr("&Exibir")),
+                                (m_bkp, tr("Bac&kup")),
                                 (m_fer, tr("&Ferramentas")), (m_aj, tr("A&juda")))
         for submenu, rotulo in menus_da_barra:
             if submenu is m_cham and m_cham.GetMenuItemCount() == 0:
@@ -1333,8 +1371,9 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                       m_msg: tr("Mensagens"), m_conv: tr("Conversas"),
                       m_busca: tr("Busca"), m_ctt: tr("Contatos"), m_cham: tr("Chamadas"),
                       m_mid: tr("Mídias"), m_exib: tr("Exibir"),
-                      m_fer: tr("Ferramentas"), m_aj: tr("Ajuda"), m_dep: tr("Ajuda"),
-                      m_baixar: tr("Mídias"), m_tipos: tr("Ir para")}
+                      m_bkp: tr("Backup"), m_fer: tr("Ferramentas"), m_aj: tr("Ajuda"), m_dep: tr("Ajuda"),
+                      m_baixar: tr("Mídias"), m_tipos: tr("Ir para"),
+                      m_pular: tr("Ir para")}
         # nos grupos de opcoes o nome do item sozinho nao diz do que se trata
         grupos = {m_baixar: tr("Quando baixar as mídias"),
                   m_tipos: tr("Tipo de conversa"),
@@ -1402,6 +1441,14 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             "contatos": lambda e: self._gerenciar_contatos(),
             "salvar_pessoa": lambda e: self._salvar_pessoa(),
             "salvar_conv": lambda e: self._salvar_conversa(),
+            "importar_conv": lambda e: ui_importar.importar(
+                self, self._conversa_em_foco()),
+            "desfazer_importacao": lambda e: ui_importar.desfazer(
+                self, self._conversa_em_foco()),
+            "importar_iphone": lambda e: ui_iphone.importar(self),
+            "desfazer_iphone": lambda e: ui_iphone.desfazer(self),
+            "importar_android": lambda e: ui_android.importar(self),
+            "desfazer_android": lambda e: ui_android.desfazer(self),
             "detalhes_conv": lambda e: self._detalhes_da_conversa(),
             "comandos_robo": lambda e: self._comandos_do_robo(),
             "salvar_autor": lambda e: self._salvar_autor(),
@@ -1484,6 +1531,10 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             "ir_respondida": lambda e: self._ir_para_respondida(),
             "ir_citacao_proxima": lambda e: self._ir_para_citacao(True),
             "ir_citacao_anterior": lambda e: self._ir_para_citacao(False),
+            **{prefixo + tipo: lambda e, t=tipo, d=depois:
+               self._pular_para_tipo(t, d)
+               for tipo in saltos.TIPOS
+               for prefixo, depois in (("pular_", True), ("voltar_", False))},
             "detalhes": lambda e: self._detalhes(),
             "apagar_msg": lambda e: self._apagar_mensagem(),
             "favoritar_msg": lambda e: self._favoritar_mensagem(),
@@ -1581,28 +1632,32 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         for valor, _ in m.FILTROS_TIPO:
             ligacoes["tipo_" + valor] =                 lambda e, valor=valor: self._ir_para_tipo(valor)
         for chave, tratador in ligacoes.items():
-            self.Bind(wx.EVT_MENU, seguro(tratador), self.itens[chave])
+            acao = self.atalhos.acoes.get(chave)
+            self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
+                seguro(tratador), chave,
+                navega=bool(acao) and acao.categoria == tr("Ir para")),
+                self.itens[chave])
         self._ajustar_menu_por_contas()
         dispositivos.definir(*self._dispositivos_da_chamada()[:2],
                              notificacao=self.cfg.get("notificacao_saida")
                              or "")
         self.banco.depuracao = bool(self.cfg.get("depuracao"))
         self.itens["depuracao"].Check(self.banco.depuracao)
-        self.Bind(wx.EVT_MENU,
-                  lambda e: self._modo_depuracao(e.IsChecked()),
-                  self.itens["depuracao"])
+        self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
+            lambda e: self._modo_depuracao(e.IsChecked()), "depuracao"),
+            self.itens["depuracao"])
         self.itens["log_detalhado"].Check(
             bool(self.cfg.get("log_detalhado_whatsapp")))
-        self.Bind(wx.EVT_MENU,
-                  lambda e: self._log_detalhado(e.IsChecked()),
-                  self.itens["log_detalhado"])
+        self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
+            lambda e: self._log_detalhado(e.IsChecked()), "log_detalhado"),
+            self.itens["log_detalhado"])
         for chave in ("falar_novas", "falar_novas_outras_conversas",
                       "falar_novas_fora_do_telezapp", "confirmar_envio",
                       "falar_reacoes"):
             self.itens[chave].Check(bool(self.cfg.get(chave)))
-            self.Bind(wx.EVT_MENU,
-                      lambda e, k=chave: self._opcao(k, e.IsChecked()),
-                      self.itens[chave])
+            self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
+                lambda e, k=chave: self._opcao(k, e.IsChecked()), chave),
+                self.itens[chave])
         self.itens.get("baixar_" + str(self.cfg.get("midias_baixar")),
                        self.itens["baixar_demanda"]).Check(True)
 
@@ -4057,7 +4112,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         menu = wx.Menu()
         for rotulo, tratador in opcoes:
             it = menu.Append(wx.ID_ANY, rotulo)
-            self.Bind(wx.EVT_MENU, seguro(lambda e, t=tratador: t()), it)
+            self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
+                seguro(lambda e, t=tratador: t()), de_menu=True), it)
         if pos == wx.DefaultPosition:
             lista.PopupMenu(menu, wx.Point(20, 20))
         else:
@@ -4348,7 +4404,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         # Na conta: uma thread so, em lote, nao uma thread por mensagem
         por_conta = {}
         for x in msgs:
-            prov = na_conta(x)
+            prov = None if m.importada(x.id) else na_conta(x)
             if prov is not None:
                 por_conta.setdefault(x.conta_id, (prov, []))[1].append(x)
         if por_conta:
@@ -5116,7 +5172,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         if self._precisa_das_favoritas():
             self._aplicar_filtros(falar=False)
         prov = self.contas.provedor(x.conta_id) if self.contas else None
-        if prov is not None and getattr(prov, "FAVORITA_NA_CONTA", False):
+        if prov is not None and getattr(prov, "FAVORITA_NA_CONTA", False) \
+                and not m.importada(x.id):
             self._avisar_conta(
                 x, lambda p: p.favoritar_mensagem(x, favorita),
                 tr("O serviço não aceitou. A marca ficou só no TeleZapp."))
@@ -5132,6 +5189,9 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             return
         if x.id.startswith("local-"):
             self.fala.falar(tr("Esta mensagem ainda está sendo enviada."))
+            return
+        if m.importada(x.id):
+            self._avisar_importada()
             return
         prov = self.contas.provedor(x.conta_id) if self.contas else None
         if prov is None or not getattr(prov, "PODE_FIXAR", False):
@@ -5507,7 +5567,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             self.fala.falar(tr("Esta mensagem ainda está sendo enviada."))
             return
         prov = self.contas.provedor(x.conta_id) if self.contas else None
-        na_conta = prov is not None and \
+        na_conta = prov is not None and not m.importada(x.id) and \
             self.estados.get(x.conta_id) == ev.CONECTADA
         para_todos = False
         if self._sem_pergunta("confirmar_apagar_mensagens"):
@@ -5537,6 +5597,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                 tr("Apagar esta mensagem?") + (
                     tr(" Ela some daqui e do celular. No WhatsApp, deixe-o aberto "
                     "no celular para apagar junto.") if na_conta else
+                    tr(" Ela foi importada: some só daqui.")
+                    if m.importada(x.id) else
                     tr(" A conta não está conectada: ela some só daqui.")),
                 tr("Apagar mensagem"),
                 wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
@@ -5681,7 +5743,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         for linha in self.banco.todas_midias():
             if (linha[0], linha[1]) == chave:
                 try:
-                    os.remove(linha[4])
+                    if not self.banco.e_copia_salva(linha[0], linha[4]):
+                        os.remove(linha[4])
                 except OSError:
                     pass
         armazem.apagar_conversa(*chave)
@@ -5921,8 +5984,9 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             self.atalhos.registrar(
                 chave, nome if valor == m.CONTA_TODAS
                 else tr("Conta %s") % rotulo, tr("Ir para"), "")
-            self.Bind(wx.EVT_MENU,
-                      seguro(lambda e, v=valor: self._ir_para_conta(v)), it)
+            self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
+                seguro(lambda e, v=valor: self._ir_para_conta(v)), chave,
+                navega=True), it)
         self._atualizar_atalhos()
 
     def _ir_filtro_tipo(self):
@@ -8057,7 +8121,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             janela.Hide()
         except RuntimeError:
             return
-        self._ocultas = [(n, w) for n, w in self._ocultas
+        self._janelas_ocultas = [(n, w) for n, w in self._janelas_ocultas
                          if w is not janela] + [(nome, janela)]
         if janela is getattr(self, "_dlg_gravacao", None):
             try:
@@ -8087,13 +8151,13 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         """As janelas escondidas que ainda existem e continuam escondidas
         (as que terminaram e fecharam saem da lista)."""
         vivas = []
-        for nome, w in self._ocultas:
+        for nome, w in self._janelas_ocultas:
             try:
                 if not w.IsShown():
                     vivas.append((nome, w))
             except RuntimeError:
                 pass
-        self._ocultas = vivas
+        self._janelas_ocultas = vivas
         return vivas
 
     def _reexibir(self, janela):
@@ -8107,7 +8171,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             return                       # a janela ja foi destruida
         except Exception:
             log.exception("mostrar a janela oculta")
-        self._ocultas = [(n, w) for n, w in self._ocultas if w is not janela]
+        self._janelas_ocultas = [(n, w) for n, w in self._janelas_ocultas if w is not janela]
         if janela is getattr(self, "_dlg_gravacao", None):
             self._ao_tempo_da_gravacao(None)
 
@@ -9202,6 +9266,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self._tirar_da_memoria(chaves)
         por_conta = {}
         for x in msgs:
+            if m.importada(x.id):
+                continue
             por_conta.setdefault(x.conta_id, []).append(
                 (x.conversa_id, x.id, False, x.data, x.remetente))
         for conta_id, itens in por_conta.items():
@@ -12287,6 +12353,9 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         x = self._mensagem_selecionada()
         if x is None or x.id.startswith("local-") or self._somente_leitura():
             return
+        if m.importada(x.id):
+            self._avisar_importada()
+            return
         self.resposta_a = x
         autor = tr("você") if x.minha else (x.autor or tr("mensagem"))
         self._rotular_caixa(autor)
@@ -12410,6 +12479,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         prazo = getattr(prov, "JANELA_EDICAO", 0) if prov else 0
         return bool(prazo and x.minha and x.tipo == m.TEXTO and x.texto and
                     not x.id.startswith("local-") and
+                    not m.importada(x.id) and
                     not m.extras_de(x)["apagada"] and
                     self.estados.get(x.conta_id) == ev.CONECTADA and
                     time.time() - x.data <= prazo)
@@ -12461,7 +12531,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         if prov is None or not getattr(prov, "PODE_REAGIR", False):
             self.fala.falar(tr("Este serviço não aceita reações."))
             return
-        if x.id.startswith("local-") or m.extras_de(x)["apagada"]:
+        if x.id.startswith("local-") or m.importada(x.id) or \
+                m.extras_de(x)["apagada"]:
             bipe("erro")
             self.fala.falar(tr("Não dá para reagir a esta mensagem."),
                             interromper=True)
@@ -12985,6 +13056,11 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                 self._nome_do_remetente)
         return self._quem_cache[chave]
 
+    def _avisar_importada(self):
+        bipe("erro")
+        self.fala.falar(tr("Esta mensagem veio de uma conversa importada: o "
+                        "WhatsApp não a conhece."), interromper=True)
+
     def _salvar_conversa(self, conv=None):
         """Salva num .zip o texto das mensagens guardadas e as midias ja
         baixadas da conversa (a do foco na lista ou a aberta)."""
@@ -13254,6 +13330,67 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self.fala.falar(tr("Nenhuma menção ou resposta a você %s desta.") % (
             tr("depois") if depois else tr("antes")), interromper=True)
 
+    def _pular_para_tipo(self, tipo, depois):
+        """Leva a selecao a mensagem seguinte ou anterior deste tipo, na
+        conversa inteira, e diz a posicao ("Documento: 2 de 5")."""
+        chave = self.atual
+        if chave is None:
+            self.fala.falar(tr(TEXTO_SEM_CONVERSA), interromper=True)
+            return
+        nome, sem_depois, sem_antes = saltos.TIPOS[tipo]
+        achadas = []
+        for conta, conversa in self._chaves_juntas(chave):
+            corte = self.banco.apagada_ate(conta, conversa) or -1
+            achadas += [y for y in
+                        self.banco.mensagens_do_tipo(conta, conversa, tipo)
+                        if y.data > corte and saltos.confere(tipo, y)
+                        and not self._escondida(y)
+                        and (self._filtro_autor is None
+                             or self._do_autor_filtrado(y))]
+        achadas.sort(key=_ordem)
+        x = self._mensagem_selecionada()
+        ref, inclui = x, False
+        i = self.lista_msgs.GetSelection()
+        if x is None and 0 <= i < len(self.mapa) - 1 \
+                and self.mapa[i] == MARCADOR:
+            porid = {y.id: y for y in self._mensagens_atuais()}
+            ref, inclui = porid.get(self.mapa[i + 1]), True
+        posicoes = range(len(achadas))
+        if ref is not None:
+            if depois:
+                posicoes = [n for n in posicoes
+                            if _ordem(achadas[n]) > _ordem(ref)
+                            or inclui and achadas[n].id == ref.id]
+            else:
+                posicoes = [n for n in posicoes
+                            if _ordem(achadas[n]) < _ordem(ref)
+                            and achadas[n].id != ref.id]
+        for n in posicoes if depois else reversed(posicoes):
+            alvo = achadas[n]
+            if alvo.id not in self.mapa:
+                self._trazer_ate(alvo, teto=None, preencher=False)
+                self._expor_na_lista(alvo.id)
+                self._preencher_mensagens()
+            elif self._expor_na_lista(alvo.id):
+                self._preencher_mensagens()
+            if alvo.id not in self.mapa:
+                continue
+            self.selecao_automatica = False
+            # o Esc volta para onde a sequencia de saltos comecou
+            if x is not None and x.id != self._ultimo_salto:
+                self.volta_para.append(x.id)
+            self._ultimo_salto = alvo.id
+            self.lista_msgs.SetSelection(self.mapa.index(alvo.id))
+            self.lista_msgs.SetFocus()
+            texto = tr("%s: %d de %d") % (tr(nome), n + 1, len(achadas))
+            # depois da linha, que o leitor de tela le ao mudar a selecao
+            wx.CallLater(150, lambda: self.fala.falar(texto))
+            return
+        self.lista_msgs.SetFocus()
+        bipe("erro")
+        self.fala.falar(tr(sem_depois if depois else sem_antes),
+                        interromper=True)
+
     def _trazer_ate(self, alvo, teto=True, preencher=True):
         """Poe na lista as mensagens desde `alvo`, sem deixar buraco: amplia
         a janela carregada, no mesmo espirito do Home que traz as anteriores,
@@ -13386,6 +13523,13 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                        lambda: self._silenciar_conversa(conv)))
         opcoes.append((tr("Salvar o conteúdo da conversa..."),
                        lambda: self._salvar_conversa(conv)))
+        if ui_importar.serve(conv):
+            opcoes.append((tr("Importar conversa exportada do WhatsApp..."),
+                           lambda: ui_importar.importar(self, conv)))
+            if self.banco.ultima_importacao(conv.conta_id,
+                                            conv.id) is not None:
+                opcoes.append((tr("Desfazer a última importação..."),
+                               lambda: ui_importar.desfazer(self, conv)))
         opcoes.append((
             tr("Desligar a transcrição e descrição automáticas")
             if self._ia_auto_ligada(conv.chave) else
@@ -13659,6 +13803,16 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             self.fala.falar(tr("Abrindo no navegador."), interromper=True)
         else:
             self.fala.falar(tr("Não consegui abrir o link."), interromper=True)
+
+    def _depois_de_salvar_midia(self, x, origem, destino):
+        """Opcao "nao guardar duas copias": a mensagem passa a usar o arquivo
+        que a pessoa salvou."""
+        try:
+            nucleo_midias.depois_de_salvar(
+                self.banco, x, origem, destino,
+                bool(self.cfg.get("usar_copia_salva")))
+        except Exception:
+            log.exception("erro ao ficar só com a cópia salva")
 
     def _salvar_copia_de(self, x):
         caminho = self.midias.caminho(x) if self.midias else None
@@ -14038,7 +14192,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         menu = wx.Menu()
         for rotulo, tratador in opcoes:
             it = menu.Append(wx.ID_ANY, rotulo)
-            self.Bind(wx.EVT_MENU, seguro(lambda e, t=tratador: t()), it)
+            self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
+                seguro(lambda e, t=tratador: t()), de_menu=True), it)
         if pos == wx.DefaultPosition:
             lista.PopupMenu(menu, wx.Point(20, 20))
         else:
@@ -14108,7 +14263,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             opcoes.insert(0, (tr("Tentar enviar de novo"), self._reenviar))
         for rotulo, tratador in opcoes:
             it = menu.Append(wx.ID_ANY, rotulo)
-            self.Bind(wx.EVT_MENU, seguro(lambda e, t=tratador: t()), it)
+            self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
+                seguro(lambda e, t=tratador: t()), de_menu=True), it)
         pos = evt.GetPosition()
         if pos == wx.DefaultPosition:
             self.lista_msgs.PopupMenu(menu, wx.Point(20, 20))
@@ -15071,7 +15227,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         except Exception:
             log.exception("erro ao guardar que o áudio foi ouvido")
         prov = self.contas.provedor(x.conta_id) if self.contas else None
-        if prov is not None:
+        if prov is not None and not m.importada(x.id):
             try:
                 prov.marcar_ouvida(x)      # a marca tambem vai ao celular
             except Exception:
@@ -15637,13 +15793,15 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
 
     def _documento_baixado(self, x, caminho):
         # a dona e a janela aberta, se houver: ver _salvar_logs
+        # depois de salvar, o arquivo pode ser o da pessoa
+        atual = lambda: self.midias.caminho(x) or caminho
         abrir = dialogos.documento_baixado(
             wx.GetActiveWindow() or self,
             visualizadores.nome_para_salvar(x, caminho),
-            lambda: visualizadores.ver_na_pasta(caminho),
-            lambda dlg: visualizadores.salvar_copia(dlg, x, caminho, self.fala))
+            lambda: visualizadores.ver_na_pasta(atual()),
+            lambda dlg: visualizadores.salvar_copia(dlg, x, atual(), self.fala))
         if abrir:
-            self._mostrar_midia(x, caminho)
+            self._mostrar_midia(x, atual())
 
     # ============================================================== opcoes
     def _opcao(self, chave, valor):

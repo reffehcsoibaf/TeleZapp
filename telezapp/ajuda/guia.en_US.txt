@@ -43,8 +43,11 @@ New: everything you create. New message, New call, New poll, New contact, New st
 Go to: the chat list, the message list, the editable field (where you write the message), the service or account and chat type filters, the Chat type submenu, which chooses a type directly, and the message you are replying to.
 Messages, Chats, Contacts, Calls and Media: the commands for each topic.
 View: what the lists show and what is spoken.
-Tools: Manage accounts, Reconnect the accounts, Edit my profile, Make a backup, Restore a backup, Settings, Install, Create a portable copy, Uninstall, Customize shortcuts, Minimize the window and keep running in the background, Restart TeleZapp and Exit.
+Backup: Make a backup, Restore a backup, Import iPhone backup, Undo the iPhone import, Import Android backup, Undo the Android import, Import chat exported from WhatsApp and Undo the last import.
+Tools: Manage accounts, Reconnect the accounts, Edit my profile, Settings, Install, Create a portable copy, Uninstall, Customize shortcuts, Minimize the window and keep running in the background, Restart TeleZapp and Exit.
 Help: User guide, Shortcut keys, What's new in this version, Project page on the internet, Feedback, Join the support group on WhatsApp, Check for updates, Export logs, Open the logs folder, Open the sounds folder, the Debug submenu and About TeleZapp.
+
+Every command chosen from a menu tells you what it did: if the answer would only be spoken, it also appears in a box with OK. With keyboard shortcuts it is still only spoken.
 
 To leave the program, there is also the Exit button, right after the search field, and Ctrl+Q.
 
@@ -263,6 +266,8 @@ A reply shows, after its text, an excerpt of the original message: the reply, in
 
 In Go to, "Next mention or reply to me" and "Previous mention or reply to me" move the selection to the next or previous message that mentions you or replies to one of your messages, in this chat. Those outside the list are brought in from the ones stored on the computer, and Esc returns to where you were. They start with no key: choose yours in Settings, Shortcuts.
 
+In Go to, the "Jump by message type" submenu moves the selection to the next message of a type, in the whole chat: Alt F5 for an unplayed voice message, Alt F6 for a photo, video or sticker, Alt F7 for a document, Alt F8 for a poll and Alt F9 for a link. Add Shift to go to the previous one. The screen reader says the position, such as "Document: 2 of 5", and Esc returns to where you were before you started jumping. You can change these keys in Settings, Shortcuts.
+
 In the context menu of a reply, and in Go to, the "Go to the replied-to message" item moves the selection to the original message. Esc returns to the reply you left from, and another Esc closes the chat.
 
 In the Messages category of Settings, "Hide the phone number of senders without a name" makes the message from someone without a name start right with the content, without the number. It remains in the details and in saved chats.
@@ -399,9 +404,11 @@ You can also schedule photos, videos, audio, voice messages and documents: paste
 
 On Telegram, the server stores the message and sends it at the scheduled time, even with TeleZapp closed and the computer off.
 
-WhatsApp does not store scheduled messages: TeleZapp stores them and sends them at the scheduled time. That is why it needs to be open and connected at that time. If it is closed or offline, when it opens it says how many are past due and asks: Yes sends now, No discards, Cancel leaves them in the list to decide later.
+On WhatsApp, when the time is between 10 minutes and 14 days ahead, the message (text or file) is scheduled on WhatsApp itself: it goes out at the scheduled time even with TeleZapp closed, and it shows on your phone. If you delete it on the phone, it also leaves TeleZapp's list.
 
-"Scheduled messages...", in the same menu, lists those for the open chat, from the nearest to the farthest. In it, "Change the time" and "Cancel sending" (which asks for confirmation). A scheduled file appears with its type and name, such as "photo (a.jpg): caption". On WhatsApp TeleZapp keeps a copy of the file until sending time, so it can be deleted from the computer after being scheduled.
+Channels, status and times outside that range are stored and sent by TeleZapp, which needs to be open and connected at the scheduled time. If it is closed or offline, when it opens it says how many are past due and asks: Yes sends now, No discards, Cancel leaves them in the list to decide later.
+
+"Scheduled messages...", in the same menu, lists those for the open chat, from the nearest to the farthest. In it, "Change the time" and "Cancel sending" (which asks for confirmation). A scheduled file appears with its type and name, such as "photo (a.jpg): caption". A file scheduled on WhatsApp can be deleted from the computer after being scheduled, even when TeleZapp is the one sending it: it keeps a copy until then.
 
 # Telegram bots
 "Bot commands...", in the Chats menu and in the chat context menu, lists the commands of the chat's bot, or of the group's bots, with a description of each one. When you choose one, the command is sent in the chat. If there is something written in the message box, send or delete it first.
@@ -469,6 +476,11 @@ Clear chat: the cleanup window for that chat only.
 For WhatsApp group admins, the administration tools.
 
 Save chat content, in the chat context menu or in Chats, saves a .zip with the message text and the media already downloaded. After you choose the file, TeleZapp says it is preparing the content and says so again when it finishes. Meanwhile, the window title shows the preparation; asking again in the meantime tells you how much has been done.
+
+Import chat exported from WhatsApp, in the context menu of a chat or group or in Backup, brings into TeleZapp the history your phone exports. On the phone, open the chat, choose Export chat, with or without media, and copy the .zip or .txt file to the computer. In TeleZapp, choose the file and say which of the names is yours. Before saving, it shows how many messages are new and how many were already saved; the saved ones don't change. What was imported exists only on this computer: you can't reply to it, react, pin, edit or delete it on the phone. Undo the last import removes only what it brought. Before the file picker opens, it tells you which chat the import goes into; to use another one, cancel and open the other chat.
+
+Import iPhone backup, in Backup, brings the WhatsApp history from an iPhone backup made on this computer by iTunes or the Apple Devices app, with or without a password. Choose the backup, type the password if there is one, and choose all chats, only people, only groups or one chat. Before saving, TeleZapp shows how many messages are new and how many were already saved; the saved ones don't change. Importing doesn't change the phone. Undo the iPhone import removes what it brought. If the iPhone has both WhatsApp and WhatsApp Business, TeleZapp asks which one to import from; to bring in both, import each one into the matching account. During the longer steps, TeleZapp opens a window with a progress bar; Hide hides it without stopping the import, and Ctrl+Shift+O brings it back. At the end, a message box shows the result.
+Import Android backup, in Backup, brings the WhatsApp history from an Android phone. It is an experimental feature: it has not been tested with a backup from a real phone yet. The backup only exists on the primary phone, the one with the number; on a linked device the option does not appear. On the phone, in WhatsApp Settings, Chats, Chat backup, turn on end-to-end encrypted backup with the 64-digit key (not a password), keep the key and make a backup; then copy the WhatsApp folder (usually in Android/media/com.whatsapp) to the computer. In TeleZapp, choose that folder, type or paste the key, which is not saved, and follow the same steps as for the iPhone backup. Since this backup doesn't include the phone's contacts, you see the names TeleZapp already knows and, for the others, the number. Undo the Android import removes what it brought.
 
 # Open photos, videos, audio and documents
 In a message with media, Enter or Ctrl+O opens the media inside TeleZapp. If it has not been downloaded yet, TeleZapp downloads it first and reports progress through the screen reader. Esc cancels. Ctrl+B downloads without opening.
@@ -884,7 +896,7 @@ Media, Shortcuts, Sounds, and the others.
 
 "What to call me in messages", in the Interface category, replaces the word You with the name you prefer when you are the author: in messages, in the chat list, in reactions, in votes, in search, and in saved chats. It applies only on this computer; people who receive your messages do not see this name. Sentences such as "You left the group" stay the same. Empty, it stays You.
 
-In the Media category, "Folder for saved files" sets where the media, documents, chats, logs, and texts you save go. With "Save straight to the folder, without asking" checked, the file goes straight there, without overwriting anything, and TeleZapp says where it ended up. Unchecked, the save window opens on each save, starting in that folder. The backup keeps its own folder.
+In the Media category, "Folder for saved files" sets where the media, documents, chats, logs, and texts you save go. With "Save straight to the folder, without asking" checked, the file goes straight there, without overwriting anything, and TeleZapp says where it ended up. Unchecked, the save window opens on each save, starting in that folder. The backup keeps its own folder. With "Don't keep two copies of saved media" checked (it is off by default), TeleZapp opens and plays the file you saved and deletes the copy in the data folder; if that copy is in use, both stay. Cleanup and deleting messages never delete your files. If you move or delete them, TeleZapp downloads the media again, if the service still has it. The backup does not include these files.
 
 # Announcement sounds
 In Settings, the Sounds category has a box for each TeleZapp announcement: default sound, no sound, or Choose a sound file. Next to each box is the Listen button.
@@ -907,7 +919,7 @@ To quit for real, use Exit: Ctrl+Q, the Exit button, or the icon's menu. "Minimi
 "Open TeleZapp when signing in to Windows" opens the program by itself when you sign in to your account. With background turned on, it opens minimized, without taking focus away from what you are doing.
 
 # Backup and restore
-Tools, Make a backup opens a window. The first field is the backup type: Full backup, which takes everything, or Selective backup, in which you check what to include. In the full one, Tab goes straight to the password fields. In the selective one, the parts appear:
+Backup, Make a backup opens a window. The first field is the backup type: Full backup, which takes everything, or Selective backup, in which you check what to include. In the full one, Tab goes straight to the password fields. In the selective one, the parts appear:
 The settings.
 The custom shortcuts.
 The sound settings: the package, the sounds turned on and off, and the sounds you imported.
@@ -920,7 +932,7 @@ With more than one account, the window also lists the accounts, all checked: unc
 
 There are password fields, optional, to protect the file. Then you choose where to save the zip. TeleZapp tells you when it finishes.
 
-Tools, Restore a backup asks for the file and the password, if it has one, and shows what the backup contains, so you can check what comes back.
+Backup, Restore a backup asks for the file and the password, if it has one, and shows what the backup contains, so you can check what comes back.
 
 If the backup has more than one account, the restore window also lists the accounts, so you can choose which ones come back. In a backup of some accounts, or choosing only some of them, only those accounts' data is replaced; the others stay as they are. The chats from the backup are added alongside the ones that already exist, without deleting the ones that only exist today.
 

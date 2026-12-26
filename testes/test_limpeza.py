@@ -3,7 +3,7 @@ import os
 import time
 
 from telezapp.armazenamento.banco import Banco
-from telezapp.nucleo import limpeza
+from telezapp.nucleo import limpeza, midias
 from telezapp.nucleo import modelos as m
 
 ANTIGA = time.time() - 40 * 86400
@@ -127,3 +127,44 @@ def test_mensagem_apagada_pelo_autor_perde_so_o_arquivo(tmp_path):
     assert len(b.mensagens("c", "v")) == 4        # a mensagem fica
     assert b.foi_limpa("c", "v", "0") is None     # e nao vira "limpa"
     assert limpeza.apagar_midia_da_mensagem(b, "c", "v", "0") == 0
+
+
+def test_copia_unica_fica_no_arquivo_da_pessoa_e_nunca_e_apagada(tmp_path):
+    b, msgs, arq = _banco(tmp_path)
+    salvo = tmp_path / "Salvos" / "foto.jpg"
+    salvo.parent.mkdir()
+    salvo.write_bytes(arq.read_bytes())
+    # opcao desligada: nada muda
+    assert not midias.depois_de_salvar(b, msgs[0], str(arq), str(salvo), False)
+    assert arq.exists() and b.midia("c", "v", "0")[0] == str(arq)
+    # ligada: a mensagem passa a usar o arquivo dela
+    assert midias.depois_de_salvar(b, msgs[0], str(arq), str(salvo), True)
+    assert not arq.exists() and b.midia("c", "v", "0")[0] == str(salvo)
+    # salvar de novo nao muda nem apaga o primeiro
+    outro = tmp_path / "Salvos" / "outra.jpg"
+    outro.write_bytes(b"y")
+    assert not midias.depois_de_salvar(b, msgs[0], str(salvo), str(outro), True)
+    assert salvo.exists()
+    # limpeza, apagar a midia e apagar a mensagem deixam o arquivo
+    assert limpeza.selecionar(b, limpeza.Filtros(dias=30)).quantidade == 0
+    assert limpeza.apagar_midia_da_mensagem(b, "c", "v", "0") == 0
+    assert salvo.exists() and b.midia("c", "v", "0") is None
+    b.registrar_midia("c", "v", "0", "foto", str(salvo), 100, ANTIGA)
+    sel = limpeza.selecionar(
+        b, limpeza.Filtros(o_que=limpeza.MENSAGENS, dias=30))
+    assert sel.bytes == 0
+    limpeza.apagar(b, sel)
+    assert salvo.exists()
+
+
+def test_gravar_por_cima_solta_quem_apontava_para_o_arquivo(tmp_path):
+    b, msgs, arq = _banco(tmp_path)
+    salvo = tmp_path / "foto.jpg"
+    salvo.write_bytes(b"x")
+    midias.depois_de_salvar(b, msgs[0], str(arq), str(salvo), True)
+    # outra midia e gravada com o mesmo nome
+    nova = tmp_path / "f1"
+    nova.write_bytes(b"z")
+    b.registrar_midia("c", "v", "1", "foto", str(nova), 1, ANTIGA)
+    midias.depois_de_salvar(b, msgs[1], str(nova), str(salvo), False)
+    assert b.midia("c", "v", "0") is None and b.midia("c", "v", "1")

@@ -1248,6 +1248,7 @@ class ControleDetalhes:
         """Copia os arquivos que estao neste computador para a pasta, sem
         sobrescrever nada, e diz quantos foram."""
         import shutil
+        from telezapp.interface import salvar as ui_salvar
         from telezapp.interface.visualizadores import nome_para_salvar
         from telezapp.nucleo import pasta_salvar
         salvos = faltaram = 0
@@ -1257,8 +1258,10 @@ class ControleDetalhes:
                 faltaram += 1
                 continue
             try:
-                shutil.copy2(origem, pasta_salvar.caminho_livre(
-                    pasta, nome_para_salvar(x, origem)))
+                destino = pasta_salvar.caminho_livre(
+                    pasta, nome_para_salvar(x, origem))
+                shutil.copy2(origem, destino)
+                ui_salvar.salvou(x, origem, destino)
                 salvos += 1
             except OSError:
                 log.exception("salvar uma das mídias marcadas")

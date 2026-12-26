@@ -32,6 +32,12 @@ msgstr "Multime&dia"
 msgid "&Exibir"
 msgstr "V&er"
 
+msgid "Bac&kup"
+msgstr "Co&pia de seguridad"
+
+msgid "Backup"
+msgstr "Copia de seguridad"
+
 msgid "&Ferramentas"
 msgstr "&Herramientas"
 
@@ -6676,8 +6682,8 @@ msgstr "ESTRUCTURA DE LA VENTANA\nSin ningún chat abierto, solo aparece la list
 msgid "OUTRAS TECLAS (estas não mudam)\nEnd: ir para o fim da lista (Home: para o início)\nControl Espaço (nas listas de conversas e de mensagens): ligar o modo de\nseleção e marcar o item em foco; depois, Espaço marca ou desmarca os outros,\na tecla Menu mostra as ações para todos os marcados e Esc desfaz tudo; os\natalhos de apagar, fixar, encaminhar e copiar também valem para todos os\nmarcados\nControl V na caixa de digitar: colar arquivos ou imagens copiados, que\nsão enviados com o Enter; o texto da caixa vira a legenda\nTab (na mensagem): vai aos botões de resposta e depois aos links, botões\nde endereço e pessoas mencionadas; Espaço ou Enter abre\nTecla Aplicativos ou Shift F10: menu da mensagem selecionada\n\n"
 msgstr "OTRAS TECLAS (estas no cambian)\nEnd: ir al final de la lista (Home: al principio)\nControl Espacio (en las listas de chats y de mensajes): activar el modo de\nselección y marcar el elemento con el foco; después, Espacio marca o desmarca los demás,\nla tecla Menú muestra las acciones para todos los marcados y Esc deshace todo; los\natajos para eliminar, fijar, reenviar y copiar también sirven para todos los\nmarcados\nControl V en el cuadro para escribir: pegar archivos o imágenes copiados, que\nse envían con Enter; el texto del cuadro se convierte en el texto\nTab (en el mensaje): va a los botones de respuesta y después a los enlaces, botones\nde dirección y personas mencionadas; Espacio o Enter abre\nTecla Aplicaciones o Shift F10: menú del mensaje seleccionado\n\n"
 
-msgid "NA LISTA DE CONVERSAS\nSetas: percorrem as conversas (cada uma é lida com o número de não lidas).\nEnter: abre a conversa e leva o foco para as mensagens: para o item \"Início\ndas mensagens não lidas\", se houver não lidas, ou para a última mensagem.\n\nNA LISTA DE MENSAGENS\nEsc: fecha a conversa e volta para a lista de conversas.\nEnter: numa mensagem com foto, vídeo, áudio, voz ou documento, abre a mídia\n(toca o áudio e o vídeo), mesmo com link na legenda. Numa mensagem só de\ntexto, abre o texto numa caixa somente leitura, com os botões Copiar texto e\nFechar (Esc também fecha). Alt Enter mostra os detalhes de qualquer mensagem.\nEsc cancela um download.\n\nNO LEITOR DE ÁUDIO E VÍDEO\nEspaço: tocar ou pausar. Seta para a direita e para a esquerda: avançar e\nvoltar 5 segundos (com Shift, 30). Home: voltar ao início. + e -: mais\nrápido e mais lento. Esc: fechar.\n\nNA CAIXA DE DIGITAÇÃO\nEnter e Control Enter: enviam (a tecla de enviar muda em Configurações,\nAtalhos; em Mensagens dá para o Enter só quebrar a linha). Shift Enter: nova\nlinha. Esc: cancela a\nresposta, se houver, esconde a caixa e volta para as mensagens.\nDepois do botão Enviar há três botões: Anexar e enviar arquivo, Gravar do\nmicrofone e Gravar som do computador. O texto da caixa vai como legenda do arquivo.\n\nMENU\nAperte Alt para abrir o Menu. Ele tem submenus (Novo, Ir para, Mensagens,\nConversas, Contatos, Chamadas, Mídias, Exibir, Ferramentas e Ajuda): use a seta\npara a direita para entrar e a seta para a esquerda para voltar. F1 abre o guia de uso completo.\n\nEXIBIÇÃO\nEscolha como cada mensagem é lida (autor e hora primeiro, conteúdo primeiro\nou autor só quando muda) e ligue ou desligue o som e a fala das mensagens\nnovas.\n"
-msgstr "EN LA LISTA DE CHATS\nFlechas: recorren los chats (cada uno se lee con el número de no leídos).\nEnter: abre el chat y lleva el foco a los mensajes: al elemento \"Inicio\nde los mensajes no leídos\", si hay no leídos, o al último mensaje.\n\nEN LA LISTA DE MENSAJES\nEsc: cierra el chat y vuelve a la lista de chats.\nEnter: en un mensaje con foto, video, audio, voz o documento, abre el contenido multimedia\n(reproduce el audio y el video), incluso si hay un enlace en el texto. En un mensaje solo de\ntexto, abre el texto en un cuadro de solo lectura, con los botones Copiar texto y\nCerrar (Esc también cierra). Alt Enter muestra los detalles de cualquier mensaje.\nEsc cancela una descarga.\n\nEN EL REPRODUCTOR DE AUDIO Y VIDEO\nEspacio: reproducir o pausar. Flecha derecha y flecha izquierda: avanzar y\nretroceder 5 segundos (con Shift, 30). Home: volver al principio. + y -: más\nrápido y más lento. Esc: cerrar.\n\nEN EL CUADRO PARA ESCRIBIR\nEnter y Control Enter: envían (la tecla de enviar se cambia en Configuración,\nAtajos; en Mensajes se puede hacer que Enter solo haga un salto de línea). Shift Enter: nueva\nlínea. Esc: cancela la\nrespuesta, si la hay, oculta el cuadro y vuelve a los mensajes.\nDespués del botón Enviar hay tres botones: Adjuntar y enviar archivo, Grabar desde el\nmicrófono y Grabar sonido del equipo. El texto del cuadro va como texto del archivo.\n\nMENÚ\nPulsa Alt para abrir el Menú. Tiene submenús (Nuevo, Ir a, Mensajes,\nChats, Contactos, Llamadas, Multimedia, Ver, Herramientas y Ayuda): usa la flecha\nderecha para entrar y la flecha izquierda para volver. F1 abre la guía de uso completa.\n\nVISUALIZACIÓN\nElige cómo se lee cada mensaje (autor y hora primero, contenido primero\no autor solo cuando cambia) y activa o desactiva el sonido y la voz de los mensajes\nnuevos.\n"
+msgid "NA LISTA DE CONVERSAS\nSetas: percorrem as conversas (cada uma é lida com o número de não lidas).\nEnter: abre a conversa e leva o foco para as mensagens: para o item \"Início\ndas mensagens não lidas\", se houver não lidas, ou para a última mensagem.\n\nNA LISTA DE MENSAGENS\nEsc: fecha a conversa e volta para a lista de conversas.\nEnter: numa mensagem com foto, vídeo, áudio, voz ou documento, abre a mídia\n(toca o áudio e o vídeo), mesmo com link na legenda. Numa mensagem só de\ntexto, abre o texto numa caixa somente leitura, com os botões Copiar texto e\nFechar (Esc também fecha). Alt Enter mostra os detalhes de qualquer mensagem.\nEsc cancela um download.\n\nNO LEITOR DE ÁUDIO E VÍDEO\nEspaço: tocar ou pausar. Seta para a direita e para a esquerda: avançar e\nvoltar 5 segundos (com Shift, 30). Home: voltar ao início. + e -: mais\nrápido e mais lento. Esc: fechar.\n\nNA CAIXA DE DIGITAÇÃO\nEnter e Control Enter: enviam (a tecla de enviar muda em Configurações,\nAtalhos; em Mensagens dá para o Enter só quebrar a linha). Shift Enter: nova\nlinha. Esc: cancela a\nresposta, se houver, esconde a caixa e volta para as mensagens.\nDepois do botão Enviar há três botões: Anexar e enviar arquivo, Gravar do\nmicrofone e Gravar som do computador. O texto da caixa vai como legenda do arquivo.\n\nMENU\nAperte Alt para abrir o Menu. Ele tem submenus (Novo, Ir para, Mensagens,\nConversas, Contatos, Chamadas, Mídias, Exibir, Backup, Ferramentas e Ajuda): use a seta\npara a direita para entrar e a seta para a esquerda para voltar. F1 abre o guia de uso completo.\n\nEXIBIÇÃO\nEscolha como cada mensagem é lida (autor e hora primeiro, conteúdo primeiro\nou autor só quando muda) e ligue ou desligue o som e a fala das mensagens\nnovas.\n"
+msgstr "EN LA LISTA DE CHATS\nFlechas: recorren los chats (cada uno se lee con el número de no leídos).\nEnter: abre el chat y lleva el foco a los mensajes: al elemento \"Inicio\nde los mensajes no leídos\", si hay no leídos, o al último mensaje.\n\nEN LA LISTA DE MENSAJES\nEsc: cierra el chat y vuelve a la lista de chats.\nEnter: en un mensaje con foto, video, audio, voz o documento, abre el contenido multimedia\n(reproduce el audio y el video), incluso si hay un enlace en el texto. En un mensaje solo de\ntexto, abre el texto en un cuadro de solo lectura, con los botones Copiar texto y\nCerrar (Esc también cierra). Alt Enter muestra los detalles de cualquier mensaje.\nEsc cancela una descarga.\n\nEN EL REPRODUCTOR DE AUDIO Y VIDEO\nEspacio: reproducir o pausar. Flecha derecha y flecha izquierda: avanzar y\nretroceder 5 segundos (con Shift, 30). Home: volver al principio. + y -: más\nrápido y más lento. Esc: cerrar.\n\nEN EL CUADRO PARA ESCRIBIR\nEnter y Control Enter: envían (la tecla de enviar se cambia en Configuración,\nAtajos; en Mensajes se puede hacer que Enter solo haga un salto de línea). Shift Enter: nueva\nlínea. Esc: cancela la\nrespuesta, si la hay, oculta el cuadro y vuelve a los mensajes.\nDespués del botón Enviar hay tres botones: Adjuntar y enviar archivo, Grabar desde el\nmicrófono y Grabar sonido del equipo. El texto del cuadro va como texto del archivo.\n\nMENÚ\nPulsa Alt para abrir el Menú. Tiene submenús (Nuevo, Ir a, Mensajes,\nChats, Contactos, Llamadas, Multimedia, Ver, Copia de seguridad, Herramientas y Ayuda): usa la flecha\nderecha para entrar y la flecha izquierda para volver. F1 abre la guía de uso completa.\n\nVISUALIZACIÓN\nElige cómo se lee cada mensaje (autor y hora primero, contenido primero\no autor solo cuando cambia) y activa o desactiva el sonido y la voz de los mensajes\nnuevos.\n"
 
 msgid "Quer ajudar a melhorar o TeleZapp compartilhando informações de uso com o desenvolvedor? É opcional.\n\nO que é enviado, no máximo uma vez por dia: a versão do programa e do Windows, o leitor de tela, quantas contas de cada serviço, uma faixa da quantidade de conversas, os recursos experimentais ligados, o tempo que o programa levou para abrir e para atualizar as conversas, e o nome e o tempo das ações que demoraram ou deram erro, e quantas vezes a janela ficou sem responder por mais de 0,2 s (só a contagem e o pior tempo). Também vão dados técnicos: quedas de conexão e a causa, quantos avisos e erros o registro teve (só a contagem por módulo), se o banco de conversas estava inteiro ao abrir e a faixa do tamanho dele, se a vez anterior terminou sem fechar e as versões do Python e das bibliotecas. Também vai uma amostra, de até 10 por dia, das chamadas que você fez ou recebeu: se foi voz, vídeo ou grupo, como terminou, quanto demorou, o codec, a plataforma e a versão do WhatsApp de quem ligou. Serve para achar o que fica lento ou falha em outros computadores.\n\nO que nunca é enviado: mensagens, nomes, telefones, ids de conversa e de chamada, arquivos, textos de erro e registros (logs). O identificador é sorteado e não tem ligação com suas contas.\n\nEnquanto você não decidir, nada é enviado. Esc deixa para depois: a pergunta volta numa versão futura. Não compartilhar encerra o assunto. Dá para mudar quando quiser em Configurações, Avançado, Compartilhar informações de uso. Em Ajuda, Ver o que o compartilhamento de uso envia, você vê o texto exato."
 msgstr "¿Quieres ayudar a mejorar TeleZapp compartiendo información de uso con el desarrollador? Es opcional.\n\nLo que se envía, como máximo una vez por día: la versión del programa y de Windows, el lector de pantalla, cuántas cuentas de cada servicio, un rango de la cantidad de chats, las funciones experimentales activadas, el tiempo que el programa tardó en abrir y en actualizar los chats, y el nombre y el tiempo de las acciones que tardaron o dieron error, y cuántas veces la ventana dejó de responder por más de 0,2 s (solo el recuento y el peor tiempo). También van datos técnicos: caídas de conexión y la causa, cuántos avisos y errores tuvo el registro (solo el recuento por módulo), si la base de chats estaba completa al abrir y el rango de su tamaño, si la vez anterior terminó sin cerrar y las versiones de Python y de las bibliotecas. También va una muestra, de hasta 10 por día, de las llamadas que hiciste o recibiste: si fue de voz, video o grupo, cómo terminó, cuánto duró, el códec, la plataforma y la versión de WhatsApp de quien llamó. Sirve para encontrar qué se vuelve lento o falla en otros equipos.\n\nLo que nunca se envía: mensajes, nombres, teléfonos, ids de chat y de llamada, archivos, textos de error y registros (logs). El identificador se sortea y no tiene relación con tus cuentas.\n\nMientras no decidas, no se envía nada. Esc lo deja para después: la pregunta vuelve en una versión futura. No compartir cierra el tema. Puedes cambiarlo cuando quieras en Configuración, Avanzado, Compartir información de uso. En Ayuda, Ver lo que envía el intercambio de uso, ves el texto exacto."
@@ -14551,3 +14557,333 @@ msgstr "Abrir &GitHub Sponsors"
 
 msgid "Não consegui abrir o navegador. O endereço é %s"
 msgstr "No pude abrir el navegador. La dirección es %s"
+
+msgid "P&ular por tipo de mensagem"
+msgstr "Saltar por &tipo de mensaje"
+
+msgid "Próxima &voz não ouvida"
+msgstr "Siguiente &voz sin escuchar"
+
+msgid "Voz não ouvida anterior"
+msgstr "Voz sin escuchar anterior"
+
+msgid "Próxima &foto, vídeo ou figurinha"
+msgstr "Siguiente &foto, video o sticker"
+
+msgid "Foto, vídeo ou figurinha anterior"
+msgstr "Foto, video o sticker anterior"
+
+msgid "Próximo &documento"
+msgstr "Siguiente &documento"
+
+msgid "Documento anterior"
+msgstr "Documento anterior"
+
+msgid "Próxima &enquete"
+msgstr "Siguiente &encuesta"
+
+msgid "Enquete anterior"
+msgstr "Encuesta anterior"
+
+msgid "Próximo &link"
+msgstr "Siguiente en&lace"
+
+msgid "Link anterior"
+msgstr "Enlace anterior"
+
+msgid "Voz não ouvida"
+msgstr "Voz sin escuchar"
+
+msgid "Nenhuma voz não ouvida depois desta mensagem."
+msgstr "No hay voz sin escuchar después de este mensaje."
+
+msgid "Nenhuma voz não ouvida antes desta mensagem."
+msgstr "No hay voz sin escuchar antes de este mensaje."
+
+msgid "Foto, vídeo ou figurinha"
+msgstr "Foto, video o sticker"
+
+msgid "Nenhuma foto, vídeo ou figurinha depois desta mensagem."
+msgstr "No hay foto, video ni sticker después de este mensaje."
+
+msgid "Nenhuma foto, vídeo ou figurinha antes desta mensagem."
+msgstr "No hay foto, video ni sticker antes de este mensaje."
+
+msgid "Nenhum documento depois desta mensagem."
+msgstr "No hay documento después de este mensaje."
+
+msgid "Nenhum documento antes desta mensagem."
+msgstr "No hay documento antes de este mensaje."
+
+msgid "Nenhuma enquete depois desta mensagem."
+msgstr "No hay encuesta después de este mensaje."
+
+msgid "Nenhuma enquete antes desta mensagem."
+msgstr "No hay encuesta antes de este mensaje."
+
+msgid "Nenhum link depois desta mensagem."
+msgstr "No hay enlace después de este mensaje."
+
+msgid "Nenhum link antes desta mensagem."
+msgstr "No hay enlace antes de este mensaje."
+
+msgid "%s: %d de %d"
+msgstr "%s: %d de %d"
+
+msgid "\n\nO TeleZapp não mostra este tipo de arquivo dentro do app. O botão Abrir com o programa do Windows usa o programa que o Windows tem para ele; o arquivo continua guardado onde está."
+msgstr "\n\nTeleZapp no muestra este tipo de archivo dentro de la aplicación. El botón Abrir con el programa de Windows usa el programa que Windows tiene para él; el archivo sigue guardado donde está."
+
+msgid "Não guardar duas cópias da mídia salva"
+msgstr "No guardar dos copias de los archivos multimedia guardados"
+
+msgid "Marcada, depois de salvar uma foto, áudio, vídeo ou documento num arquivo, o TeleZapp passa a usar esse arquivo e apaga a cópia da pasta de dados. Se você mover ou apagar o arquivo, ele baixa de novo, se o serviço ainda tiver a mídia. O TeleZapp nunca apaga os arquivos que você salvou."
+msgstr "Marcada, después de guardar una foto, audio, video o documento en un archivo, TeleZapp pasa a usar ese archivo y borra la copia de la carpeta de datos. Si mueves o borras el archivo, lo descarga de nuevo, si el servicio todavía lo tiene. TeleZapp nunca borra los archivos que guardaste."
+
+msgid "Lendo o arquivo..."
+msgstr "Leyendo el archivo..."
+
+msgid "Comparando com as mensagens guardadas..."
+msgstr "Comparando con los mensajes guardados..."
+
+msgid "Conversa de destino: %s.\nMensagens novas: %d.\nJá estavam guardadas: %d.\nArquivos no pacote: %d.\n\nAs mensagens já guardadas não mudam, e a importação pode ser desfeita. Importar?"
+msgstr "Chat de destino: %s.\nMensajes nuevos: %d.\nYa estaban guardados: %d.\nArchivos en el paquete: %d.\n\nLos mensajes ya guardados no cambian, y la importación se puede deshacer. ¿Importar?"
+
+msgid "Importação concluída: %d mensagens e %d arquivos."
+msgstr "Importación terminada: %d mensajes y %d archivos."
+
+msgid "Ainda estou importando. Aguarde o aviso."
+msgstr "Todavía estoy importando. Espere el aviso."
+
+msgid "Nenhum: não escrevi nesta conversa"
+msgstr "Ninguno: no escribí en este chat"
+
+msgid "Qual destes nomes é o seu no arquivo?"
+msgstr "¿Cuál de estos nombres es el suyo en el archivo?"
+
+msgid "Importar conversa"
+msgstr "Importar chat"
+
+msgid "Todas as mensagens do arquivo já estão nesta conversa. Nada foi importado."
+msgstr "Todos los mensajes del archivo ya están en este chat. No se importó nada."
+
+msgid "Esta conversa não tem importação para desfazer."
+msgstr "Este chat no tiene ninguna importación que deshacer."
+
+msgid "Desfazer importação"
+msgstr "Deshacer importación"
+
+msgid "Conversa exportada de %s"
+msgstr "Chat exportado de %s"
+
+msgid "Conversa exportada (*.zip;*.txt)|*.zip;*.txt"
+msgstr "Chat exportado (*.zip;*.txt)|*.zip;*.txt"
+
+msgid "Arquivos que não consegui copiar: %d."
+msgstr "Archivos que no pude copiar: %d."
+
+msgid "Arquivos que não estão no backup: %d."
+msgstr "Archivos que no están en la copia de seguridad: %d."
+
+msgid "Arquivos que não puderam ser copiados: %d."
+msgstr "Archivos que no se pudieron copiar: %d."
+
+msgid "Tirar o que a última importação pôs na conversa com %s?"
+msgstr "¿Quitar lo que la última importación puso en el chat con %s?"
+
+msgid "Importação desfeita: %d mensagens retiradas."
+msgstr "Importación deshecha: %d mensajes retirados."
+
+msgid "Não consegui importar: %s"
+msgstr "No pude importar: %s"
+
+msgid "Importar conversa exportada do &WhatsApp..."
+msgstr "Importar chat exportado de &WhatsApp..."
+
+msgid "Desfazer a última importação..."
+msgstr "Deshacer la última importación..."
+
+msgid "Esta mensagem veio de uma conversa importada: o WhatsApp não a conhece."
+msgstr "Este mensaje vino de un chat importado: WhatsApp no lo conoce."
+
+msgid "Importar conversa exportada do WhatsApp..."
+msgstr "Importar chat exportado de WhatsApp..."
+
+msgid " Ela foi importada: some só daqui."
+msgstr " Fue importado: desaparece solo de aquí."
+
+msgid "O arquivo não parece uma conversa exportada pelo WhatsApp."
+msgstr "El archivo no parece un chat exportado por WhatsApp."
+
+msgid "O arquivo .zip está danificado."
+msgstr "El archivo .zip está dañado."
+
+msgid "Não consegui ler o arquivo."
+msgstr "No pude leer el archivo."
+
+msgid "Falta espaço no disco para importar esta conversa."
+msgstr "Falta espacio en el disco para importar este chat."
+
+msgid "Esta mensagem veio de uma conversa importada sem este arquivo."
+msgstr "Este mensaje vino de un chat importado sin este archivo."
+
+msgid "Em qual conta?"
+msgstr "¿En qué cuenta?"
+
+msgid "Procurando backups do iPhone..."
+msgstr "Buscando copias de seguridad del iPhone..."
+
+msgid "Abrindo o backup. Isso pode levar alguns minutos."
+msgstr "Abriendo la copia de seguridad. Puede tardar unos minutos."
+
+msgid "O que importar?"
+msgstr "¿Qué quiere importar?"
+
+msgid "Copiar também as fotos, vídeos, áudios, documentos e figurinhas?"
+msgstr "¿Copiar también las fotos, videos, audios, documentos y stickers?"
+
+msgid "Backup do iPhone"
+msgstr "Copia de seguridad del iPhone"
+
+msgid "Mensagens novas: %d.\nJá estavam guardadas: %d.\nConversas novas: %d.\nArquivos no backup: %d.\n\nAs mensagens já guardadas não mudam, e a importação pode ser desfeita. Importar?"
+msgstr "Mensajes nuevos: %d.\nYa estaban guardados: %d.\nChats nuevos: %d.\nArchivos en la copia: %d.\n\nLos mensajes ya guardados no cambian, y la importación se puede deshacer. ¿Importar?"
+
+msgid "Desfazendo. Aviso quando terminar."
+msgstr "Deshaciendo. Aviso cuando termine."
+
+msgid "Não há conta do WhatsApp."
+msgstr "No hay ninguna cuenta de WhatsApp."
+
+msgid "com senha"
+msgstr "con contraseña"
+
+msgid "Escolher a pasta de um backup..."
+msgstr "Elegir la carpeta de una copia de seguridad..."
+
+msgid "Qual backup?"
+msgstr "¿Qué copia de seguridad?"
+
+msgid "Não achei backups neste computador."
+msgstr "No encontré copias de seguridad en esta computadora."
+
+msgid "Este backup não tem conversas do WhatsApp."
+msgstr "Esta copia no tiene chats de WhatsApp."
+
+msgid "Tudo o que foi escolhido já está no TeleZapp. Nada foi importado."
+msgstr "Todo lo elegido ya está en TeleZapp. No se importó nada."
+
+msgid "Não há importação do iPhone para desfazer."
+msgstr "No hay ninguna importación del iPhone que deshacer."
+
+msgid "Tirar tudo o que a última importação do iPhone trouxe?"
+msgstr "¿Quitar todo lo que trajo la última importación del iPhone?"
+
+msgid "Pasta do backup do iPhone"
+msgstr "Carpeta de la copia de seguridad del iPhone"
+
+msgid "Senha do backup (a mesma do iTunes ou do app Dispositivos Apple). Ela não é guardada."
+msgstr "Contraseña de la copia (la de iTunes o de la app Dispositivos Apple). No se guarda."
+
+msgid "Todas as conversas (%d)"
+msgstr "Todos los chats (%d)"
+
+msgid "Só as conversas com pessoas (%d)"
+msgstr "Solo los chats con personas (%d)"
+
+msgid "Só os grupos (%d)"
+msgstr "Solo los grupos (%d)"
+
+msgid "%s, %d mensagens"
+msgstr "%s, %d mensajes"
+
+msgid "Importar backup do iPhone..."
+msgstr "Importar copia de seguridad del iPhone..."
+
+msgid "Desfazer a importação do iPhone..."
+msgstr "Deshacer la importación del iPhone..."
+
+msgid "Este backup é protegido por senha."
+msgstr "Esta copia está protegida con contraseña."
+
+msgid "A senha do backup não confere."
+msgstr "La contraseña de la copia no coincide."
+
+msgid "Não achei o WhatsApp nesta pasta de backup."
+msgstr "No encontré WhatsApp en esta carpeta de copia."
+
+msgid "Não consegui ler o backup: ele parece incompleto ou danificado."
+msgstr "No pude leer la copia: parece incompleta o dañada."
+
+msgid "Este backup não traz as conversas do WhatsApp em um formato que dê para ler."
+msgstr "Esta copia no trae los chats de WhatsApp en un formato legible."
+
+msgid "Este iPhone tem mais de um WhatsApp. Importar de qual?"
+msgstr "Este iPhone tiene más de un WhatsApp. ¿De cuál importar?"
+
+msgid "Gravando as mensagens..."
+msgstr "Guardando los mensajes..."
+
+msgid "Copiando os arquivos..."
+msgstr "Copiando los archivos..."
+
+msgid "Procurando os arquivos no backup..."
+msgstr "Buscando los archivos en la copia..."
+
+msgid "%s %d de %d."
+msgstr "%s %d de %d."
+
+msgid "Ainda trabalhando. %s"
+msgstr "Todavía trabajando. %s"
+
+msgid "Abra uma conversa ou um grupo do WhatsApp e acione de novo."
+msgstr "Abre un chat o un grupo de WhatsApp y vuelve a ejecutar la orden."
+
+msgid "Só conversas e grupos do WhatsApp podem receber uma conversa exportada. A conversa atual é %s. Abra uma do WhatsApp e acione de novo."
+msgstr "Solo los chats y grupos de WhatsApp pueden recibir una conversación exportada. El chat actual es %s. Abre uno de WhatsApp y vuelve a ejecutar la orden."
+
+msgid "A importação vai para a conversa com %s. Para usar outra, cancele, abra a outra conversa e acione de novo."
+msgstr "La importación va al chat con %s. Para usar otro, cancela, abre el otro chat y vuelve a ejecutar la orden."
+
+msgid "Backup do Android"
+msgstr "Copia de seguridad de Android"
+
+msgid "Esta pasta tem mais de um WhatsApp. Importar de qual?"
+msgstr "Esta carpeta tiene más de un WhatsApp. ¿De cuál quieres importar?"
+
+msgid "Não há importação do Android para desfazer."
+msgstr "No hay ninguna importación de Android que deshacer."
+
+msgid "Tirar tudo o que a última importação do Android trouxe?"
+msgstr "¿Quitar todo lo que trajo la última importación de Android?"
+
+msgid "Antes, no celular: no WhatsApp, em Configurações, Conversas, Backup de conversas, ative o backup criptografado de ponta a ponta com a chave de 64 dígitos e faça um backup. Depois copie a pasta WhatsApp do celular para o computador. A seguir, escolha essa pasta."
+msgstr "Antes, en el móvil: en WhatsApp, en Ajustes, Chats, Copia de seguridad, activa la copia cifrada de extremo a extremo con la clave de 64 dígitos y haz una copia. Luego copia la carpeta WhatsApp del móvil al ordenador. A continuación, elige esa carpeta."
+
+msgid "Pasta do WhatsApp copiada do Android"
+msgstr "Carpeta de WhatsApp copiada de Android"
+
+msgid "Chave de 64 dígitos do backup (pode colar; os espaços não importam). Ela não é guardada."
+msgstr "Clave de 64 dígitos de la copia (puedes pegarla; los espacios no importan). No se guarda."
+
+msgid "A chave precisa ter 64 caracteres, de 0 a 9 e de a até f. A digitada tem %d."
+msgstr "La clave debe tener 64 caracteres, del 0 al 9 y de la a a la f. La escrita tiene %d."
+
+msgid "A pasta escolhida não tem a pasta Media: só as mensagens serão importadas."
+msgstr "La carpeta elegida no tiene la carpeta Media: solo se importarán los mensajes."
+
+msgid "A chave não confere com este backup."
+msgstr "La clave no corresponde a esta copia."
+
+msgid "Não achei o arquivo msgstore.db.crypt15 nesta pasta. Se ela só tem arquivos .crypt14 ou .crypt12, ative no celular o backup com a chave de 64 dígitos e faça outro backup."
+msgstr "No encontré el archivo msgstore.db.crypt15 en esta carpeta. Si solo tiene archivos .crypt14 o .crypt12, activa en el móvil la copia con la clave de 64 dígitos y haz otra copia."
+
+msgid "O formato deste backup não é reconhecido."
+msgstr "No se reconoce el formato de esta copia."
+
+msgid "Importar backup do Android (experimental)..."
+msgstr "Importar copia de seguridad de Android (experimental)..."
+
+msgid "Recurso experimental: ainda não foi testado com o backup de um celular de verdade. Se algo sair errado, use Desfazer a importação do Android. O backup só existe no celular principal, o que tem o número."
+msgstr "Función experimental: todavía no se ha probado con la copia de un móvil real. Si algo sale mal, usa Deshacer la importación de Android. La copia solo existe en el móvil principal, el que tiene el número."
+
+msgid "Desfazer a importação do Android..."
+msgstr "Deshacer la importación de Android..."

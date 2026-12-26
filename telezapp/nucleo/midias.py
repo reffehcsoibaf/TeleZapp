@@ -16,6 +16,7 @@ import time
 from telezapp.midia import armazem
 from telezapp.nucleo import eventos as ev
 from telezapp.nucleo import saude_dados
+from telezapp.nucleo.modelos import importada
 from telezapp.provedores.base import (CelularSemResposta, DownloadCancelado,
                                        ErroMidia)
 from telezapp.nucleo.traducao import n_, tr
@@ -70,6 +71,31 @@ class Lote:
         self.cancelado = True
         if self.cancelar_chaves is not None:
             self.cancelar_chaves(list(self.pendentes))
+
+
+def depois_de_salvar(banco, msg, origem, destino, ficar_so_com_a_salva):
+    """A pessoa gravou em `destino` uma copia da midia que estava em `origem`.
+    Com `ficar_so_com_a_salva`, a mensagem passa a usar o arquivo dela e a
+    copia da pasta de dados sai. True se saiu."""
+    # gravado por cima: quem apontava para esse arquivo perdeu o conteudo
+    banco.esquecer_arquivo(destino)
+    if not ficar_so_com_a_salva:
+        return False
+    chave = (msg.conta_id, msg.conversa_id, msg.id)
+    reg = banco.midia(*chave)
+    if reg is None or os.path.normcase(reg[0]) != os.path.normcase(origem) \
+            or banco.e_copia_salva(msg.conta_id, origem):
+        return False        # ja esta num arquivo da pessoa: fica como esta
+    try:
+        os.remove(origem)
+    except OSError:
+        log.warning("cópia interna em uso: ficaram as duas", exc_info=True)
+        return False
+    destino = os.path.abspath(destino)
+    banco.marcar_copia_salva(msg.conta_id, destino)
+    banco.registrar_midia(*chave, msg.tipo, destino,
+                          os.path.getsize(destino), time.time())
+    return True
 
 
 class GerenteMidias:
@@ -248,6 +274,9 @@ class GerenteMidias:
                 raise ErroMidia(tr("A conta não está ativa."))
             if a.cancelar.is_set():
                 raise DownloadCancelado()
+            if importada(msg.id):
+                raise ErroMidia(tr("Esta mensagem veio de uma conversa "
+                                   "importada sem este arquivo."))
             resultado["caminho"] = self._baixar_esperando_o_celular(
                 provedor, msg, progresso, a)
             self.banco.registrar_midia(

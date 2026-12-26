@@ -43,8 +43,11 @@ Novo: tudo o que se cria. Nova mensagem, Nova chamada, Nova sondagem, Novo conta
 Ir para: a lista de conversas, a lista de mensagens, o campo editável (onde se escreve a mensagem), os filtros de serviço ou conta e de tipo de conversa, o submenu Tipo de conversa, que escolhe um tipo diretamente, e a mensagem respondida.
 Mensagens, Conversas, Contactos, Chamadas e Multimédia: os comandos de cada assunto.
 Ver: o que as listas mostram e o que é dito em voz alta.
-Ferramentas: Gerir contas, Restabelecer a ligação das contas, Editar o meu perfil, Fazer backup, Restaurar backup, Definições, Instalar, Criar cópia portátil, Desinstalar, Personalizar os atalhos, Minimizar a janela e continuar em segundo plano, Reiniciar o TeleZapp e Sair.
+Backup: Fazer backup, Restaurar backup, Importar cópia de segurança do iPhone, Anular a importação do iPhone, Importar cópia de segurança do Android, Anular a importação do Android, Importar conversa exportada do WhatsApp e Anular a última importação.
+Ferramentas: Gerir contas, Restabelecer a ligação das contas, Editar o meu perfil, Definições, Instalar, Criar cópia portátil, Desinstalar, Personalizar os atalhos, Minimizar a janela e continuar em segundo plano, Reiniciar o TeleZapp e Sair.
 Ajuda: Guia de uso, Teclas de atalho, Novidades desta versão, Página do projeto na internet, Feedback, Entrar no grupo de apoio no WhatsApp, Verificar atualizações, Exportar logs, Abrir a pasta de logs, Abrir a pasta de sons, o submenu Depurar e Sobre o TeleZapp.
+
+Todos os comandos escolhidos num menu informam o que fizeram: se a resposta for apenas falada, aparece também numa caixa com OK. Pelos atalhos de teclado, continua apenas falada.
 
 Para sair do programa, há também o botão Sair, logo depois do campo de pesquisa, e Ctrl+Q.
 
@@ -263,6 +266,8 @@ Uma resposta mostra, depois do seu texto, um excerto da mensagem original: a res
 
 Em Ir para, "Próxima menção ou resposta a mim" e "Menção ou resposta a mim anterior" levam a seleção até à mensagem seguinte ou anterior que o menciona ou responde a uma mensagem sua, nesta conversa. As que estão fora da lista são trazidas das guardadas no computador, e Esc volta para onde estava. Nascem sem tecla: escolha as suas em Definições, Atalhos.
 
+Em Ir para, o submenu "Saltar por tipo de mensagem" leva a seleção à próxima mensagem de um tipo, na conversa inteira: Alt F5 para voz ainda não ouvida, Alt F6 para foto, vídeo ou autocolante, Alt F7 para documento, Alt F8 para sondagem e Alt F9 para ligação. Com Shift, vai para a anterior. O leitor de ecrã diz a posição, como "Documento: 2 de 5", e Esc volta para onde estava antes de começar a saltar. Pode mudar estas teclas em Definições, Atalhos.
+
 No menu de contexto de uma resposta, e em Ir para, o item "Ir para a mensagem respondida" leva a seleção até à mensagem original. Esc volta à resposta de onde saiu, e um novo Esc fecha a conversa.
 
 Na categoria Mensagens das Definições, "Ocultar o telefone de remetentes sem nome" faz a mensagem de quem não tem nome começar diretamente pelo conteúdo, sem o número. Ele continua nos detalhes e nas conversas guardadas.
@@ -399,9 +404,11 @@ Também pode agendar fotos, vídeos, áudios, mensagens de voz e documentos: col
 
 No Telegram, o servidor guarda a mensagem e envia-a à hora marcada, mesmo com o TeleZapp fechado e o computador desligado.
 
-O WhatsApp não guarda mensagens agendadas: é o TeleZapp que as guarda e envia à hora marcada. Por isso tem de estar aberto e ligado a essa hora. Se estiver fechado ou sem ligação, ao abrir avisa quantas passaram da hora e pergunta: Sim envia agora, Não descarta, Cancelar deixa na lista para decidir depois.
+No WhatsApp, quando a hora está entre 10 minutos e 14 dias à frente, a mensagem (texto ou ficheiro) fica agendada no próprio WhatsApp: sai à hora marcada mesmo com o TeleZapp fechado e aparece no seu telemóvel. Se a apagar no telemóvel, também sai da lista do TeleZapp.
 
-"Mensagens agendadas...", no mesmo menu, lista as da conversa aberta, da mais próxima para a mais distante. Nela, "Mudar o horário" e "Cancelar o envio" (que pede confirmação). Um ficheiro agendado aparece com o tipo e o nome, como "foto (a.jpg): legenda". No WhatsApp, o TeleZapp guarda uma cópia do ficheiro até à hora de enviar, por isso ele pode ser apagado do computador depois de agendado.
+Canais, estados e horas fora desse limite são guardados e enviados pelo TeleZapp, que tem de estar aberto e ligado à hora marcada. Se estiver fechado ou sem ligação, ao abrir avisa quantas passaram da hora e pergunta: Sim envia agora, Não descarta, Cancelar deixa na lista para decidir depois.
+
+"Mensagens agendadas...", no mesmo menu, lista as da conversa aberta, da mais próxima para a mais distante. Nela, "Mudar o horário" e "Cancelar o envio" (que pede confirmação). Um ficheiro agendado aparece com o tipo e o nome, como "foto (a.jpg): legenda". Um ficheiro agendado no WhatsApp pode ser apagado do computador depois de agendado, mesmo quando é o TeleZapp que o envia: ele guarda uma cópia até à hora.
 
 # Robôs do Telegram
 "Comandos do robô...", no menu Conversas e no menu de contexto da conversa, lista os comandos do robô da conversa, ou dos robôs do grupo, com a descrição de cada um. Ao escolher, o comando é enviado na conversa. Se houver algo escrito na caixa de mensagem, envie ou apague primeiro.
@@ -469,6 +476,11 @@ Limpar a conversa: a janela de limpeza só dessa conversa.
 Para administradores de grupo do WhatsApp, as ferramentas de administração.
 
 Guardar o conteúdo da conversa, no menu de contexto da conversa ou em Conversas, grava um .zip com o texto das mensagens e a multimédia já transferida. Depois de escolher o ficheiro, o TeleZapp avisa que está a preparar o conteúdo e avisa de novo ao terminar. Entretanto, o título da janela mostra a preparação; pedir de novo nesse intervalo informa quanto já foi feito.
+
+Importar conversa exportada do WhatsApp, no menu de contexto de uma conversa ou grupo ou em Backup, traz para o TeleZapp o histórico que o telemóvel exporta. No telemóvel, abra a conversa, escolha Exportar conversa, com ou sem multimédia, e passe o ficheiro .zip ou .txt para o computador. No TeleZapp, escolha o ficheiro e diga qual dos nomes é o seu. Antes de gravar, mostra quantas mensagens são novas e quantas já estavam guardadas; as guardadas não mudam. O que foi importado existe só neste computador: não é possível responder, reagir, fixar, editar nem apagar no telemóvel. Anular a última importação retira só o que ela trouxe. Antes de abrir a escolha do ficheiro, indica para que conversa vai a importação; para usar outra, cancele e abra a outra conversa.
+
+Importar cópia de segurança do iPhone, em Backup, traz o histórico do WhatsApp de uma cópia do iPhone feita neste computador pelo iTunes ou pela app Dispositivos Apple, com ou sem palavra-passe. Escolha a cópia, escreva a palavra-passe, se houver, e escolha todas as conversas, só as pessoas, só os grupos ou uma conversa. Antes de gravar, o TeleZapp mostra quantas mensagens são novas e quantas já estavam guardadas; as guardadas não mudam. A importação não altera o telemóvel. Anular a importação do iPhone retira o que ela trouxe. Se o iPhone tiver o WhatsApp e o WhatsApp Business, o TeleZapp pergunta de qual importar; para trazer os dois, importe uma vez de cada, na conta correspondente. Nas etapas demoradas, o TeleZapp abre uma janela com barra de progresso; Ocultar esconde a janela sem parar a importação, e Ctrl+Shift+O trá-la de volta. No fim, uma caixa mostra o resultado.
+Importar cópia de segurança do Android, em Backup, traz o histórico do WhatsApp de um telemóvel Android. É uma funcionalidade experimental: ainda não foi testada com a cópia de um telemóvel verdadeiro. A cópia só existe no telemóvel principal, o que tem o número; num dispositivo associado a opção não aparece. No telemóvel, em Definições do WhatsApp, Conversas, Cópia de segurança, ative a cópia de segurança encriptada de ponta a ponta com a chave de 64 dígitos (não com palavra-passe), guarde a chave e faça uma cópia; depois copie a pasta WhatsApp (em geral em Android/media/com.whatsapp) para o computador. No TeleZapp, escolha essa pasta, escreva ou cole a chave, que não é guardada, e siga os mesmos passos da cópia do iPhone. Como esta cópia não traz os contactos do telemóvel, aparecem os nomes que o TeleZapp já conhece e, para os restantes, o número. Anular a importação do Android retira o que ela trouxe.
 
 # Abrir fotos, vídeos, áudios e documentos
 Numa mensagem com multimédia, Enter ou Ctrl+O abre o ficheiro dentro do TeleZapp. Se ainda não foi transferido, o TeleZapp transfere-o primeiro e diz o andamento pelo leitor de ecrã. Esc cancela. Ctrl+B transfere sem abrir.
@@ -884,7 +896,7 @@ Multimédia, Atalhos, Sons e as restantes.
 
 "Como me chamar nas mensagens", na categoria Interface, troca a palavra Eu pelo nome que preferir quando o autor é o próprio: nas mensagens, na lista de conversas, nas reações, nos votos, na pesquisa e nas conversas guardadas. Vale só neste computador; quem recebe as suas mensagens não vê este nome. Frases como "Saiu de: grupo" continuam iguais. Vazio, fica Eu.
 
-Na categoria Multimédia, "Pasta dos ficheiros guardados" define onde ficam a multimédia, os documentos, conversas, registos e textos que guarda. Com "Guardar direto na pasta, sem perguntar" marcada, o ficheiro vai diretamente para lá, sem substituir nada, e o TeleZapp diz onde ficou. Desmarcada, a janela de guardar abre de cada vez, começando nessa pasta. O backup continua com a sua própria pasta.
+Na categoria Multimédia, "Pasta dos ficheiros guardados" define onde ficam a multimédia, os documentos, conversas, registos e textos que guarda. Com "Guardar direto na pasta, sem perguntar" marcada, o ficheiro vai diretamente para lá, sem substituir nada, e o TeleZapp diz onde ficou. Desmarcada, a janela de guardar abre de cada vez, começando nessa pasta. O backup continua com a sua própria pasta. Com "Não guardar duas cópias dos ficheiros multimédia guardados" assinalada (vem desassinalada), o TeleZapp passa a abrir e a tocar o ficheiro que guardou e apaga a cópia da pasta de dados; se ela estiver em uso, ficam as duas. A limpeza e o apagar de mensagens nunca apagam os seus ficheiros. Se os mover ou apagar, o TeleZapp transfere o multimédia de novo, se o serviço ainda o tiver. A cópia de segurança não leva esses ficheiros.
 
 # Sons dos avisos
 Em Definições, a categoria Sons tem uma caixa para cada aviso do TeleZapp: som predefinido, sem som ou Escolher um ficheiro de som. Ao lado de cada caixa há o botão Ouvir.
@@ -907,7 +919,7 @@ Para sair de verdade, use Sair: Ctrl+Q, o botão Sair ou o menu do ícone. "Mini
 "Abrir o TeleZapp ao entrar no Windows" abre o programa sozinho quando inicia sessão na sua conta. Com o segundo plano ligado, abre minimizado, sem tirar o foco do que está a fazer.
 
 # Backup e restauro
-Ferramentas, Fazer backup abre uma janela. O primeiro campo é o tipo de backup: Backup completo, que leva tudo, ou Backup seletivo, em que marca o que incluir. No completo, o Tab vai diretamente para os campos de palavra-passe. No seletivo aparecem as partes:
+Backup, Fazer backup abre uma janela. O primeiro campo é o tipo de backup: Backup completo, que leva tudo, ou Backup seletivo, em que marca o que incluir. No completo, o Tab vai diretamente para os campos de palavra-passe. No seletivo aparecem as partes:
 As definições.
 Os atalhos personalizados.
 As definições de sons: o pacote, os sons ligados e desligados e os sons que importou.
@@ -920,7 +932,7 @@ Com mais de uma conta, a janela também lista as contas, todas marcadas: desmarq
 
 Há campos de palavra-passe, opcionais, para proteger o ficheiro. Depois, escolhe onde guardar o zip. O TeleZapp avisa quando termina.
 
-Ferramentas, Restaurar backup pede o ficheiro e a palavra-passe, se tiver, e mostra o que o backup contém, para marcar o que volta.
+Backup, Restaurar backup pede o ficheiro e a palavra-passe, se tiver, e mostra o que o backup contém, para marcar o que volta.
 
 Se o backup tem mais de uma conta, a janela de restauro também lista as contas, para escolher quais voltam. Num backup de algumas contas, ou escolhendo só algumas, só os dados dessas contas são substituídos; as outras ficam como estão. As conversas do backup entram junto das que já existem, sem apagar as que só existem hoje.
 

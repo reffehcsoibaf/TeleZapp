@@ -230,6 +230,10 @@ class Bancos:
         return self._de(conta_id).mensagens_que_citam(conta_id, conversa_id,
                                                       meus)
 
+    def mensagens_do_tipo(self, conta_id, conversa_id, tipo):
+        return self._de(conta_id).mensagens_do_tipo(conta_id, conversa_id,
+                                                    tipo)
+
     def contar_desde(self, conta_id, conversa_id, data):
         return self._de(conta_id).contar_desde(conta_id, conversa_id, data)
 
@@ -311,6 +315,47 @@ class Bancos:
     def esquecer_midia(self, conta_id, conversa_id, mensagem_id):
         self._de(conta_id).esquecer_midia(conta_id, conversa_id,
                                           mensagem_id)
+
+    def copiar_conta(self, conta_id, caminho):
+        """Copia consistente do banco que guarda a conta."""
+        self._de(conta_id).copiar_para(caminho)
+
+    def importar_mensagens(self, conta_id, mensagens, lote, origem="txt"):
+        return self._de(conta_id).importar_mensagens(conta_id, mensagens,
+                                                     lote, origem)
+
+    def criar_conversa_importada(self, conv, lote, origem):
+        return self._de(conv.conta_id).criar_conversa_importada(conv, lote,
+                                                                origem)
+
+    def tirar_conversa_vazia(self, conta_id, conversa_id):
+        return self._de(conta_id).tirar_conversa_vazia(conta_id, conversa_id)
+
+    def anotar_arquivo_importado(self, conta_id, conversa_id, mensagem_id,
+                                 lote, arquivo, origem="txt"):
+        self._de(conta_id).anotar_arquivo_importado(
+            conta_id, conversa_id, mensagem_id, lote, arquivo, origem)
+
+    def ultima_importacao(self, conta_id, conversa_id=None, origem=None):
+        return self._de(conta_id).ultima_importacao(conta_id, conversa_id,
+                                                    origem)
+
+    def itens_da_importacao(self, conta_id, lote, conversa_id=None):
+        return self._de(conta_id).itens_da_importacao(conta_id, lote,
+                                                      conversa_id)
+
+    def esquecer_importacao(self, conta_id, lote, conversa_id=None):
+        self._de(conta_id).esquecer_importacao(conta_id, lote, conversa_id)
+
+    def marcar_copia_salva(self, conta_id, caminho):
+        self._de(conta_id).marcar_copia_salva(conta_id, caminho)
+
+    def e_copia_salva(self, conta_id, caminho):
+        return self._de(conta_id).e_copia_salva(conta_id, caminho)
+
+    def esquecer_arquivo(self, caminho):
+        for _, b in self._todas():
+            b.esquecer_arquivo(caminho)
 
     def salvar_fichas(self, fichas):
         for conta_id, do_grupo in self._em_grupos(

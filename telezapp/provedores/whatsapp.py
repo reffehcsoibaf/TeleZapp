@@ -3010,6 +3010,30 @@ class ProvedorWhatsApp(Provedor):
                      "conexão está desatualizada."), True)
 
     # ----------------------------------------------------------- conversas
+    def incluir_conversas(self, conversas):
+        """Conversas criadas fora daqui (importacao de um backup)."""
+        with self._trava:
+            for c in conversas:
+                self._conversas.setdefault(c.id, c)
+        self._publicar_conversas()
+
+    def tirar_conversas(self, ids):
+        """O inverso: a importacao desfeita leva as que ela criou."""
+        with self._trava:
+            for i in ids:
+                self._conversas.pop(i, None)
+        self._publicar_conversas()
+
+    def endereco_de_telefone(self, jid):
+        """O endereco de telefone de um endereco LID, quando o WhatsApp o
+        informa; senao o proprio `jid`."""
+        if not jid.endswith("@lid"):
+            return jid
+        pn = self._pn_do_lid(_jid_obj(*jid_de_texto(jid)))
+        if pn is None or not pn.User:
+            return jid
+        return "%s@s.whatsapp.net" % pn.User
+
     def _publicar_conversas(self):
         with self._trava:
             # canais: _conversa() ja marca somente leitura ao criar (seguro
@@ -3355,7 +3379,8 @@ class ProvedorWhatsApp(Provedor):
             # o horario dela a conversa continuava no celular, com ela)
             faixa = SyncActionMessageRange(
                 lastMessageTimestamp=max(agora, quando))
-            if ultima is not None and not ultima.id.startswith("local-"):
+            if ultima is not None and not ultima.id.startswith("local-") \
+                    and not m.importada(ultima.id):
                 chave = MessageKey(remoteJID=jid, fromMe=bool(ultima.minha),
                                    ID=ultima.id)
                 if servidor == "g.us" and not ultima.minha and \
@@ -9339,7 +9364,7 @@ class ProvedorWhatsApp(Provedor):
             individual = not conversa_id.endswith("@g.us")
             recebidas = [x for x in self.banco.mensagens(
                 self.conta.id, conversa_id, min(antes * 3, 3000))
-                if not x.minha][-antes:]
+                if not x.minha and not m.importada(x.id)][-antes:]
             for x in recebidas:
                 rem = x.remetente or (conversa_id if individual else "")
                 if x.id not in pendentes and rem:
@@ -9382,7 +9407,7 @@ class ProvedorWhatsApp(Provedor):
         try:
             usuario, servidor = jid_de_texto(conversa_id)
             for x in self.banco.mensagens(self.conta.id, conversa_id, 1):
-                if x.id.startswith("local-"):
+                if x.id.startswith("local-") or m.importada(x.id):
                     continue
                 chave = MessageKey(remoteJID="%s@%s" % (usuario, servidor),
                                    fromMe=bool(x.minha), ID=x.id)
@@ -10406,7 +10431,8 @@ class ProvedorWhatsApp(Provedor):
                 conversa_id.startswith("status:"):
             return tr("Esta conversa não tem busca de mensagens.")
         ancora = next((x for x in reversed(self.banco.mensagens(
-            self.conta.id, conversa_id, 20)) if x.tipo != m.AGUARDANDO), None)
+            self.conta.id, conversa_id, 20)) if x.tipo != m.AGUARDANDO
+            and not m.importada(x.id)), None)
         if ancora is None:
             return tr("Não há mensagem na conversa para servir de referência.")
         if not self._iniciar_varredura(conversa_id, (
@@ -10429,7 +10455,8 @@ class ProvedorWhatsApp(Provedor):
         ancora = next((x for x in reversed(self.banco.mensagens(
             self.conta.id, conversa_id, 40))
             if x.tipo not in (m.AGUARDANDO, m.AVISO_MEMBROS)
-            and not x.id.startswith("local-")), None)
+            and not x.id.startswith("local-")
+            and not m.importada(x.id)), None)
         if ancora is None:
             return tr("Não há mensagem no grupo para servir de referência.")
         if not self._iniciar_varredura(conversa_id, (

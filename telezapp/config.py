@@ -1168,6 +1168,13 @@ OPCOES = (
           "sobrescrito e o novo ganha um número. Desmarcada, a janela de "
           "salvar abre em cada salvamento, começando nessa pasta. Só vale com "
           "uma pasta definida.",),
+    Opcao("usar_copia_salva",
+          "Não guardar duas cópias da mídia salva", "Mídias", False,
+          "Marcada, depois de salvar uma foto, áudio, vídeo ou documento num "
+          "arquivo, o TeleZapp passa a usar esse arquivo e apaga a cópia da "
+          "pasta de dados. Se você mover ou apagar o arquivo, ele baixa de "
+          "novo, se o serviço ainda tiver a mídia. O TeleZapp nunca apaga os "
+          "arquivos que você salvou."),
     Opcao("gravar_som_com_microfone",
           "Gravar também o microfone ao gravar o som do computador",
           "Mídias", True,

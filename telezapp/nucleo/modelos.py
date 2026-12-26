@@ -52,6 +52,15 @@ NOMES_ESTILOS = {
 }
 
 
+# mensagens trazidas de uma conversa exportada (nucleo/importar.py): so existem
+# aqui, entao o id delas nunca vai ao servico
+PREFIXO_IMPORTADA = "imp-"
+
+
+def importada(mensagem_id):
+    return str(mensagem_id).startswith(PREFIXO_IMPORTADA)
+
+
 @dataclass
 class Conta:
     id: str

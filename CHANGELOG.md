@@ -7,6 +7,17 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
+## Próxima versão (ainda sem número)
+
+- **Importar conversa exportada do WhatsApp** (.txt ou .zip), em uma conversa ou grupo: entram só as mensagens que faltam (comparadas por hora, lado e conteúdo) e as mídias do pacote; antes de escolher o arquivo, uma caixa diz para qual conversa a importação vai, e o que impede o comando aparece numa caixa; há cópia do banco antes e "Desfazer a última importação". As importadas levam id `imp-` e nunca vão ao WhatsApp. A leitura do arquivo foi adaptada da importação local de conversas do WinZapp (github.com/gabrielhhaber/WinZapp_Python, GPL-3.0); modificada em 25/12/2026 para o TeleZapp.
+- **Comandos de menu sempre informam**: quando a resposta seria só falada, e o fechamento do menu a cortava, ela aparece também numa caixa com OK; opções de ligar e desligar dizem como ficaram. Pelos atalhos de teclado, continua só falada.
+- **Menu Backup**: reúne Fazer e Restaurar backup (antes em Ferramentas) e as importações com seus "Desfazer".
+- **Importar backup do iPhone** (Backup): lê o backup do iTunes ou do app Dispositivos Apple, com ou sem senha; escolhe todas, pessoas, grupos ou uma conversa, com ou sem mídias. As mensagens guardam o identificador verdadeiro (dá para responder e reagir, e repetida é reconhecida com exatidão); há cópia do banco antes e "Desfazer a importação do iPhone". A abertura do backup e a consulta ao banco do WhatsApp foram adaptadas do WinZapp (github.com/gabrielhhaber/WinZapp_Python, GPL-3.0); modificadas em 25/12/2026 para o TeleZapp (`nucleo/iphone/`).
+- **Importar backup do Android** (Backup, experimental: testado só com backup montado nos testes): lê o `msgstore.db.crypt15` de uma cópia da pasta WhatsApp do celular, com a chave de 64 dígitos (não guardada), e as mídias da pasta `Media`; mesmas escolhas, confirmação e "Desfazer" do iPhone, agora num fluxo comum (`interface/importar_backup.py`, `nucleo/importar_backup.py`). O banco decifrado fica na pasta temporária do TeleZapp e é apagado no fim. Só o formato atual do banco; `.crypt14` e backup com senha não. Os nomes vêm dos contatos que o TeleZapp já conhece. A decifragem e as consultas foram adaptadas do WinZapp (github.com/gabrielhhaber/WinZapp_Python, GPL-3.0); modificadas em 25/12/2026 para o TeleZapp (`nucleo/android/`).
+- **Pular por tipo de mensagem** (Alt+F5 a Alt+F9, com Shift para a anterior): voz não ouvida, foto, vídeo ou figurinha, documento, enquete e link.
+- **Não guardar duas cópias da mídia salva** (Configurações, Mídias; desligada): a mensagem passa a usar o arquivo que a pessoa salvou, que o TeleZapp nunca apaga.
+- Corrigido: Ctrl+Shift+O podia não trazer de volta uma janela escondida.
+
 ## 2026.12.23.1
 
 - **Chamadas recebidas do WhatsApp: som mais rápido** (DLL): a chamada de uma pessoa abre os dois melhores servidores ao mesmo tempo e fica com aquele por onde o outro lado chegar primeiro. Antes, quando o primeiro não trazia nada (cerca de 1 em cada 4 nas informações de uso), eram 5 s de silêncio até tentar o seguinte. Se nenhum dos dois trouxer nada em 5 s, seguem os demais, como antes. O microfone vai aos dois só nesses primeiros segundos: diferença de consumo desprezível. Chamadas feitas e em grupo não mudam.

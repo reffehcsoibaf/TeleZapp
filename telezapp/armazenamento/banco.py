@@ -10,6 +10,7 @@ Uma conexao protegida por trava: as threads dos provedores e a da interface
 podem chamar qualquer metodo.
 """
 import logging
+import os
 import sqlite3
 import threading
 import time
@@ -118,6 +119,27 @@ CREATE TABLE IF NOT EXISTS midias (
     data REAL NOT NULL DEFAULT 0,
     PRIMARY KEY (conta_id, conversa_id, mensagem_id)
 );
+-- Midias que ficaram so no arquivo que a pessoa salvou (opcao "nao guardar
+-- duas copias"): o TeleZapp le dali, mas nunca apaga. `caminho` normalizado.
+CREATE TABLE IF NOT EXISTS copias_salvas (
+    conta_id TEXT NOT NULL,
+    caminho TEXT NOT NULL,
+    PRIMARY KEY (conta_id, caminho)
+);
+-- O que cada importacao de conversa exportada pos aqui, para poder desfazer.
+-- `arquivo`: a midia que ela copiou ('' = so a mensagem). `nova`: a mensagem
+-- entrou pela importacao (0 = ja existia e so ganhou o arquivo).
+-- `mensagem_id` '' = a importacao criou a conversa.
+CREATE TABLE IF NOT EXISTS importadas (
+    conta_id TEXT NOT NULL,
+    conversa_id TEXT NOT NULL,
+    mensagem_id TEXT NOT NULL,
+    lote INTEGER NOT NULL,
+    arquivo TEXT NOT NULL DEFAULT '',
+    nova INTEGER NOT NULL DEFAULT 1,
+    origem TEXT NOT NULL DEFAULT 'txt',
+    PRIMARY KEY (conta_id, conversa_id, mensagem_id)
+);
 -- Mensagens e midias limpas pela pessoa: o registro impede que voltem (por
 -- historico, nova leitura ou download) ate um novo pareamento da conta.
 -- alvo: 'mensagem' (a mensagem inteira) ou 'midia' (so o arquivo).
@@ -191,7 +213,8 @@ MAX_DEPURACAO = 500
 # percorrem todas.
 TABELAS = ("conversas", "mensagens", "recibos", "status", "fichas",
            "posicoes", "midias", "limpas", "apagadas", "apagar_pendente",
-           "contatos", "contatos_removidos", "agendadas", "depuracao")
+           "contatos", "contatos_removidos", "agendadas", "depuracao",
+           "copias_salvas", "importadas")
 
 _CAMPOS_CONV = [f.name for f in fields(Conversa)]
 _CAMPOS_MSG = [f.name for f in fields(Mensagem)]
@@ -303,6 +326,13 @@ class Banco:
             if coluna not in conv:
                 self._con.execute("ALTER TABLE conversas ADD COLUMN %s "
                                   "TEXT NOT NULL DEFAULT ''" % coluna)
+        importadas = {linha[1] for linha in self._con.execute(
+            "PRAGMA table_info(importadas)")}
+        if "nova" not in importadas:
+            self._con.execute("ALTER TABLE importadas ADD COLUMN nova "
+                              "INTEGER NOT NULL DEFAULT 1")
+            self._con.execute("ALTER TABLE importadas ADD COLUMN origem "
+                              "TEXT NOT NULL DEFAULT 'txt'")
         agendadas = {linha[1] for linha in self._con.execute(
             "PRAGMA table_info(agendadas)")}
         if "anexo" not in agendadas:
@@ -377,6 +407,10 @@ class Banco:
             finally:
                 destino.close()
 
+    def copiar_conta(self, conta_id, caminho):
+        """Como `copiar_para` (a fachada Bancos escolhe o banco da conta)."""
+        self.copiar_para(caminho)
+
     def fechar(self):
         with self._trava:
             self._con.close()
@@ -435,7 +469,7 @@ class Banco:
                        (conta_id, de))
             for tabela in ("mensagens", "recibos", "fichas", "posicoes",
                            "midias", "limpas", "apagar_pendente",
-                           "depuracao"):
+                           "depuracao", "importadas"):
                 ex("UPDATE OR IGNORE %s SET conversa_id=? WHERE conta_id=? "
                    "AND conversa_id=?" % tabela, (para, conta_id, de))
                 ex("DELETE FROM %s WHERE conta_id=? AND conversa_id=?"
@@ -469,7 +503,8 @@ class Banco:
                               (conta_id,))
             for tabela in ("mensagens", "recibos", "status", "midias",
                            "fichas", "posicoes", "contatos", "limpas", "apagadas",
-                           "apagar_pendente", "agendadas"):
+                           "apagar_pendente", "agendadas", "copias_salvas",
+                           "importadas"):
                 self._con.execute(
                     "DELETE FROM %s WHERE conta_id=?" % tabela, (conta_id,))
             self._agenda = None
@@ -589,7 +624,7 @@ class Banco:
         with self._trava:
             linha = self._con.execute(
                 "SELECT MAX(data) FROM mensagens WHERE conta_id=? AND "
-                "conversa_id=? AND data < ?",
+                "conversa_id=? AND data < ? AND id NOT LIKE 'imp-%'",
                 (conta_id, conversa_id, data)).fetchone()
         return linha[0] or 0
 
@@ -598,7 +633,8 @@ class Banco:
         with self._trava:
             linha = self._con.execute(
                 "SELECT MIN(data) FROM mensagens WHERE conta_id=? AND "
-                "conversa_id=?", (conta_id, conversa_id)).fetchone()
+                "conversa_id=? AND id NOT LIKE 'imp-%'",
+                (conta_id, conversa_id)).fetchone()
         return linha[0] or 0
 
     def mensagem_mais_antiga(self, conta_id, conversa_id):
@@ -607,7 +643,8 @@ class Banco:
         with self._trava:
             linha = self._con.execute(
                 "SELECT %s FROM mensagens WHERE conta_id=? AND conversa_id=? "
-                "AND tipo != ? ORDER BY data, CAST(id AS INTEGER) LIMIT 1"
+                "AND tipo != ? AND id NOT LIKE 'imp-%%' "
+                "ORDER BY data, CAST(id AS INTEGER) LIMIT 1"
                 % ", ".join(_CAMPOS_MSG),
                 (conta_id, conversa_id, AGUARDANDO)).fetchone()
         return _msg(linha) if linha else None
@@ -620,6 +657,7 @@ class Banco:
             linha = self._con.execute(
                 "SELECT %s FROM mensagens WHERE conta_id=? AND conversa_id=? "
                 "AND tipo NOT IN (?, ?) AND data<? AND id NOT LIKE 'local-%%' "
+                "AND id NOT LIKE 'imp-%%' "
                 "ORDER BY data DESC, CAST(id AS INTEGER) DESC LIMIT 1"
                 % ", ".join(_CAMPOS_MSG),
                 (conta_id, conversa_id, AGUARDANDO, AVISO_MEMBROS,
@@ -675,6 +713,25 @@ class Banco:
                     ", ".join(_CAMPOS_MSG), condicoes),
                 (conta_id, conversa_id, *marcas, conta_id,
                  conversa_id)).fetchall()
+        return [_msg(l) for l in linhas]
+
+    def mensagens_do_tipo(self, conta_id, conversa_id, tipo):
+        """As candidatas ao salto por tipo (ver nucleo/saltos.py), da mais
+        antiga para a mais nova; quem chama ainda confere cada uma."""
+        condicao = {
+            "voz": "minha=0 AND tipo IN ('voz', 'audio')",
+            "midia": "tipo IN ('foto', 'video', 'figurinha')",
+            "documento": "tipo='documento'",
+            "enquete": "extras LIKE '%\"enquete\"%'",
+            "link": "(extras LIKE '%\"links\"%' OR extras LIKE "
+                    "'%\"botoes\"%' OR texto LIKE '%http%' "
+                    "OR texto LIKE '%www.%')"}[tipo]
+        with self._trava:
+            linhas = self._con.execute(
+                "SELECT %s FROM mensagens WHERE conta_id=? AND conversa_id=? "
+                "AND %s ORDER BY data, CAST(id AS INTEGER)"
+                % (", ".join(_CAMPOS_MSG), condicao),
+                (conta_id, conversa_id)).fetchall()
         return [_msg(l) for l in linhas]
 
     def contar_desde(self, conta_id, conversa_id, data):
@@ -810,6 +867,98 @@ class Banco:
                 "conversa_id=? AND minha=1 AND CAST(id AS INTEGER)<=?",
                 (estado, conta_id, conversa_id, ate_id))
 
+    # ---------------------------------------------------------- importacao
+    def importar_mensagens(self, conta_id, mensagens, lote, origem="txt"):
+        """Grava so as que ainda nao existem (nunca por cima) e as anota no
+        lote. A pessoa pediu: vale mesmo em conversa que ja foi apagada ou
+        limpa. Devolve as gravadas."""
+        sql = "INSERT OR IGNORE INTO mensagens (%s) VALUES (%s)" % (
+            ", ".join(_CAMPOS_MSG), ", ".join("?" * len(_CAMPOS_MSG)))
+
+        def gravar():
+            novas = []
+            with self._trava, self._con:
+                for x in mensagens:
+                    if self._con.execute(sql, _linha_msg(x)).rowcount > 0:
+                        novas.append(x)
+                        self._con.execute(
+                            "INSERT OR REPLACE INTO importadas VALUES "
+                            "(?,?,?,?,'',1,?)",
+                            (x.conta_id, x.conversa_id, x.id, lote, origem))
+            return novas
+        return _com_tentativas(gravar)
+
+    def criar_conversa_importada(self, conv, lote, origem):
+        """Cria a conversa que so existe no que esta sendo importado, mesmo
+        que ela tenha sido apagada antes. True se criou."""
+        sql = "INSERT OR IGNORE INTO conversas (%s) VALUES (%s)" % (
+            ", ".join(_CAMPOS_CONV), ", ".join("?" * len(_CAMPOS_CONV)))
+        with self._trava, self._con:
+            if self._con.execute(sql, astuple(conv)).rowcount <= 0:
+                return False
+            self._con.execute(
+                "DELETE FROM apagadas WHERE conta_id=? AND conversa_id=?",
+                (conv.conta_id, conv.id))
+            self._apagadas = None
+            self._con.execute(
+                "INSERT OR REPLACE INTO importadas VALUES (?,?,'',?,'',1,?)",
+                (conv.conta_id, conv.id, lote, origem))
+        return True
+
+    def tirar_conversa_vazia(self, conta_id, conversa_id):
+        """Tira da lista a conversa que ficou sem mensagem. True se saiu."""
+        with self._trava, self._con:
+            return self._con.execute(
+                "DELETE FROM conversas WHERE conta_id=? AND id=? AND NOT "
+                "EXISTS (SELECT 1 FROM mensagens WHERE conta_id=? AND "
+                "conversa_id=?)",
+                (conta_id, conversa_id, conta_id, conversa_id)).rowcount > 0
+
+    def anotar_arquivo_importado(self, conta_id, conversa_id, mensagem_id,
+                                 lote, arquivo, origem="txt"):
+        """A importacao copiou `arquivo` (para mensagem nova ou ja guardada)."""
+        with self._trava, self._con:
+            if self._con.execute(
+                    "UPDATE importadas SET arquivo=? WHERE conta_id=? AND "
+                    "conversa_id=? AND mensagem_id=?",
+                    (arquivo, conta_id, conversa_id, mensagem_id)).rowcount:
+                return
+            self._con.execute(
+                "INSERT INTO importadas VALUES (?,?,?,?,?,0,?)",
+                (conta_id, conversa_id, mensagem_id, lote, arquivo, origem))
+
+    def ultima_importacao(self, conta_id, conversa_id=None, origem=None):
+        """O lote mais novo (na conversa, ou de uma origem), ou None."""
+        sql = "SELECT MAX(lote) FROM importadas WHERE conta_id=?"
+        args = [conta_id]
+        for coluna, valor in (("conversa_id", conversa_id),
+                              ("origem", origem)):
+            if valor is not None:
+                sql += " AND %s=?" % coluna
+                args.append(valor)
+        with self._trava:
+            return self._con.execute(sql, args).fetchone()[0]
+
+    def itens_da_importacao(self, conta_id, lote, conversa_id=None):
+        """[(conversa_id, mensagem_id, arquivo, nova)]"""
+        sql = ("SELECT conversa_id, mensagem_id, arquivo, nova FROM "
+               "importadas WHERE conta_id=? AND lote=?")
+        args = [conta_id, lote]
+        if conversa_id is not None:
+            sql += " AND conversa_id=?"
+            args.append(conversa_id)
+        with self._trava:
+            return self._con.execute(sql, args).fetchall()
+
+    def esquecer_importacao(self, conta_id, lote, conversa_id=None):
+        sql = "DELETE FROM importadas WHERE conta_id=? AND lote=?"
+        args = [conta_id, lote]
+        if conversa_id is not None:
+            sql += " AND conversa_id=?"
+            args.append(conversa_id)
+        with self._trava, self._con:
+            self._con.execute(sql, args)
+
     # -------------------------------------------------------------- recibos
     def salvar_recibos(self, conta_id, conversa_id, mensagem_ids,
                        participante, tipo, data):
@@ -892,6 +1041,29 @@ class Banco:
                 "SELECT caminho, tamanho FROM midias WHERE conta_id=? AND "
                 "conversa_id=? AND mensagem_id=?",
                 (conta_id, conversa_id, mensagem_id)).fetchone()
+
+    def marcar_copia_salva(self, conta_id, caminho):
+        with self._trava, self._con:
+            self._con.execute(
+                "INSERT OR REPLACE INTO copias_salvas VALUES (?,?)",
+                (conta_id, _normal(caminho)))
+
+    def e_copia_salva(self, conta_id, caminho):
+        """Este arquivo e da pessoa (foi ela que salvou)?"""
+        with self._trava:
+            return self._con.execute(
+                "SELECT 1 FROM copias_salvas WHERE conta_id=? AND caminho=?",
+                (conta_id, _normal(caminho))).fetchone() is not None
+
+    def esquecer_arquivo(self, caminho):
+        """O arquivo vai ser gravado por cima: nenhuma mensagem pode continuar
+        apontando para ele."""
+        with self._trava, self._con:
+            self._con.execute(
+                "DELETE FROM midias WHERE caminho=? COLLATE NOCASE",
+                (os.path.abspath(caminho),))
+            self._con.execute("DELETE FROM copias_salvas WHERE caminho=?",
+                              (_normal(caminho),))
 
     def salvar_fichas(self, fichas):
         """fichas: [(conta_id, conversa_id, mensagem_id, bytes)]"""
@@ -1073,7 +1245,8 @@ class Banco:
                                 ("fichas", "mensagem_id"),
                                 ("midias", "mensagem_id"),
                                 ("depuracao", "mensagem_id"),
-                                ("posicoes", "mensagem_id")):
+                                ("posicoes", "mensagem_id"),
+                                ("importadas", "mensagem_id")):
                 self._con.executemany(
                     "DELETE FROM %s WHERE conta_id=? AND conversa_id=? AND "
                     "%s=?" % (tabela, col), chaves)
@@ -1220,7 +1393,8 @@ class Banco:
                                 ("midias", "conversa_id"),
                                 ("depuracao", "conversa_id"),
                                 ("posicoes", "conversa_id"),
-                                ("limpas", "conversa_id")):
+                                ("limpas", "conversa_id"),
+                                ("importadas", "conversa_id")):
                 self._con.execute(
                     "DELETE FROM %s WHERE conta_id=? AND %s=?" % (tabela, col),
                     (conta_id, conversa_id))
@@ -1240,6 +1414,10 @@ class Banco:
             self._con.execute(
                 "DELETE FROM midias WHERE conta_id=? AND conversa_id=? AND "
                 "mensagem_id=?", (conta_id, conversa_id, mensagem_id))
+
+
+def _normal(caminho):
+    return os.path.normcase(os.path.abspath(caminho))
 
 
 def _linha_msg(m):

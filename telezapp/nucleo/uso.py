@@ -61,6 +61,7 @@ LIMITE_LENTO_S = 0.2
 PULSO_S = 0.1                    # de quanto em quanto tempo a janela "bate"
 PULSO_MAX_S = 120                # atraso maior que isso e suspensao, nao travada
 
+_fechadas = [0]      # quantas vezes um menu ou janela modal fechou
 _espera = [0.0]      # tempo total (s) com menu ou janela aberta esperando a pessoa
 
 
@@ -77,9 +78,14 @@ class esperando:
 
     def __exit__(self, *erro):
         esperando._fundo -= 1
+        _fechadas[0] += 1
         if esperando._fundo == 0:     # só a mais externa soma (não duplica)
             _espera[0] += time.perf_counter() - self._ini
         return False
+
+
+def janelas_fechadas():
+    return _fechadas[0]
 
 
 def espera_acumulada():

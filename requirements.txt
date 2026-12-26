@@ -3,6 +3,7 @@ Telethon>=1.45,<2
 cryptg>=0.6
 neonize==0.13.0
 pyzipper>=0.4
+cryptography>=43
 segno>=1.6
 soundfile>=0.13
 av>=15

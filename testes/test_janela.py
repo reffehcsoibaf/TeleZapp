@@ -2911,6 +2911,47 @@ def _com_citacoes(j, n=350):
     return conv, prov
 
 
+def test_pular_por_tipo_de_mensagem(j, monkeypatch):
+    # a posicao e dita um instante depois da linha
+    monkeypatch.setattr(jm.wx, "CallLater", lambda ms, f, *a: f(*a))
+    conv, prov = _com_citacoes(j)
+    try:
+        msgs = j.banco.mensagens("t1", "90", 400)
+        porid = {x.id: x for x in msgs}
+        for i in ("10", "300", "348"):          # 10 esta fora da lista
+            porid[i].tipo = m.DOCUMENTO
+        porid["320"].tipo = m.VOZ
+        porid["330"].tipo = m.VOZ
+        m.atualizar_extras(porid["330"], ouvida=True)
+        porid["310"].texto = "veja https://exemplo.com.br/x"
+        m.atualizar_extras(porid["311"], enquete={"pergunta": "?"})
+        j.banco.salvar_mensagens(list(porid.values()))
+        j._mesclar(conv.chave, j._do_banco(conv.chave, 100))
+        j._preencher_mensagens()
+        ditas = []
+        j.fala.falar = lambda t, interromper=False: ditas.append(t)
+        selecao = lambda: j.mapa[j.lista_msgs.GetSelection()]
+        j.lista_msgs.SetSelection(j.mapa.index("350"))
+        for esperado in ("348", "300", "10"):
+            j._pular_para_tipo("documento", False)
+            assert selecao() == esperado
+        j._pular_para_tipo("documento", False)
+        assert selecao() == "10"
+        assert ditas[-1] == "Nenhum documento antes desta mensagem."
+        j._pular_para_tipo("documento", True)
+        assert selecao() == "300"
+        assert j.volta_para == ["350"]          # Esc volta ao comeco
+        j.lista_msgs.SetSelection(j.mapa.index("350"))
+        for tipo, esperado in (("voz", "320"), ("link", "310"),
+                               ("enquete", "311")):
+            j.lista_msgs.SetSelection(j.mapa.index("350"))
+            j._pular_para_tipo(tipo, False)
+            assert selecao() == esperado, tipo
+        assert "Documento: 2 de 3" in ditas and "Enquete: 1 de 1" in ditas
+    finally:
+        j.contas.provedor = prov
+
+
 def test_navegar_entre_mencoes_e_respostas(j):
     conv, prov = _com_citacoes(j)
     try:
@@ -3341,7 +3382,7 @@ def test_menu_unico_com_submenus_na_ordem_pedida(j):
     rotulos = [r.replace("&", "") for r, _ in raiz.submenus]
     assert rotulos == ["Novo", "Ir para", "Mensagens", "Conversas", "Busca",
                        "Contatos", "Chamadas", "Mídias", "Exibir",
-                       "Ferramentas", "Ajuda"]
+                       "Backup", "Ferramentas", "Ajuda"]
     menus = {r.replace("&", ""): mn for r, mn in raiz.submenus}
 
     def nomes(menu):
@@ -3388,9 +3429,19 @@ def test_menu_unico_com_submenus_na_ordem_pedida(j):
         "Gerenciar contas...", "Reconectar as contas"]
     # o que ficava solto no Menu foi para Ferramentas
     ferramentas = nomes(menus["Ferramentas"])
-    for esperado in ("Fazer backup...", "Restaurar backup...",
-                     "Configurações...", "Sair"):
+    for esperado in ("Configurações...", "Sair"):
         assert esperado in ferramentas
+    # tudo de backup e importacao fica no menu Backup, e so nele
+    assert nomes(menus["Backup"]) == [
+        "Fazer backup...", "Restaurar backup...",
+        "Importar backup do iPhone...", "Desfazer a importação do iPhone...",
+        "Importar backup do Android (experimental)...",
+        "Desfazer a importação do Android...",
+        "Importar conversa exportada do WhatsApp...",
+        "Desfazer a última importação..."]
+    for item_de_backup in nomes(menus["Backup"]):
+        assert item_de_backup not in ferramentas
+        assert item_de_backup not in nomes(menus["Conversas"])
     assert any(x.startswith("Instalar o") for x in ferramentas)
     assert any(x.startswith("Desinstalar o") for x in ferramentas)
     # a depuracao e um submenu de Ajuda
@@ -12473,3 +12524,187 @@ def test_registro_de_lentidao_da_nome_ao_lambda():
     assert jm.nome_do_tratador(lambda e, t=salvar: t()) == "salvar"
     assert jm.seguro(lambda e, k=1: e._tocar_botao(k)).__name__ == \
         "_tocar_botao"
+
+
+def test_mensagem_importada_nunca_vai_ao_servico(j, monkeypatch):
+    conv, prov = _com_citacoes(j)
+    importada = m.Mensagem(conv.conta_id, conv.id, m.PREFIXO_IMPORTADA + "1",
+                           "Ana", data=time.time(), texto="antiga")
+    assert not j._pode_editar(importada)
+    falas = []
+    monkeypatch.setattr(j.fala, "falar", lambda t, *a, **k: falas.append(t))
+    monkeypatch.setattr(j, "_mensagem_selecionada", lambda: importada)
+    j.resposta_a = None
+    j._responder()
+    assert j.resposta_a is None and "importada" in falas[-1]
+
+
+def test_importar_backup_do_iphone_pela_janela(j, monkeypatch, tmp_path):
+    from telezapp.interface import importar as ui
+    from telezapp.interface import importar_backup as comum
+    from telezapp.interface import importar_iphone as ui_iphone
+    from telezapp.nucleo.iphone import backup_apple, base
+    from testes.test_importar_iphone import _montar
+
+    def na_hora(janela, trabalho, depois, *resto):
+        depois(trabalho())
+    pasta = _montar(tmp_path)
+    conv, prov = _com_citacoes(j)
+    monkeypatch.setattr(j, "_abrir_conversa", lambda *a, **k: None)
+    falas, perguntas = [], []
+    monkeypatch.setattr(j.fala, "falar", lambda t, *a, **k: falas.append(t))
+    monkeypatch.setattr(ui, "_em_segundo_plano", na_hora)
+    monkeypatch.setattr(jm.wx, "CallLater", lambda ms, f, *a: f(*a))
+    monkeypatch.setattr(comum, "conta", lambda *a: conv.conta_id)
+    monkeypatch.setattr(comum, "escolher", lambda *a: 0)
+    monkeypatch.setattr(jm.wx, "MessageBox",
+                        lambda t, *a, **k: perguntas.append(t) or jm.wx.YES)
+    monkeypatch.setattr(
+        backup_apple, "discover_ios_backups",
+        lambda: [base.DescobertaDeBackup(pasta, "iPhone", "", 0, False)])
+
+    ui_iphone.importar(j)
+    assert "Mensagens novas: 4." in perguntas[-2]
+    assert perguntas[-1] == "Importação concluída: 4 mensagens e 1 arquivos."
+    assert (conv.conta_id, "123-456@g.us") in [
+        (c.conta_id, c.id) for c in j.banco.conversas(conv.conta_id)]
+
+    ui_iphone.desfazer(j)
+    assert perguntas[-1] == "Importação desfeita: 4 mensagens retiradas."
+    assert "123-456@g.us" not in [
+        c.id for c in j.banco.conversas(conv.conta_id)]
+
+
+def test_importar_backup_do_android_pela_janela(j, monkeypatch, tmp_path):
+    from telezapp.interface import importar as ui
+    from telezapp.interface import importar_android as ui_android
+    from telezapp.interface import importar_backup as comum
+    from testes.test_importar_android import CHAVE, _montar
+
+    def na_hora(janela, trabalho, depois, *resto):
+        depois(trabalho())
+    pasta = _montar(str(tmp_path))
+    conv, prov = _com_citacoes(j)
+    monkeypatch.setattr(j, "_abrir_conversa", lambda *a, **k: None)
+    perguntas, digitadas = [], ["curta", CHAVE]
+
+    class Dialogo:
+        def __init__(self, *a, **k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def ShowModal(self):
+            return jm.wx.ID_OK
+
+        def GetPath(self):
+            return pasta
+
+        def GetValue(self):
+            return digitadas.pop(0)
+
+    def caixa(texto, *a, **k):
+        perguntas.append(texto)
+        return jm.wx.OK if "Antes, no celular" in texto \
+            else jm.wx.YES
+    monkeypatch.setattr(jm.wx, "DirDialog", Dialogo, raising=False)
+    monkeypatch.setattr(jm.wx, "TextEntryDialog", Dialogo, raising=False)
+    monkeypatch.setattr(jm.wx, "MessageBox", caixa)
+    monkeypatch.setattr(ui, "_em_segundo_plano", na_hora)
+    monkeypatch.setattr(comum, "conta", lambda *a: conv.conta_id)
+    monkeypatch.setattr(comum, "escolher", lambda *a: 0)
+
+    ui_android.importar(j)
+    assert perguntas[0].startswith("Recurso experimental:")
+    assert any("A digitada tem 5." in p for p in perguntas)
+    assert perguntas[-1].startswith("Importação concluída:")
+    assert (conv.conta_id, "123-456@g.us") in [
+        (c.conta_id, c.id) for c in j.banco.conversas(conv.conta_id)]
+
+    ui_android.desfazer(j)
+    assert perguntas[-1].startswith("Importação desfeita:")
+    assert "123-456@g.us" not in [
+        c.id for c in j.banco.conversas(conv.conta_id)]
+
+
+def test_importar_conversa_avisa_em_caixa_e_diz_o_destino(j, monkeypatch):
+    from types import SimpleNamespace
+
+    from telezapp.interface import importar as ui
+    caixas, arquivos = [], []
+    monkeypatch.setattr(jm.wx, "MessageBox",
+                        lambda t, *a, **k: caixas.append(t) or jm.wx.CANCEL)
+    monkeypatch.setattr(jm.wx, "FileDialog",
+                        lambda *a, **k: arquivos.append(a), raising=False)
+
+    ui.importar(j, None)
+    assert "Abra uma conversa" in caixas[-1]
+    ui.desfazer(j, None)
+    assert "Abra uma conversa" in caixas[-1]
+    ui.importar(j, SimpleNamespace(servico="telegram", tipo="privada",
+                                   nome="Bia"))
+    assert "A conversa atual é Bia." in caixas[-1]
+    ui.importar(j, SimpleNamespace(servico="whatsapp", tipo="grupo",
+                                   nome="Família"))
+    assert "vai para a conversa com Família." in caixas[-1]
+    assert not arquivos                  # cancelado antes do arquivo
+
+
+def test_comando_do_menu_mostra_em_caixa_o_que_so_seria_falado(j, monkeypatch):
+    caixas, falas = [], []
+    monkeypatch.setattr(jm.wx, "MessageBox",
+                        lambda t, *a, **k: caixas.append(t) or jm.wx.OK)
+    monkeypatch.setattr(j.fala, "falar",
+                        lambda t, *a, **k: falas.append(t))
+    evt = type("E", (), {"Skip": lambda self: None,
+                         "IsChecked": lambda self: True})()
+    avisos = j._avisos_do_menu
+    falante = avisos.envolver(lambda e: j.fala.falar("Feito."))
+
+    falante(evt)                          # pelo atalho: so fala
+    assert falas == ["Feito."] and not caixas
+    avisos._menu_fechou(evt)
+    falante(evt)                          # pelo menu: fala e mostra
+    assert caixas == ["Feito."]
+    falante(evt)                          # o fechamento vale uma vez
+    assert caixas == ["Feito."]
+
+    avisos.envolver(lambda e: j.fala.falar("No contexto."), de_menu=True)(evt)
+    assert caixas[-1] == "No contexto."
+
+    # o que foi dito antes de uma janela fechar era parte dela
+    def com_janela(e):
+        j.fala.falar("Pergunta.")
+        with jm.uso.esperando():
+            pass
+    total = len(caixas)
+    avisos.envolver(com_janela, de_menu=True)(evt)
+    assert len(caixas) == total
+
+    # opcao de marcar que nao diz nada: diz como ficou
+    j.itens["falar_reacoes"].Check(False)
+    j.itens["falar_reacoes"].IsCheckable = lambda: True
+    avisos.envolver(lambda e: None, "falar_reacoes", de_menu=True)(evt)
+    assert caixas[-1].endswith(": desligado.")
+
+    # fechar o programa nao pode parar numa caixa
+    total = len(caixas)
+    avisos.envolver(lambda e: j.fala.falar("Saindo."), "sair",
+                    de_menu=True)(evt)
+    assert len(caixas) == total
+
+
+def test_janela_oculta_volta_mesmo_depois_de_montar_as_comunidades(j):
+    # a lista das janelas escondidas tinha o mesmo nome do conjunto das
+    # conversas fora da lista, e uma apagava a outra
+    dlg = jm.wx.Dialog(j, title="Importando")
+    j._ocultar_janela(dlg, "Importando")
+    dlg.IsShown = lambda: False      # o wx de mentira diz que sempre esta
+    j._ordenar()
+    j._ocultas = {("t1", "20")}
+    assert j._ocultas_vivas() == [("Importando", dlg)]
+    dlg.Destroy()

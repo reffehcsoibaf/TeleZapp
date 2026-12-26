@@ -89,6 +89,11 @@ def abrir(pai, msg, caminho, fala, nome_conversa="", cfg=None):
     guarda a velocidade do audio entre uma vez e outra."""
     kind = escolher(msg.tipo, caminho)
     texto = descricao(msg, nome_conversa)
+    with salvar.depois_de_fechar():
+        _abrir_no_leitor(pai, msg, caminho, fala, cfg, kind, texto)
+
+
+def _abrir_no_leitor(pai, msg, caminho, fala, cfg, kind, texto):
     try:
         if kind == IMAGEM:
             _imagem(pai, msg, caminho, texto, fala)
@@ -120,7 +125,10 @@ def salvar_copia(pai, msg, caminho, fala=None):
     if not destino:
         return False
     try:
-        shutil.copy2(caminho, destino)
+        mesmo = os.path.exists(destino) and os.path.samefile(caminho, destino)
+        if not mesmo:
+            shutil.copy2(caminho, destino)
+            salvar.salvou(msg, caminho, destino)
     except OSError:
         log.exception("salvar a cópia da mídia")
         if fala is not None:
@@ -222,8 +230,7 @@ def _abrir_no_windows(caminho):
 def _documento(pai, msg, caminho, texto, fala=None):
     aviso = (tr("\n\nO TeleZapp não mostra este tipo de arquivo dentro do app. "
              "O botão Abrir com o programa do Windows usa o programa que o "
-             "Windows tem para ele; o arquivo continua guardado na pasta do "
-             "TeleZapp."))
+             "Windows tem para ele; o arquivo continua guardado onde está."))
     dlg = _janela(
         pai, tr("Documento"), texto + aviso, rotulo=tr("Documento"),
         botoes_extra=(

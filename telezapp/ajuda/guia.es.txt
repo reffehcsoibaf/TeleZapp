@@ -43,8 +43,11 @@ Nuevo: todo lo que se crea. Nuevo mensaje, Nueva llamada, Nueva encuesta, Nuevo 
 Ir a: la lista de chats, la lista de mensajes, el campo editable (donde se escribe el mensaje), los filtros de servicio o cuenta y de tipo de chat, el submenú Tipo de chat, que elige un tipo directamente, y el mensaje respondido.
 Mensajes, Chats, Contactos, Llamadas y Multimedia: los comandos de cada tema.
 Ver: lo que muestran las listas y lo que se habla.
-Herramientas: Gestionar cuentas, Reconectar las cuentas, Editar mi perfil, Hacer copia de seguridad, Restaurar copia de seguridad, Configuración, Instalar, Crear copia portable, Desinstalar, Personalizar los atajos, Minimizar la ventana y seguir en segundo plano, Reiniciar TeleZapp y Salir.
+Copia de seguridad: Hacer copia de seguridad, Restaurar copia de seguridad, Importar copia de seguridad del iPhone, Deshacer la importación del iPhone, Importar copia de seguridad de Android, Deshacer la importación de Android, Importar chat exportado de WhatsApp y Deshacer la última importación.
+Herramientas: Gestionar cuentas, Reconectar las cuentas, Editar mi perfil, Configuración, Instalar, Crear copia portable, Desinstalar, Personalizar los atajos, Minimizar la ventana y seguir en segundo plano, Reiniciar TeleZapp y Salir.
 Ayuda: Guía de uso, Atajos de teclado, Novedades de esta versión, Página del proyecto en internet, Comentarios, Unirse al grupo de soporte en WhatsApp, Verificar actualizaciones, Exportar registros, Abrir la carpeta de registros, Abrir la carpeta de sonidos, el submenú Depurar y Acerca de TeleZapp.
+
+Toda orden elegida en un menú informa lo que hizo: si la respuesta solo se iba a leer en voz alta, aparece también en un cuadro con OK. Con los atajos de teclado, se sigue solo leyendo.
 
 Para salir del programa, también está el botón Salir, justo después del campo de búsqueda, y Ctrl+Q.
 
@@ -263,6 +266,8 @@ Una respuesta muestra, después de su texto, un fragmento del mensaje original: 
 
 En Ir a, "Siguiente mención o respuesta a mí" y "Mención o respuesta a mí anterior" llevan la selección hasta el mensaje siguiente o anterior que te menciona o responde a un mensaje tuyo, en este chat. Los que están fuera de la lista se traen de los guardados en el equipo, y Esc vuelve a donde estabas. Nacen sin tecla: elige las tuyas en Configuración, Atajos.
 
+En Ir a, el submenú "Saltar por tipo de mensaje" lleva la selección al siguiente mensaje de un tipo, en todo el chat: Alt F5 para voz sin escuchar, Alt F6 para foto, video o sticker, Alt F7 para documento, Alt F8 para encuesta y Alt F9 para enlace. Con Shift, va al anterior. El lector de pantalla dice la posición, como "Documento: 2 de 5", y Esc vuelve a donde estabas antes de empezar a saltar. Puedes cambiar estas teclas en Configuración, Atajos.
+
 En el menú contextual de una respuesta, y en Ir a, el elemento "Ir al mensaje respondido" lleva la selección hasta el mensaje original. Esc vuelve a la respuesta de donde saliste, y un nuevo Esc cierra el chat.
 
 En la categoría Mensajes de Configuración, "Ocultar el teléfono de remitentes sin nombre" hace que el mensaje de quien no tiene nombre comience directo por el contenido, sin el número. Sigue en los detalles y en los chats guardados.
@@ -399,9 +404,11 @@ También se pueden programar fotos, videos, audios, mensajes de voz y documentos
 
 En Telegram, el servidor guarda el mensaje y lo envía a la hora programada, incluso con TeleZapp cerrado y el equipo apagado.
 
-WhatsApp no guarda mensajes programados: TeleZapp los guarda y los envía a la hora programada. Por eso necesita estar abierto y conectado a esa hora. Si está cerrado o sin conexión, al abrir avisa cuántos pasaron de la hora y pregunta: Sí envía ahora, No descarta, Cancelar deja en la lista para decidir después.
+En WhatsApp, cuando el horario está entre 10 minutos y 14 días por delante, el mensaje (texto o archivo) queda programado en el propio WhatsApp: sale a la hora programada incluso con TeleZapp cerrado y aparece en tu teléfono. Si lo eliminas en el teléfono, también sale de la lista de TeleZapp.
 
-"Mensajes programados...", en el mismo menú, lista los del chat abierto, del más cercano al más lejano. Allí, "Cambiar el horario" y "Cancelar el envío" (que pide confirmación). Un archivo programado aparece con el tipo y el nombre, como "foto (a.jpg): texto". En WhatsApp TeleZapp guarda una copia del archivo hasta la hora de enviar, así que puede eliminarse del equipo después de programado.
+Los canales, los estados y los horarios fuera de ese límite los guarda y envía TeleZapp, que necesita estar abierto y conectado a la hora programada. Si está cerrado o sin conexión, al abrir avisa cuántos pasaron de la hora y pregunta: Sí envía ahora, No descarta, Cancelar deja en la lista para decidir después.
+
+"Mensajes programados...", en el mismo menú, lista los del chat abierto, del más cercano al más lejano. Allí, "Cambiar el horario" y "Cancelar el envío" (que pide confirmación). Un archivo programado aparece con el tipo y el nombre, como "foto (a.jpg): texto". Un archivo programado en WhatsApp puede eliminarse del equipo después de programado, incluso cuando lo envía TeleZapp: guarda una copia hasta la hora.
 
 # Bots de Telegram
 "Comandos del bot...", en el menú Chats y en el menú contextual del chat, lista los comandos del bot del chat, o de los bots del grupo, con la descripción de cada uno. Al elegir, el comando se envía en el chat. Si hay algo escrito en el cuadro de mensaje, envíalo o elimínalo primero.
@@ -469,6 +476,11 @@ Limpiar el chat: la ventana de limpieza solo de ese chat.
 Para administradores de grupo de WhatsApp, las herramientas de administración.
 
 Guardar el contenido del chat, en el menú contextual del chat o en Chats, graba un .zip con el texto de los mensajes y el contenido multimedia ya descargado. Después de elegir el archivo, TeleZapp avisa que está preparando el contenido y avisa de nuevo al terminar. Mientras tanto, el título de la ventana muestra la preparación; pedirlo de nuevo en ese intervalo informa cuánto ya se hizo.
+
+Importar chat exportado de WhatsApp, en el menú contextual de un chat o grupo o en Copia de seguridad, trae a TeleZapp el historial que exporta el teléfono. En el teléfono, abra el chat, elija Exportar chat, con o sin archivos, y pase el archivo .zip o .txt a la computadora. En TeleZapp, elija el archivo e indique cuál de los nombres es el suyo. Antes de guardar, muestra cuántos mensajes son nuevos y cuántos ya estaban guardados; los guardados no cambian. Lo importado existe solo en esta computadora: no se puede responder, reaccionar, fijar, editar ni borrar en el teléfono. Deshacer la última importación retira solo lo que ella trajo. Antes de abrir la elección del archivo, indica a qué chat va la importación; para usar otro, cancela y abre el otro chat.
+
+Importar copia de seguridad del iPhone, en Copia de seguridad, trae el historial de WhatsApp de una copia del iPhone hecha en esta computadora por iTunes o la app Dispositivos Apple, con o sin contraseña. Elija la copia, escriba la contraseña, si la hay, y elija todos los chats, solo las personas, solo los grupos o un chat. Antes de guardar, TeleZapp muestra cuántos mensajes son nuevos y cuántos ya estaban guardados; los guardados no cambian. La importación no cambia el teléfono. Deshacer la importación del iPhone retira lo que ella trajo. Si el iPhone tiene WhatsApp y WhatsApp Business, TeleZapp pregunta de cuál importar; para traer los dos, importe cada uno en la cuenta correspondiente. En las etapas largas, TeleZapp abre una ventana con barra de progreso; Ocultar la esconde sin detener la importación, y Ctrl+Shift+O la trae de vuelta. Al final, un cuadro muestra el resultado.
+Importar copia de seguridad de Android, en Copia de seguridad, trae el historial de WhatsApp de un móvil Android. Es una función experimental: todavía no se ha probado con la copia de un móvil real. La copia solo existe en el móvil principal, el que tiene el número; en un dispositivo vinculado la opción no aparece. En el móvil, en Ajustes de WhatsApp, Chats, Copia de seguridad, activa la copia cifrada de extremo a extremo con la clave de 64 dígitos (no con contraseña), guarda la clave y haz una copia; luego copia la carpeta WhatsApp (normalmente en Android/media/com.whatsapp) al ordenador. En TeleZapp, elige esa carpeta, escribe o pega la clave, que no se guarda, y sigue los mismos pasos que con la copia del iPhone. Como esta copia no trae los contactos del móvil, aparecen los nombres que TeleZapp ya conoce y, para los demás, el número. Deshacer la importación de Android quita lo que trajo.
 
 # Abrir fotos, videos, audios y documentos
 En un mensaje con contenido multimedia, Enter o Ctrl+O abre el contenido multimedia dentro de TeleZapp. Si todavía no se descargó, TeleZapp lo descarga primero y avisa del avance por el lector de pantalla. Esc cancela. Ctrl+B descarga sin abrir.
@@ -884,7 +896,7 @@ Multimedia, Atajos, Sonidos y las demás.
 
 "Cómo llamarme en los mensajes", en la categoría Interfaz, cambia la palabra Tú por el nombre que prefieras cuando el autor eres tú: en los mensajes, en la lista de chats, en las reacciones, en los votos, en la búsqueda y en los chats guardados. Vale solo en este equipo; quien recibe tus mensajes no ve este nombre. Frases como "Saliste del grupo" siguen iguales. Vacío, queda Tú.
 
-En la categoría Multimedia, "Carpeta de los archivos guardados" define dónde quedan el contenido multimedia, los documentos, los chats, los registros y los textos que guardas. Con "Guardar directamente en la carpeta, sin preguntar" marcada, el archivo va directamente allí, sin sobrescribir nada, y TeleZapp dice dónde quedó. Desmarcada, la ventana de guardar se abre en cada guardado, empezando en esa carpeta. La copia de seguridad sigue con su carpeta.
+En la categoría Multimedia, "Carpeta de los archivos guardados" define dónde quedan el contenido multimedia, los documentos, los chats, los registros y los textos que guardas. Con "Guardar directamente en la carpeta, sin preguntar" marcada, el archivo va directamente allí, sin sobrescribir nada, y TeleZapp dice dónde quedó. Desmarcada, la ventana de guardar se abre en cada guardado, empezando en esa carpeta. La copia de seguridad sigue con su carpeta. Con "No guardar dos copias de los archivos multimedia guardados" marcada (viene desmarcada), TeleZapp abre y reproduce el archivo que guardaste y borra la copia de la carpeta de datos; si está en uso, quedan las dos. La limpieza y el borrado de mensajes nunca borran tus archivos. Si los mueves o borras, TeleZapp descarga el archivo de nuevo, si el servicio todavía lo tiene. La copia de seguridad no incluye esos archivos.
 
 # Sonidos de los avisos
 En Configuración, la categoría Sonidos tiene un cuadro para cada aviso de TeleZapp: sonido predeterminado, sin sonido o Elegir un archivo de sonido. Junto a cada cuadro está el botón Escuchar.
@@ -907,7 +919,7 @@ Para cerrar de verdad, usa Salir: Ctrl+Q, el botón Salir o el menú del icono. 
 "Abrir TeleZapp al entrar en Windows" abre el programa solo cuando entras en tu cuenta. Con el segundo plano activado, se abre minimizado, sin quitar el foco de lo que haces.
 
 # Copia de seguridad y restauración
-Herramientas, Hacer copia de seguridad abre una ventana. El primer campo es el tipo de copia de seguridad: Copia de seguridad completa, que lleva todo, o Copia de seguridad selectiva, en la que marcas qué incluir. En la completa, Tab va directamente a los campos de contraseña. En la selectiva aparecen las partes:
+Copia de seguridad, Hacer copia de seguridad abre una ventana. El primer campo es el tipo de copia de seguridad: Copia de seguridad completa, que lleva todo, o Copia de seguridad selectiva, en la que marcas qué incluir. En la completa, Tab va directamente a los campos de contraseña. En la selectiva aparecen las partes:
 La configuración.
 Los atajos personalizados.
 La configuración de sonidos: el paquete, los sonidos activados y desactivados y los sonidos que importaste.
@@ -920,7 +932,7 @@ Con más de una cuenta, la ventana también enumera las cuentas, todas marcadas:
 
 Hay campos de contraseña, opcionales, para proteger el archivo. Después, eliges dónde guardar el zip. TeleZapp avisa cuando termina.
 
-Herramientas, Restaurar copia de seguridad pide el archivo y la contraseña, si la tiene, y muestra lo que contiene la copia de seguridad, para que marques qué vuelve.
+Copia de seguridad, Restaurar copia de seguridad pide el archivo y la contraseña, si la tiene, y muestra lo que contiene la copia de seguridad, para que marques qué vuelve.
 
 Si la copia de seguridad tiene más de una cuenta, la ventana de restauración también enumera las cuentas, para que elijas cuáles vuelven. En una copia de seguridad de algunas cuentas, o eligiendo solo algunas, solo se cambian los datos de esas cuentas; las demás quedan como están. Los chats de la copia de seguridad entran junto a los que ya existen, sin eliminar los que solo existen hoy.
 
