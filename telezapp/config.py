@@ -2125,6 +2125,11 @@ PADROES.update({
     "notificacao_saida": "",     # nome da saida dos sons de aviso do app
     "telegram_api_id": 0,
     "telegram_api_hash": "",
+    "status_conta": "",            # ultima conta da janela Novo status
+    "status_publico": "contatos",  # quem pode ver, escolhido nela (Telegram)
+    "nova_mensagem_conta": "",     # ultima conta da janela Nova mensagem
+    "nova_mensagem_mostrar": "tudo",        # filtro Mostrar dela
+    "nova_mensagem_ordem": "alfabetica",    # Ordenar por dela
     "filtro_conversas": "todas",   # tipo escolhido na janela principal
     "filtro_conta": "todas",       # servico ou conta escolhido nela
     "filtro_pasta": {},            # conta -> pasta (ou lista) escolhida
