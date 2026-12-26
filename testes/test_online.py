@@ -357,10 +357,13 @@ def test_janela_em_uso_liga_o_acompanhamento_do_aviso(j, monkeypatch):
     assert p.uso == []
 
 
-def test_verificacao_devolve_a_presenca_da_conversa_aberta():
+def test_verificacao_devolve_a_presenca_da_conversa_aberta(monkeypatch):
     """A verificacao de contatos online nao pode tirar o "visto por ultimo"
     da conversa aberta: ao terminar, ela assina essa pessoa de novo."""
+    from telezapp.provedores import whatsapp as wm
     from telezapp.provedores.whatsapp import ProvedorWhatsApp
+
+    monkeypatch.setattr(wm, "_jid_obj", lambda u, srv: "jid:%s@%s" % (u, srv))
 
     class Cliente:
         def __init__(self):
@@ -372,12 +375,15 @@ def test_verificacao_devolve_a_presenca_da_conversa_aberta():
     p = object.__new__(ProvedorWhatsApp)
     p.cliente, p._conectada = Cliente(), True
     p._jid = lambda cid: "jid:" + cid
-    p._presenca_cid = "5511999@s.whatsapp.net"
+    p._observadas = {}
+    p._disponivel = True
+    p._formas_da_pessoa = lambda jid: ["5511999@s.whatsapp.net"]
+    p._presenca_cids = {"5511999@s.whatsapp.net"}
     p._reassinar_conversa_aberta()
     assert p.cliente.assinadas == ["jid:5511999@s.whatsapp.net"]
-    p._presenca_cid = "grupo@g.us"          # grupo nao tem presenca
+    p._presenca_cids = {"grupo@g.us"}      # grupo nao tem presenca
     p._reassinar_conversa_aberta()
-    p._presenca_cid = None
+    p._presenca_cids = set()
     p._reassinar_conversa_aberta()
     assert len(p.cliente.assinadas) == 1
 

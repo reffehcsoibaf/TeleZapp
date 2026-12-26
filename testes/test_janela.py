@@ -5177,9 +5177,9 @@ def test_status_aparece_so_no_filtro_e_responde_em_particular(j):
     j._ordenar()
     j._preencher_conversas()
     assert j.lista_conv.itens == ["Status de Ana, WhatsApp, 2 não vistos"]
-    # menu: so abrir e apagar daqui
+    # menu: so abrir (na principal ou em janela separada) e apagar daqui
     assert [r for r, _ in j._opcoes_da_conversa(c)] == [
-        "Abrir", "Apagar status..."]
+        "Abrir", "Abrir em janela separada", "Apagar status..."]
     j._abrir_conversa(c)
     x = m.Mensagem("t1", sid, "S1", autor="Ana", texto="viajando",
                    data=AGORA + 50, remetente="ana@s.whatsapp.net")
