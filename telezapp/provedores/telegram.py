@@ -771,7 +771,7 @@ class ProvedorTelegram(Provedor):
         # conversa_id -> (mencoes, reacoes, marcada como nao lida) por ler no
         # Telegram, que a contagem de nao lidas nao mostra
         self._pendencias = {}
-        self._observada = None                  # conversa com a presenca aberta
+        self._observadas = set()                # conversas com a presenca aberta
         self._varridas = set()                  # pessoas dos contatos online
         self._cancelar_varredura = threading.Event()
         self._historias_em = 0.0                # ultima busca de historias
@@ -1347,6 +1347,11 @@ class ProvedorTelegram(Provedor):
             self._ao_fixar, events.Raw((tipos.UpdatePinnedMessages,
                                         tipos.UpdatePinnedChannelMessages)))
         self._estado(ev.CONECTADA)
+        # conversa aberta antes de conectar (ou leitura que falhou):
+        # le o status de todas as abertas agora
+        for cid in list(self._observadas):
+            self._agendar(self._ler_status(cid))
+            self._agendar(self._vigiar_online_do_grupo(cid))
         self._pronto.set()
         await self._atualizar_conversas()
         await self._iniciar_chamadas()
@@ -4348,16 +4353,19 @@ class ProvedorTelegram(Provedor):
     # ------------------------------------------------------------ presenca
     def observar_presenca(self, conversa_id):
         """Le o status atual da pessoa; as mudancas e o "digitando" chegam
-        pelos avisos do Telegram, que valem para todas as conversas."""
+        pelos avisos do Telegram, que valem para todas as conversas.
+        Varias conversas abertas (janelas separadas) sao observadas ao
+        mesmo tempo; fechar uma nao larga as outras."""
         if conversa_id.startswith(PREFIXO_STATUS):
             return
-        self._observada = conversa_id
+        nova = conversa_id not in self._observadas
+        self._observadas.add(conversa_id)
         self._agendar(self._ler_status(conversa_id))
-        self._agendar(self._vigiar_online_do_grupo(conversa_id))
+        if nova:
+            self._agendar(self._vigiar_online_do_grupo(conversa_id))
 
     def parar_presenca(self, conversa_id):
-        if self._observada == conversa_id:
-            self._observada = None
+        self._observadas.discard(conversa_id)
 
     def _presenca_do_status(self, conversa_id, estado):
         """O ev.Presenca que o status do usuario do Telegram diz (None se o
@@ -4379,15 +4387,30 @@ class ProvedorTelegram(Provedor):
                                aprox=tr("no último mês"))
         return None
 
-    async def _ler_status(self, conversa_id):
-        try:
-            ent = await self.cliente.get_entity(self._chat_id(conversa_id))
-        except Exception:
+    async def _ler_status(self, conversa_id, tentativas=2):
+        """Le o status atual; se falhar (entidade ainda nao resolvida,
+        conta conectando), tenta de novo uma vez, em vez de deixar o
+        titulo sem status ate a pessoa mudar de estado."""
+        for tentativa in range(tentativas):
+            try:
+                ent = await self.cliente.get_entity(
+                    self._chat_id(conversa_id))
+            except Exception:
+                if tentativa + 1 < tentativas:
+                    await asyncio.sleep(2)
+                    continue
+                log.info("não consegui ler o status de presença")
+                return
+            p = self._presenca_do_status(conversa_id,
+                                         getattr(ent, "status", None))
+            if p is not None:
+                self.barramento.publicar(p)
+            elif conversa_id in self._observadas and conversa_id.isdigit():
+                # sem status visivel (esconde ou nao tem): diz isso, para
+                # a tecla de anunciar presenca nao ficar no "perguntando"
+                self.barramento.publicar(ev.Presenca(
+                    self.conta.id, conversa_id, "offline"))
             return
-        p = self._presenca_do_status(conversa_id,
-                                     getattr(ent, "status", None))
-        if p is not None:
-            self.barramento.publicar(p)
 
     INTERVALO_ONLINE_DO_GRUPO_S = 30
 
@@ -4404,7 +4427,7 @@ class ProvedorTelegram(Provedor):
                 isinstance(ent, tipos.Channel) and ent.megagroup)):
             return
         ultimo = None
-        while self._observada == conversa_id:
+        while conversa_id in self._observadas:
             try:
                 r = await self.cliente(functions.messages.GetOnlinesRequest(
                     await self._entidade(conversa_id)))
@@ -4489,19 +4512,32 @@ class ProvedorTelegram(Provedor):
         """Online, visto por ultimo e "digitando" de quem a conversa
         observada e (ou de quem digita no grupo observado)."""
         try:
-            observada = self._observada
             em_grupo = getattr(evento, "chat_id", None)
             cid = str(em_grupo) if em_grupo else str(evento.user_id)
-            if cid != observada:
-                # pessoa dos contatos online: so conectou ou desconectou
+            if cid not in self._observadas:
+                # pessoa dos contatos online: conectou ou desconectou, com
+                # o horario/aproximado que o evento traz (sem isso o
+                # cache ficava "offline sem visto por ultimo")
                 if not em_grupo and cid in self._varridas:
                     if evento.online:
                         self.barramento.publicar(ev.Presenca(
                             self.conta.id, cid, "online"))
-                    elif evento.last_seen or evento.recently or \
-                            evento.within_weeks or evento.within_months:
+                    elif evento.last_seen:
                         self.barramento.publicar(ev.Presenca(
-                            self.conta.id, cid, "offline"))
+                            self.conta.id, cid, "offline",
+                            quando=evento.last_seen.timestamp()))
+                    elif evento.recently:
+                        self.barramento.publicar(ev.Presenca(
+                            self.conta.id, cid, "offline",
+                            aprox=n_("recentemente")))
+                    elif evento.within_weeks:
+                        self.barramento.publicar(ev.Presenca(
+                            self.conta.id, cid, "offline",
+                            aprox=tr("na última semana")))
+                    elif evento.within_months:
+                        self.barramento.publicar(ev.Presenca(
+                            self.conta.id, cid, "offline",
+                            aprox=tr("no último mês")))
                 return
             quem = ""
             if em_grupo:

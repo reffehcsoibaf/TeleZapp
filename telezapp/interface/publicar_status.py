@@ -19,7 +19,8 @@ class DialogoPublicarStatus(wx.Dialog):
     escolher_mencoes(pai, conta_id, atuais) -> [(id, nome)] ou None."""
 
     def __init__(self, pai, contas, escolher_arquivo, atalho_emoji="",
-                 fala=None, gravar_voz=None, escolher_mencoes=None):
+                 fala=None, gravar_voz=None, escolher_mencoes=None,
+                 conta_inicial="", publico_inicial=""):
         super().__init__(pai, title=tr("Novo status"),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.contas = list(contas)
@@ -36,7 +37,10 @@ class DialogoPublicarStatus(wx.Dialog):
                 wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.cx_conta = wx.Choice(self, choices=[r for _, r, _ in contas],
                                   name=tr("Conta"))
-        self.cx_conta.SetSelection(0)
+        # a conta da ultima postagem, se ela ainda estiver na lista
+        ids = [c for c, _, _ in contas]
+        self.cx_conta.SetSelection(
+            ids.index(conta_inicial) if conta_inicial in ids else 0)
         lay.Add(self.cx_conta, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         lay.Add(wx.StaticText(self, label=tr("&Texto (no Telegram, a legenda)")),
                 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
@@ -67,7 +71,10 @@ class DialogoPublicarStatus(wx.Dialog):
         lay.Add(self.rot_publico, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.cx_publico = wx.Choice(self, choices=[r for _, r in ps.PUBLICOS],
                                     name=tr("Quem pode ver"))
-        self.cx_publico.SetSelection(0)
+        publicos = [c for c, _ in ps.PUBLICOS]
+        self.cx_publico.SetSelection(
+            publicos.index(publico_inicial)
+            if publico_inicial in publicos else 0)
         lay.Add(self.cx_publico, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         botoes = wx.BoxSizer(wx.HORIZONTAL)
         self.ok = wx.Button(self, wx.ID_OK, tr("&Publicar"))

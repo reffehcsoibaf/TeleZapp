@@ -17,6 +17,7 @@ DEFAULT_DIALOG_STYLE = RESIZE_BORDER = 0
 LB_SINGLE = LB_HSCROLL = TE_MULTILINE = TE_PASSWORD = TE_READONLY = 0
 VERTICAL = HORIZONTAL = EXPAND = ALL = BOTTOM = TOP = LEFT = RIGHT = 0
 ALIGN_RIGHT = ALIGN_CENTER = RA_SPECIFY_COLS = 0
+RA_SPECIFY_ROWS = 0
 TE_PROCESS_ENTER = 1024
 LB_EXTENDED = FD_SAVE = FD_OPEN = FD_OVERWRITE_PROMPT = 0
 FD_FILE_MUST_EXIST = 0
@@ -186,8 +187,17 @@ class Frame(Janela):
     def Centre(self):
         pass
 
-    def Show(self):
+    def SetSizer(self, s):
+        self.sizer = s
+
+    def Layout(self):
         pass
+
+    def Iconize(self, v=True):
+        self.iconizada = v
+
+    def Show(self, v=True):
+        self.visivel = v
 
     def Hide(self):
         pass

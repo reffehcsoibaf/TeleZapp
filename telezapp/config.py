@@ -686,6 +686,35 @@ OPCOES = (
           "Fala quem reagiu e com qual emoji quando alguém reage a uma "
           "mensagem sua. Desmarcada, a reação só aparece na mensagem.",
           grupo="Conteúdo falado"),
+    Opcao("falar_digitando",
+          "Falar quando a pessoa estiver digitando", "Interface", "foco",
+          "Fala \"Ana está digitando\", \"Ana está gravando áudio\" ou \"Ana "
+          "está enviando um arquivo\" quando a outra pessoa começa, uma vez "
+          "só por vez (a renovação do aviso não repete). \"Só na conversa "
+          "aberta em foco\" avisa apenas da janela em que você está; \"Em "
+          "qualquer conversa aberta\" avisa também das janelas separadas "
+          "sem foco, sempre com o nome da conversa. Nos grupos, fala o nome "
+          "de quem está digitando. Precisa do status de presença ligado "
+          "para o serviço avisar; sem ele, nada é falado.",
+          escolhas=(("nao", "Não falar"),
+                    ("foco", "Só na conversa aberta em foco"),
+                    ("abertas", "Em qualquer conversa aberta")),
+          grupo="Conteúdo falado"),
+    Opcao("falar_parou_de_digitar",
+          "Falar quando a pessoa parar de digitar", "Interface", False,
+          "Além de falar que a pessoa está digitando, fala \"Ana parou de "
+          "digitar\" quando ela para sem enviar. Vale para as mesmas "
+          "conversas da opção acima e não fala nada se ela estiver em "
+          "\"Não falar\".",
+          grupo="Conteúdo falado"),
+    Opcao("falar_estado_mensagem_focada",
+          "Falar só o novo estado da mensagem em foco", "Interface", True,
+          "Quando o estado da mensagem sua em que você está muda (entregue, "
+          "lida, áudio reproduzido), fala só \"Mensagem lida\", sem o "
+          "leitor de tela reler a mensagem inteira. O texto da linha é "
+          "atualizado quando a seleção sai dela. Desmarcada, a linha muda "
+          "na hora e o leitor pode relê-la inteira.",
+          grupo="Conteúdo falado"),
     Opcao("falar_quantas_no_filtro",
           "Falar quantas conversas há ao trocar de filtro", "Interface", True,
           "Ao passar pelas caixas de conta e de tipo de conversa, fala o "
@@ -1106,6 +1135,17 @@ OPCOES = (
           "lista de mensagens.",
           escolhas=(("mensagens", "Na lista de mensagens"),
                     ("caixa", "Na caixa de digitar"))),
+    Opcao("enter_abre_em_janela_separada",
+          "Abrir conversa com Enter sempre em janela separada", "Mensagens",
+          False,
+          "Marcada, o Enter na lista de conversas abre a conversa numa "
+          "janela separada, para alternar com Alt+Tab sem perder o lugar "
+          "na lista; se a conversa já estiver aberta numa janela "
+          "separada, o Enter só traz essa janela para frente. O item de "
+          "menu Abrir a conversa selecionada continua abrindo na janela "
+          "principal. Desmarcada (o padrão), o Enter abre na janela "
+          "principal, como sempre; a janela separada continua no menu "
+          "Conversas e no atalho Abrir conversa em janela separada."),
     Opcao("enter_envia", "Enter na caixa de digitar envia a mensagem",
           "Mensagens", True,
           "Marcada (o padrão), Enter envia e Shift Enter quebra a linha; "
@@ -2085,6 +2125,11 @@ PADROES.update({
     "notificacao_saida": "",     # nome da saida dos sons de aviso do app
     "telegram_api_id": 0,
     "telegram_api_hash": "",
+    "status_conta": "",            # ultima conta da janela Novo status
+    "status_publico": "contatos",  # quem pode ver, escolhido nela (Telegram)
+    "nova_mensagem_conta": "",     # ultima conta da janela Nova mensagem
+    "nova_mensagem_mostrar": "tudo",        # filtro Mostrar dela
+    "nova_mensagem_ordem": "alfabetica",    # Ordenar por dela
     "filtro_conversas": "todas",   # tipo escolhido na janela principal
     "filtro_conta": "todas",       # servico ou conta escolhido nela
     "filtro_pasta": {},            # conta -> pasta (ou lista) escolhida

@@ -394,13 +394,16 @@ class DialogoEscolherPessoa(wx.Dialog):
     LIMITE_LISTA = 200
 
     def __init__(self, pai, contas, buscar, titulo=n_("Nova mensagem"),
-                 com_modo=False):
+                 com_modo=False, inicial=None):
         """contas: [(conta_id, rotulo)] das contas conectadas; buscar(
         conta_id, texto) -> [(id, nome, telefone)]; com `com_modo`, a janela
-        tem a caixa Mostrar e chama buscar(conta_id, texto, modo)."""
+        tem a caixa Mostrar e chama buscar(conta_id, texto, modo).
+        `inicial`: {"conta", "mostrar", "ordem"} lembrados da ultima vez;
+        o que nao existir mais cai no padrao."""
         super().__init__(pai, title=tr(titulo),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.contas, self.buscar = contas, buscar
+        inicial = inicial or {}
         self._achados = []
         lay = wx.BoxSizer(wx.VERTICAL)
 
@@ -416,14 +419,20 @@ class DialogoEscolherPessoa(wx.Dialog):
         if len(contas) > 1:
             self.conta = campo(tr("Pela conta"), lambda: wx.Choice(
                 self, choices=[r for _, r in contas], name=tr("Pela conta")))
-            self.conta.SetSelection(0)
+            ids = [c for c, _ in contas]
+            self.conta.SetSelection(
+                ids.index(inicial.get("conta"))
+                if inicial.get("conta") in ids else 0)
             self.conta.Bind(wx.EVT_CHOICE, lambda e: self._atualizar())
         self.modo = None
         if com_modo:
             from telezapp.nucleo import nova_mensagem as nm
             self.modo = campo(tr("Mostrar"), lambda: wx.Choice(
                 self, choices=[tr(r) for _, r in nm.MODOS], name=tr("Mostrar")))
-            self.modo.SetSelection(0)
+            modos = [c for c, _ in nm.MODOS]
+            self.modo.SetSelection(
+                modos.index(inicial.get("mostrar"))
+                if inicial.get("mostrar") in modos else 0)
             self.modo.Bind(wx.EVT_CHOICE, lambda e: self._atualizar())
         self.ordem = None
         if com_modo:
@@ -432,6 +441,10 @@ class DialogoEscolherPessoa(wx.Dialog):
                 self, label=tr("Ordenar por"),
                 choices=[tr(r) for _, r in nm.ORDENS], name=tr("Ordenar por"),
                 majorDimension=1, style=wx.RA_SPECIFY_ROWS)
+            ordens = [c for c, _ in nm.ORDENS]
+            self.ordem.SetSelection(
+                ordens.index(inicial.get("ordem"))
+                if inicial.get("ordem") in ordens else 0)
             lay.Add(self.ordem, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
             self.ordem.Bind(wx.EVT_RADIOBOX, lambda e: self._atualizar())
         self.para = campo(
@@ -522,6 +535,18 @@ class DialogoEscolherPessoa(wx.Dialog):
         elif self._selecionado() is not None:
             self.EndModal(wx.ID_OK)
 
+    def filtros(self):
+        """{"conta", "mostrar", "ordem"} escolhidos, para lembrar depois;
+        sem a caixa, o padrao dela."""
+        from telezapp.nucleo import nova_mensagem as nm
+        return {
+            "conta": self._conta_id(),
+            "mostrar": nm.MODOS[max(self.modo.GetSelection(), 0)][0]
+                       if self.modo is not None else nm.MODOS[0][0],
+            "ordem": nm.ORDENS[max(self.ordem.GetSelection(), 0)][0]
+                     if self.ordem is not None else nm.ORDENS[0][0],
+        }
+
     def escolhido(self):
         """(conta_id, destino, pessoa): pessoa e (id, nome) da lista, se uma
         foi escolhida, senao None (vale o texto de Para)."""
@@ -532,17 +557,22 @@ class DialogoEscolherPessoa(wx.Dialog):
 
 
 def dialogo_nova_mensagem(pai, contas, buscar, titulo=n_("Nova mensagem"),
-                          com_modo=False):
+                          com_modo=False, inicial=None, ao_escolher=None):
     """(conta_id, destino, pessoa) ou None se cancelar ou deixar sem
-    destino. Serve a Nova mensagem e a Nova chamada."""
-    dlg = DialogoEscolherPessoa(pai, contas, buscar, titulo, com_modo)
+    destino. Serve a Nova mensagem e a Nova chamada. `inicial` traz os
+    filtros lembrados e `ao_escolher(filtros)` guarda os escolhidos."""
+    dlg = DialogoEscolherPessoa(pai, contas, buscar, titulo, com_modo,
+                                inicial=inicial)
     try:
         if dlg.ShowModal() != wx.ID_OK:
             return None
         conta_id, destino, pessoa = dlg.escolhido()
+        filtros = dlg.filtros()
     finally:
         dlg.Destroy()
     if destino or pessoa:
+        if ao_escolher is not None:
+            ao_escolher(filtros)
         return conta_id, destino, pessoa
     return None
 

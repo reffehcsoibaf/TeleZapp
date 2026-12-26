@@ -914,7 +914,7 @@ def test_presenca_do_telegram_online_visto_e_digitando(ambiente):
     cliente = ClienteFalso()
     p = ambiente.criar(cliente)
     p.cliente = cliente
-    p._observada = "10"
+    p._observadas = {"10"}
     def ev_usuario(**campos):
         base = dict(user_id=10, chat_id=None, typing=False, recording=False,
                     uploading=False, cancel=False, online=False,
@@ -937,11 +937,11 @@ def test_presenca_do_telegram_online_visto_e_digitando(ambiente):
     asyncio.run(p._ao_usuario(ev_usuario(user_id=99, typing=True)))
     assert ambiente.fila.empty()
     # grupo: digitando de alguem, com o nome
-    p._observada = "-100"
+    p._observadas = {"-100"}
     e = rodar(ev_usuario(chat_id=-100, user_id=777, typing=True))
     assert (e.conversa_id, e.estado, e.quem) == ("-100", "digitando", "Bia")
     p.parar_presenca("-100")
-    assert p._observada is None
+    assert p._observadas == set()
 
 
 def test_contatos_online_do_telegram_em_lotes_e_ao_vivo(ambiente):
@@ -992,7 +992,7 @@ def test_contatos_online_do_telegram_em_lotes_e_ao_vivo(ambiente):
         base.update(campos)
         return types.SimpleNamespace(**base)
     p._varridas = {"1"}
-    p._observada = None
+    p._observadas = set()
     asyncio.run(p._ao_usuario(ev_usuario(online=True)))
     assert esperar(ambiente.fila, ev.Presenca).estado == "online"
     asyncio.run(p._ao_usuario(ev_usuario(last_seen=DATA)))
@@ -1174,7 +1174,7 @@ def test_ver_curtir_responder_e_baixar_historia(ambiente):
     assert original.file.mime_type == "video/mp4" and original.file.size == 900
     # presenca nao se aplica a historias
     p.observar_presenca("status:10")
-    assert p._observada is None
+    assert p._observadas == set()
 
 
 def test_publicar_historia_no_telegram(ambiente, tmp_path):
