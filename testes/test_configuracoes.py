@@ -264,7 +264,9 @@ def test_interface_e_mensagens_reunem_as_categorias_antigas(mod):
     assert falado == {"falar_novas", "falar_novas_outras_conversas",
                       "falar_novas_fora_do_telezapp", "falar_voz_preparando",
                       "falar_voz_enviada", "confirmar_envio",
-                      "falar_reacoes", "falar_descricoes",
+                      "falar_reacoes", "falar_digitando",
+                      "falar_parou_de_digitar",
+                      "falar_estado_mensagem_focada", "falar_descricoes",
                       "falar_quantas_no_filtro",
                       "falar_aviso_estado_celular",
                       "falar_fim_da_busca_sozinha"}

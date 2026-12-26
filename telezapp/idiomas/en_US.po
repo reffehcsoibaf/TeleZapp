@@ -14551,3 +14551,144 @@ msgstr "Open &GitHub Sponsors"
 
 msgid "Não consegui abrir o navegador. O endereço é %s"
 msgstr "I couldn't open the browser. The address is %s"
+
+msgid "Abrir conversa em janela se&parada"
+msgstr "Open chat in a se&parate window"
+
+msgid "Abrir em janela separada"
+msgstr "Open in a separate window"
+
+msgid "&Fechar esta janela"
+msgstr "&Close this window"
+
+msgid "Abrir conversa com Enter sempre em janela separada"
+msgstr "Always open chats with Enter in a separate window"
+
+msgid "Marcada, o Enter na lista de conversas abre a conversa numa janela separada, para alternar com Alt+Tab sem perder o lugar na lista; se a conversa já estiver aberta numa janela separada, o Enter só traz essa janela para frente. O item de menu Abrir a conversa selecionada continua abrindo na janela principal. Desmarcada (o padrão), o Enter abre na janela principal, como sempre; a janela separada continua no menu Conversas e no atalho Abrir conversa em janela separada."
+msgstr "When checked, Enter in the chat list opens the chat in a separate window, so you can switch with Alt+Tab without losing your place in the list; if the chat is already open in a separate window, Enter just brings that window to the front. The Open the selected chat menu item keeps opening in the main window. Unchecked (the default), Enter opens in the main window, as always; the separate window is still in the Chats menu and in the Open chat in a separate window shortcut."
+
+msgid "Abrir conversa em janela se&parada	Ctrl+Shift+Enter"
+msgstr "Open chat in a se&parate window	Ctrl+Shift+Enter"
+
+msgid "&Menu"
+msgstr "&Menu"
+
+msgid "&Conversas"
+msgstr "&Chats"
+
+msgid "Rea&gir..."
+msgstr "Rea&ct..."
+
+msgid "&Editar mensagem"
+msgstr "&Edit message"
+
+msgid "Enca&minhar..."
+msgstr "Fo&rward..."
+
+msgid "Já há uma gravação em andamento na conversa %s."
+msgstr "A recording is already in progress in the %s conversation."
+
+msgid "Já há uma gravação em andamento."
+msgstr "A recording is already in progress."
+
+msgid "Anunciar status de &presença da conversa"
+msgstr "Announce the chat &presence status"
+
+msgid "%s não mostra o visto por último."
+msgstr "%s does not show last seen."
+
+msgid "está digitando"
+msgstr "is typing"
+
+msgid "está gravando áudio"
+msgstr "is recording audio"
+
+msgid "está enviando um arquivo"
+msgstr "is sending a file"
+
+msgid "%s %s."
+msgstr "%s %s."
+
+msgid "Ainda não sei o status de %s; perguntando ao %s."
+msgstr "I don't know %s's status yet; asking %s."
+
+msgid "No WhatsApp isso também acontece se você esconde o seu status."
+msgstr "On WhatsApp this also happens if you hide your own status."
+
+msgid "%s %s em %s."
+msgstr "%s %s in %s."
+
+msgid "%s não tem status de presença."
+msgstr "%s has no presence status."
+
+msgid "%s está digitando."
+msgstr "%s is typing."
+
+msgid "%s está gravando áudio."
+msgstr "%s is recording audio."
+
+msgid "%s está enviando um arquivo."
+msgstr "%s is sending a file."
+
+msgid "A conta do %s está desconectada; não dá para ver o status de %s agora."
+msgstr "The %s account is disconnected; %s's status cannot be seen right now."
+
+msgid "%s está online."
+msgstr "%s is online."
+
+msgid "Vídeo reproduzido."
+msgstr "Video played."
+
+msgid "Áudio reproduzido."
+msgstr "Audio played."
+
+msgid "%s: %d online agora."
+msgstr "%s: %d online now."
+
+msgid "%s é um grupo: não há visto por último, só quantos estão online com a conversa aberta."
+msgstr "%s is a group: there is no last seen, only how many are online with the chat open."
+
+msgid "%s: %s."
+msgstr "%s: %s."
+
+msgid "%s parou de digitar."
+msgstr "%s stopped typing."
+
+msgid "Mensagem entregue."
+msgstr "Message delivered."
+
+msgid "Mensagem lida."
+msgstr "Message read."
+
+msgid "Mensagem enviada."
+msgstr "Message sent."
+
+msgid "Mensagem falhou."
+msgstr "Message failed."
+
+msgid "Falar quando a pessoa estiver digitando"
+msgstr "Speak when the person is typing"
+
+msgid "Não falar"
+msgstr "Do not speak"
+
+msgid "Só na conversa aberta em foco"
+msgstr "Only in the focused open chat"
+
+msgid "Em qualquer conversa aberta"
+msgstr "In any open chat"
+
+msgid "Falar quando a pessoa parar de digitar"
+msgstr "Speak when the person stops typing"
+
+msgid "Falar só o novo estado da mensagem em foco"
+msgstr "Speak only the new status of the focused message"
+
+msgid "Fala \"Ana está digitando\", \"Ana está gravando áudio\" ou \"Ana está enviando um arquivo\" quando a outra pessoa começa, uma vez só por vez (a renovação do aviso não repete). \"Só na conversa aberta em foco\" avisa apenas da janela em que você está; \"Em qualquer conversa aberta\" avisa também das janelas separadas sem foco, sempre com o nome da conversa. Nos grupos, fala o nome de quem está digitando. Precisa do status de presença ligado para o serviço avisar; sem ele, nada é falado."
+msgstr "Speaks \"Ana is typing\", \"Ana is recording audio\" or \"Ana is sending a file\" when the other person starts, once at a time (renewals do not repeat). \"Only in the focused open chat\" announces only the window you are in; \"In any open chat\" also announces separate windows without focus, always with the chat name. In groups, it speaks the name of who is typing. Presence status must be on for the service to report; without it, nothing is spoken."
+
+msgid "Além de falar que a pessoa está digitando, fala \"Ana parou de digitar\" quando ela para sem enviar. Vale para as mesmas conversas da opção acima e não fala nada se ela estiver em \"Não falar\"."
+msgstr "Besides speaking that the person is typing, speaks \"Ana stopped typing\" when they stop without sending. It applies to the same chats as the option above and says nothing if that one is set to \"Do not speak\"."
+
+msgid "Quando o estado da mensagem sua em que você está muda (entregue, lida, áudio reproduzido), fala só \"Mensagem lida\", sem o leitor de tela reler a mensagem inteira. O texto da linha é atualizado quando a seleção sai dela. Desmarcada, a linha muda na hora e o leitor pode relê-la inteira."
+msgstr "When the status of your message you are on changes (delivered, read, audio played), speaks only \"Message read\", without the screen reader rereading the whole message. The line text is updated when the selection leaves it. Unchecked, the line changes right away and the reader may reread it in full."
