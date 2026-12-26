@@ -332,6 +332,8 @@ class Gravador:
         self._pico = 0.0
         self._parar = threading.Event()
         self._pausa = threading.Event()
+        self._descartar_ate = None   # monotonic: audio antes disso nao entra
+        self._descartar_frames = 0
         self._cancelado = False
         self._pronto = threading.Event()
         self._erro = None
@@ -399,11 +401,23 @@ class Gravador:
         trecho da pausa nao entra na gravacao."""
         self._pausa.set()
 
-    def continuar(self):
+    def continuar(self, descartar_ate=None):
+        """Retoma. `descartar_ate` (monotonic) e o fim do bipe de
+        "gravando": a captura ja esta aberta e o trecho ate la e
+        descartado amostra a amostra, sem esperar antes de retomar --
+        quem fala logo depois do bipe entra inteiro, e o bipe nao entra."""
+        if descartar_ate is not None:
+            self._descartar_frames = max(
+                0, int((descartar_ate - time.monotonic()) * self._taxa))
         self._pausa.clear()
 
-    def iniciar(self):
-        """Comeca a gravar. Levanta ErroGravacao se a fonte nao abrir."""
+    def iniciar(self, descartar_ate=None):
+        """Comeca a gravar. Levanta ErroGravacao se a fonte nao abrir.
+        `descartar_ate` (monotonic) e o fim do bipe de "gravando": a
+        captura abre na hora, em paralelo com o bipe, e so o audio
+        anterior a esse instante e descartado. Esperar o bipe acabar
+        antes de abrir cortava o comeco de quem falava logo ao apertar."""
+        self._descartar_ate = descartar_ate
         if self._thread is not None:
             raise RuntimeError("a gravação já foi iniciada")
         os.makedirs(self.pasta, exist_ok=True)
@@ -480,6 +494,13 @@ class Gravador:
                 if self._erro is not None:
                     self._pronto.set()
             self._taxa = fonte.taxa
+            if self._descartar_ate is not None:
+                # a fonte acabou de abrir: o que ela capturar ate o fim
+                # do bipe e descartado, o resto entra desde o primeiro
+                # quadro util
+                self._descartar_frames = max(0, int(
+                    (self._descartar_ate - time.monotonic()) * self._taxa))
+                self._descartar_ate = None
             self._canais = getattr(fonte, "canais", 1)
             self._fonte = fonte
             self.microfone_ligado = self._microfone_ligado
@@ -499,6 +520,14 @@ class Gravador:
                     bloco = fonte.ler()
                     if len(bloco) == 0 or self._pausa.is_set():
                         continue      # na pausa a captura segue aberta
+                    if self._descartar_frames:
+                        # trecho do bipe: fora, amostra a amostra, para a
+                        # fala logo depois dele entrar inteira
+                        if self._descartar_frames >= len(bloco):
+                            self._descartar_frames -= len(bloco)
+                            continue
+                        bloco = bloco[self._descartar_frames:]
+                        self._descartar_frames = 0
                     if self.ganho != 1.0:
                         bloco = aplicar_ganho(bloco, self.ganho)
                     pico = float(abs(bloco).max())
@@ -590,6 +619,54 @@ def nivel_de_compressao(kbps, canais):
 # gravado) e feita em segundo plano, para nao travar a janela; abaixo, e tao
 # rapida que sai na hora.
 LONGA_PARA_CODIFICAR_NA_HORA = 20.0
+
+
+def fim_do_bipe_gravando(origem, duracao_bipe):
+    """Instante (monotonic) ate o qual descartar o audio capturado ao
+    comecar, ou None quando nao ha o que descartar. Microfone puro nao
+    captura o bipe, que sai pela caixa de som (no maximo um vazamento
+    acustico minimo, com o bipe de 0,27 s nos pacotes e 0,12 s no tom
+    sintetico): esperar ou descartar ali so cortava o comeco da fala.
+    A protecao vale onde a captura inclui a saida de som (som do
+    computador, com ou sem microfone): duracao real do som escolhido
+    mais uma margem para a saida comecar e a cauda morrer, com teto
+    para nao descartar fala se a pessoa trocou o bipe por um arquivo
+    longo (antes a espera era fixa em 0,4 s e o resto do arquivo
+    entraria na gravacao do mesmo jeito)."""
+    if origem == MICROFONE:
+        return None
+    return time.monotonic() + min(duracao_bipe + 0.05, 0.45)
+
+
+def iniciar_em_segundo_plano(gravador, depois, descartar_ate=None,
+                             rodar=None):
+    """Abre a captura fora da thread da janela, na hora, em paralelo com
+    o bipe de "gravando": nem a abertura do dispositivo trava a
+    interface, nem a espera do bipe corta o comeco da fala. O audio
+    anterior a `descartar_ate` (monotonic, o fim do bipe) e descartado
+    pelo gravador. `depois(erro)` roda de volta na thread da janela
+    (wx.CallAfter), com None ou com o ErroGravacao. `rodar` so existe
+    para os testes."""
+    import threading
+
+    import wx
+
+    def trabalho():
+        try:
+            gravador.iniciar(descartar_ate=descartar_ate)
+            erro = None
+        except ErroGravacao as e:
+            erro = e
+        except Exception as e:             # nunca deixa a janela esperando
+            log.exception("falha ao comecar a gravação")
+            erro = ErroGravacao(
+                tr("Não consegui começar a gravação (%s).") % type(e).__name__)
+        wx.CallAfter(depois, erro)
+    if rodar is not None:
+        rodar(trabalho)
+        return
+    threading.Thread(target=trabalho, daemon=True,
+                     name="comecar-gravacao").start()
 
 
 def parar_em_segundo_plano(gravador, depois, rodar=None):

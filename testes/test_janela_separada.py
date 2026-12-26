@@ -146,7 +146,18 @@ def _preparar_gravador(j, monkeypatch, tmp_path):
     GravadorFalso.criados = []
     GravadorFalso.arquivo = str(ogg)
     monkeypatch.setattr(jm, "Gravador", GravadorFalso)
-    monkeypatch.setattr(jm.time, "sleep", lambda s: None)
+
+    def iniciar_na_hora(g, depois, descartar_ate=None):
+        # a abertura de verdade roda em segundo plano; aqui termina na hora
+        try:
+            g.iniciar(descartar_ate=descartar_ate)
+            erro = None
+        except Exception as e:
+            erro = e
+        depois(erro)
+    monkeypatch.setattr(jm, "iniciar_em_segundo_plano", iniciar_na_hora)
+    monkeypatch.setattr(jm.wx, "CallLater",
+                        lambda ms, f, *a, **k: f(*a, **k))
     return GravadorFalso
 
 
