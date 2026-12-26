@@ -7,13 +7,17 @@ focar) e o mesmo texto como nome do controle. Erros aparecem numa caixa de
 mensagem do Windows antes de pedir de novo, que o NVDA le sozinho.
 """
 import os
+import threading
 import time
 
 import wx
 
-from telezapp.acessibilidade.fala import bipe
+from telezapp.acessibilidade.fala import bipe, duracao_do_som
 from telezapp.midia.gravador import (LONGA_PARA_CODIFICAR_NA_HORA,
-                                     ErroGravacao, parar_em_segundo_plano)
+                                     MICROFONE, ErroGravacao,
+                                     fim_do_bipe_gravando,
+                                     iniciar_em_segundo_plano,
+                                     parar_em_segundo_plano)
 from telezapp.midia.reprodutor import (FormatoNaoSuportado, Reprodutor,
                                        formatar_tempo)
 from telezapp.provedores.base import PEDIR_CODIGO, PEDIR_SENHA, PEDIR_TELEFONE
@@ -398,14 +402,17 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
     dlg.SetEscapeId(b_descartar.GetId())
     temporizador = wx.Timer(dlg)
     est = {"gravador": None, "gravacao": None, "player": None,
-           "fase": "inicio", "feito": False, "fechado": False}
+           "fase": "inicio", "feito": False, "fechado": False,
+           "abrindo": False, "pausar_ao_abrir": False,
+           "parar_ao_abrir": False}
 
     def tempo_de_gravacao():
         """(segundos, pausada) agora, ou None se nada esta gravando."""
         g = est["gravador"]
         if g is None or est["fase"] not in ("gravando", "pausada"):
             return None
-        return g.decorrido, est["fase"] == "pausada"
+        return g.decorrido, est["fase"] == "pausada" or \
+            est["pausar_ao_abrir"]
     dlg.tempo_de_gravacao = tempo_de_gravacao
 
     def atualizar_titulo(original=False):
@@ -415,7 +422,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
         if not original and est["fase"] in ("gravando", "pausada") and \
                 g is not None:
             segundos = int(g.decorrido)
-            pausada = est["fase"] == "pausada"
+            pausada = est["fase"] == "pausada" or est["pausar_ao_abrir"]
             dlg.SetTitle(tr("%s - %d segundos") % (
                 tr("Pausado") if pausada else tr("Gravando"), segundos))
             tempo = (segundos, pausada)
@@ -439,9 +446,11 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
         temporizador.Stop()
         fechar_player()
         resultado = est["gravacao"] if ok else None
-        if est["gravador"] is not None and \
+        if est["gravador"] is not None and not est["abrindo"] and \
                 est["fase"] in ("gravando", "pausada"):
             est["gravador"].cancelar()
+        # ainda abrindo: quem fecha a captura, em silencio, e o retorno
+        # da abertura (ver abertura), sem travar a janela esperando
         dlg.Destroy()
         ao_terminar(resultado)
 
@@ -489,19 +498,55 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
                    interromper=True)
 
     def comecar(_e=None):
+        if est["fase"] != "inicio":
+            return False
         g = nova_gravacao()
         if c_microfone is not None:
             g.microfone_ligado = c_microfone.GetValue()
+        # a captura abre na hora, em segundo plano e em paralelo com o
+        # bipe, igual a gravacao rapida: microfone puro grava desde o
+        # primeiro quadro (o bipe sai pela caixa de som e nao entra), e
+        # onde a captura inclui o som do computador so o audio anterior
+        # ao fim real do bipe e descartado. Esperar o bipe acabar antes
+        # de abrir, com a janela travada, cortava o comeco de quem
+        # falava logo ao apertar Gravar. Parar, pausar ou descartar
+        # enquanto abre fica registrado e vale na abertura, sem
+        # fantasma.
+        est["gravador"] = g
+        est["abrindo"] = True
+        est["pausar_ao_abrir"] = False
+        est["parar_ao_abrir"] = False
+        fim_do_bipe = fim_do_bipe_gravando(
+            getattr(g, "origem", MICROFONE), duracao_do_som("gravando"))
         bipe("gravando")
-        time.sleep(0.4)     # o bipe nao pode entrar na gravacao
-        try:
-            g.iniciar()
-        except ErroGravacao as e:
-            wx.MessageBox(str(e), titulo, wx.OK | wx.ICON_WARNING, dlg)
+        situacao.SetLabel(tr("Gravando: 0:00"))
+        mostrar("gravando")
+        atualizar_titulo()
+        temporizador.Start(500)
+        iniciar_em_segundo_plano(
+            g, lambda erro: abertura(g, erro), descartar_ate=fim_do_bipe)
+        return True
+
+    def abertura(g, erro):
+        """A captura abriu (ou falhou) em segundo plano."""
+        if est["fechado"] or est["gravador"] is not g:
+            # descartada enquanto abria: fecha a captura sem anunciar
+            # nada e sem deixar gravacao fantasma
+            if erro is None:
+                threading.Thread(target=g.cancelar, daemon=True,
+                                 name="descartar-gravacao").start()
+            return
+        est["abrindo"] = False
+        if erro is not None:
+            est["gravador"] = None
+            est["pausar_ao_abrir"] = False
+            est["parar_ao_abrir"] = False
+            temporizador.Stop()
+            atualizar_titulo(True)
+            wx.MessageBox(str(erro), titulo, wx.OK | wx.ICON_WARNING, dlg)
             situacao.SetLabel(tr("Pronto para gravar."))
             mostrar("inicio")
-            return False
-        est["gravador"] = g
+            return
         aviso_mic = ""
         if c_microfone is not None:
             if not g.microfone_disponivel:
@@ -510,16 +555,42 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
                              "computador."))
             else:
                 g.microfone_ligado = c_microfone.GetValue()
-        situacao.SetLabel(tr("Gravando: 0:00"))
-        mostrar("gravando")
+        if est["parar_ao_abrir"]:
+            est["parar_ao_abrir"] = False
+            est["pausar_ao_abrir"] = False
+            parar()
+            return
+        if est["pausar_ao_abrir"]:
+            est["pausar_ao_abrir"] = False
+            g.pausar()
+            texto = tr("Pausado em %s.") % formatar_tempo(g.decorrido)
+            situacao.SetLabel(texto)
+            mostrar("pausada")
+            atualizar_titulo()
+            fala.falar(texto + aviso_mic, interromper=True)
+            return
+        situacao.SetLabel(tr("Gravando: %s") % formatar_tempo(g.decorrido))
         atualizar_titulo()
         fala.falar(tr("Gravando.") + aviso_mic, interromper=True)
-        temporizador.Start(500)
-        return True
 
     def pausar(_e=None):
         g = est["gravador"]
         if g is None:
+            return
+        if est["abrindo"]:
+            # ainda abrindo: a pausa vale assim que a captura comecar (e
+            # apertar de novo desfaz o pedido)
+            est["pausar_ao_abrir"] = not est["pausar_ao_abrir"]
+            if est["pausar_ao_abrir"]:
+                texto = tr("Pausado em %s.") % formatar_tempo(g.decorrido)
+                situacao.SetLabel(texto)
+                mostrar("pausada")
+                atualizar_titulo()
+            else:
+                situacao.SetLabel(tr("Gravando: %s")
+                                  % formatar_tempo(g.decorrido))
+                mostrar("gravando")
+                atualizar_titulo()
             return
         if est["fase"] == "gravando":
             g.pausar()
@@ -538,6 +609,11 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
     def parar(_e=None):
         g = est["gravador"]
         if est["fase"] not in ("gravando", "pausada") or g is None:
+            return
+        if est["abrindo"]:
+            # ainda abrindo: para assim que a captura comecar, com o que
+            # tiver entrado desde o aperto
+            est["parar_ao_abrir"] = True
             return
         temporizador.Stop()
         atualizar_titulo(True)
@@ -598,7 +674,9 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
         g = est["gravador"]
         if est["fase"] in ("gravando", "pausada") and g is not None:
             atualizar_titulo()
-            if not g.gravando:
+            if est["abrindo"]:
+                pass           # a captura ainda esta abrindo
+            elif not g.gravando:
                 parar()        # chegou ao limite de tempo
             elif est["fase"] == "gravando":
                 situacao.SetLabel(tr("Gravando: %s") % formatar_tempo(g.decorrido))
@@ -632,8 +710,10 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
         temporizador.Stop()
         fechar_player()
         if est["fase"] in ("gravando", "pausada") and \
-                est["gravador"] is not None:
+                est["gravador"] is not None and not est["abrindo"]:
             est["gravador"].cancelar()
+        # ainda abrindo: o retorno da abertura fecha a captura em
+        # silencio, sem travar a janela esperando o dispositivo
         elif est["gravacao"] is not None:
             _apagar(est["gravacao"].caminho)
             est["gravacao"] = None
@@ -671,7 +751,7 @@ def gravar_voz(pai, nova_gravacao, titulo, instrucao, fala,
             resultado = est["gravacao"]
     finally:
         temporizador.Stop()
-        if est["gravador"] is not None and \
+        if est["gravador"] is not None and not est["abrindo"] and \
                 est["fase"] in ("gravando", "pausada"):
             est["gravador"].cancelar()
         dlg.Destroy()

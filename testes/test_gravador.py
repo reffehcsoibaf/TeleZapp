@@ -328,9 +328,11 @@ def test_misturar_microfone_no_som_em_estereo():
 
 
 def test_parar_em_segundo_plano_devolve_a_gravacao_ou_o_erro(monkeypatch):
-    import wx
+    import sys
+    import types
     from telezapp.midia import gravador as g
-    monkeypatch.setattr(wx, "CallAfter", lambda f, *a: f(*a), raising=False)
+    wx_falso = types.SimpleNamespace(CallAfter=lambda f, *a: f(*a))
+    monkeypatch.setitem(sys.modules, "wx", wx_falso)
     vistos = []
 
     class Bom:
@@ -353,3 +355,92 @@ def test_parar_em_segundo_plano_devolve_a_gravacao_ou_o_erro(monkeypatch):
     assert vistos[0] == ("GRAVACAO", None)
     assert vistos[1][0] is None and str(vistos[1][1]) == "Nada foi gravado."
     assert vistos[2][0] is None and "RuntimeError" in str(vistos[2][1])
+
+
+def test_iniciar_em_segundo_plano_abre_na_hora_e_devolve_o_erro(monkeypatch):
+    # sem espera antes de abrir: a captura abre em paralelo com o bipe e
+    # so o audio anterior ao fim dele e descartado (esperar cortava o
+    # comeco da fala de quem falava logo ao apertar)
+    import sys
+    import types
+    from telezapp.midia import gravador as g
+    wx_falso = types.SimpleNamespace(CallAfter=lambda f, *a: f(*a))
+    monkeypatch.setitem(sys.modules, "wx", wx_falso)
+    ordem = []
+    monkeypatch.setattr(g.time, "sleep",
+                        lambda s: ordem.append(("espera", s)))
+    vistos = []
+
+    class Bom:
+        def iniciar(self, descartar_ate=None):
+            ordem.append(("iniciar", descartar_ate))
+
+    class ComErro:
+        def iniciar(self, descartar_ate=None):
+            raise g.ErroGravacao("sem microfone")
+
+    class Quebra:
+        def iniciar(self, descartar_ate=None):
+            raise RuntimeError("x")
+    fim_do_bipe = time.monotonic() + 0.32
+    g.iniciar_em_segundo_plano(Bom(), vistos.append,
+                               descartar_ate=fim_do_bipe,
+                               rodar=lambda f: f())
+    assert ordem == [("iniciar", fim_do_bipe)]   # nenhuma espera
+    assert vistos == [None]
+    g.iniciar_em_segundo_plano(ComErro(), vistos.append,
+                               rodar=lambda f: f())
+    assert str(vistos[-1]) == "sem microfone"
+    g.iniciar_em_segundo_plano(Quebra(), vistos.append,
+                               rodar=lambda f: f())
+    assert "RuntimeError" in str(vistos[-1])
+
+
+class FonteSequencia:
+    """Blocos de 100 ms com valor constante, na ordem dada (o ultimo
+    repete): da para marcar o bipe com um valor e a fala com outro."""
+    origem = "microfone"
+    nome = "Microfone de teste"
+    taxa = 48000
+
+    def __init__(self, valores):
+        self.valores = list(valores)
+        self.fechada = False
+
+    def ler(self):
+        time.sleep(0.02)
+        valor = self.valores.pop(0) if len(self.valores) > 1 else \
+            self.valores[0]
+        return np.full(self.taxa // 10, valor, dtype="float32")
+
+    def fechar(self):
+        self.fechada = True
+
+
+def test_fala_logo_depois_do_bipe_entra_e_o_bipe_nao(tmp_path):
+    # bipe alto nos primeiros 0,2 s, fala em seguida: descartar ate o
+    # fim do bipe (0,25 s) tira o bipe e guarda a fala desde o comeco
+    # dela, sem esperar antes de abrir a captura
+    fonte = FonteSequencia([0.9, 0.9, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5])
+    g = Gravador(str(tmp_path), fabrica_fonte=lambda: fonte)
+    g.iniciar(descartar_ate=time.monotonic() + 0.25)
+    time.sleep(0.35)          # ~17 blocos entregues, 2,5 descartados
+    r = g.parar()
+    assert r.pico_db < -5     # pico da fala (0,5), nao o do bipe (0,9)
+    assert r.segundos > 1.0   # a fala entrou desde o primeiro bloco util
+
+
+def test_retomar_descarta_so_o_bipe_e_guarda_a_fala(tmp_path):
+    fonte = FonteSequencia([0.5])
+    g = Gravador(str(tmp_path), fabrica_fonte=lambda: fonte)
+    g.iniciar()
+    time.sleep(0.15)
+    g.pausar()
+    time.sleep(0.1)
+    fonte.valores = [0.9, 0.9, 0.5, 0.5, 0.5, 0.5]
+    antes = g.decorrido
+    g.continuar(descartar_ate=time.monotonic() + 0.25)
+    time.sleep(0.35)
+    r = g.parar()
+    assert r.pico_db < -5     # o bipe da retomada nao entrou
+    assert r.segundos > antes + 1.0
