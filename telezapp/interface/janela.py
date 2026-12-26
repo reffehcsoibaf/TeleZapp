@@ -40,6 +40,7 @@ from telezapp.nucleo import copia_oficial, localizacao, saude_dados, silenciados
 from telezapp.nucleo import links_externos, links_recebidos, resumo_midias
 from telezapp.nucleo import uso
 from telezapp.nucleo import uso_chamadas
+from telezapp.nucleo import janelas_conversa
 from telezapp.nucleo import ritmo_de_envio as ritmo
 from telezapp.nucleo.links_externos import motivo_de_nao_achar
 from telezapp.interface import emojis as ui_emojis
@@ -50,6 +51,9 @@ from telezapp.interface import nova_enquete as ui_nova_enquete
 from telezapp.interface import ortografia as ui_ortografia
 from telezapp.interface import teclas as ui_teclas
 from telezapp.interface import leitura_global
+from telezapp.interface.painel_conversa import (MAX_BOTOES_ACAO,
+    MAX_BOTOES_LINK, MAX_BOTOES_MIDIA, PainelConversa)
+from telezapp.interface.janela_conversa import JanelaConversa
 from telezapp.interface.guia import mostrar_guia
 from telezapp.interface.progresso import JanelaDeProgresso
 from telezapp.interface.publicar_status import DialogoPublicarStatus
@@ -197,11 +201,8 @@ TEXTO_FILTRO_VAZIO = n_("Nenhuma conversa neste filtro.")
 TEXTO_SEM_CONTAS =n_("Nenhuma conversa ainda. Aperte Alt e use Novo, Nova conta, no " \
                    "menu, para adicionar uma conta do Telegram ou do WhatsApp.")
 MINUTOS_PARA_TENTAR_DE_NOVO = 5  # busca de versao com a pessoa ocupada
-MAX_BOTOES_MIDIA = 4     # abrir, baixar/salvar, copiar, IA
-MAX_BOTOES_ACAO = 30     # botoes de resposta que cabem na ordem de Tab
 MENSAGENS_DE_CONTEXTO = 12   # final da conversa que vai junto ao redigir com a IA
 MAXIMO_RESUMO = 300      # mensagens da conversa que o resumo com IA le
-MAX_BOTOES_LINK = 12     # links e botoes de endereco, tambem na ordem de Tab
 LIMITE_ROTULO_LINK = 80  # caracteres do rotulo de um botao de link
 SEGUNDOS_PARA_AVISAR_QUEDA = 10   # queda mais curta que isso so vai ao log
 SEGUNDOS_VOZ_NO_STATUS = 60   # o limite do WhatsApp para voz no status
@@ -722,6 +723,36 @@ class FilaDeIA:
 
 
 class Janela(leitura_global.LeituraGlobal, wx.Frame):
+    # o estado dos botoes de contexto mora no painel de conversa (etapa 2);
+    # estes apelidos mantem o resto da Janela lendo/escrevendo como antes
+    def _estado_do_painel(self, nome):
+        pc = self.__dict__.get("painel_conversa")
+        return getattr(pc, nome) if pc is not None else None
+
+    def _guardar_no_painel(self, nome, valor):
+        pc = self.__dict__.get("painel_conversa")
+        if pc is not None:
+            setattr(pc, nome, valor)
+
+    _midia_atual = property(
+        lambda self, _n="_midia_atual": self._estado_do_painel(_n),
+        lambda self, v, _n="_midia_atual": self._guardar_no_painel(_n, v))
+    _acoes_atuais = property(
+        lambda self, _n="_acoes_atuais": self._estado_do_painel(_n),
+        lambda self, v, _n="_acoes_atuais": self._guardar_no_painel(_n, v))
+    _msg_das_acoes = property(
+        lambda self, _n="_msg_das_acoes": self._estado_do_painel(_n),
+        lambda self, v, _n="_msg_das_acoes": self._guardar_no_painel(_n, v))
+    _botoes_chave = property(
+        lambda self, _n="_botoes_chave": self._estado_do_painel(_n),
+        lambda self, v, _n="_botoes_chave": self._guardar_no_painel(_n, v))
+    _links_atuais = property(
+        lambda self, _n="_links_atuais": self._estado_do_painel(_n),
+        lambda self, v, _n="_links_atuais": self._guardar_no_painel(_n, v))
+    _mencoes_atuais = property(
+        lambda self, _n="_mencoes_atuais": self._estado_do_painel(_n),
+        lambda self, v, _n="_mencoes_atuais": self._guardar_no_painel(_n, v))
+
     def __init__(self, cfg, banco, barramento):
         super().__init__(None, title=NOME, size=(1000, 700))
         try:
@@ -782,7 +813,10 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self._links_esperando = []    # links de fora: esperam a conta conectar
         self._tentativas_de_link = 0
         dialogos.abrir_por_dentro = self._abrir_link_por_dentro
-        self.rascunhos = {}           # texto nao enviado de cada conversa
+        # onde cada conversa esta aberta (principal e, nas proximas
+        # etapas, janelas separadas) e os rascunhos, num lugar so
+        self.registro_abertas = janelas_conversa.RegistroConversasAbertas()
+        self.rascunhos = self.registro_abertas.rascunhos
         self.indice = {}              # chave -> Conversa
         # comunidades do WhatsApp agrupadas na lista (so na memoria, refeitas
         # a cada _ordenar): item da comunidade e seus grupos
@@ -916,7 +950,9 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self.dlg_chat_voz = None      # DialogoChatDeVoz aberto
         self.vozes = {}               # (conta, conversa) -> ao_vivo: tem chat
         #                               de voz ou live em andamento
-        self._gravacao_rapida = None  # {"gravador", "origem"} gravando por atalho
+        # {"gravador", "origem", "chave", "destino"}: a gravacao por atalho
+        # pertence a conversa e a janela onde comecou (uma por vez)
+        self._gravacao_rapida = None
         self._tempo_gravacao_titulo = None   # (segundos, pausada) no titulo
         _contar_espera_da_pessoa()
         self._pulso = RelogioDePulso()     # mede as travadas da janela
@@ -954,6 +990,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         # confundiria o leitor de tela
         self.modo_exibicao = aparencia.modo(cfg.get("modo_exibicao"))
         log.info("modo de exibição: %s", self.modo_exibicao)
+        self._iniciar_contextos()
         self._criar_controles()
         self._rotular_controles()
         self._sincronizar_filtros_personalizados()
@@ -1068,6 +1105,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         item(m_conv, "marcar_lida", tr("Marcar a conversa como &lida"))
         m_conv.AppendSeparator()
         item(m_conv, "abrir_conv", tr("&Abrir a conversa selecionada"))
+        item(m_conv, "abrir_conv_separada",
+             tr("Abrir conversa em janela se&parada\tCtrl+Shift+Enter"))
         item(m_conv, "arquivar", tr("Ar&quivar ou desarquivar a conversa"))
         item(m_conv, "salvar_conv", tr("Sal&var o conteúdo da conversa..."))
         item(m_conv, "detalhes_conv", tr("Detalhes da con&versa...") + chr(9) +
@@ -1457,7 +1496,9 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             "enviar_contatos": lambda e: self._enviar_contatos(),
             "agendar": lambda e: self._agendar_mensagem(),
             "ver_agendadas": lambda e: self._ver_agendadas(),
-            "abrir_conv": lambda e: self._abrir_selecionada_na_lista(),
+            "abrir_conv": lambda e: self._abrir_selecionada_na_lista("menu"),
+            "abrir_conv_separada":
+                lambda e: self._abrir_selecionada_em_separada(),
             "marcar_lida": lambda e: self._marcar_conversa_lida(),
             "arquivar": lambda e: self._arquivar_conversa(),
             "buscar_faltam": lambda e: self._buscar_mensagens_que_faltam(),
@@ -1580,6 +1621,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         }
         for valor, _ in m.FILTROS_TIPO:
             ligacoes["tipo_" + valor] =                 lambda e, valor=valor: self._ir_para_tipo(valor)
+        self._ligacoes_menu = ligacoes
         for chave, tratador in ligacoes.items():
             self.Bind(wx.EVT_MENU, seguro(tratador), self.itens[chave])
         self._ajustar_menu_por_contas()
@@ -1991,66 +2033,15 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self.cx_filtro.Bind(wx.EVT_CHOICE, seguro(self._ao_filtro_pers))
         rot_conv = wx.StaticText(painel, label=tr("Conversas"))
         self.lista_conv = ListaDeTextos(painel, name=tr("Conversas"))
-        self.rot_msgs = wx.StaticText(painel, label=tr("Mensagens"))
-        if self.modo_exibicao == aparencia.VISUAL:
-            from telezapp.interface.lista_visual import ListaVisual
-            self.lista_msgs = ListaVisual(painel, name=tr("Mensagens"))
-        else:
-            self.lista_msgs = wx.ListBox(
-                painel, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=tr("Mensagens"))
-        # acoes da midia da mensagem selecionada (abrir, baixar, copiar,
-        # IA): os primeiros na ordem de Tab depois da lista
-        self.botoes_midia, self._midia_atual = [], []
-        for i in range(MAX_BOTOES_MIDIA):
-            b = wx.Button(painel, label=tr("Mídia"))
-            b.Show(False)
-            b.Bind(wx.EVT_BUTTON,
-                   seguro(lambda e, k=i: self._tocar_botao_midia(k)))
-            self.botoes_midia.append(b)
-        # botoes de resposta da mensagem selecionada: controles de verdade,
-        # criados aqui para ficarem na ordem de Tab logo depois da lista
-        # (so aparecem quando a mensagem selecionada tem botoes ou opcoes)
-        self.botoes_acao, self._acoes_atuais = [], []
-        self._msg_das_acoes, self._botoes_chave = None, None
-        for i in range(MAX_BOTOES_ACAO):
-            b = wx.Button(painel, label=tr("Botão"))
-            b.Show(False)
-            b.Bind(wx.EVT_BUTTON, seguro(lambda e, k=i: self._tocar_botao(k)))
-            self.botoes_acao.append(b)
-        # links do texto ou da legenda e botoes de endereco: mesma ideia,
-        # logo depois dos botoes de resposta
-        self.botoes_link, self._links_atuais = [], []
-        for i in range(MAX_BOTOES_LINK):
-            b = wx.Button(painel, label=tr("Link"))
-            b.Show(False)
-            b.Bind(wx.EVT_BUTTON,
-                   seguro(lambda e, k=i: self._abrir_botao_link(k)))
-            self.botoes_link.append(b)
-        # pessoas mencionadas: um botao cada, depois dos links; Enter abre a
-        # conversa com a pessoa
-        self.botoes_mencao, self._mencoes_atuais = [], []
-        for i in range(MAX_BOTOES_LINK):
-            b = wx.Button(painel, label=tr("Pessoa"))
-            b.Show(False)
-            b.Bind(wx.EVT_BUTTON,
-                   seguro(lambda e, k=i: self._abrir_botao_mencao(k)))
-            self.botoes_mencao.append(b)
-        self.rot_caixa =wx.StaticText(painel, label=tr("Digite sua mensagem"))
-        # TE_PROCESS_ENTER: o Enter chega ao controle (o leitor de tela o ve e
-        # fecha a palavra digitada) e o envio sai do EVT_TEXT_ENTER
-        self.caixa = wx.TextCtrl(painel,
-                                 style=wx.TE_MULTILINE | wx.TE_PROCESS_ENTER,
-                                 name=tr("Digite sua mensagem"))
-        self.botao_enviar = wx.Button(painel, label=tr("Enviar"))
-        self.botao_agendar = wx.Button(painel, label=tr("Agendar envio"))
-        # sem tecla de acesso: Alt abre o Menu e as letras ja estao em uso
-        self.botao_anexar = wx.Button(painel, label=tr("Anexar e enviar arquivo"))
-        self.botao_chamada = wx.Button(painel, label=tr("Iniciar chamada"))
-        self.botao_mic = wx.Button(painel, label=tr("Gravar do microfone"))
-        self.botao_som = wx.Button(painel, label=tr("Gravar som do computador"))
-        self.botoes_envio = (self.botao_enviar, self.botao_agendar,
-                             self.botao_anexar, self.botao_chamada,
-                             self.botao_mic, self.botao_som)
+        # lado direito: painel de conversa reutilizavel (etapa 2 da janela
+        # separada). Criado depois da lista de conversas, como os controles
+        # eram criados antes, para a ordem de Tab ficar igual; a Janela
+        # guarda apelidos para os controles e segue dona das acoes.
+        self.painel_conversa = PainelConversa(painel, self.modo_exibicao)
+        self._painel_principal = self.painel_conversa
+        self._apelidos_do_painel(self.painel_conversa)
+        self._ligar_painel(self.painel_conversa,
+                           janelas_conversa.PRINCIPAL)
         # (controle, nome sem atalho, funcao, atalho fixo)
         self._controles_atalho = [
             (rot_cx_conta, tr("Serviço ou conta"), "ir_filtro_conta", ""),
@@ -2084,92 +2075,372 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         esq.Add(self.botao_sair, 0, wx.BOTTOM, 6)
         esq.Add(rot_conv, 0, wx.BOTTOM, 4)
         esq.Add(self.lista_conv, 1, wx.EXPAND)
-        dir_ = wx.BoxSizer(wx.VERTICAL)
-        dir_.Add(self.rot_msgs, 0, wx.BOTTOM, 4)
-        dir_.Add(self.lista_msgs, 3, wx.EXPAND)
-        # uma linha so, na ordem de Tab (midia, resposta, links, pessoas), com
-        # a altura de um botao sempre reservada: quando a mensagem seguinte
-        # tem outros botoes (ou nenhum), a lista de mensagens nao muda de
-        # tamanho. Mudar o tamanho da lista em foco fazia o JAWS falar de novo
-        # a janela e a posicao do item (ex.: da mensagem de voz para a
-        # seguinte, sem botoes).
-        self.linha_botoes = wx.WrapSizer(wx.HORIZONTAL)
-        # espacador de altura fixa: mantem a linha com a altura de um botao
-        # (medido com o wx real: a lista fica do mesmo tamanho com 0, 2 ou 6
-        # botoes visiveis; SetMinSize na linha nao segurava)
-        self.linha_botoes.Add(1, self.botoes_midia[0].GetBestSize().height)
-        for b in (self.botoes_midia + self.botoes_acao + self.botoes_link
-                  + self.botoes_mencao):
-            self.linha_botoes.Add(b, 0, wx.RIGHT, 6)
-        dir_.Add(self.linha_botoes, 0, wx.TOP, 4)
-        dir_.Add(self.rot_caixa, 0, wx.TOP | wx.BOTTOM, 4)
-        dir_.Add(self.caixa, 1, wx.EXPAND)
-        linha_envio = wx.WrapSizer(wx.HORIZONTAL)
-        for b in self.botoes_envio:
-            linha_envio.Add(b, 0, wx.RIGHT, 6)
-        dir_.Add(linha_envio, 0, wx.TOP, 6)
         raiz = wx.BoxSizer(wx.HORIZONTAL)
         raiz.Add(esq, 1, wx.EXPAND | wx.ALL, 8)
-        raiz.Add(dir_, 2, wx.EXPAND | wx.ALL, 8)
+        raiz.Add(self.painel_conversa, 2, wx.EXPAND | wx.ALL, 8)
         painel.SetSizer(raiz)
 
         self.lista_conv.Bind(wx.EVT_LIST_ITEM_ACTIVATED,
                              seguro(lambda e: self._abrir_selecionada_na_lista()))
         self.lista_conv.Bind(wx.EVT_CONTEXT_MENU, seguro(self._menu_conversa))
-        self.lista_msgs.Bind(wx.EVT_CONTEXT_MENU, seguro(self._menu_mensagem))
-        self.lista_msgs.Bind(wx.EVT_KEY_DOWN, self._tecla_mensagens)
-        self.lista_msgs.Bind(wx.EVT_CHAR, self._digitou_na_lista)
         self.lista_conv.Bind(wx.EVT_CHAR, self._digitou_na_lista)
-        self.lista_msgs.Bind(wx.EVT_LISTBOX, seguro(self._ao_selecionar))
-        self.lista_msgs.Bind(wx.EVT_KILL_FOCUS, seguro(self._ao_sair_da_lista))
-        self.caixa.Bind(wx.EVT_TEXT_PASTE, self._ao_colar)
-        self.caixa.Bind(wx.EVT_TEXT_MAXLEN, self._limite_da_caixa_atingido)
-        self.caixa.Bind(wx.EVT_TEXT_ENTER,
-                        seguro(lambda e: self._enter_na_caixa()))
-        self.caixa.Bind(wx.EVT_KEY_DOWN, self._tecla_caixa)
-        self.caixa.Bind(wx.EVT_CHAR, self._char_caixa)
-        self.botao_enviar.Bind(wx.EVT_BUTTON,
-                               seguro(lambda e: self._enviar_texto()))
-        self.botao_agendar.Bind(wx.EVT_BUTTON,
-                                seguro(lambda e: self._agendar_mensagem()))
-        self.botao_anexar.Bind(wx.EVT_BUTTON,
-                               seguro(lambda e: self._anexar_arquivo()))
-        self.botao_chamada.Bind(wx.EVT_BUTTON,
-                                seguro(lambda e: self._iniciar_chamada()))
-        self.botao_mic.Bind(wx.EVT_BUTTON,
-                            seguro(lambda e: self._gravar(MICROFONE)))
-        self.botao_som.Bind(wx.EVT_BUTTON,
-                            seguro(lambda e: self._gravar(SOM_INTERNO)))
         self._mostrar_conversa(False, False)
 
     def _mostrar_conversa(self, mensagens, escrever):
         """Sem conversa aberta so a lista de conversas aparece; com a
-        conversa aberta aparecem as mensagens e a caixa de digitar."""
-        for w in (self.rot_msgs, self.lista_msgs):
-            w.Show(mensagens)
-        for w in (self.rot_caixa, self.caixa) + self.botoes_envio:
-            w.Show(escrever)
-        # chamada de voz so com uma pessoa: em grupo e canal o botao vira
-        # "Entrar no chat de voz" (recurso experimental, ligado nas
-        # configuracoes) ou some, para o Tab nao parar num botao inutil
-        conv = self.indice.get(self.atual) if self.atual is not None             else None
+        conversa aberta aparecem as mensagens e a caixa de digitar.
+        Quem mostra/esconde e o painel; a Janela so diz qual e a conversa
+        aberta e o rotulo do botao de grupo."""
+        conv = self.indice.get(self.atual) if self.atual is not None else None
+        rotulo = ""
         if conv is not None and conv.tipo != "privada":
             rotulo = self._rotulo_do_botao_de_grupo(conv)
-            if rotulo:
-                self.botao_chamada.SetLabel(rotulo)
-            self.botao_chamada.Show(bool(mensagens and rotulo))
+        self.painel_conversa.mostrar(mensagens, escrever, conv, rotulo)
+        if self._contexto_ativo == janelas_conversa.PRINCIPAL:
+            self.painel.Layout()
         else:
-            self.botao_chamada.SetLabel(tr("Iniciar chamada"))
-        if not mensagens:
-            self._botoes_chave = None
-            for b in self._botoes_de_contexto():
-                b.Show(False)
-        self.painel.Layout()
+            self._contexto_ativo.Layout()
 
     def _botoes_de_contexto(self):
         """Os botoes entre a lista de mensagens e a caixa de digitar."""
-        return (self.botoes_midia + self.botoes_acao + self.botoes_link
-                + self.botoes_mencao)
+        return self.painel_conversa.botoes_de_contexto()
+
+    # ====================================== janelas separadas (etapas 3 e 4)
+    # O estado da conversa aberta mora num dicionario por janela (a
+    # principal e cada separada). Ativar um contexto guarda o estado do
+    # anterior e carrega o do destino, com os apelidos apontando para os
+    # controles do painel daquela janela; assim os metodos de conversa
+    # continuam os mesmos, sem duplicar logica. A principal segue a unica
+    # ouvinte do barramento e distribui os eventos ativando o contexto da
+    # conversa do evento.
+    _ESTADO_CONVERSA = (
+        "atual", "marcador_n", "marcador_id", "_filtro_autor", "_thread",
+        "_thread_volta", "_respostas_das_raizes", "esperando_servidor",
+        "selecao_automatica", "_itens_msgs", "alvo_inicial", "volta_para",
+        "carga_inicial", "aguardando_foco", "mapa", "resposta_a", "mencoes",
+        "editando", "_rascunho_da_edicao", "_escrita_liberada", "presenca",
+        "online_do_grupo", "digitando", "modo_msg", "marc_msg", "anexos",
+        "_busca_global_volta", "_servico_da_caixa", "_limite_do_servico",
+        "_quem_cache", "_de_grupo", "_leitura_escolhida", "_leitura_a_falar",
+        "_comentarios_volta", "_texto_adiado",
+    )
+
+    def _iniciar_contextos(self):
+        self._contexto_ativo = janelas_conversa.PRINCIPAL
+        self._estado_principal = {}
+        self._janelas_separadas = {}   # chave -> JanelaConversa
+        self._estado_padrao = {
+            nome: (list(v) if isinstance(v, list) else
+                   set(v) if isinstance(v, set) else
+                   dict(v) if isinstance(v, dict) else v)
+            for nome in self._ESTADO_CONVERSA
+            for v in [getattr(self, nome, None)]}
+
+    def _apelidos_do_painel(self, pc):
+        self.painel_conversa = pc
+        self.rot_msgs, self.lista_msgs = pc.rot_msgs, pc.lista_msgs
+        self.botoes_midia = pc.botoes_midia
+        self.botoes_acao = pc.botoes_acao
+        self.botoes_link = pc.botoes_link
+        self.botoes_mencao = pc.botoes_mencao
+        self.rot_caixa, self.caixa = pc.rot_caixa, pc.caixa
+        self.botao_enviar, self.botao_agendar = (pc.botao_enviar,
+                                                 pc.botao_agendar)
+        self.botao_anexar, self.botao_chamada = (pc.botao_anexar,
+                                                 pc.botao_chamada)
+        self.botao_mic, self.botao_som = pc.botao_mic, pc.botao_som
+        self.botoes_envio = pc.botoes_envio
+        self.linha_botoes = pc.linha_botoes
+
+    def _estado_do_destino(self, destino):
+        if destino == janelas_conversa.PRINCIPAL:
+            return self._estado_principal
+        return destino.estado
+
+    def _ativar_contexto(self, destino):
+        """Troca o contexto da conversa aberta para `destino` (a principal
+        ou uma JanelaConversa), guardando o estado do contexto anterior."""
+        if not hasattr(self, "_contexto_ativo"):
+            return
+        if destino is self._contexto_ativo or destino == self._contexto_ativo:
+            return
+        anterior = self._estado_do_destino(self._contexto_ativo)
+        for nome in self._ESTADO_CONVERSA:
+            anterior[nome] = getattr(self, nome, None)
+        if self._contexto_ativo != janelas_conversa.PRINCIPAL:
+            # so guarda o foco se ele ainda e da janela que esta saindo:
+            # ao alternar de janela, o foco ja chegou na janela nova
+            # quando o contexto troca, e guardar o controle da outra
+            # fazia o trazer-para-frente devolver o foco para ela
+            foco = self._foco_global()
+            if foco is not None and self._contexto_ativo.eh_meu(foco):
+                self._contexto_ativo.foco_guardado = foco
+        self._contexto_ativo = destino
+        estado = self._estado_do_destino(destino)
+        for nome in self._ESTADO_CONVERSA:
+            if nome in estado:
+                setattr(self, nome, estado[nome])
+            else:
+                padrao = self._estado_padrao.get(nome)
+                setattr(self, nome, list(padrao) if isinstance(padrao, list)
+                        else set(padrao) if isinstance(padrao, set)
+                        else dict(padrao) if isinstance(padrao, dict)
+                        else padrao)
+        painel = (self._painel_principal
+                  if destino == janelas_conversa.PRINCIPAL
+                  else destino.painel_conversa)
+        self._apelidos_do_painel(painel)
+
+    def _no_contexto(self, destino, funcao):
+        """Tratador de evento que primeiro ativa o contexto da janela dele."""
+        def tratador(evt=None, *a, **k):
+            self._ativar_contexto(destino)
+            return funcao(evt, *a, **k)
+        return tratador
+
+    def _ligar_painel(self, pc, destino):
+        """Liga os eventos dos controles de um painel de conversa, sempre
+        no contexto da janela dele. Vale para a principal e as separadas."""
+        ligar = lambda f: seguro(self._no_contexto(destino, f))
+        for i, b in enumerate(pc.botoes_midia):
+            b.Bind(wx.EVT_BUTTON,
+                   ligar(lambda e, k=i: self._tocar_botao_midia(k)))
+        for i, b in enumerate(pc.botoes_acao):
+            b.Bind(wx.EVT_BUTTON, ligar(lambda e, k=i: self._tocar_botao(k)))
+        for i, b in enumerate(pc.botoes_link):
+            b.Bind(wx.EVT_BUTTON,
+                   ligar(lambda e, k=i: self._abrir_botao_link(k)))
+        for i, b in enumerate(pc.botoes_mencao):
+            b.Bind(wx.EVT_BUTTON,
+                   ligar(lambda e, k=i: self._abrir_botao_mencao(k)))
+        pc.lista_msgs.Bind(wx.EVT_CONTEXT_MENU, ligar(self._menu_mensagem))
+        pc.lista_msgs.Bind(wx.EVT_KEY_DOWN,
+                           self._no_contexto(destino, self._tecla_mensagens))
+        pc.lista_msgs.Bind(wx.EVT_CHAR,
+                           self._no_contexto(destino, self._digitou_na_lista))
+        pc.lista_msgs.Bind(wx.EVT_LISTBOX, ligar(self._ao_selecionar))
+        pc.lista_msgs.Bind(wx.EVT_KILL_FOCUS, ligar(self._ao_sair_da_lista))
+        pc.caixa.Bind(wx.EVT_TEXT_PASTE,
+                      self._no_contexto(destino, self._ao_colar))
+        pc.caixa.Bind(wx.EVT_TEXT_MAXLEN,
+                      self._no_contexto(destino,
+                                        self._limite_da_caixa_atingido))
+        pc.caixa.Bind(wx.EVT_TEXT_ENTER,
+                      ligar(lambda e: self._enter_na_caixa()))
+        pc.caixa.Bind(wx.EVT_KEY_DOWN,
+                      self._no_contexto(destino, self._tecla_caixa))
+        pc.caixa.Bind(wx.EVT_CHAR, self._no_contexto(destino, self._char_caixa))
+        pc.botao_enviar.Bind(wx.EVT_BUTTON,
+                             ligar(lambda e: self._enviar_texto()))
+        pc.botao_agendar.Bind(wx.EVT_BUTTON,
+                              ligar(lambda e: self._agendar_mensagem()))
+        pc.botao_anexar.Bind(wx.EVT_BUTTON,
+                             ligar(lambda e: self._anexar_arquivo()))
+        pc.botao_chamada.Bind(wx.EVT_BUTTON,
+                              ligar(lambda e: self._iniciar_chamada()))
+        pc.botao_mic.Bind(wx.EVT_BUTTON,
+                          ligar(lambda e: self._gravar(MICROFONE)))
+        pc.botao_som.Bind(wx.EVT_BUTTON,
+                          ligar(lambda e: self._gravar(SOM_INTERNO)))
+
+    def _foco_global(self):
+        """O controle em foco em qualquer janela do programa."""
+        janela = getattr(wx, "Window", None)
+        if janela is not None and hasattr(janela, "FindFocus"):
+            return janela.FindFocus()
+        return self.FindFocus()
+
+    def _janela_do_contexto(self, destino=None):
+        destino = self._contexto_ativo if destino is None else destino
+        return self if destino == janelas_conversa.PRINCIPAL else destino
+
+    def _contexto_ativo_esta_na_frente(self):
+        """A janela do contexto ativo esta ativa (com foco do sistema)?"""
+        janela = self._janela_do_contexto()
+        return bool(janela.IsActive()) if hasattr(janela, "IsActive") else False
+
+    def _alguma_janela_ativa(self):
+        if self.IsActive():
+            return True
+        return any(j.IsActive() for j in self._janelas_separadas.values()
+                   if hasattr(j, "IsActive"))
+
+    def _destino_da_conversa(self, chave):
+        """Onde a conversa esta aberta: PRINCIPAL, a janela separada ou
+        None. Conversa juntada vale pela principal dela."""
+        return self.registro_abertas.onde(self._canon(chave))
+
+    def _abrir_em_janela_separada(self, conv):
+        """Abre a conversa numa janela separada (ou traz a dela para
+        frente; se estava na principal, move, com o rascunho junto)."""
+        if conv is None:
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
+            return
+        if conv.chave in self._irma_de:
+            conv = self.indice.get(self._irma_de[conv.chave], conv)
+        destino = self.registro_abertas.onde(conv.chave)
+        if destino not in (None, janelas_conversa.PRINCIPAL):
+            self._ativar_contexto(destino)
+            destino.trazer_para_frente()
+            return
+        if destino == janelas_conversa.PRINCIPAL:
+            # mover: fecha na principal guardando rascunho e posicao, sem
+            # devolver o foco a lista (a conversa continua aberta, so muda
+            # de janela)
+            self._ativar_contexto(janelas_conversa.PRINCIPAL)
+            self._fechar_conversa(devolver_foco=False)
+        janela = JanelaConversa(self, self.modo_exibicao)
+        janela.chave = conv.chave
+        self._janelas_separadas[conv.chave] = janela
+        self._ligar_painel(janela.painel_conversa, janela)
+        self._ligar_janela_separada(janela)
+        self._ativar_contexto(janela)
+        janela.Show()
+        self._abrir_conversa(conv)
+        if self.atual != conv.chave:
+            # nao abriu (topico cancelado, trancada sem codigo...): a
+            # janela separada nao fica vazia na tela
+            self._descartar_janela_separada(janela)
+            self._ativar_contexto(janelas_conversa.PRINCIPAL)
+            return
+        self.registro_abertas.pedir_abertura(conv.chave, janela)
+        self._atualizar_titulo()
+
+    def _ligar_janela_separada(self, janela):
+        janela.Bind(wx.EVT_CHAR_HOOK,
+                    self._no_contexto(janela, self._char_hook))
+        janela.Bind(wx.EVT_CLOSE,
+                    lambda e, j=janela: self._fechar_janela_separada(j, e))
+        if hasattr(wx, "EVT_ACTIVATE"):
+            janela.Bind(wx.EVT_ACTIVATE,
+                        lambda e, j=janela: self._ativar_janela_separada(j, e))
+        if hasattr(wx, "EVT_CHILD_FOCUS"):
+            janela.Bind(wx.EVT_CHILD_FOCUS,
+                        self._no_contexto(janela,
+                                          self._ajustar_tabela_de_atalhos))
+        self._menu_da_janela_separada(janela)
+        self._atalhos_na_janela_separada(janela)
+
+    def _menu_da_janela_separada(self, janela):
+        """Menu enxuto da janela separada, com as acoes da conversa e da
+        mensagem; os atalhos completos valem pela tabela de aceleracao."""
+        barra = wx.MenuBar()
+        raiz = wx.Menu()
+        grupos = [
+            (tr("&Mensagens"), [
+                ("responder", tr("&Responder")), ("reagir", tr("Rea&gir...")),
+                ("editar_msg", tr("&Editar mensagem")),
+                ("encaminhar", tr("Enca&minhar...")),
+                ("detalhes", tr("&Detalhes")),
+                ("apagar_msg", tr("&Apagar mensagem...")),
+            ]),
+            (tr("&Conversas"), [
+                ("detalhes_conv", tr("Detalhes da con&versa...")),
+                ("marcar_lida", tr("Marcar a conversa como &lida")),
+                ("fechar_separada", tr("&Fechar esta janela")),
+            ]),
+            (tr("&Ir para"), [
+                ("ir_msgs", tr("Ir para a lista de &mensagens")),
+                ("ir_caixa", tr("Ir para o campo &editável")),
+                ("ir_conv", tr("Ir para a lista de &conversas")),
+            ]),
+        ]
+        for titulo, itens in grupos:
+            menu = wx.Menu()
+            for chave, rotulo in itens:
+                it = menu.Append(wx.ID_ANY, rotulo)
+                if chave == "fechar_separada":
+                    tratador = lambda e, j=janela: \
+                        self._fechar_janela_separada(j)
+                elif chave == "ir_conv":
+                    tratador = lambda e: self._voltar_a_principal()
+                else:
+                    base = self._ligacoes_menu.get(chave)
+                    if base is None:
+                        continue
+                    tratador = self._no_contexto(janela, base)
+                janela.Bind(wx.EVT_MENU, seguro(tratador), it)
+            raiz.AppendSubMenu(menu, titulo)
+        barra.Append(raiz, tr("&Menu"))
+        janela.SetMenuBar(barra)
+
+    def _atalhos_na_janela_separada(self, janela):
+        """A tabela de atalhos da principal tambem vale na separada, com os
+        ids dos itens de menu dela; o despacho ativa o contexto certo."""
+        for chave, tratador in getattr(self, "_ligacoes_menu", {}).items():
+            it = self.itens.get(chave)
+            if it is not None:
+                janela.Bind(wx.EVT_MENU,
+                            seguro(self._no_contexto(janela, tratador)), it)
+        if hasattr(wx, "AcceleratorTable") and hasattr(self, "_tabela_toda"):
+            janela.SetAcceleratorTable(
+                wx.AcceleratorTable(self._tabela_toda))
+
+    def _voltar_a_principal(self):
+        self._ativar_contexto(janelas_conversa.PRINCIPAL)
+        if hasattr(self, "IsIconized") and self.IsIconized():
+            self.Iconize(False)
+        self.Show()
+        self.Raise()
+        self.lista_conv.SetFocus()
+
+    def _ativar_janela_separada(self, janela, evento):
+        evento.Skip()
+        if evento.GetActive():
+            self._ativar_contexto(janela)
+            self._avisar_leitura_pendente()
+
+    def _descartar_janela_separada(self, janela):
+        if janela.chave is not None:
+            self._janelas_separadas.pop(janela.chave, None)
+            self.registro_abertas.fechar(janela.chave)
+        janela.Destroy()
+
+    def _fechar_janela_separada(self, janela, evt=None):
+        """X ou Esc (ultimo degrau da cascata): fecha so esta janela,
+        guardando rascunho e posicao; nunca encerra o programa."""
+        if evt is not None and hasattr(evt, "Veto"):
+            evt.Veto()      # quem destroi e este metodo, depois de guardar
+        self._ativar_contexto(janela)
+        if self.atual is not None:
+            self._fechar_conversa(devolver_foco=False)
+        self._descartar_janela_separada(janela)
+        self._ativar_contexto(janelas_conversa.PRINCIPAL)
+        self._atualizar_titulo()
+
+    def _fechar_todas_as_separadas(self):
+        """Ao sair do programa: guarda rascunho/posicao de cada separada e
+        fecha todas, antes do fluxo normal de fechamento."""
+        for janela in list(self._janelas_separadas.values()):
+            self._ativar_contexto(janela)
+            if self.atual is not None:
+                self._fechar_conversa(devolver_foco=False)
+            self._descartar_janela_separada(janela)
+        self._ativar_contexto(janelas_conversa.PRINCIPAL)
+
+    @seguro
+    def _abrir_selecionada_em_separada(self):
+        """Menu/atalho: a conversa selecionada (ou a aberta na principal)
+        numa janela separada."""
+        self._ativar_contexto(janelas_conversa.PRINCIPAL)
+        conv = self._conversa_selecionada()
+        if conv is None and self.atual is not None:
+            conv = self.indice.get(self.atual)
+        if conv is None:
+            i = self.lista_conv.GetSelection()
+            conv = self._comunidades.get(self._chaves_conv[i]) \
+                if 0 <= i < len(self._chaves_conv) else None
+        if conv is None:
+            extra_i = self.lista_conv.GetSelection()
+            extra = self._online_extras.get(self._chaves_conv[extra_i]) \
+                if 0 <= extra_i < len(self._chaves_conv) else None
+            if extra is not None:
+                conv = self._abrir_extra_online(extra)
+        if conv is None:
+            self.fala.falar(tr("Nenhuma conversa selecionada."))
+            return
+        self._abrir_em_janela_separada(conv)
+
 
     def _acoes_da_mensagem(self, x):
         """Botoes da mensagem: os guardados e, no WhatsApp, o de entrar nos
@@ -2536,6 +2807,18 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             if status:
                 base += " (%s)" % status
         extras = []
+        if self._contexto_ativo != janelas_conversa.PRINCIPAL:
+            # janela separada: so nome e status, sem os extras globais,
+            # para o Alt+Tab anunciar a conversa limpa; o contador da
+            # gravacao so aparece na janela dona dela
+            if self._tempo_gravacao_titulo is not None and \
+                    not self._gravacao_e_de_outra_janela():
+                segundos, pausada = self._tempo_gravacao_titulo
+                base += " - " + tr("%s %d segundos") % (
+                    tr("pausado") if pausada else tr("gravando"), segundos)
+            if base != self._contexto_ativo.GetTitle():
+                self._contexto_ativo.SetTitle(base)
+            return
         agora = time.time()
         for cid, (pct, quando) in list(self.sincronia.items()):
             if agora - quando > 90:      # o celular parou de mandar
@@ -2563,7 +2846,10 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                           else tr("baixando mídia"))
         elif n > 1:
             extras.append(tr("baixando %d mídias") % n)
-        if self._tempo_gravacao_titulo is not None:
+        if self._tempo_gravacao_titulo is not None and \
+                not self._gravacao_e_de_outra_janela():
+            # contador so na janela dona: gravacao de janela separada
+            # nao deixa contador preso no titulo da principal
             segundos, pausada = self._tempo_gravacao_titulo
             extras.append(tr("%s %d segundos") % (
                 tr("pausado") if pausada else tr("gravando"), segundos))
@@ -2921,6 +3207,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         for chave in [k for k in self.indice if k[0] == conta_id]:
             del self.indice[chave]
             self.cache.pop(chave, None)
+            self.registro_abertas.fechar(chave)
         if self.atual and self.atual[0] == conta_id:
             self.atual = None
             self.lista_msgs.Set([tr(TEXTO_SEM_CONVERSA)])
@@ -3127,7 +3414,23 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             ev.MensagemAtualizada: self._ev_atualizada,
         }.get(type(e))
         if tratador is not None and self:
-            tratador(e)
+            # evento de uma conversa aberta em janela separada e tratado
+            # no contexto dela; depois volta ao contexto anterior
+            chave = None
+            if hasattr(e, "conta_id") and hasattr(e, "conversa_id"):
+                chave = (e.conta_id, e.conversa_id)
+            elif hasattr(e, "mensagem"):
+                chave = (e.mensagem.conta_id, e.mensagem.conversa_id)
+            destino = self._destino_da_conversa(chave) if chave else None
+            anterior = self._contexto_ativo
+            if destino not in (None, janelas_conversa.PRINCIPAL):
+                self._ativar_contexto(destino)
+            try:
+                tratador(e)
+            finally:
+                if destino not in (None, janelas_conversa.PRINCIPAL) and \
+                        self._contexto_ativo is destino:
+                    self._ativar_contexto(anterior)
 
     def _ev_estado(self, e):
         antes = self.estados.get(e.conta_id)
@@ -3509,8 +3812,10 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         return self._irma_de.get(chave, chave)
 
     def _eh_a_aberta(self, chave):
-        """A conversa `chave` e a aberta (ou esta juntada com a aberta)?"""
-        return self.atual is not None and self._canon(chave) == self.atual
+        """A conversa `chave` esta aberta (ou juntada com uma aberta), na
+        principal ou numa janela separada?"""
+        canon = self._canon(chave)
+        return canon == self.atual or self.registro_abertas.aberta(canon)
 
     def _chaves_juntas(self, chave):
         """As chaves de todas as conversas que a tela mostra juntas com
@@ -5688,7 +5993,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self.banco.apagar_conversa(chave[0], chave[1], conv.data)
         self.indice.pop(chave, None)
         self.cache.pop(chave, None)
-        self.rascunhos.pop(chave, None)
+        self.registro_abertas.descartar_rascunho(chave)
         locais = [k for k in (self.cfg.get("trancadas_locais") or [])
                   if tuple(k) != chave]
         self.cfg.set("trancadas_locais", locais)
@@ -6110,6 +6415,11 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         evento.Skip()
         self._online_janela(bool(evento.GetActive()))
         if evento.GetActive():
+            # simetrico a janela separada: voltar para a principal ativa
+            # o contexto dela, senao um atalho aqui cairia no contexto da
+            # separada que estava em frente antes (e o gravar, por
+            # exemplo, enviaria a gravacao dela em vez de avisar)
+            self._ativar_contexto(janelas_conversa.PRINCIPAL)
             self._avisar_leitura_pendente()
 
     def _avisar_leitura_pendente(self):
@@ -6350,7 +6660,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         if aberta:
             # nada tira a pessoa de onde ela esta por conta propria
             self._preencher_mensagens()
-            if not msg.minha and self.IsActive():
+            if not msg.minha and self._contexto_ativo_esta_na_frente():
                 p = self.contas.provedor(msg.conta_id)
                 if p is not None:
                     p.marcar_como_lida(msg.conversa_id)
@@ -6371,7 +6681,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         aviso = self._texto_do_aviso(msg, conv, aberta)
         if aberta and msg.id not in self.mapa and self._threads_ativas():
             aviso += tr(" (em uma thread)")   # a lista nao a mostra agora
-        proprio = (aberta and pacotes_de_som.arquivo_da_conversa(
+        na_frente = aberta and self._contexto_ativo_esta_na_frente()
+        proprio = (na_frente and pacotes_de_som.arquivo_da_conversa(
             self.cfg, chave, "nova_aberta")) or \
             pacotes_de_som.arquivo_da_conversa(self.cfg, chave)
         servico = self._servico_da_conta(msg.conta_id)
@@ -6387,7 +6698,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         elif proprio:
             bipe("nova", proprio)               # escolhido nos detalhes
         else:
-            bipe("nova_aberta" if aberta else
+            bipe("nova_aberta" if na_frente else
                  pacotes_de_som.evento_da_conversa(conv), servico=servico)
         if self._deve_falar_nova(aberta):
             self.fala.falar(aviso)
@@ -6483,8 +6794,11 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         """Fala a mensagem nova? Tres opcoes, uma por lugar: a conversa
         aberta, as outras conversas e fora do TeleZapp (janela sem foco).
         Nenhuma depende do som."""
-        if not self.IsActive():
+        if not self._alguma_janela_ativa():
             return bool(self.cfg.get("falar_novas_fora_do_telezapp"))
+        if aberta and not self._contexto_ativo_esta_na_frente():
+            # aberta, mas em outra janela sem foco: conta como as outras
+            return bool(self.cfg.get("falar_novas_outras_conversas"))
         if aberta:
             return bool(self.cfg.get("falar_novas"))
         return bool(self.cfg.get("falar_novas_outras_conversas"))
@@ -8305,7 +8619,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                 self._tecla_do_treinamento(evt)
                 return              # nao passa adiante: nada e executado
             k = evt.GetKeyCode()
-            foco = self.FindFocus()
+            foco = self._foco_global()
             sem_mod = not (evt.AltDown() or evt.ControlDown()
                            or evt.ShiftDown())
             if k == wx.WXK_SPACE and not (evt.AltDown() or evt.ShiftDown()) \
@@ -8346,6 +8660,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                 self._marcar_todas(foco)
                 return
             if k == wx.WXK_ESCAPE and self._gravacao_rapida is not None \
+                    and not self._gravacao_e_de_outra_janela() \
                     and not (evt.AltDown() or evt.ControlDown()):
                 # descartar a gravacao: Esc ou Shift+Esc, conforme a opcao;
                 # a outra forma nao faz nada (nem fecha a conversa, o que
@@ -8639,21 +8954,32 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         return None
 
     @seguro
-    def _abrir_selecionada_na_lista(self):
+    def _abrir_selecionada_na_lista(self, origem="enter"):
+        self._ativar_contexto(janelas_conversa.PRINCIPAL)
         conv = self._conversa_selecionada()
         if conv is None:
             i = self.lista_conv.GetSelection()
             conv = self._comunidades.get(self._chaves_conv[i]) \
                 if 0 <= i < len(self._chaves_conv) else None
-            if conv is not None:
-                self._abrir_conversa(conv)
-                return
-            extra = self._online_extras.get(self._chaves_conv[i]) \
-                if 0 <= i < len(self._chaves_conv) else None
-            if extra is None:
-                self.fala.falar(tr("Nenhuma conversa selecionada."))
-                return
-            conv = self._abrir_extra_online(extra)
+            if conv is None:
+                extra = self._online_extras.get(self._chaves_conv[i]) \
+                    if 0 <= i < len(self._chaves_conv) else None
+                if extra is None:
+                    self.fala.falar(tr("Nenhuma conversa selecionada."))
+                    return
+                conv = self._abrir_extra_online(extra)
+        # ja aberta em janela separada: Enter (e o menu) so traz para frente
+        destino = self._destino_da_conversa(conv.chave)
+        if destino not in (None, janelas_conversa.PRINCIPAL):
+            self._ativar_contexto(destino)
+            destino.trazer_para_frente()
+            return
+        # opcao ligada: Enter e seta direita abrem em janela separada; o
+        # item de menu comum continua abrindo na principal
+        if origem == "enter" and \
+                self.cfg.get("enter_abre_em_janela_separada"):
+            self._abrir_em_janela_separada(conv)
+            return
         self._abrir_conversa(conv)
 
     def _alinhar_autores(self, conv, msgs):
@@ -8671,6 +8997,12 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         # conversa juntada com a de outra conta: abre a principal
         if conv.chave in self._irma_de:
             conv = self.indice.get(self._irma_de[conv.chave], conv)
+        destino = self._destino_da_conversa(conv.chave)
+        if destino not in (None, janelas_conversa.PRINCIPAL) and \
+                self._contexto_ativo == janelas_conversa.PRINCIPAL:
+            self._ativar_contexto(destino)
+            destino.trazer_para_frente()
+            return
         conv = self._escolher_topico(conv)
         if conv is None or not self._liberar_para_conversa(conv):
             return
@@ -8680,6 +9012,14 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self._thread = None
         self._thread_volta = (None, None)
         self.atual = conv.chave
+        self.registro_abertas.pedir_abertura(conv.chave,
+                                             self._contexto_ativo)
+        if self._contexto_ativo != janelas_conversa.PRINCIPAL:
+            janela = self._contexto_ativo
+            if janela.chave != conv.chave:
+                self._janelas_separadas.pop(janela.chave, None)
+                janela.chave = conv.chave
+                self._janelas_separadas[conv.chave] = janela
         self._leitura_escolhida = self._leitura_a_falar = None
         self.reacoes_novas.pop(conv.chave, None)
         self.quem_reagiu.pop(conv.chave, None)
@@ -8728,7 +9068,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         # (o WhatsApp nao tem limite pratico; 0 = limite padrao do controle)
         self._servico_da_caixa = self.contas.servico(conv.conta_id)
         self._limitar_a_caixa()
-        self.caixa.SetValue(self.rascunhos.get(conv.chave, ""))
+        self.caixa.SetValue(self.registro_abertas.rascunho(conv.chave))
         self._escrita_liberada = not conv.somente_leitura
         self._mostrar_conversa(True, self._escrita_liberada)
         self.presenca = self.digitando = self.online_do_grupo = None
@@ -8784,7 +9124,10 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             # o foco espera o servico responder: assim o leitor de tela fala
             # uma vez so, no marcador de nao lidas
             self.aguardando_foco = True
-            wx.CallLater(3000, self._dar_foco_as_mensagens, conv.chave)
+            destino_foco = self._contexto_ativo
+            wx.CallLater(3000, lambda: (
+                self._ativar_contexto(destino_foco),
+                self._dar_foco_as_mensagens(conv.chave)))
         else:
             self._foco_inicial().SetFocus()
 
@@ -8802,38 +9145,48 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                 (chave is not None and chave != self.atual):
             return
         self.aguardando_foco = False
-        if self.FindFocus() in (self.lista_conv, None):
+        foco = self._foco_global()
+        if foco in (self.lista_conv, None) or \
+                self._contexto_ativo_esta_na_frente():
             self._foco_inicial().SetFocus()
         self._preencher_conversas()     # tira o "N nao lidas" do rotulo
 
     def _esc_da_conversa(self):
         """Esc na conversa. Dentro de um topico de grupo (Telegram), volta
-        para a lista de topicos do grupo, sem sair dele; Esc ali fecha."""
+        para a lista de topicos do grupo, sem sair dele; Esc ali fecha.
+        Numa janela separada, o ultimo degrau da cascata fecha a janela."""
+        separada = self._contexto_ativo \
+            if self._contexto_ativo != janelas_conversa.PRINCIPAL else None
         aberta = self.atual
-        self._fechar_conversa()
-        if aberta is None:
-            return
-        if "#" not in aberta[1]:
+        self._fechar_conversa(devolver_foco=separada is None)
+        if aberta is not None and "#" in aberta[1]:
+            grupo = (aberta[0], aberta[1].split("#")[0])
+            conv = self.indice.get(grupo)
+            if conv is not None:
+                self._abrir_conversa(conv)
+                if self.atual is not None:
+                    return      # voltou ao grupo, na mesma janela
+        elif aberta is not None:
             # grupo de uma comunidade agrupada: volta a escolher o grupo
             filho = self.indice.get(aberta)
             pai = (aberta[0], filho.comunidade_pai) if filho else None
             if pai in self._comunidades and aberta in self._ocultas:
                 self._abrir_conversa(self._comunidades[pai])
-                if self.atual is None and pai in self._chaves_conv:
-                    self.lista_conv.SetSelection(self._chaves_conv.index(pai))
-            return
-        grupo = (aberta[0], aberta[1].split("#")[0])
-        conv = self.indice.get(grupo)
-        if conv is None:
-            return
-        self._abrir_conversa(conv)
-        if self.atual is None and grupo in self._chaves_conv:
-            self.lista_conv.SetSelection(self._chaves_conv.index(grupo))
+                if self.atual is not None:
+                    return
+                if pai in self._chaves_conv:
+                    self.lista_conv.SetSelection(
+                        self._chaves_conv.index(pai))
+        if separada is not None:
+            self._fechar_janela_separada(separada)
 
-    def _fechar_conversa(self):
+    def _fechar_conversa(self, devolver_foco=True):
         """Esc na lista de mensagens: fecha a conversa e volta para a lista
         de conversas. Mensagens que chegarem depois contam como novas."""
-        if self._gravacao_rapida is not None:
+        if self._gravacao_rapida is not None and \
+                not self._gravacao_e_de_outra_janela():
+            # fechar a conversa dona descarta a gravacao dela; fechar
+            # outra janela/conversa nao mexe na gravacao em andamento
             self._terminar_gravacao_rapida(enviar=False)
         if self.atual in self._chaves_conv:
             self.lista_conv.SetSelection(self._chaves_conv.index(self.atual))
@@ -8844,11 +9197,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self.modo_msg, self.marc_msg = False, set()
         self._guardar_posicao()
         self.volta_para = []
-        texto = self.caixa.GetValue()
-        if texto.strip():
-            self.rascunhos[self.atual] = texto
-        else:
-            self.rascunhos.pop(self.atual, None)
+        self.registro_abertas.guardar_rascunho(
+            self.atual, self.caixa.GetValue())
         self.caixa.Clear()
         self.marcador_id = None
         self.marcador_n = 0
@@ -8858,6 +9208,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         volta_ao_canal = getattr(self, "_comentarios_volta", None)
         self._comentarios_volta = None
         self.atual = None
+        if antes is not None:
+            self.registro_abertas.fechar(antes)
         self.presenca = self.digitando = self.online_do_grupo = None
         pa = self.contas.provedor(antes[0]) if antes else None
         if pa is not None:
@@ -8870,7 +9222,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self.lista_msgs.Set([tr(TEXTO_SEM_CONVERSA)])
         self._mostrar_conversa(False, False)
         self._atualizar_titulo()
-        self.lista_conv.SetFocus()
+        if devolver_foco:
+            self.lista_conv.SetFocus()
         if volta and volta["chave"] == antes:
             wx.CallAfter(self._busca_global, volta["estado"])
         elif volta_ao_canal and volta_ao_canal["chave"] == antes and \
@@ -13361,6 +13714,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         opcoes = []
         if com_abrir:
             opcoes.append((tr("Abrir"), lambda: self._abrir_conversa_de(conv)))
+            opcoes.append((tr("Abrir em janela separada"),
+                           lambda: self._abrir_em_janela_separada(conv)))
         if conv.tipo == "status":
             # status: so abrir e apagar daqui (nao ha detalhes nem ajustes)
             opcoes.append((tr("Apagar status..."),
@@ -14546,11 +14901,90 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                   int(self.cfg.get("qualidade_gravacao_estereo") or 128)),
             ganho=int(self.cfg.get("volume_gravacao") or 100) / 100.0)
 
+    def _gravacao_e_de_outra_janela(self):
+        """Ha gravacao rapida em andamento, mas comecou em outra janela
+        (a principal ou uma separada diferente da ativa)."""
+        est = self._gravacao_rapida
+        if est is None:
+            return False
+        destino = est.get("destino")
+        return destino is not None and \
+            destino != getattr(self, "_contexto_ativo",
+                               janelas_conversa.PRINCIPAL)
+
+    def _status_da_gravacao(self, texto):
+        """Texto de status da gravacao na barra da janela dona dela."""
+        est = self._gravacao_rapida
+        destino = est.get("destino") if est else None
+        janela = self._janela_do_contexto(destino) \
+            if destino is not None else self
+        if hasattr(janela, "SetStatusText"):
+            janela.SetStatusText(texto)
+
+    def _limpar_contador_da_gravacao(self, destino):
+        """Sem gravacao, nenhum titulo pode ficar com o contador preso:
+        limpa o tempo e refresca o titulo da janela dona e o da
+        principal, esteja o contexto ativo onde estiver."""
+        self._tempo_gravacao_titulo = None
+        anterior = getattr(self, "_contexto_ativo",
+                           janelas_conversa.PRINCIPAL)
+        for alvo in (destino, janelas_conversa.PRINCIPAL):
+            if alvo is None:
+                continue
+            self._ativar_contexto(alvo)
+            self._atualizar_titulo()
+            janela = self._janela_do_contexto(alvo)
+            if hasattr(janela, "SetStatusText"):
+                janela.SetStatusText("")
+        self._ativar_contexto(anterior)
+
+    def _avisar_gravacao_em_outra_janela(self):
+        """Comando de gravacao na janela errada: nao envia nem descarta a
+        gravacao da outra; anuncia onde ela esta e traz a janela dona
+        para frente, para a pessoa parar/enviar de la."""
+        est = self._gravacao_rapida
+        conv = self.indice.get(est.get("chave")) if est else None
+        destino = est.get("destino") if est else None
+        if destino not in (None, janelas_conversa.PRINCIPAL):
+            self._ativar_contexto(destino)
+            destino.trazer_para_frente()
+        elif destino == janelas_conversa.PRINCIPAL:
+            self._ativar_contexto(janelas_conversa.PRINCIPAL)
+            if hasattr(self, "IsIconized") and self.IsIconized():
+                self.Iconize(False)
+            self.Show()
+            self.Raise()
+            # por o foco num controle da principal: so o Raise, com o
+            # foco ainda num controle da separada, fazia a principal
+            # piscar e o Windows voltar para a separada
+            if self.atual is not None:
+                self._foco_inicial().SetFocus()
+            else:
+                self.lista_conv.SetFocus()
+        if conv is not None:
+            self.fala.falar(tr("Já há uma gravação em andamento na "
+                               "conversa %s.") % conv.nome,
+                            interromper=True)
+        else:
+            self.fala.falar(tr("Já há uma gravação em andamento."),
+                            interromper=True)
+
     def _gravar_rapido(self, origem):
         """O atalho de gravar: o primeiro aperto comeca a gravar e o
-        seguinte para e ja envia a nota de voz, sem janela. Esc descarta."""
+        seguinte para e ja envia a nota de voz, sem janela. Esc descarta.
+        A gravacao e da conversa e da janela onde comecou: apertar o
+        atalho em outra janela nao envia a gravacao da primeira."""
         if self._gravacao_rapida is not None:
+            if self._gravacao_e_de_outra_janela():
+                self._avisar_gravacao_em_outra_janela()
+                return
             self._terminar_gravacao_rapida(enviar=True)
+            return
+        aberta = getattr(self, "_dlg_gravacao", None)
+        if aberta is not None:
+            self._reexibir(aberta)
+            self.fala.falar(tr("Já há uma gravação aberta."),
+                            interromper=True)
             return
         if self._so_texto_no_status():
             return
@@ -14565,8 +14999,10 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             bipe("erro")
             self.fala.falar(str(e), interromper=True)
             return
-        self._gravacao_rapida = {"gravador": g, "origem": origem}
-        self.SetStatusText(tr("Gravando..."))
+        self._gravacao_rapida = {"gravador": g, "origem": origem,
+                                 "chave": self.atual,
+                                 "destino": self._contexto_ativo}
+        self._status_da_gravacao(tr("Gravando..."))
         self._tick_titulo_gravacao()
         self._timer_titulo_gravacao.Start(500)
         # sem anuncio falado: o bipe de "gravando" ja avisa, e a fala poderia
@@ -14583,32 +15019,45 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             self.fala.falar(tr("Nenhuma gravação em andamento."),
                             interromper=True)
             return
+        if self._gravacao_e_de_outra_janela():
+            self._avisar_gravacao_em_outra_janela()
+            return
         g = est["gravador"]
         if g.pausado:
             bipe("gravando")
             time.sleep(0.4)         # o bipe nao pode entrar na gravacao
             g.continuar()
-            self.SetStatusText(tr("Gravando..."))
+            self._status_da_gravacao(tr("Gravando..."))
             self._tick_titulo_gravacao()
             self.fala.falar(tr("Gravando de novo."), interromper=True)
         else:
             g.pausar()
             bipe("gravacao_parada")
-            self.SetStatusText(tr("Gravação pausada"))
+            self._status_da_gravacao(tr("Gravação pausada"))
             self._tick_titulo_gravacao()
             self.fala.falar(tr("Gravação pausada em %s.") % formatar_tempo(
                 g.decorrido), interromper=True)
 
     @seguro
     def _tick_titulo_gravacao(self, _e=None):
-        """Tempo da gravacao rapida (sem janela) no titulo da janela principal."""
+        """Tempo da gravacao rapida no titulo da janela dona dela (e so
+        nela), mesmo com o foco em outra janela."""
         est = self._gravacao_rapida
         if est is None:
             return
         g = est["gravador"]
         self._tempo_gravacao_titulo = (int(g.decorrido),
                                        bool(getattr(g, "pausado", False)))
-        self._atualizar_titulo()
+        destino = est.get("destino")
+        if destino is None or destino == self._contexto_ativo:
+            self._atualizar_titulo()
+            return
+        anterior = self._contexto_ativo
+        self._ativar_contexto(destino)
+        try:
+            self._atualizar_titulo()
+        finally:
+            self._ativar_contexto(anterior)
 
     @seguro
     def _ao_tempo_da_gravacao(self, tempo):
@@ -14660,24 +15109,30 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             self.fala.falar(tr("Nenhuma gravação em andamento."),
                             interromper=True)
             return
+        if self._gravacao_e_de_outra_janela():
+            self._avisar_gravacao_em_outra_janela()
+            return
         self._terminar_gravacao_rapida(enviar=False)
 
     def _terminar_gravacao_rapida(self, enviar):
         """Para a gravacao do atalho: envia como nota de voz ou descarta."""
         est, self._gravacao_rapida = self._gravacao_rapida, None
         self._timer_titulo_gravacao.Stop()
-        self._tempo_gravacao_titulo = None
-        self._atualizar_titulo()
         if est is None:
+            self._limpar_contador_da_gravacao(None)
             return
+        # contador e status somem da janela dona e da principal: nada de
+        # gravacao fantasma presa no titulo
+        self._limpar_contador_da_gravacao(est.get("destino"))
         g = est["gravador"]
-        self.SetStatusText("")
         if not enviar:
             g.cancelar()
             bipe("erro")
             self.fala.falar(tr("Gravação descartada."), interromper=True)
             return
-        chave = self.atual
+        # vai para a conversa onde a gravacao comecou, nao para a que
+        # estiver aberta agora
+        chave = est.get("chave") or self.atual
         if g.decorrido < LONGA_PARA_CODIFICAR_NA_HORA:
             try:
                 gravacao = g.parar()
@@ -14714,8 +15169,22 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             self.fala.falar(tr("Atenção: a gravação saiu quase em silêncio."),
                             interromper=True)
         if self.atual != chave and chave is not None:
-            # a pessoa mudou de conversa enquanto a voz era preparada: ela
-            # vai para a conversa onde a gravacao foi parada
+            # a pessoa mudou de janela/conversa enquanto a voz era
+            # preparada: ela vai para a conversa onde a gravacao comecou,
+            # sem arrastar o foco para la
+            destino = self._destino_da_conversa(chave)
+            if destino is not None:
+                anterior = self._contexto_ativo
+                self._ativar_contexto(destino)
+                try:
+                    if self.atual == chave:
+                        self._enviar_arquivo(
+                            gravacao.caminho, temporario=True,
+                            voz=gravacao.como_voz_em(
+                                self._servico_do_envio()))
+                        return
+                finally:
+                    self._ativar_contexto(anterior)
             conv = self.indice.get(chave)
             if conv is not None:
                 self._abrir_conversa_de(conv)
@@ -14725,6 +15194,15 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
 
     def _gravar(self, origem):
         if self._so_texto_no_status():
+            return
+        if self._gravacao_rapida is not None:
+            # uma gravacao por vez: a do atalho, em qualquer janela,
+            # impede abrir a janela de gravacao (e vice-versa)
+            if self._gravacao_e_de_outra_janela():
+                self._avisar_gravacao_em_outra_janela()
+            else:
+                self.fala.falar(tr("Já há uma gravação em andamento."),
+                                interromper=True)
             return
         aberta = getattr(self, "_dlg_gravacao", None)
         if aberta is not None:
@@ -16440,7 +16918,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         """Uma janela de versao agora atrapalharia a pessoa?"""
         if self.dlg_chamada is not None or getattr(self, "_atualizando", False):
             return True
-        if self.IsActive() and self.caixa.GetValue().strip():
+        if self._alguma_janela_ativa() and self.caixa.GetValue().strip():
             return True
         return any(isinstance(w, wx.Dialog) and w.IsShown()
                    for w in wx.GetTopLevelWindows())
@@ -16848,6 +17326,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                     pass
         if self._gravacao_rapida is not None:
             self._terminar_gravacao_rapida(enviar=False)
+        self._fechar_todas_as_separadas()
         self.Hide()
         self._guardar_posicao()
         self._parar_audio(falar=False)

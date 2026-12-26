@@ -7,6 +7,10 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
+## Próxima versão (ainda sem número)
+
+- **Conversa em janela separada**: menu Conversas e menu de contexto da lista ganham "Abrir conversa em janela separada" (`abrir_conv_separada`, Ctrl+Shift+Enter de fábrica, configurável como as outras funções). Várias janelas, uma por conversa; Enter numa já aberta traz para frente; abrir a da principal move a conversa com o rascunho; Esc (último degrau da cascata) e o X fecham só aquela janela. A principal continua a única ouvinte do barramento e distribui os eventos pelo contexto da conversa (`interface/janela_conversa.py`, registro da etapa 1, painel da etapa 2); mensagem nova marca como lida só com a janela da conversa ativa, e sem foco ela conta como "outras conversas" para fala e som. Opção nova `enter_abre_em_janela_separada` (Mensagens, desligada de fábrica): Enter e seta direita na lista abrem em janela separada, o menu comum continua na principal. Guia, novidades e traduções (pt-PT, espanhol, inglês) dos textos novos. Fechar o programa fecha as separadas guardando rascunho e posição; esconder a principal na bandeja mantém as separadas como estão.
+
 ## 2026.12.23.1
 
 - **Chamadas recebidas do WhatsApp: som mais rápido** (DLL): a chamada de uma pessoa abre os dois melhores servidores ao mesmo tempo e fica com aquele por onde o outro lado chegar primeiro. Antes, quando o primeiro não trazia nada (cerca de 1 em cada 4 nas informações de uso), eram 5 s de silêncio até tentar o seguinte. Se nenhum dos dois trouxer nada em 5 s, seguem os demais, como antes. O microfone vai aos dois só nesses primeiros segundos: diferença de consumo desprezível. Chamadas feitas e em grupo não mudam.
