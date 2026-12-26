@@ -132,6 +132,8 @@ Ao abrir o TeleZapp, o foco vai para o início da lista de Conversas. A lista co
 
 Sem conversa aberta, só aparece a lista de Conversas. Enter abre a conversa e leva-o à lista de Mensagens. Com a conversa aberta, a caixa para escrever fica logo abaixo das mensagens. Esc fecha a conversa e esconde as duas. Quem preferir, em Definições, Interface, Navegação, pode ligar "Abrir e fechar com as setas direita e esquerda": a seta direita abre a conversa (inclusive um grupo com tópicos e uma comunidade, abrindo a escolha do tópico ou do grupo) e o tópico da mensagem; a seta esquerda fecha um nível de cada vez. Nesse modo, Enter não abre a conversa e Esc não fecha, mas continua a parar o áudio e a cancelar a transferência.
 
+Janela separada: no menu Conversas, "Abrir conversa em janela separada" (Ctrl+Shift+Enter) abre a conversa selecionada numa janela própria, e o mesmo item está no menu de contexto da lista de conversas. Pode abrir várias, uma por conversa, e alternar com Alt+Tab sem perder o lugar na lista; Enter numa conversa que já está numa janela separada só traz essa janela para a frente. Esc e o X fecham só essa janela, guardando o rascunho. Em Definições, Mensagens, "Abrir conversa com Enter sempre em janela separada" faz o Enter da lista abrir sempre assim; o item de menu comum continua a abrir na janela principal.
+
 Se a conversa tem mensagens não lidas, abre com o foco no marcador, mesmo que seja só uma. Sem não lidas, reabre no ponto em que parou, ou na última mensagem, se parou no fim. Alt+2 leva ao marcador de não lidas.
 
 Com uma conversa aberta, o título da janela mostra o estado da pessoa depois do nome: online, visto pela última vez ou a escrever. A opção está em Definições, Interface: "Mostrar estado de presença no título da janela".

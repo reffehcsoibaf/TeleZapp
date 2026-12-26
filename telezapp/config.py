@@ -1106,6 +1106,17 @@ OPCOES = (
           "lista de mensagens.",
           escolhas=(("mensagens", "Na lista de mensagens"),
                     ("caixa", "Na caixa de digitar"))),
+    Opcao("enter_abre_em_janela_separada",
+          "Abrir conversa com Enter sempre em janela separada", "Mensagens",
+          False,
+          "Marcada, o Enter na lista de conversas abre a conversa numa "
+          "janela separada, para alternar com Alt+Tab sem perder o lugar "
+          "na lista; se a conversa já estiver aberta numa janela "
+          "separada, o Enter só traz essa janela para frente. O item de "
+          "menu Abrir a conversa selecionada continua abrindo na janela "
+          "principal. Desmarcada (o padrão), o Enter abre na janela "
+          "principal, como sempre; a janela separada continua no menu "
+          "Conversas e no atalho Abrir conversa em janela separada."),
     Opcao("enter_envia", "Enter na caixa de digitar envia a mensagem",
           "Mensagens", True,
           "Marcada (o padrão), Enter envia e Shift Enter quebra a linha; "

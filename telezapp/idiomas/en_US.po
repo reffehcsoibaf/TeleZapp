@@ -11401,6 +11401,9 @@ msgstr "Could not open audio capture (%s)."
 msgid "A gravação falhou (%s)."
 msgstr "Recording failed (%s)."
 
+msgid "Não consegui começar a gravação (%s)."
+msgstr "Could not start the recording (%s)."
+
 msgid "Não consegui preparar a gravação (%s)."
 msgstr "Could not prepare the recording (%s)."
 
@@ -14551,3 +14554,42 @@ msgstr "Open &GitHub Sponsors"
 
 msgid "Não consegui abrir o navegador. O endereço é %s"
 msgstr "I couldn't open the browser. The address is %s"
+
+msgid "Abrir conversa em janela se&parada"
+msgstr "Open chat in a se&parate window"
+
+msgid "Abrir em janela separada"
+msgstr "Open in a separate window"
+
+msgid "&Fechar esta janela"
+msgstr "&Close this window"
+
+msgid "Abrir conversa com Enter sempre em janela separada"
+msgstr "Always open chats with Enter in a separate window"
+
+msgid "Marcada, o Enter na lista de conversas abre a conversa numa janela separada, para alternar com Alt+Tab sem perder o lugar na lista; se a conversa já estiver aberta numa janela separada, o Enter só traz essa janela para frente. O item de menu Abrir a conversa selecionada continua abrindo na janela principal. Desmarcada (o padrão), o Enter abre na janela principal, como sempre; a janela separada continua no menu Conversas e no atalho Abrir conversa em janela separada."
+msgstr "When checked, Enter in the chat list opens the chat in a separate window, so you can switch with Alt+Tab without losing your place in the list; if the chat is already open in a separate window, Enter just brings that window to the front. The Open the selected chat menu item keeps opening in the main window. Unchecked (the default), Enter opens in the main window, as always; the separate window is still in the Chats menu and in the Open chat in a separate window shortcut."
+
+msgid "Abrir conversa em janela se&parada	Ctrl+Shift+Enter"
+msgstr "Open chat in a se&parate window	Ctrl+Shift+Enter"
+
+msgid "&Menu"
+msgstr "&Menu"
+
+msgid "&Conversas"
+msgstr "&Chats"
+
+msgid "Rea&gir..."
+msgstr "Rea&ct..."
+
+msgid "&Editar mensagem"
+msgstr "&Edit message"
+
+msgid "Enca&minhar..."
+msgstr "Fo&rward..."
+
+msgid "Já há uma gravação em andamento na conversa %s."
+msgstr "A recording is already in progress in the %s conversation."
+
+msgid "Já há uma gravação em andamento."
+msgstr "A recording is already in progress."

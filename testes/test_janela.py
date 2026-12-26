@@ -5177,9 +5177,9 @@ def test_status_aparece_so_no_filtro_e_responde_em_particular(j):
     j._ordenar()
     j._preencher_conversas()
     assert j.lista_conv.itens == ["Status de Ana, WhatsApp, 2 não vistos"]
-    # menu: so abrir e apagar daqui
+    # menu: so abrir (na principal ou em janela separada) e apagar daqui
     assert [r for r, _ in j._opcoes_da_conversa(c)] == [
-        "Abrir", "Apagar status..."]
+        "Abrir", "Abrir em janela separada", "Apagar status..."]
     j._abrir_conversa(c)
     x = m.Mensagem("t1", sid, "S1", autor="Ana", texto="viajando",
                    data=AGORA + 50, remetente="ana@s.whatsapp.net")
@@ -5740,11 +5740,12 @@ class GravadorFalso:
     def pausar(self):
         self.pausado = True
 
-    def continuar(self):
+    def continuar(self, descartar_ate=None):
         self.pausado = False
+        self.descartar_ate = descartar_ate
 
-    def iniciar(self):
-        pass
+    def iniciar(self, descartar_ate=None):
+        self.descartar_ate = descartar_ate
 
     def parar(self):
         from telezapp.midia.gravador import Gravacao
@@ -5763,7 +5764,19 @@ def _preparar_gravacao_rapida(j, monkeypatch, tmp_path):
     GravadorFalso.criados = []
     GravadorFalso.arquivo = str(ogg)
     monkeypatch.setattr(jm, "Gravador", GravadorFalso)
-    monkeypatch.setattr(jm.time, "sleep", lambda s: None)
+
+    def iniciar_na_hora(g, depois, descartar_ate=None):
+        # a abertura de verdade roda em segundo plano; aqui ela termina
+        # na hora, para o teste ver a gravacao ja aberta
+        try:
+            g.iniciar(descartar_ate=descartar_ate)
+            erro = None
+        except Exception as e:
+            erro = e
+        depois(erro)
+    monkeypatch.setattr(jm, "iniciar_em_segundo_plano", iniciar_na_hora)
+    monkeypatch.setattr(jm.wx, "CallLater",
+                        lambda ms, f, *a, **k: f(*a, **k))
     _abrir_com_caixa(j)
 
 
@@ -5796,6 +5809,8 @@ def test_comecar_a_gravar_pelo_atalho_nao_fala_nada(j, monkeypatch, tmp_path):
     j._gravar_rapido(SOM_E_MICROFONE)
     assert ditas == ["Não achei um microfone: gravando só o som do "
                      "computador."]
+    # com som do computador na captura, o trecho do bipe e descartado
+    assert GravadorFalso.criados[-1].descartar_ate is not None
 
 
 def test_esc_descarta_a_gravacao_do_atalho(j, monkeypatch, tmp_path):
@@ -6286,6 +6301,91 @@ def test_pausar_e_descartar_a_gravacao_por_atalho(j, monkeypatch, tmp_path):
     j._descartar_gravacao_rapida()
     assert g.cancelado and j._gravacao_rapida is None
     assert not [p for p in j.contas.p.pedidos if p[0] == "arquivo"]
+
+
+def _abertura_controlada(j, monkeypatch):
+    """A abertura em segundo plano fica pendente ate o teste mandar."""
+    pendente = []
+    monkeypatch.setattr(
+        jm, "iniciar_em_segundo_plano",
+        lambda g, depois, descartar_ate=None: pendente.append((g, depois)))
+    return pendente
+
+
+def test_parar_durante_a_abertura_nao_deixa_gravacao_fantasma(
+        j, monkeypatch, tmp_path):
+    from telezapp.midia.gravador import MICROFONE
+    _preparar_gravacao_rapida(j, monkeypatch, tmp_path)
+    pendente = _abertura_controlada(j, monkeypatch)
+    ditas = []
+    j.fala.falar = lambda t, interromper=False: ditas.append(t)
+    j._gravar_rapido(MICROFONE)
+    # a janela nao esperou a abertura: a gravacao existe, ainda abrindo
+    assert j._gravacao_rapida["abrindo"]
+    j._gravar_rapido(MICROFONE)              # segundo aperto ainda abrindo
+    assert j._gravacao_rapida is None
+    assert ditas == ["Gravação descartada."]
+    g, depois = pendente[0]
+    depois(None)                             # a abertura termina depois
+    # a captura que abriu tarde e fechada, nada enviado, nada preso
+    import time as _time
+    for _ in range(100):
+        if g.cancelado:
+            break
+        _time.sleep(0.01)
+    assert g.cancelado and j._gravacao_rapida is None
+    assert not [p for p in j.contas.p.pedidos if p[0] == "arquivo"]
+
+
+def test_falha_de_microfone_na_abertura_anuncia_e_limpa(
+        j, monkeypatch, tmp_path):
+    from telezapp.midia.gravador import MICROFONE, ErroGravacao
+    _preparar_gravacao_rapida(j, monkeypatch, tmp_path)
+    pendente = _abertura_controlada(j, monkeypatch)
+    ditas = []
+    j.fala.falar = lambda t, interromper=False: ditas.append(t)
+    j._gravar_rapido(MICROFONE)
+    pendente[0][1](ErroGravacao("Não encontrei nenhum microfone."))
+    assert j._gravacao_rapida is None
+    assert ditas == ["Não encontrei nenhum microfone."]
+
+
+def test_pausar_durante_a_abertura_pausa_quando_abre(
+        j, monkeypatch, tmp_path):
+    from telezapp.midia.gravador import MICROFONE
+    _preparar_gravacao_rapida(j, monkeypatch, tmp_path)
+    pendente = _abertura_controlada(j, monkeypatch)
+    ditas = []
+    j.fala.falar = lambda t, interromper=False: ditas.append(t)
+    j._gravar_rapido(MICROFONE)
+    j._pausar_gravacao_rapida()
+    pendente[0][1](None)
+    g = GravadorFalso.criados[0]
+    assert g.pausado and "pausada em" in ditas[-1]
+    j._descartar_gravacao_rapida()
+
+
+def test_retomar_e_na_hora_e_descarta_so_o_trecho_do_bipe(
+        j, monkeypatch, tmp_path):
+    # retomar nao espera mais o bipe: a captura ja esta aberta e so o
+    # trecho ate o fim do bipe e descartado, para a fala logo depois
+    # dele entrar inteira (esperar cortava o comeco)
+    from telezapp.midia.gravador import MICROFONE
+    _preparar_gravacao_rapida(j, monkeypatch, tmp_path)
+    ditas = []
+    j.fala.falar = lambda t, interromper=False: ditas.append(t)
+    j._gravar_rapido(MICROFONE)
+    g = GravadorFalso.criados[0]
+    assert g.descartar_ate is None         # microfone puro: sem descarte
+    j._pausar_gravacao_rapida()
+    assert g.pausado
+    j._pausar_gravacao_rapida()              # retomar: na hora
+    assert not g.pausado and "Gravando de novo" in ditas[-1]
+    assert g.descartar_ate is None         # microfone puro: sem descarte
+    # pausar de novo logo em seguida pausa de verdade, sem fantasma
+    j._pausar_gravacao_rapida()
+    assert g.pausado
+    j._descartar_gravacao_rapida()
 
 
 def test_restaurar_backup_aplica_o_mapa_de_atalhos_nos_menus(j):
