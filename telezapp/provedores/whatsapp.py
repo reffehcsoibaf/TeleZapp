@@ -2145,15 +2145,15 @@ class ProvedorWhatsApp(Provedor):
         self._voz = None            # ChamadasWhatsApp, se as chamadas estao ligadas
         self._destino_video = None  # f(cid, largura, altura, rgb), da janela
         self._disponivel = False    # presenca "disponivel" enviada
-        self._observadas = {}       # JID da conversa observada -> conversa_id
-        self._presenca_cid = None   # a conversa aberta com presenca
-        self._membros_do_grupo = {}  # JID de membro do grupo aberto -> pessoa
-        self._online_do_grupo = set()   # pessoas do grupo aberto online
+        self._observadas = {}       # forma (telefone/LID) -> conversa_id
+        self._presenca_cids = set()  # conversas abertas com presenca
+        self._membros_presenca = {}  # grupo -> {forma do membro: pessoa}
+        self._online_por_grupo = {}  # grupo -> {pessoas online}
+        self._presenca_anotadas = {}  # conversa -> ultimo tipo anotado no log
         self._varridas = {}         # JID verificado (contatos online) -> id
         self._presencas_recebidas = 0
         self._presencas_sem_par = 0
         self._presencas_tipos = {}
-        self._presenca_anotada = None   # ultima resposta da conversa aberta
         self._varrendo = False      # verificando quem esta online
         self._cancelar_varredura = threading.Event()
         self._janela_usada = False  # a janela do programa esta em uso
@@ -2647,6 +2647,10 @@ class ProvedorWhatsApp(Provedor):
                                                 telefone))
         self._estado(ev.CONECTADA)
         self._publicar_conversas()
+        # reconectou (ou abriu a conversa antes de conectar): a presenca
+        # das conversas abertas precisa ser assinada de novo, senao o
+        # titulo congela no estado de antes da queda
+        self._fila.put(self._reassinar_presencas)
         self._fila.put(self._unir_conversas_lid)
         self._fila.put(self._conferir_estado)
         self._iniciar_busca_periodica()
@@ -5950,34 +5954,67 @@ class ProvedorWhatsApp(Provedor):
     def parar_presenca(self, conversa_id):
         self._fila.put(lambda: self._largar_presenca(conversa_id))
 
-    def _assinar_presenca(self, cid):
+    def _assinar_presenca(self, cid, de_novo=False):
+        """Assina a presenca de UMA conversa aberta, sem largar as outras
+        (janelas separadas: varias conversas abertas ao mesmo tempo).
+        Sem conexao, guarda a intencao: _reassinar_presencas assina
+        quando conectar."""
+        self._presenca_cids.add(cid)
         if self.cliente is None or not self._conectada:
+            log.info("presença pedida sem conexão: guardada para assinar "
+                     "ao conectar (servidor=%s)", cid.rpartition("@")[2])
             return
-        from neonize.utils.enum import Presence
-        self._observadas = {}       # so uma conversa aberta por vez
-        self._presenca_cid = cid
-        self._presenca_anotada = None
         try:
             self._ficar_disponivel()
-            self._membros_do_grupo = {}
-            self._online_do_grupo = set()
             if not cid.endswith("@g.us"):
-                jid = self._jid(cid)
-                for forma in self._formas_da_pessoa(jid):
-                    self._observadas[forma] = cid
-                self.cliente.subscribe_presence(jid)
-            else:
+                self._assinar_formas(cid, self._jid(cid))
+            elif de_novo or cid not in self._membros_presenca:
                 threading.Thread(target=self._assinar_membros, args=(cid,),
                                  daemon=True, name="online-do-grupo").start()
         except Exception as e:
             log.warning("não consegui observar a presença: %r", e)
+
+    def _assinar_formas(self, cid, jid):
+        """Assina a presenca nas DUAS formas da pessoa (telefone e LID).
+
+        _jid converte telefone em LID quando o par e conhecido (para
+        enviar), e assinar so o LID pode nao trazer resposta nenhuma do
+        servidor: o log do usuario nao tinha uma linha de presenca, nem
+        pedido com erro, nem resposta. Assinar as duas formas cobre os
+        dois caminhos; a resposta, venha de qual vier, casa em
+        _observadas."""
+        formas = self._formas_da_pessoa(jid)
+        # telefone primeiro: e a forma classica da assinatura
+        formas.sort(key=lambda f: not f.endswith("@s.whatsapp.net"))
+        if cid in self._presenca_cids:
+            for forma in formas:
+                self._observadas[forma] = cid
+        log.info("presença pedida: servidor=%s, formas=%s, disponível=%s",
+                 cid.rpartition("@")[2],
+                 ",".join(f.rpartition("@")[2] for f in formas),
+                 self._disponivel)
+        for forma in formas:
+            usuario, servidor = jid_de_texto(forma)
+            try:
+                self.cliente.subscribe_presence(
+                    _jid_obj(usuario, servidor))
+            except Exception as e:
+                log.warning("não consegui assinar a presença numa forma "
+                            "(%s): %r", servidor, e)
+
+    def _reassinar_presencas(self):
+        """Ao (re)conectar: assina de novo todas as conversas abertas e
+        volta a ficar disponivel (a queda desfaz os dois no servidor)."""
+        for cid in list(self._presenca_cids):
+            self._assinar_presenca(cid, de_novo=True)
 
     LIMITE_ONLINE_DO_GRUPO = 300
 
     def _assinar_membros(self, cid):
         """Grupo aberto: o WhatsApp nao diz quantos estao online; so manda a
         presenca de quem a gente assina. Assina os membros (ate o limite),
-        aos poucos, e cada resposta atualiza a contagem do titulo."""
+        aos poucos, e cada resposta atualiza a contagem do titulo. Cada
+        grupo aberto tem os seus membros e a sua contagem."""
         try:
             usuario, servidor = jid_de_texto(cid)
             info = self.cliente.get_group_info(_jid_obj(usuario, servidor))
@@ -5995,11 +6032,12 @@ class ProvedorWhatsApp(Provedor):
                 alvos.append(next((x for x in formas
                                    if x.Server == "s.whatsapp.net"),
                                   formas[0]))
-            if self._presenca_cid != cid:
+            if cid not in self._presenca_cids:
                 return
-            self._membros_do_grupo = membros
+            self._membros_presenca[cid] = membros
+            self._online_por_grupo.setdefault(cid, set())
             for jid in alvos[:self.LIMITE_ONLINE_DO_GRUPO]:
-                if self._presenca_cid != cid or self._parar.is_set() or \
+                if cid not in self._presenca_cids or self._parar.is_set() or \
                         not self._conectada:
                     return
                 try:
@@ -6011,21 +6049,25 @@ class ProvedorWhatsApp(Provedor):
             log.info("não consegui ler os membros online do grupo: %r", e)
 
     def _presenca_de_membro(self, jid, online_agora):
-        """A presenca e de um membro do grupo aberto? Atualiza a contagem e
-        avisa a tela. Devolve True se era."""
-        pessoa = self._membros_do_grupo.get(jid_texto(jid))
-        cid = self._presenca_cid
-        if pessoa is None or not cid:
-            return False
-        antes = len(self._online_do_grupo)
-        if online_agora:
-            self._online_do_grupo.add(pessoa)
-        else:
-            self._online_do_grupo.discard(pessoa)
-        if len(self._online_do_grupo) != antes or not online_agora:
-            self.barramento.publicar(ev.OnlineDoGrupo(
-                self.conta.id, cid, len(self._online_do_grupo)))
-        return True
+        """A presenca e de um membro de algum grupo aberto? Atualiza a
+        contagem daquele grupo e avisa a tela. Devolve True se era."""
+        forma = jid_texto(jid)
+        era = False
+        for cid, membros in list(self._membros_presenca.items()):
+            pessoa = membros.get(forma)
+            if pessoa is None:
+                continue
+            era = True
+            online_grupo = self._online_por_grupo.setdefault(cid, set())
+            antes = len(online_grupo)
+            if online_agora:
+                online_grupo.add(pessoa)
+            else:
+                online_grupo.discard(pessoa)
+            if len(online_grupo) != antes or not online_agora:
+                self.barramento.publicar(ev.OnlineDoGrupo(
+                    self.conta.id, cid, len(online_grupo)))
+        return era
 
     def _ficar_disponivel(self):
         """Marca a conta como disponivel (o servidor so manda a presenca dos
@@ -6038,6 +6080,7 @@ class ProvedorWhatsApp(Provedor):
             self._conferir_nome_perfil()
             self.cliente.send_presence(Presence.AVAILABLE)
             self._disponivel = True
+            log.info("presença própria: disponível enviado")
             # a DLL pode ter recuperado o nome do contato ao enviar:
             # guarda para ele sobreviver ao proximo pareamento
             self._conferir_nome_perfil(reaplicar=False)
@@ -6062,19 +6105,20 @@ class ProvedorWhatsApp(Provedor):
         return formas
 
     def _largar_presenca(self, cid):
-        if self._presenca_cid != cid:
-            return                  # ja abriram outra conversa
-        self._presenca_cid = None
-        self._observadas = {}
-        self._membros_do_grupo = {}
-        self._online_do_grupo = set()
+        """Fecha so esta conversa; as outras abertas seguem observadas."""
+        self._presenca_cids.discard(cid)
+        self._observadas = {f: c for f, c in self._observadas.items()
+                            if c != cid}
+        self._membros_presenca.pop(cid, None)
+        self._online_por_grupo.pop(cid, None)
+        self._presenca_anotadas.pop(cid, None)
         self._reavaliar_disponibilidade()
 
     def _precisa_disponivel(self):
-        """A conta precisa aparecer online? Com uma conversa aberta, durante a
-        verificacao de contatos online ou, com o aviso de "ficou online"
-        ligado, enquanto a janela esta em uso."""
-        return bool(self._presenca_cid) or self._varrendo or \
+        """A conta precisa aparecer online? Com conversa(s) aberta(s),
+        durante a verificacao de contatos online ou, com o aviso de
+        "ficou online" ligado, enquanto a janela esta em uso."""
+        return bool(self._presenca_cids) or self._varrendo or \
             self._janela_usada
 
     def _reavaliar_disponibilidade(self):
@@ -6167,7 +6211,7 @@ class ProvedorWhatsApp(Provedor):
                     jid = self._jid(cid)
                     for forma in self._formas_da_pessoa(jid):
                         self._varridas[forma] = cid
-                    self.cliente.subscribe_presence(jid)
+                    self._assinar_formas(cid, jid)
                 except Exception as e:
                     log.warning("não consegui verificar uma pessoa: %r", e)
                 feitas += 1
@@ -6183,7 +6227,7 @@ class ProvedorWhatsApp(Provedor):
                      "disponível antes=%s, conversa aberta=%s, janela em uso=%s",
                      feitas, self._presencas_recebidas,
                      self._presencas_sem_par, disponivel_antes,
-                     bool(self._presenca_cid), self._janela_usada)
+                     bool(self._presenca_cids), self._janela_usada)
             tipos = self._presencas_tipos
             log.info("verificação de presença: %d online, %d offline com visto "
                      "por último, %d offline sem visto por último",
@@ -6199,15 +6243,17 @@ class ProvedorWhatsApp(Provedor):
 
     def _reassinar_conversa_aberta(self):
         """A verificacao assina dezenas de pessoas; o servidor pode deixar de
-        mandar o "visto por ultimo" da conversa aberta. Assina de novo."""
-        cid = self._presenca_cid
-        if not cid or cid.endswith("@g.us") or self.cliente is None or \
-                not self._conectada:
+        mandar o "visto por ultimo" das conversas abertas. Assina de novo
+        cada pessoa aberta (grupo nao precisa: a contagem segue)."""
+        if self.cliente is None or not self._conectada:
             return
-        try:
-            self.cliente.subscribe_presence(self._jid(cid))
-        except Exception as e:
-            log.warning("não consegui reassinar a presença: %r", e)
+        for cid in list(self._presenca_cids):
+            if cid.endswith("@g.us"):
+                continue
+            try:
+                self._assinar_formas(cid, self._jid(cid))
+            except Exception as e:
+                log.warning("não consegui reassinar a presença: %r", e)
 
     def janela_em_uso(self, em_uso):
         """Com o aviso de "ficou online" ligado, a conta aparece online so
@@ -6229,9 +6275,10 @@ class ProvedorWhatsApp(Provedor):
     def _ao_presenca(self, cliente, e):
         """Online ou visto por ultimo da pessoa da conversa aberta."""
         try:
-            if self._membros_do_grupo and self._presenca_de_membro(
+            if self._membros_presenca and self._presenca_de_membro(
                     e.From, not e.Unavailable) and \
-                    jid_texto(e.From) not in self._varridas:
+                    jid_texto(e.From) not in self._varridas and \
+                    jid_texto(e.From) not in self._observadas:
                 return
             cid = self._id_observado(e.From)
             self._presencas_recebidas += 1
@@ -6248,13 +6295,19 @@ class ProvedorWhatsApp(Provedor):
                 else "offline sem visto por último")
             self._presencas_tipos[tipo] = \
                 self._presencas_tipos.get(tipo, 0) + 1
-            # sem nome nem numero; so quando muda, para nao encher o log
-            if (cid == self._presenca_cid
-                    or jid_texto(e.From) in self._observadas) \
-                    and tipo != self._presenca_anotada:
-                self._presenca_anotada = tipo
-                log.info("presença da conversa aberta: %s (servidor=%s)",
-                         tipo, e.From.Server)
+            # resposta na outra forma (telefone <-> LID) de uma conversa
+            # aberta: aprende o par, para as proximas casarem direto
+            if cid in self._presenca_cids:
+                self._observadas.setdefault(jid_texto(e.From), cid)
+            # sem nome nem numero; so quando muda, para nao encher o log.
+            # Resposta que nao casa com conversa aberta tambem entra (uma
+            # vez por tipo), para distinguir "servidor nao respondeu" de
+            # "respondeu e a gente descartou"
+            if tipo != self._presenca_anotadas.get(cid):
+                self._presenca_anotadas[cid] = tipo
+                log.info("presença recebida: %s (servidor=%s, conversa "
+                         "aberta=%s)", tipo, e.From.Server,
+                         cid in self._presenca_cids)
             if e.Unavailable:
                 self.barramento.publicar(ev.Presenca(
                     self.conta.id, cid, "offline", quando=visto))
