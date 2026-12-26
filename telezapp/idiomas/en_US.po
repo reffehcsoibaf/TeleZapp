@@ -11401,6 +11401,9 @@ msgstr "Could not open audio capture (%s)."
 msgid "A gravação falhou (%s)."
 msgstr "Recording failed (%s)."
 
+msgid "Não consegui começar a gravação (%s)."
+msgstr "Could not start the recording (%s)."
+
 msgid "Não consegui preparar a gravação (%s)."
 msgstr "Could not prepare the recording (%s)."
 
