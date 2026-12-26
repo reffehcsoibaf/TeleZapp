@@ -14636,6 +14636,12 @@ msgstr "La cuenta de %s está desconectada; no se puede ver el estado de %s ahor
 msgid "%s está online."
 msgstr "%s está en línea."
 
+msgid "Vídeo reproduzido."
+msgstr "Video reproducido."
+
+msgid "Áudio reproduzido."
+msgstr "Audio reproducido."
+
 msgid "%s: %d online agora."
 msgstr "%s: %d en línea ahora."
 
@@ -14647,6 +14653,18 @@ msgstr "%s: %s."
 
 msgid "%s parou de digitar."
 msgstr "%s dejó de escribir."
+
+msgid "Mensagem entregue."
+msgstr "Mensaje entregado."
+
+msgid "Mensagem lida."
+msgstr "Mensaje leído."
+
+msgid "Mensagem enviada."
+msgstr "Mensaje enviado."
+
+msgid "Mensagem falhou."
+msgstr "El mensaje falló."
 
 msgid "Falar quando a pessoa estiver digitando"
 msgstr "Decir cuando la persona esté escribiendo"
@@ -14663,8 +14681,14 @@ msgstr "En cualquier chat abierto"
 msgid "Falar quando a pessoa parar de digitar"
 msgstr "Decir cuando la persona deje de escribir"
 
+msgid "Falar só o novo estado da mensagem em foco"
+msgstr "Decir solo el nuevo estado del mensaje con foco"
+
 msgid "Fala \"Ana está digitando\", \"Ana está gravando áudio\" ou \"Ana está enviando um arquivo\" quando a outra pessoa começa, uma vez só por vez (a renovação do aviso não repete). \"Só na conversa aberta em foco\" avisa apenas da janela em que você está; \"Em qualquer conversa aberta\" avisa também das janelas separadas sem foco, sempre com o nome da conversa. Nos grupos, fala o nome de quem está digitando. Precisa do status de presença ligado para o serviço avisar; sem ele, nada é falado."
 msgstr "Dice \"Ana está escribiendo\", \"Ana está grabando un audio\" o \"Ana está enviando un archivo\" cuando la otra persona empieza, una sola vez por vez (la renovación del aviso no se repite). \"Solo en el chat abierto con foco\" avisa solo de la ventana en la que estás; \"En cualquier chat abierto\" avisa también de las ventanas separadas sin foco, siempre con el nombre del chat. En los grupos, dice el nombre de quien está escribiendo. Necesita el estado de presencia activado para que el servicio avise; sin él, no se dice nada."
 
 msgid "Além de falar que a pessoa está digitando, fala \"Ana parou de digitar\" quando ela para sem enviar. Vale para as mesmas conversas da opção acima e não fala nada se ela estiver em \"Não falar\"."
 msgstr "Además de decir que la persona está escribiendo, dice \"Ana dejó de escribir\" cuando se detiene sin enviar. Vale para los mismos chats de la opción anterior y no dice nada si está en \"No decir\"."
+
+msgid "Quando o estado da mensagem sua em que você está muda (entregue, lida, áudio reproduzido), fala só \"Mensagem lida\", sem o leitor de tela reler a mensagem inteira. O texto da linha é atualizado quando a seleção sai dela. Desmarcada, a linha muda na hora e o leitor pode relê-la inteira."
+msgstr "Cuando cambia el estado de tu mensaje en el que estás (entregado, leído, audio reproducido), dice solo \"Mensaje leído\", sin que el lector de pantalla relea el mensaje entero. El texto de la línea se actualiza cuando la selección sale de ella. Desmarcada, la línea cambia al momento y el lector puede releerla entera."

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Presenca em varias janelas, tecla de anunciar e anuncio de digitando."""
+"""Presenca em varias janelas, tecla de anunciar, anuncio de digitando
+e anuncio so do estado da mensagem em foco."""
 import asyncio
 import sys
 import time
@@ -167,6 +168,48 @@ def test_reconectar_reobserva_as_abertas(j):
     assert "(online)" not in ana.GetTitle()   # estado de antes da queda
 
 
+def test_estado_da_mensagem_focada_fala_so_o_estado(j):
+    j._abrir_conversa(j.indice[("t1", "20")])
+    texto = "um texto bem grande " * 20
+    j.b.publicar(ev.MensagensCarregadas("t1", "20", [
+        msg("3", texto, minha=True, conversa="20")]))
+    j.lista_msgs.SetSelection(0)
+    j.lista_msgs.SetFocus()
+    linha_antes = j.lista_msgs.itens[0]
+    ditas = _ditas(j)
+    j.b.publicar(ev.EstadosMensagens("t1", "20", ["3"], m.ENTREGUE))
+    assert ditas == ["Mensagem entregue."]
+    # a linha em foco nao muda agora: o NVDA nao rele o texto gigante
+    assert j.lista_msgs.itens[0] == linha_antes
+    j.b.publicar(ev.EstadosMensagens("t1", "20", ["3"], m.LIDA))
+    assert ditas == ["Mensagem entregue.", "Mensagem lida."]
+    assert j.lista_msgs.itens[0] == linha_antes
+    # ao sair da lista, a linha recebe o estado novo
+    j._ao_sair_da_lista(None)
+    assert j.lista_msgs.itens[0].endswith("lida")
+
+
+def test_audio_reproduzido_e_opcao_desligada(j):
+    j._abrir_conversa(j.indice[("t1", "20")])
+    voz = msg("4", "", minha=True, conversa="20")
+    voz.tipo = m.VOZ
+    j.b.publicar(ev.MensagensCarregadas("t1", "20", [voz]))
+    j.lista_msgs.SetSelection(0)
+    j.lista_msgs.SetFocus()
+    ditas = _ditas(j)
+    j.b.publicar(ev.EstadosMensagens("t1", "20", ["4"], m.REPRODUZIDA))
+    assert ditas == ["Áudio reproduzido."]
+    # opcao desligada: nada falado e a linha muda na hora
+    j.cfg.set("falar_estado_mensagem_focada", False)
+    outra = msg("5", "oi", minha=True, conversa="20")
+    j.b.publicar(ev.MensagensCarregadas("t1", "20", [voz, outra]))
+    j.lista_msgs.SetSelection(1)
+    j.lista_msgs.SetFocus()
+    j.b.publicar(ev.EstadosMensagens("t1", "20", ["5"], m.LIDA))
+    assert ditas == ["Áudio reproduzido."]
+    assert j.lista_msgs.itens[1].endswith("lida")
+
+
 def test_telegram_observa_varias_e_offline_com_horario():
     from telezapp.provedores.telegram import ProvedorTelegram
     p = object.__new__(ProvedorTelegram)
@@ -258,6 +301,32 @@ def test_whatsapp_observa_varias_e_grupo_mais_privada(monkeypatch):
     p._conectada = True
     p._reassinar_presencas()
     assert len(assinadas) > 2
+
+
+def test_linha_adiada_atualiza_sem_sair_da_lista(j, monkeypatch):
+    # a linha em foco anuncia so o estado e mantem o texto velho; ao
+    # mover a selecao, o texto novo entra apos o atraso curto, mesmo
+    # com a lista em foco (antes ficava preso em "enviada")
+    j._abrir_conversa(j.indice[("t1", "20")])
+    minha = msg("3", "texto grande " * 10, minha=True, conversa="20")
+    outra = msg("4", "oi", conversa="20")
+    j.b.publicar(ev.MensagensCarregadas("t1", "20", [minha, outra]))
+    j.lista_msgs.SetSelection(0)
+    j.lista_msgs.SetFocus()
+    ditas = _ditas(j)
+    j.b.publicar(ev.EstadosMensagens("t1", "20", ["3"], m.LIDA))
+    assert ditas == ["Mensagem lida."]
+    assert "lida" not in j.lista_msgs.itens[0]
+    agendado = []
+    monkeypatch.setattr(jm.wx, "CallLater",
+                        lambda ms, f, *a, **k: agendado.append(f))
+    j.lista_msgs.SetSelection(1)
+    j._ao_selecionar(None)
+    assert "lida" not in j.lista_msgs.itens[0]   # ainda no atraso
+    assert agendado
+    agendado[0]()                                # o atraso venceu
+    assert j.lista_msgs.itens[0].endswith("lida")
+    assert not j._texto_adiado
 
 
 def test_whatsapp_assina_presenca_nas_duas_formas(monkeypatch):

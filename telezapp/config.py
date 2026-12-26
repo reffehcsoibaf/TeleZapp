@@ -707,6 +707,14 @@ OPCOES = (
           "conversas da opção acima e não fala nada se ela estiver em "
           "\"Não falar\".",
           grupo="Conteúdo falado"),
+    Opcao("falar_estado_mensagem_focada",
+          "Falar só o novo estado da mensagem em foco", "Interface", True,
+          "Quando o estado da mensagem sua em que você está muda (entregue, "
+          "lida, áudio reproduzido), fala só \"Mensagem lida\", sem o "
+          "leitor de tela reler a mensagem inteira. O texto da linha é "
+          "atualizado quando a seleção sai dela. Desmarcada, a linha muda "
+          "na hora e o leitor pode relê-la inteira.",
+          grupo="Conteúdo falado"),
     Opcao("falar_quantas_no_filtro",
           "Falar quantas conversas há ao trocar de filtro", "Interface", True,
           "Ao passar pelas caixas de conta e de tipo de conversa, fala o "

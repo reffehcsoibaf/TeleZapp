@@ -516,6 +516,7 @@ def test_entregue_e_lida_no_whatsapp(j):
     j._abrir_conversa(j.indice[("t1", "20")])
     j.b.publicar(ev.MensagensCarregadas("t1", "20", [
         msg("3", "a", minha=True, conversa="20")]))
+    j.caixa.SetFocus()      # sem o foco na mensagem, a linha muda na hora
     j.b.publicar(ev.EstadosMensagens("t1", "20", ["3"], m.ENTREGUE))
     assert j.lista_msgs.itens[0].endswith("a, entregue")
     j.b.publicar(ev.EstadosMensagens("t1", "20", ["3"], m.LIDA))

@@ -14636,6 +14636,12 @@ msgstr "The %s account is disconnected; %s's status cannot be seen right now."
 msgid "%s está online."
 msgstr "%s is online."
 
+msgid "Vídeo reproduzido."
+msgstr "Video played."
+
+msgid "Áudio reproduzido."
+msgstr "Audio played."
+
 msgid "%s: %d online agora."
 msgstr "%s: %d online now."
 
@@ -14647,6 +14653,18 @@ msgstr "%s: %s."
 
 msgid "%s parou de digitar."
 msgstr "%s stopped typing."
+
+msgid "Mensagem entregue."
+msgstr "Message delivered."
+
+msgid "Mensagem lida."
+msgstr "Message read."
+
+msgid "Mensagem enviada."
+msgstr "Message sent."
+
+msgid "Mensagem falhou."
+msgstr "Message failed."
 
 msgid "Falar quando a pessoa estiver digitando"
 msgstr "Speak when the person is typing"
@@ -14663,8 +14681,14 @@ msgstr "In any open chat"
 msgid "Falar quando a pessoa parar de digitar"
 msgstr "Speak when the person stops typing"
 
+msgid "Falar só o novo estado da mensagem em foco"
+msgstr "Speak only the new status of the focused message"
+
 msgid "Fala \"Ana está digitando\", \"Ana está gravando áudio\" ou \"Ana está enviando um arquivo\" quando a outra pessoa começa, uma vez só por vez (a renovação do aviso não repete). \"Só na conversa aberta em foco\" avisa apenas da janela em que você está; \"Em qualquer conversa aberta\" avisa também das janelas separadas sem foco, sempre com o nome da conversa. Nos grupos, fala o nome de quem está digitando. Precisa do status de presença ligado para o serviço avisar; sem ele, nada é falado."
 msgstr "Speaks \"Ana is typing\", \"Ana is recording audio\" or \"Ana is sending a file\" when the other person starts, once at a time (renewals do not repeat). \"Only in the focused open chat\" announces only the window you are in; \"In any open chat\" also announces separate windows without focus, always with the chat name. In groups, it speaks the name of who is typing. Presence status must be on for the service to report; without it, nothing is spoken."
 
 msgid "Além de falar que a pessoa está digitando, fala \"Ana parou de digitar\" quando ela para sem enviar. Vale para as mesmas conversas da opção acima e não fala nada se ela estiver em \"Não falar\"."
 msgstr "Besides speaking that the person is typing, speaks \"Ana stopped typing\" when they stop without sending. It applies to the same chats as the option above and says nothing if that one is set to \"Do not speak\"."
+
+msgid "Quando o estado da mensagem sua em que você está muda (entregue, lida, áudio reproduzido), fala só \"Mensagem lida\", sem o leitor de tela reler a mensagem inteira. O texto da linha é atualizado quando a seleção sai dela. Desmarcada, a linha muda na hora e o leitor pode relê-la inteira."
+msgstr "When the status of your message you are on changes (delivered, read, audio played), speaks only \"Message read\", without the screen reader rereading the whole message. The line text is updated when the selection leaves it. Unchecked, the line changes right away and the reader may reread it in full."

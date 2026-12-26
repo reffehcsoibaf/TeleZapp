@@ -912,6 +912,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self._leitura_pendente = set()   # chegou com a janela sem foco: a
         # conta ainda nao foi avisada de que foi lida
         self._texto_adiado = False    # linha de mensagem esperando a selecao sair
+        self._texto_adiado_ids = set()  # ids das linhas adiadas
         self._queda_avisada = set()   # quedas que passaram do prazo e tocaram
         self._quedas = {}         # conta -> numero da queda em andamento
         self._quem_cache = {}     # quem enviou, p/ mensagens sem autor
@@ -2131,7 +2132,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         "online_do_grupo", "digitando", "presenca_em", "modo_msg", "marc_msg", "anexos",
         "_busca_global_volta", "_servico_da_caixa", "_limite_do_servico",
         "_quem_cache", "_de_grupo", "_leitura_escolhida", "_leitura_a_falar",
-        "_comentarios_volta", "_texto_adiado",
+        "_comentarios_volta", "_texto_adiado", "_texto_adiado_ids",
     )
 
     def _iniciar_contextos(self):
@@ -7165,37 +7166,70 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         self.SetStatusText(texto)
         log.info("envio falhou (%s)", e.motivo)
 
+    def _anunciar_estado_da_focada(self, chave, mudadas):
+        """O estado da mensagem em foco mudou: fala so o novo estado
+        ("Mensagem lida") e devolve o id para adiar a troca do texto da
+        linha, para o NVDA nao reler a mensagem inteira. None se nao e
+        a focada ou a opcao esta desligada."""
+        if not self.cfg.get("falar_estado_mensagem_focada"):
+            return None
+        if self._canon(chave) != self.atual:
+            return None
+        selecionada = self._chave_selecionada()
+        for x, antes in mudadas:
+            if x.id != selecionada or x.estado == antes:
+                continue
+            if self._foco_global() is not self.lista_msgs:
+                # selecionada, mas o foco esta noutro controle: trocar o
+                # texto nao faz o leitor reler nada, entao atualiza ja
+                return None
+            if x.estado == m.REPRODUZIDA:
+                texto = tr("Vídeo reproduzido.") if x.tipo == m.VIDEO \
+                    else tr("Áudio reproduzido.")
+            else:
+                texto = {m.ENTREGUE: tr("Mensagem entregue."),
+                         m.LIDA: tr("Mensagem lida."),
+                         m.ENVIADA: tr("Mensagem enviada."),
+                         m.FALHOU: tr("Mensagem falhou.")}.get(x.estado)
+            if texto and not self._avisos_calados():
+                self.fala.falar(texto)
+                self.SetStatusText(texto)
+            return x.id
+        return None
+
     def _ev_leitura(self, e):
         chave = (e.conta_id, e.conversa_id)
         conv = self.indice.get(chave)
         if conv is not None:
             conv.lidas_ate = max(conv.lidas_ate, e.ate_id)
-        mudou = False
+        mudadas = []
         for x in self.cache.get(self._canon(chave), []):
             if x.minha and x.estado == m.ENVIADA and x.id.isdigit() and \
                     int(x.id) <= e.ate_id:
+                mudadas.append((x, x.estado))
                 x.estado = m.LIDA
-                mudou = True
-        if mudou and self._eh_a_aberta(chave):
-            self._preencher_mensagens()
+        if mudadas and self._eh_a_aberta(chave):
+            self._preencher_mensagens(
+                adiar=self._anunciar_estado_da_focada(chave, mudadas))
 
     def _ev_estados_mensagens(self, e):
         chave = (e.conta_id, e.conversa_id)
         ids = set(e.ids)
         nivel = m.ORDEM_ESTADOS.get(e.estado, 0)
-        mudou = False
+        mudadas = []
         for x in self.cache.get(self._canon(chave), []):
             if x.minha and x.id in ids and \
                     m.ORDEM_ESTADOS.get(x.estado, 0) < nivel:
+                mudadas.append((x, x.estado))
                 x.estado = e.estado
-                mudou = True
                 # a lista de conversas mostra o estado da ultima
                 if "estado" in lista_conv_nucleo.ativos(
                         self._lista_em_uso()) and \
                         self._atualizar_previa_se_for_a_ultima(chave, x):
                     self._preencher_conversas()
-        if mudou and self._eh_a_aberta(chave):
-            self._preencher_mensagens()
+        if mudadas and self._eh_a_aberta(chave):
+            self._preencher_mensagens(
+                adiar=self._anunciar_estado_da_focada(chave, mudadas))
 
     @staticmethod
     def _conversa_muda(conv, aberta):
@@ -7221,8 +7255,10 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         """Reacao, edicao ou mensagem apagada pelo autor."""
         chave = (e.conta_id, e.conversa_id)
         dono = self._canon(chave)
+        estado_antes = None
         for i, x in enumerate(self.cache.get(dono, [])):
             if x.id == e.mensagem.id:
+                estado_antes = x.estado
                 self.cache[dono][i] = e.mensagem
                 break
         if e.motivo == "localizacao":
@@ -7245,7 +7281,12 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                     lista_conv_nucleo.ativos(self._lista_em_uso()))):
             self._preencher_conversas()
         if aberta:
-            self._preencher_mensagens()
+            adiar = None
+            if e.mensagem.minha and estado_antes is not None and \
+                    e.mensagem.estado != estado_antes:
+                adiar = self._anunciar_estado_da_focada(
+                    chave, [(e.mensagem, estado_antes)])
+            self._preencher_mensagens(adiar=adiar)
         conv = self.indice.get(chave)
         if self._conversa_muda(conv, aberta):
             return
@@ -9962,6 +10003,13 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                      else tr(TEXTO_SEM_MENSAGENS)]
             mapa = [None]
         velho_mapa, velhos = self.mapa, self._itens_msgs
+        if adiar is not None and adiar in mapa and adiar in velho_mapa:
+            # mesmo refazendo a lista toda, a linha em foco mantem o
+            # texto velho ate a selecao sair dela (senao o NVDA rele a
+            # mensagem inteira por causa de uma mudanca de estado)
+            itens[mapa.index(adiar)] = velhos[velho_mapa.index(adiar)]
+            self._texto_adiado = True
+            self._texto_adiado_ids.add(adiar)
         self.mapa = mapa
         self._itens_msgs = itens
         if visual:
@@ -9976,6 +10024,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                     if adiar is not None and mapa[k] == adiar:
                         itens[k] = a          # a lista ainda mostra o velho
                         self._texto_adiado = True
+                        self._texto_adiado_ids.add(adiar)
                         continue
                     self.lista_msgs.SetString(k, b)
             for texto in itens[len(velho_mapa):]:
@@ -15893,7 +15942,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
 
     def _ao_selecionar(self, evt):
         self._atualizar_botoes()
-        self._aplicar_texto_adiado()
+        self._agendar_texto_adiado()
         # modo visual: a lista desenhada nao e lida pelo leitor de tela,
         # entao o TeleZapp fala a mensagem selecionada, interrompendo a
         # fala anterior ao navegar rapido. O EVT_LISTBOX so vem da pessoa
@@ -15910,18 +15959,36 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                 # barra de status do modo visual
                 self.fala.falar(texto, interromper=True, aviso=False)
 
-    def _aplicar_texto_adiado(self, forcar=False):
-        """O item antigo (que deixou de estar selecionado) recebe o texto
-        novo, mas so quando a lista nao esta em foco: SetString no ListBox do
-        Windows tira e poe o item de volta, e o JAWS, ao descer com a seta
-        logo depois de ouvir uma voz, falava de novo a janela e a posicao do
-        item. Com a lista em foco o texto espera o foco sair (forcar) ou a
-        proxima atualizacao normal da lista."""
+    def _agendar_texto_adiado(self):
+        """A selecao saiu da linha adiada: agenda a troca do texto dela
+        para daqui a pouco, ainda com a lista em foco. Antes o texto novo
+        so entrava quando o foco saia da lista, e quem ficava navegando
+        nela via a mensagem presa em "enviada" para sempre. O atraso
+        curto respeita o caso do JAWS (SetString logo depois da seta
+        fazia falar de novo a janela e a posicao): quando ele vence, a
+        selecao ja assentou noutra linha; se a pessoa voltou para a
+        linha adiada, nada muda e o proximo movimento reagenda."""
         if not self._texto_adiado:
             return
-        if not forcar and self.FindFocus() is self.lista_msgs:
+        if self._chave_selecionada() in self._texto_adiado_ids:
+            return
+        destino = self._contexto_ativo
+        wx.CallLater(200, self._no_contexto(
+            destino, lambda evt=None: self._aplicar_texto_adiado()))
+
+    def _aplicar_texto_adiado(self, forcar=False):
+        """O item antigo (que deixou de estar selecionado) recebe o texto
+        novo. Com a lista em foco, so depois do atraso de
+        _agendar_texto_adiado e com a selecao fora da linha adiada:
+        SetString no item selecionado faria o leitor reler a mensagem
+        inteira. Sair da lista (forcar) aplica na hora."""
+        if not self._texto_adiado:
+            return
+        if not forcar and self._chave_selecionada() \
+                in self._texto_adiado_ids:
             return
         self._texto_adiado = False
+        self._texto_adiado_ids = set()
         self._preencher_mensagens()
 
     def _ao_sair_da_lista(self, evt):
