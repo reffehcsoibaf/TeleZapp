@@ -9,6 +9,7 @@ To get around:
 Alt opens the Menu. The topics are in submenus, which open with the Right arrow.
 Tab moves through the controls in the window.
 F1 opens this guide. In it, choose the topic with the arrows and press Enter to go to the text. Esc closes the guide.
+
 Shift+F1 shows a summary of the keys.
 Control+F1 turns on keyboard training: every key combination you press while TeleZapp has focus is spoken, along with what it does, and nothing is carried out. Control+F1 or Esc leaves this mode.
 
@@ -131,6 +132,8 @@ For now, you cannot remove the photo from here.
 When you open TeleZapp, focus goes to the start of the Chats list. The list always starts at the top, but within each chat TeleZapp remembers where you left off.
 
 With no chat open, only the Chats list appears. Enter opens the chat and takes you to the Messages list. With the chat open, the box for writing is right below the messages. Esc closes the chat and hides both. If you prefer, in Settings, Interface, Navigation, you can turn on "Open and close with the Right and Left arrows": the Right arrow opens the chat (including a group with topics and a community, opening the choice of topic or group) and the message thread; the Left arrow closes one level at a time. In this mode Enter does not open the chat and Esc does not close it, but it still stops audio and cancels a download.
+
+Separate window: in the Chats menu, "Open chat in a separate window" (Ctrl+Shift+Enter) opens the selected chat in its own window, and the same item is in the chat list context menu. You can open several, one per chat, and switch with Alt+Tab without losing your place in the list; Enter on a chat that is already in a separate window just brings that window to the front. Esc and the X close only that window, keeping the draft. In Settings, Messages, "Always open chats with Enter in a separate window" makes Enter in the list always open that way; the regular menu item keeps opening in the main window.
 
 If the chat has unread messages, it opens with focus on the marker, even if there is only one. With no unread messages, it reopens at the point where you left off, or on the last message if you left off at the end. Alt+2 takes you to the unread marker.
 

@@ -186,8 +186,17 @@ class Frame(Janela):
     def Centre(self):
         pass
 
-    def Show(self):
+    def SetSizer(self, s):
+        self.sizer = s
+
+    def Layout(self):
         pass
+
+    def Iconize(self, v=True):
+        self.iconizada = v
+
+    def Show(self, v=True):
+        self.visivel = v
 
     def Hide(self):
         pass
