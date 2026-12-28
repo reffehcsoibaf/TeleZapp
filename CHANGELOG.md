@@ -7,7 +7,7 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
-## Próxima versão (ainda sem número)
+## 2026.12.28.0
 
 - **Importar conversa exportada do WhatsApp** (.txt ou .zip), em uma conversa ou grupo: entram só as mensagens que faltam (comparadas por hora, lado e conteúdo) e as mídias do pacote; antes de escolher o arquivo, uma caixa diz para qual conversa a importação vai, e o que impede o comando aparece numa caixa; há cópia do banco antes e "Desfazer a última importação". As importadas levam id `imp-` e nunca vão ao WhatsApp. A leitura do arquivo foi adaptada da importação local de conversas do WinZapp (github.com/gabrielhhaber/WinZapp_Python, GPL-3.0); modificada em 25/12/2026 para o TeleZapp.
 - **Comandos de menu sempre informam**: quando a resposta seria só falada, e o fechamento do menu a cortava, ela aparece também numa caixa com OK; opções de ligar e desligar dizem como ficaram. Pelos atalhos de teclado, continua só falada.
