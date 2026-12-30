@@ -3925,6 +3925,9 @@ msgstr "%d marcados"
 msgid " e pedido ao celular que guarde na agenda"
 msgstr " e pedido ao telemóvel que guarde na agenda"
 
+msgid "a chamada com %s"
+msgstr "a chamada com %s"
+
 msgid "a chamada"
 msgstr "a chamada"
 

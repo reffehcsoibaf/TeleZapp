@@ -7,9 +7,11 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
-## Próxima versão (ainda sem número)
+## 2026.12.29.0
 
 - **Comandos de menu sem caixa**: a resposta só falada de um comando de menu (bloquear, reagir com emoji, responder em particular, opções de ligar e desligar e os demais comandos do menu principal e dos menus de contexto) não abre mais a caixa com OK da 2026.12.28.0, que deixava a janela principal indisponível, com o som de erro do Windows a cada tecla. Como na versão em Go, a fala é guardada e dita 600 ms depois, na fila do leitor de tela, depois do anúncio do foco que volta; dentro de uma janela aberta pelo comando, continua falando na hora. Pelos atalhos de teclado, nada muda (`interface/aviso_menu.py`).
+- **Chamada do WhatsApp: adicionar a terceira pessoa não derruba a ligação** (relato de 28/12): até o servidor mandar o `group_update`, atender, recusar, encerrar e o erro do convite vindos de quem foi convidado não trocam a chave do áudio nem encerram a chamada. DLL do neonize recompilada (meowcaller-porte, `engine_convite_telezapp.go`). Falta validar com três contas reais.
+- **Convidar para a chamada**: numa conversa com uma pessoa, a janela pergunta "Quem convidar para a chamada com Fulano".
 
 ## 2026.12.28.0
 

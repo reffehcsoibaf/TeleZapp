@@ -5194,6 +5194,9 @@ msgstr "%d checked"
 msgid " e pedido ao celular que guarde na agenda"
 msgstr " and the phone was asked to save it in the address book"
 
+msgid "a chamada com %s"
+msgstr "the call with %s"
+
 msgid "a chamada"
 msgstr "the call"
 

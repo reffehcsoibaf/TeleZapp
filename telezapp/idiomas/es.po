@@ -5194,6 +5194,9 @@ msgstr "%d marcados"
 msgid " e pedido ao celular que guarde na agenda"
 msgstr " y se pidió al teléfono que lo guarde en la agenda"
 
+msgid "a chamada com %s"
+msgstr "la llamada con %s"
+
 msgid "a chamada"
 msgstr "la llamada"
 

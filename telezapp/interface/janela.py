@@ -1632,10 +1632,8 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         for valor, _ in m.FILTROS_TIPO:
             ligacoes["tipo_" + valor] =                 lambda e, valor=valor: self._ir_para_tipo(valor)
         for chave, tratador in ligacoes.items():
-            acao = self.atalhos.acoes.get(chave)
             self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
-                seguro(tratador), chave,
-                navega=bool(acao) and acao.categoria == tr("Ir para")),
+                seguro(tratador), chave),
                 self.itens[chave])
         self._ajustar_menu_por_contas()
         dispositivos.definir(*self._dispositivos_da_chamada()[:2],
@@ -5985,8 +5983,7 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
                 chave, nome if valor == m.CONTA_TODAS
                 else tr("Conta %s") % rotulo, tr("Ir para"), "")
             self.Bind(wx.EVT_MENU, self._avisos_do_menu.envolver(
-                seguro(lambda e, v=valor: self._ir_para_conta(v)), chave,
-                navega=True), it)
+                seguro(lambda e, v=valor: self._ir_para_conta(v)), chave), it)
         self._atualizar_atalhos()
 
     def _ir_filtro_tipo(self):
@@ -7591,7 +7588,12 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
             return
         dono = self.dlg_chamada if self.dlg_chamada is not None and \
             self.dlg_chamada.IsShown() else self
-        dlg = DialogoConvidar(dono, candidatos, c.nome or tr("a chamada"))
+        # numa conversa com uma pessoa, o nome sozinho dava a entender que
+        # a chamada era dela
+        quem = c.nome or tr("a chamada")
+        if c.nome and c.conversa_id.endswith(("@s.whatsapp.net", "@lid")):
+            quem = tr("a chamada com %s") % c.nome
+        dlg = DialogoConvidar(dono, candidatos, quem)
         try:
             if dlg.ShowModal() != wx.ID_OK:
                 return
