@@ -12654,48 +12654,59 @@ def test_importar_conversa_avisa_em_caixa_e_diz_o_destino(j, monkeypatch):
     assert not arquivos                  # cancelado antes do arquivo
 
 
-def test_comando_do_menu_mostra_em_caixa_o_que_so_seria_falado(j, monkeypatch):
-    caixas, falas = [], []
+def test_comando_do_menu_fala_depois_sem_caixa(j, monkeypatch):
+    caixas, falas, agendadas = [], [], []
     monkeypatch.setattr(jm.wx, "MessageBox",
                         lambda t, *a, **k: caixas.append(t) or jm.wx.OK)
+    monkeypatch.setattr(jm.wx, "CallLater",
+                        lambda ms, f, *a: agendadas.append((ms, f, a)))
     monkeypatch.setattr(j.fala, "falar",
                         lambda t, *a, **k: falas.append(t))
     evt = type("E", (), {"Skip": lambda self: None,
                          "IsChecked": lambda self: True})()
     avisos = j._avisos_do_menu
-    falante = avisos.envolver(lambda e: j.fala.falar("Feito."))
 
-    falante(evt)                          # pelo atalho: so fala
-    assert falas == ["Feito."] and not caixas
+    def disparar():
+        for ms, f, a in agendadas:
+            assert ms == 600
+            f(*a)
+        agendadas.clear()
+
+    falante = avisos.envolver(lambda e: j.fala.falar("Feito."))
+    falante(evt)                          # pelo atalho: fala na hora
+    assert falas == ["Feito."] and not agendadas and not caixas
     avisos._menu_fechou(evt)
-    falante(evt)                          # pelo menu: fala e mostra
-    assert caixas == ["Feito."]
+    falante(evt)                          # pelo menu: guarda e fala depois
+    assert falas == ["Feito."] and len(agendadas) == 1 and not caixas
+    disparar()
+    assert falas == ["Feito.", "Feito."]
     falante(evt)                          # o fechamento vale uma vez
-    assert caixas == ["Feito."]
+    assert falas[-1] == "Feito." and not agendadas
 
     avisos.envolver(lambda e: j.fala.falar("No contexto."), de_menu=True)(evt)
-    assert caixas[-1] == "No contexto."
+    assert len(agendadas) == 1 and not caixas
+    disparar()
+    assert falas[-1] == "No contexto."
 
     # o que foi dito antes de uma janela fechar era parte dela
     def com_janela(e):
         j.fala.falar("Pergunta.")
         with jm.uso.esperando():
             pass
-    total = len(caixas)
     avisos.envolver(com_janela, de_menu=True)(evt)
-    assert len(caixas) == total
+    assert not agendadas and not caixas
 
-    # opcao de marcar que nao diz nada: diz como ficou
+    # opcao de marcar que nao diz nada: diz como ficou, depois e sem caixa
     j.itens["falar_reacoes"].Check(False)
     j.itens["falar_reacoes"].IsCheckable = lambda: True
     avisos.envolver(lambda e: None, "falar_reacoes", de_menu=True)(evt)
-    assert caixas[-1].endswith(": desligado.")
+    disparar()
+    assert falas[-1].endswith(": desligado.") and not caixas
 
-    # fechar o programa nao pode parar numa caixa
-    total = len(caixas)
+    # fechar o programa nao espera: fala na hora
     avisos.envolver(lambda e: j.fala.falar("Saindo."), "sair",
                     de_menu=True)(evt)
-    assert len(caixas) == total
+    assert falas[-1] == "Saindo." and not agendadas and not caixas
 
 
 def test_janela_oculta_volta_mesmo_depois_de_montar_as_comunidades(j):

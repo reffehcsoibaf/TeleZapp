@@ -7,6 +7,10 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
+## Próxima versão (ainda sem número)
+
+- **Comandos de menu sem caixa**: a resposta só falada de um comando de menu (bloquear, reagir com emoji, responder em particular, opções de ligar e desligar e os demais comandos do menu principal e dos menus de contexto) não abre mais a caixa com OK da 2026.12.28.0, que deixava a janela principal indisponível, com o som de erro do Windows a cada tecla. Como na versão em Go, a fala é guardada e dita 600 ms depois, na fila do leitor de tela, depois do anúncio do foco que volta; dentro de uma janela aberta pelo comando, continua falando na hora. Pelos atalhos de teclado, nada muda (`interface/aviso_menu.py`).
+
 ## 2026.12.28.0
 
 - **Importar conversa exportada do WhatsApp** (.txt ou .zip), em uma conversa ou grupo: entram só as mensagens que faltam (comparadas por hora, lado e conteúdo) e as mídias do pacote; antes de escolher o arquivo, uma caixa diz para qual conversa a importação vai, e o que impede o comando aparece numa caixa; há cópia do banco antes e "Desfazer a última importação". As importadas levam id `imp-` e nunca vão ao WhatsApp. A leitura do arquivo foi adaptada da importação local de conversas do WinZapp (github.com/gabrielhhaber/WinZapp_Python, GPL-3.0); modificada em 25/12/2026 para o TeleZapp.
