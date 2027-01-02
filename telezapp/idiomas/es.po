@@ -14890,3 +14890,27 @@ msgstr "Función experimental: todavía no se ha probado con la copia de un móv
 
 msgid "Desfazer a importação do Android..."
 msgstr "Deshacer la importación de Android..."
+
+msgid "Estes arquivos não entraram no backup, porque o Windows não deixou abrir:"
+msgstr "Estos archivos no entraron en la copia de seguridad porque Windows no permitió abrirlos:"
+
+msgid "E mais %d."
+msgstr "Y %d más."
+
+msgid "Dados do navegador interno, como os sites em que você entrou (só em backup com senha)"
+msgstr "Datos del navegador interno, como los sitios en los que has entrado (solo en copias con contraseña)"
+
+msgid "Os dados do navegador interno só vão em backup com senha. Digite uma senha ou desmarque-os."
+msgstr "Los datos del navegador interno solo van en copias de seguridad con contraseña. Escribe una contraseña o desmárcalos."
+
+msgid "Copiando os dados do navegador"
+msgstr "Copiando los datos del navegador"
+
+msgid " Sem os dados do navegador interno, que só vão em backup com senha."
+msgstr " Sin los datos del navegador interno, que solo van en copias de seguridad con contraseña."
+
+msgid "Parte dos dados do navegador interno não entrou, porque ele estava aberto. Feche as janelas do navegador e faça o backup de novo."
+msgstr "Parte de los datos del navegador interno no entró, porque estaba abierto. Cierra las ventanas del navegador y haz la copia de nuevo."
+
+msgid "O arquivo do backup é um zip que o 7-Zip também abre. O backup completo leva tudo: configurações, atalhos, sons, filtros, contas, conversas, mídias e os dados do navegador interno, que, como as contas, dão acesso a sites. No seletivo, você escolhe o que vai."
+msgstr "El archivo de la copia de seguridad es un zip que 7-Zip también abre. La copia completa lleva todo: configuración, atajos, sonidos, filtros, cuentas, chats, multimedia y los datos del navegador interno, que, como las cuentas, dan acceso a sitios. En la selectiva, eliges qué va."

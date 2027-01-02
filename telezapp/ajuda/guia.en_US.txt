@@ -927,6 +927,7 @@ The custom chat list filters.
 The accounts and sessions, which give access to your accounts.
 The chats, messages, and contacts.
 The downloaded media.
+The internal browser data: the sites you signed in to, the cookies and the preferences. It is included only when the backup has a password. Close the internal browser windows before making the backup. The cache is not included. On another computer or another Windows user, some sites may ask you to sign in again.
 
 With more than one account, the window also lists the accounts, all checked: uncheck the ones that stay out. This applies to the sessions, chats, and media; that way you can back up only one account.
 

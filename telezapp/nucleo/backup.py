@@ -17,6 +17,7 @@ programa fechado: a restauracao deixa tudo numa pasta de espera e
 import json
 import logging
 import os
+import re
 import shutil
 import sqlite3
 import time
@@ -40,7 +41,24 @@ PARTES = (
                "trancadas (dão acesso às suas contas)")),
     ("conversas", n_("Conversas, mensagens e contatos guardados")),
     ("midias", n_("Mídias baixadas")),
+    ("navegador", n_("Dados do navegador interno, como os sites em que você "
+                     "entrou (só em backup com senha)")),
 )
+
+# Os dados do navegador interno (WebView2): cookies, o que os sites guardaram
+# e preferencias, na pasta "webview". Dao acesso as contas nos sites, entao
+# so vao em backup com senha; o cache, que o navegador refaz, nao vai
+PASTA_DO_NAVEGADOR = "webview"
+NAVEGADOR_NO_ZIP = "navegador/"     # o mesmo nome no TeleZapp em Go
+CACHES_DO_NAVEGADOR = frozenset((
+    "cache", "code cache", "gpucache", "dawncache", "dawngraphitecache",
+    "dawnwebgpucache", "grshadercache", "shadercache", "graphitedawncache",
+    "cachestorage", "scriptcache", "media cache", "application cache",
+    "blob_storage", "crashpad", "browsermetrics", "component_crx_cache",
+    "extensions_crx_cache", "optimization_guide_model_store",
+    "optimizationguidepredictionmodels", "safe browsing",
+    "subresource filter", "smartscreen", "widevinecdm", "hyphen-data",
+    "speech recognition", "ondeviceheadsuggestmodel"))
 NOMES_PARTES = dict(PARTES)
 
 # As tres partes que moram no configuracoes.json; as demais opcoes, e as que
@@ -325,9 +343,78 @@ def _contar_arquivos(pasta, excluir=()):
     return n
 
 
+def _ler_inteiro(caminho):
+    """Le o arquivo ate o fim. OSError quando o Windows nao deixa (o
+    antivirus bloqueando, disco com defeito)."""
+    with open(caminho, "rb") as f:
+        while f.read(1 << 20):
+            pass
+
+
+def _gravar_se_abrir(z, origem, nome, ignorados):
+    """Poe `origem` no zip como `nome`. Um arquivo que nao abre nao para o
+    backup: vai para `ignorados` e devolve False. Erro ao gravar o proprio
+    backup (disco cheio...) continua subindo."""
+    try:
+        _ler_inteiro(origem)    # antes: nada de arquivo pela metade no zip
+    except OSError as e:
+        erro = e
+    else:
+        try:
+            z.write(origem, nome, compress_type=pyzipper.ZIP_STORED)
+            return True
+        except OSError as e:
+            if e.filename != origem:
+                raise
+            erro = e
+    log.warning("fora do backup, não abriu: %s (%s)", origem, erro)
+    ignorados.append(origem)
+    return False
+
+
+def arquivos_do_navegador(pasta_dados):
+    """O que da pasta do navegador interno vai para o backup."""
+    achados = []
+    for atual, pastas, arquivos in os.walk(
+            os.path.join(pasta_dados, PASTA_DO_NAVEGADOR)):
+        pastas[:] = [p for p in pastas
+                     if p.lower() not in CACHES_DO_NAVEGADOR]
+        # as travas sao do navegador aberto, e ele as cria de novo
+        achados.extend(
+            os.path.join(atual, a) for a in arquivos
+            if a.lower() not in ("lock", "lockfile")
+            and not a.lower().endswith((".tmp", ".pma")))
+    return achados
+
+
+def texto_dos_ignorados(ignorados, limite=15, pasta_dados=None):
+    """A lista do que ficou de fora, para dizer a pessoa; "" se nada ficou."""
+    # os nomes internos do navegador nao dizem nada: uma frase so
+    raiz = (os.path.join(pasta_dados, PASTA_DO_NAVEGADOR) + os.sep
+            if pasta_dados else None)
+    outros = [c for c in ignorados if not (raiz and c.startswith(raiz))]
+    navegador = ""
+    if len(outros) < len(ignorados):
+        navegador = "\n\n" + tr(
+            "Parte dos dados do navegador interno não entrou, porque ele "
+            "estava aberto. Feche as janelas do navegador e faça o backup de "
+            "novo.")
+    ignorados = outros
+    if not ignorados:
+        return navegador
+    # o nome da midia comeca com o codigo da mensagem, que nao diz nada
+    linhas = [re.sub(r"^[0-9A-F]{16,}_", "", os.path.basename(c))
+              for c in ignorados[:limite]]
+    if len(ignorados) > limite:
+        linhas.append(tr("E mais %d.") % (len(ignorados) - limite))
+    return "\n\n%s\n%s" % (
+        tr("Estes arquivos não entraram no backup, porque o Windows não "
+           "deixou abrir:"), "\n".join(linhas)) + navegador
+
+
 def criar(destino, pasta_dados, cfg_dados, partes, senha="",
           copiar_banco=None, progresso=None, pasta_contas=None,
-          contas=None):
+          contas=None, ignorados=None):
     """Grava o backup em `destino`. `cfg_dados`: o dicionario do config.json;
     `copiar_banco(caminho, conta_id=None)`: grava uma copia consistente
     do banco da conta (se for None, copia o arquivo). `progresso(pct, texto)`: o avanco, de 0 a 100,
@@ -336,10 +423,25 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
     esta marcada (o padrao e a propria `pasta_dados`). Devolve {parte:
     quantidade de arquivos}. `contas`: os ids das contas que vao (None:
     todas); as outras ficam de fora das sessoes, das conversas e das
-    midias. Em erro apaga o arquivo parcial e deixa a excecao subir."""
+    midias. Em erro apaga o arquivo parcial e deixa a excecao subir.
+    Midia ou som que nao abre fica de fora sem parar o backup; `ignorados`,
+    se dado (uma lista), recebe os caminhos."""
+    if ignorados is None:
+        ignorados = []
     partes = [p for p, _ in PARTES if p in partes]
     if not partes:
         raise ErroBackup(tr("Escolha pelo menos uma parte para o backup."))
+    navegador = []
+    if "navegador" in partes:
+        if senha:
+            navegador = arquivos_do_navegador(pasta_dados)
+        # sem senha, ou sem nada guardado, a parte nao entra
+        if not navegador and (not senha or len(partes) > 1):
+            partes = [p for p in partes if p != "navegador"]
+            if not partes:
+                raise ErroBackup(tr(
+                    "Os dados do navegador interno só vão em backup com "
+                    "senha. Digite uma senha ou desmarque-os."))
     raiz_antiga = pasta_contas or pasta_dados
     ids = None if contas is None else sorted(set(contas))
     if ids is not None and not ids:
@@ -372,6 +474,7 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                       for c in contas_no_disco] or
                      [os.path.join(raiz_antiga, "midias")]):
             total += _contar_arquivos(raiz, (".parte",))
+    total += len(navegador)
     feitos = [0]
 
     def andou(texto):
@@ -409,10 +512,11 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                 for atual, _, arquivos in os.walk(sons):
                     for a in arquivos:
                         origem = os.path.join(atual, a)
-                        z.write(origem, "sons/" + os.path.relpath(
-                            origem, sons).replace("\\", "/"),
-                            compress_type=pyzipper.ZIP_STORED)
-                        resumo["sons"] += 1
+                        if _gravar_se_abrir(
+                                z, origem, "sons/" + os.path.relpath(
+                                    origem, sons).replace("\\", "/"),
+                                ignorados):
+                            resumo["sons"] += 1
                         andou(tr("Copiando os sons"))
             if "contas" in partes:
                 da_conta = {c: cfg_dados[c] for c in CHAVES_CONTAS
@@ -499,12 +603,24 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                             origem = os.path.join(atual, a)
                             if a.endswith(".parte"):
                                 continue
-                            z.write(origem, no_zip + os.path.relpath(
-                                origem, raiz).replace("\\", "/"),
-                                compress_type=pyzipper.ZIP_STORED)
-                            n += 1
+                            if _gravar_se_abrir(
+                                    z, origem, no_zip + os.path.relpath(
+                                        origem, raiz).replace("\\", "/"),
+                                    ignorados):
+                                n += 1
                             andou(tr("Copiando as mídias"))
                 resumo["midias"] = n
+            if "navegador" in partes:
+                raiz = os.path.join(pasta_dados, PASTA_DO_NAVEGADOR)
+                n = 0
+                for origem in navegador:
+                    if _gravar_se_abrir(
+                            z, origem, NAVEGADOR_NO_ZIP + os.path.relpath(
+                                origem, raiz).replace("\\", "/"),
+                            ignorados):
+                        n += 1
+                    andou(tr("Copiando os dados do navegador"))
+                resumo["navegador"] = n
     except BaseException:
         try:
             os.remove(destino)
@@ -691,7 +807,8 @@ def restaurar(arquivo, senha, partes, pasta_dados, resultado=None,
                         _extrair(z, nome, pasta_dados)
             prefixos = {"contas": ("contas.json", "sessoes/"),
                         "conversas": ("telezapp.db", "contas/"),
-                        "midias": ("midias/",)}
+                        "midias": ("midias/",),
+                        "navegador": (NAVEGADOR_NO_ZIP,)}
             if parcial and "conversas" in escolhidas and                     "telezapp.db" in z.namelist() and                     _layout_com_separacao(pasta_dados):
                 raise ErroBackup(
                     tr("Este backup é de só algumas contas e foi feito com os "
@@ -708,8 +825,14 @@ def restaurar(arquivo, senha, partes, pasta_dados, resultado=None,
                             for p in prefixos[parte]) and
                         (not parcial or _nome_da_conta(nome, ids))]
             planos = [(parte, a_extrair(parte))
-                      for parte in ("contas", "conversas", "midias")
+                      for parte in ("contas", "conversas", "midias",
+                                    "navegador")
                       if parte in escolhidas]
+            # como as contas, os dados do navegador so voltam cifrados
+            if any(not z.getinfo(n).flag_bits & 0x1
+                   for parte, nomes in planos if parte == "navegador"
+                   for n in nomes):
+                raise ValueError("navegador sem senha")
             total = max(sum(len(n) for _, n in planos), 1)
             feitos = 0
             for parte, nomes in planos:
@@ -1012,8 +1135,33 @@ def aplicar_pendente(pasta_dados, pasta_contas=None):
                     _pasta_da_conta_no_backup(
                         dados, info.get("pasta_midias", ""), conta_id),
                     pasta)
+    if "navegador" in partes and _trocar_navegador(pasta_dados, espera,
+                                                   antes):
+        anotar("navegador")
     shutil.rmtree(espera, ignore_errors=True)
     return trocadas
+
+
+def _trocar_navegador(pasta_dados, espera, antes):
+    """Poe no lugar os dados do navegador que vieram do backup; os de antes
+    ficam guardados. Logo depois de reiniciar, o navegador da execucao
+    anterior ainda pode estar fechando: tenta por alguns segundos. So
+    renomeia: mover copiando podia deixar a pasta pela metade."""
+    chegando = os.path.join(espera, NAVEGADOR_NO_ZIP.strip("/"))
+    if not os.path.isdir(chegando):
+        return False
+    aqui = os.path.join(pasta_dados, PASTA_DO_NAVEGADOR)
+    for tentativa in range(ACERTO_TENTATIVAS):
+        try:
+            if os.path.isdir(aqui):
+                os.makedirs(antes, exist_ok=True)
+                os.replace(aqui, os.path.join(antes, PASTA_DO_NAVEGADOR))
+            os.replace(chegando, aqui)
+            return True
+        except OSError:
+            log.warning("dados do navegador presos", exc_info=True)
+            time.sleep(ACERTO_ESPERA)
+    return False
 
 
 # A troca de caminhos logo depois de o banco ser copiado pode falhar por

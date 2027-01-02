@@ -927,6 +927,7 @@ Os filtros personalizados da lista de conversas.
 As contas e sessões, que dão acesso às suas contas.
 As conversas, mensagens e contatos.
 As mídias baixadas.
+Os dados do navegador interno: os sites em que você entrou, os cookies e as preferências. Só vão quando o backup tem senha. Feche as janelas do navegador interno antes de fazer o backup. O cache não vai. Em outro computador ou outro usuário do Windows, alguns sites podem pedir para entrar de novo.
 
 Com mais de uma conta, a janela também lista as contas, todas marcadas: desmarque as que ficam de fora. Isso vale para as sessões, as conversas e as mídias; assim dá para fazer o backup de só uma conta.
 

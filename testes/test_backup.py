@@ -604,3 +604,62 @@ def test_filtros_personalizados_sao_uma_parte_do_backup(tmp_path):
     opcoes, espera = bk.restaurar(arquivo, "", ["filtros"], str(origem))
     assert opcoes == {"filtros_personalizados": valor} and espera == []
     assert "filtros" in bk.NOMES_PARTES
+
+
+def test_arquivo_que_nao_abre_fica_de_fora_e_o_backup_segue(tmp_path,
+                                                            monkeypatch):
+    origem = tmp_path / "a"
+    cfg = preparar(origem)
+    ruim = origem / "midias" / "w1" / "3EB0B842DBAA9314078D24_ruim.exe"
+    ruim.write_bytes(b"MZ")
+    ler = bk._ler_inteiro
+
+    def bloqueado(caminho):
+        if caminho.endswith("ruim.exe"):
+            raise OSError(22, "Invalid argument", caminho)
+        ler(caminho)
+    monkeypatch.setattr(bk, "_ler_inteiro", bloqueado)
+    arquivo = str(tmp_path / "b.zip")
+    ignorados = []
+    resumo = bk.criar(arquivo, str(origem), cfg, ["midias"],
+                      ignorados=ignorados)
+    assert resumo == {"midias": 1} and ignorados == [str(ruim)]
+    with pyzipper.AESZipFile(arquivo) as z:
+        assert "midias/w1/a.jpg" in z.namelist()
+        assert not [n for n in z.namelist() if n.endswith(".exe")]
+    assert bk.texto_dos_ignorados(ignorados).endswith("\nruim.exe")
+    assert bk.texto_dos_ignorados([]) == ""
+
+
+def test_dados_do_navegador_so_vao_com_senha_e_voltam(tmp_path):
+    origem, destino = tmp_path / "a", tmp_path / "b"
+    base = "webview/EBWebView/Default/"
+
+    def por(pasta, nome, texto):
+        (pasta / nome).parent.mkdir(parents=True, exist_ok=True)
+        (pasta / nome).write_text(texto)
+
+    por(origem, base + "Network/Cookies", "biscoitos")
+    por(origem, base + "Local Storage/leveldb/LOCK", "")
+    por(origem, base + "Cache/Cache_Data/f_1", "cache")
+    arquivo = str(tmp_path / "b.zip")
+    with pytest.raises(bk.ErroBackup):
+        bk.criar(arquivo, str(origem), {}, ["navegador"])
+    assert "navegador" not in bk.criar(
+        arquivo, str(origem), {}, ["navegador", "atalhos"])
+    assert bk.criar(arquivo, str(origem), {}, ["navegador"],
+                    "segredo")["navegador"] == 1
+    por(destino, base + "Network/Cookies", "os de antes")
+    _, espera = bk.restaurar(arquivo, "segredo", ["navegador"], str(destino))
+    assert espera == ["navegador"]
+    assert bk.aplicar_pendente(str(destino)) == ["navegador"]
+    assert (destino / (base + "Network/Cookies")).read_text() == "biscoitos"
+    assert not (destino / (base + "Cache")).exists()
+    antes = list((destino / bk.ANTES).glob("*/" + base + "Network/Cookies"))
+    assert [a.read_text() for a in antes] == ["os de antes"]
+
+
+def test_arquivo_do_navegador_preso_vira_uma_frase_so(tmp_path):
+    preso = str(tmp_path / "webview" / "EBWebView" / "Cookies")
+    texto = bk.texto_dos_ignorados([preso], pasta_dados=str(tmp_path))
+    assert "navegador" in texto and "Cookies" not in texto

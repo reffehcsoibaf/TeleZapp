@@ -14890,3 +14890,27 @@ msgstr "Experimental feature: it has not been tested with a backup from a real p
 
 msgid "Desfazer a importação do Android..."
 msgstr "Undo the Android import..."
+
+msgid "Estes arquivos não entraram no backup, porque o Windows não deixou abrir:"
+msgstr "These files were not included in the backup because Windows did not let them be opened:"
+
+msgid "E mais %d."
+msgstr "And %d more."
+
+msgid "Dados do navegador interno, como os sites em que você entrou (só em backup com senha)"
+msgstr "Internal browser data, such as the sites you signed in to (only in backups with a password)"
+
+msgid "Os dados do navegador interno só vão em backup com senha. Digite uma senha ou desmarque-os."
+msgstr "Internal browser data is only included in backups with a password. Enter a password or uncheck it."
+
+msgid "Copiando os dados do navegador"
+msgstr "Copying the browser data"
+
+msgid " Sem os dados do navegador interno, que só vão em backup com senha."
+msgstr " Without the internal browser data, which is only included in backups with a password."
+
+msgid "Parte dos dados do navegador interno não entrou, porque ele estava aberto. Feche as janelas do navegador e faça o backup de novo."
+msgstr "Part of the internal browser data was not included, because the browser was open. Close the browser windows and make the backup again."
+
+msgid "O arquivo do backup é um zip que o 7-Zip também abre. O backup completo leva tudo: configurações, atalhos, sons, filtros, contas, conversas, mídias e os dados do navegador interno, que, como as contas, dão acesso a sites. No seletivo, você escolhe o que vai."
+msgstr "The backup file is a zip that 7-Zip also opens. The full backup takes everything: settings, shortcuts, sounds, filters, accounts, chats, media and the internal browser data, which, like the accounts, gives access to sites. In the selective one, you choose what goes."

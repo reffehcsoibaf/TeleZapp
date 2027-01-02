@@ -16284,15 +16284,22 @@ class Janela(leitura_global.LeituraGlobal, wx.Frame):
         andamento, fechar_barra = self._barra_de_tarefa(tr("Fazendo o backup"))
 
         def trabalho():
+            ignorados = []
             try:
                 resumo = backup.criar(
                     caminho, config.pasta_dados(), dados, partes, senha,
                     copiar_banco=self.banco.copiar_para,
                     progresso=andamento,
                     pasta_contas=config.pasta_do_layout_antigo(),
-                    contas=contas)
+                    contas=contas, ignorados=ignorados)
                 texto = tr("Backup salvo em %s%s.") % (
                     caminho, tr(" (com senha)") if senha else "")
+                if (not senha and "navegador" in partes and
+                        backup.arquivos_do_navegador(config.pasta_dados())):
+                    texto += tr(" Sem os dados do navegador interno, que só "
+                                "vão em backup com senha.")
+                texto += backup.texto_dos_ignorados(
+                    ignorados, pasta_dados=config.pasta_dados())
                 grave = False
                 log.info("backup salvo: %s", resumo)
             except Exception as e:

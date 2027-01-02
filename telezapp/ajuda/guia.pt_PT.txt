@@ -927,6 +927,7 @@ Os filtros personalizados da lista de conversas.
 As contas e sessões, que dão acesso às suas contas.
 As conversas, mensagens e contactos.
 A multimédia transferida.
+Os dados do navegador interno: os sites em que iniciou sessão, os cookies e as preferências. Só vão quando a cópia de segurança tem palavra-passe. Feche as janelas do navegador interno antes de fazer o backup. A cache não vai. Noutro computador ou noutro utilizador do Windows, alguns sites podem pedir para iniciar sessão de novo.
 
 Com mais de uma conta, a janela também lista as contas, todas marcadas: desmarque as que ficam de fora. Isso vale para as sessões, as conversas e a multimédia; assim pode fazer o backup de uma só conta.
 

@@ -52,8 +52,10 @@ class DialogoBackup(wx.Dialog):
         lay.Add(wx.StaticText(
             self, label=tr("O arquivo do backup é um zip que o 7-Zip também "
                         "abre. O backup completo leva tudo: configurações, "
-                        "atalhos, sons, filtros, contas, conversas e "
-                        "mídias. No seletivo, você escolhe o que vai.")),
+                        "atalhos, sons, filtros, contas, conversas, "
+                        "mídias e os dados do navegador interno, que, como "
+                        "as contas, dão acesso a sites. No seletivo, você "
+                        "escolhe o que vai.")),
             0, wx.ALL, 10)
         lay.Add(wx.StaticText(self, label=tr("&Tipo de backup")), 0,
                 wx.LEFT | wx.RIGHT, 10)
