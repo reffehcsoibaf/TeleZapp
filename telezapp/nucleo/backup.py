@@ -17,6 +17,7 @@ programa fechado: a restauracao deixa tudo numa pasta de espera e
 import json
 import logging
 import os
+import re
 import shutil
 import sqlite3
 import time
@@ -325,9 +326,52 @@ def _contar_arquivos(pasta, excluir=()):
     return n
 
 
+def _ler_inteiro(caminho):
+    """Le o arquivo ate o fim. OSError quando o Windows nao deixa (o
+    antivirus bloqueando, disco com defeito)."""
+    with open(caminho, "rb") as f:
+        while f.read(1 << 20):
+            pass
+
+
+def _gravar_se_abrir(z, origem, nome, ignorados):
+    """Poe `origem` no zip como `nome`. Um arquivo que nao abre nao para o
+    backup: vai para `ignorados` e devolve False. Erro ao gravar o proprio
+    backup (disco cheio...) continua subindo."""
+    try:
+        _ler_inteiro(origem)    # antes: nada de arquivo pela metade no zip
+    except OSError as e:
+        erro = e
+    else:
+        try:
+            z.write(origem, nome, compress_type=pyzipper.ZIP_STORED)
+            return True
+        except OSError as e:
+            if e.filename != origem:
+                raise
+            erro = e
+    log.warning("fora do backup, não abriu: %s (%s)", origem, erro)
+    ignorados.append(origem)
+    return False
+
+
+def texto_dos_ignorados(ignorados, limite=15):
+    """A lista do que ficou de fora, para dizer a pessoa; "" se nada ficou."""
+    if not ignorados:
+        return ""
+    # o nome da midia comeca com o codigo da mensagem, que nao diz nada
+    linhas = [re.sub(r"^[0-9A-F]{16,}_", "", os.path.basename(c))
+              for c in ignorados[:limite]]
+    if len(ignorados) > limite:
+        linhas.append(tr("E mais %d.") % (len(ignorados) - limite))
+    return "\n\n%s\n%s" % (
+        tr("Estes arquivos não entraram no backup, porque o Windows não "
+           "deixou abrir:"), "\n".join(linhas))
+
+
 def criar(destino, pasta_dados, cfg_dados, partes, senha="",
           copiar_banco=None, progresso=None, pasta_contas=None,
-          contas=None):
+          contas=None, ignorados=None):
     """Grava o backup em `destino`. `cfg_dados`: o dicionario do config.json;
     `copiar_banco(caminho, conta_id=None)`: grava uma copia consistente
     do banco da conta (se for None, copia o arquivo). `progresso(pct, texto)`: o avanco, de 0 a 100,
@@ -336,7 +380,11 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
     esta marcada (o padrao e a propria `pasta_dados`). Devolve {parte:
     quantidade de arquivos}. `contas`: os ids das contas que vao (None:
     todas); as outras ficam de fora das sessoes, das conversas e das
-    midias. Em erro apaga o arquivo parcial e deixa a excecao subir."""
+    midias. Em erro apaga o arquivo parcial e deixa a excecao subir.
+    Midia ou som que nao abre fica de fora sem parar o backup; `ignorados`,
+    se dado (uma lista), recebe os caminhos."""
+    if ignorados is None:
+        ignorados = []
     partes = [p for p, _ in PARTES if p in partes]
     if not partes:
         raise ErroBackup(tr("Escolha pelo menos uma parte para o backup."))
@@ -409,10 +457,11 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                 for atual, _, arquivos in os.walk(sons):
                     for a in arquivos:
                         origem = os.path.join(atual, a)
-                        z.write(origem, "sons/" + os.path.relpath(
-                            origem, sons).replace("\\", "/"),
-                            compress_type=pyzipper.ZIP_STORED)
-                        resumo["sons"] += 1
+                        if _gravar_se_abrir(
+                                z, origem, "sons/" + os.path.relpath(
+                                    origem, sons).replace("\\", "/"),
+                                ignorados):
+                            resumo["sons"] += 1
                         andou(tr("Copiando os sons"))
             if "contas" in partes:
                 da_conta = {c: cfg_dados[c] for c in CHAVES_CONTAS
@@ -499,10 +548,11 @@ def criar(destino, pasta_dados, cfg_dados, partes, senha="",
                             origem = os.path.join(atual, a)
                             if a.endswith(".parte"):
                                 continue
-                            z.write(origem, no_zip + os.path.relpath(
-                                origem, raiz).replace("\\", "/"),
-                                compress_type=pyzipper.ZIP_STORED)
-                            n += 1
+                            if _gravar_se_abrir(
+                                    z, origem, no_zip + os.path.relpath(
+                                        origem, raiz).replace("\\", "/"),
+                                    ignorados):
+                                n += 1
                             andou(tr("Copiando as mídias"))
                 resumo["midias"] = n
     except BaseException:

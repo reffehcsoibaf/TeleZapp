@@ -588,16 +588,19 @@ def oferecer_backup(pai, cfg_dados, copiar_banco=None, pasta_inicial=""):
     if not caminho.lower().endswith(".zip"):
         caminho += ".zip"
     pasta = config.pasta_dados()
+    ignorados = []
     _, erro = com_espera(pai, tr("Fazendo o backup"), lambda progresso: bk.criar(
         caminho, pasta, dict(cfg_dados), partes, senha,
-        copiar_banco=copiar_banco, progresso=progresso))
+        copiar_banco=copiar_banco, progresso=progresso,
+        ignorados=ignorados))
     if erro:
         wx.MessageBox(tr("Não consegui fazer o backup: %s\n\nA desinstalação "
                       "não foi feita.") % erro, NOME,
                       wx.OK | wx.ICON_WARNING, pai)
         return False
     wx.MessageBox(tr("Backup salvo em %s%s.") % (
-        caminho, tr(" (com senha)") if senha else ""), NOME,
+        caminho, tr(" (com senha)") if senha else "")
+        + bk.texto_dos_ignorados(ignorados), NOME,
         wx.OK | wx.ICON_INFORMATION, pai)
     return True
 

@@ -13624,3 +13624,9 @@ msgstr "Funcionalidade experimental: ainda não foi testada com a cópia de um t
 
 msgid "Desfazer a importação do Android..."
 msgstr "Anular a importação do Android..."
+
+msgid "Estes arquivos não entraram no backup, porque o Windows não deixou abrir:"
+msgstr "Estes ficheiros não entraram no backup, porque o Windows não deixou abri-los:"
+
+msgid "E mais %d."
+msgstr "E mais %d."

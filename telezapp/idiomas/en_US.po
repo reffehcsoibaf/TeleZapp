@@ -14890,3 +14890,9 @@ msgstr "Experimental feature: it has not been tested with a backup from a real p
 
 msgid "Desfazer a importação do Android..."
 msgstr "Undo the Android import..."
+
+msgid "Estes arquivos não entraram no backup, porque o Windows não deixou abrir:"
+msgstr "These files were not included in the backup because Windows did not let them be opened:"
+
+msgid "E mais %d."
+msgstr "And %d more."

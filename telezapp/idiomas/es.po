@@ -14890,3 +14890,9 @@ msgstr "Función experimental: todavía no se ha probado con la copia de un móv
 
 msgid "Desfazer a importação do Android..."
 msgstr "Deshacer la importación de Android..."
+
+msgid "Estes arquivos não entraram no backup, porque o Windows não deixou abrir:"
+msgstr "Estos archivos no entraron en la copia de seguridad porque Windows no permitió abrirlos:"
+
+msgid "E mais %d."
+msgstr "Y %d más."

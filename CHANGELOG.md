@@ -7,6 +7,10 @@ Antes de escrever aqui, confira a versão em vigor: `git fetch --tags` e
 `gh release list -L 3` (a Latest é a publicada). O que veio depois dela vai em
 "Próxima versão (ainda sem número)".
 
+## Próxima versão (ainda sem número)
+
+- **Backup não para num arquivo que não abre**: mídia ou som que o Windows não deixa abrir (antivírus, disco com defeito) fica de fora, e o aviso do fim lista os nomes (até 15; todos no registro). Banco de conversas e sessões ainda param o backup (`nucleo/backup.py`).
+
 ## 2026.12.29.0
 
 - **Comandos de menu sem caixa**: a resposta só falada de um comando de menu (bloquear, reagir com emoji, responder em particular, opções de ligar e desligar e os demais comandos do menu principal e dos menus de contexto) não abre mais a caixa com OK da 2026.12.28.0, que deixava a janela principal indisponível, com o som de erro do Windows a cada tecla. Como na versão em Go, a fala é guardada e dita 600 ms depois, na fila do leitor de tela, depois do anúncio do foco que volta; dentro de uma janela aberta pelo comando, continua falando na hora. Pelos atalhos de teclado, nada muda (`interface/aviso_menu.py`).
