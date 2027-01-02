@@ -598,9 +598,13 @@ def oferecer_backup(pai, cfg_dados, copiar_banco=None, pasta_inicial=""):
                       "não foi feita.") % erro, NOME,
                       wx.OK | wx.ICON_WARNING, pai)
         return False
-    wx.MessageBox(tr("Backup salvo em %s%s.") % (
+    texto = tr("Backup salvo em %s%s.") % (
         caminho, tr(" (com senha)") if senha else "")
-        + bk.texto_dos_ignorados(ignorados), NOME,
+    if not senha and "navegador" in partes and bk.arquivos_do_navegador(pasta):
+        texto += tr(" Sem os dados do navegador interno, que só vão em backup "
+                    "com senha.")
+    wx.MessageBox(texto + bk.texto_dos_ignorados(ignorados,
+                                                 pasta_dados=pasta), NOME,
         wx.OK | wx.ICON_INFORMATION, pai)
     return True
 

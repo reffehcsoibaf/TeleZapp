@@ -927,6 +927,7 @@ Los filtros personalizados de la lista de chats.
 Las cuentas y sesiones, que dan acceso a tus cuentas.
 Los chats, mensajes y contactos.
 El contenido multimedia descargado.
+Los datos del navegador interno: los sitios en los que has entrado, las cookies y las preferencias. Solo van cuando la copia de seguridad tiene contraseña. Cierra las ventanas del navegador interno antes de hacer la copia. La caché no va. En otro equipo u otro usuario de Windows, algunos sitios pueden pedir que entres de nuevo.
 
 Con más de una cuenta, la ventana también enumera las cuentas, todas marcadas: desmarca las que quedan fuera. Eso vale para las sesiones, los chats y el contenido multimedia; así puedes hacer la copia de seguridad de una sola cuenta.
 
